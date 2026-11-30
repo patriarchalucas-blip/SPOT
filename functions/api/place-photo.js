@@ -32,7 +32,13 @@ import { avisarDono } from './_aviso-dono.js';
 // Antes era uma entrada por foto E por largura, e trocar de tamanho custava
 // uma ida ao Google inteira — medido entre 1,3 e 2,9 SEGUNDOS, enquanto uma
 // foto já conhecida sai em 0,08. Era isso que fazia a lista parecer travada.
-const CAP_MENSAL = 30000;
+// 30/11 (divulgação): 30.000 → 60.000 fotos NOVAS no mês (foto repetida sai
+// da memória, de graça). Pior mês ~US$ 400; aviso no celular em 50/80/100%.
+const CAP_MENSAL = 60000;
+// E o freio que faltava sem login: fotos novas por CONEXÃO por dia. Alto de
+// propósito — operadora de celular põe centenas de pessoas atrás do mesmo IP —
+// e só conta foto que vai ao Google; quem usa normal nunca chega perto.
+const POR_IP_DIA = 1000;
 // 30 dias (era 7, 05/10): cada vez que a memória vence, a 1ª abertura da
 // foto volta a esperar 1,3–2,9 s pelo Google. Se um link morrer antes, o app
 // percebe o erro da imagem e busca a foto de novo (onSpotPhotoError).
@@ -152,6 +158,19 @@ export async function onRequestGet(context) {
         if (guardado) { amostrar(ctxMed, k === chaveFixa ? 'kv_lugar' : 'kv_codigo'); return pelaBorda(context, borda, etiqueta, redirecionar(comTamanho(guardado, largura, webp))) }
       }
     } catch (e) { /* KV fora: segue e resolve */ }
+  }
+
+  // Freio por conexão (30/11): só aqui, quando a foto vai custar uma ida ao Google.
+  if (kv) {
+    try {
+      const ip = request.headers.get('CF-Connecting-IP') || '';
+      if (ip) {
+        const kIp = 'placephoto_ip_' + (await hash(ip)) + '_' + new Date().toISOString().slice(0, 10);
+        const usadoIp = parseInt((await kv.get(kIp)) || '0', 10);
+        if (usadoIp >= POR_IP_DIA) return vazio(429);
+        if (Math.random() < 0.25) await kv.put(kIp, String(usadoIp + 4), { expirationTtl: 60 * 60 * 26 });
+      }
+    } catch (e) { /* KV com problema não tira foto de ninguém */ }
   }
 
   if (kv) {

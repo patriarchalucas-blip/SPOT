@@ -29,6 +29,7 @@ export const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF
 // 10 min: uma sessão ativa valida uma vez e as chamadas seguintes saem do KV.
 // Sem isso, abrir uma viagem com 5 cidades novas viraria 5 idas ao Supabase.
 const AUTH_TTL = 600;
+const NOVA_MS = 48 * 3600 * 1000;
 
 async function hashToken(t) {
   // O token nunca vai cru pro KV — só o hash serve de chave de cache.
@@ -87,16 +88,28 @@ export async function quemEsta(request, env) {
   if (kv && chave) {
     try { await kv.put(chave, u.id, { expirationTtl: AUTH_TTL }) } catch (e) {}
   }
+  // Conta nova (30/11, divulgação): marca no KV até completar 48 h. Quem cria
+  // conta descartável pra gastar a cota paga cai no teto reduzido de
+  // podeGastar; gente de verdade nas primeiras 48 h não chega perto dele.
+  if (kv && u.created_at) {
+    const resta = Math.floor((Date.parse(u.created_at) + NOVA_MS - Date.now()) / 1000);
+    if (resta > 60) { try { await kv.put('conta_nova_' + u.id, '1', { expirationTtl: resta }) } catch (e) {} }
+  }
   return { permitir: true, uid: u.id, motivo: 'validado' };
 }
 
 // Contador por usuário, para uma conta criada de propósito não queimar a cota
 // de todos. Devolve true se ainda pode gastar.
-export async function podeGastar(env, prefixo, uid, custo, teto) {
+// fatorNova (30/11): nas rotas caras, conta com menos de 48 h tem o teto
+// dividido por este número. As outras não passam nada e ficam como eram.
+export async function podeGastar(env, prefixo, uid, custo, teto, fatorNova = 1) {
   if (!uid || !env.SPOT_KV) return true; // sem id (fail-open) só o teto global vale
   const mes = new Date().toISOString().slice(0, 7);
   const k = prefixo + '_user_' + uid + '_' + mes;
   try {
+    // Conta com menos de 48 h, nas rotas caras: teto dividido (mínimo o custo
+    // deste pedido, pra ninguém ficar travado no primeiro uso).
+    if (fatorNova > 1 && await env.SPOT_KV.get('conta_nova_' + uid)) teto = Math.max(custo, Math.ceil(teto / fatorNova));
     const usado = parseInt((await env.SPOT_KV.get(k)) || '0', 10);
     if (usado + custo > teto) return false;
     // Gravar é o recurso escasso (mil por dia no plano grátis), e este contador

@@ -16,8 +16,10 @@ import { avisarDono } from './_aviso-dono.js';
 // digitada por duas pessoas é paga uma vez só). Nada de usuário vai pro KV: a
 // chave é o texto digitado ou o id público do lugar.
 
-const TETO_MES = 30000;
-const TETO_PESSOA = 1500;
+// 30/11 (divulgação): 30.000 → 60.000. Autocomplete é US$ 2,83 por mil
+// (10.000 grátis): o pior mês fica em ~US$ 140. Por pessoa 1.500 → 600.
+const TETO_MES = 60000;
+const TETO_PESSOA = 600;
 const MEMORIA_SUGESTAO = 60 * 60 * 24 * 7;
 const MEMORIA_DETALHE = 60 * 60 * 24 * 30;   // o Google permite guardar coordenada por 30 dias
 const CAMPOS_DETALHE = 'id,displayName,location,viewport,types,addressComponents';
@@ -80,7 +82,7 @@ export async function onRequestPost(context) {
 
   // Sugerir são dois pedidos ao Google (lugares + spots): conta dois.
   const custo = op === 'sugerir' ? 2 : 1;
-  if (!await podeGastar(env, 'lugar', quem.uid, custo, TETO_PESSOA)) return json({ capped: true, scope: 'user' });
+  if (!await podeGastar(env, 'lugar', quem.uid, custo, TETO_PESSOA, 3)) return json({ capped: true, scope: 'user' });
   const mes = new Date().toISOString().slice(0, 7);
   const contador = 'lugar_count_' + mes;
   const usado = parseInt((await lerKV(env, contador)) || '0', 10);

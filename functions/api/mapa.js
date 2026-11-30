@@ -24,7 +24,9 @@ import { quemEsta, podeGastar } from './_auth.js';
 // --base, sem ponto de interesse e sem transporte — o mapa é pano de fundo do
 // pin, não um mapa pra navegar.
 
-const CAP_MENSAL = 8000;
+// 30/11 (divulgação): 8.000 → 20.000. Static Maps tem 10.000 grátis e custa
+// US$ 2 por mil depois: o pior mês fica em ~US$ 20. Cada imagem fica 30 dias no KV.
+const CAP_MENSAL = 20000;
 const CAP_USUARIO = 400;
 const TTL = 60 * 60 * 24 * 30;
 

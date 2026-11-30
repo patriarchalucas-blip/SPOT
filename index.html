@@ -13253,6 +13253,7 @@ function searchPlaces(v){
       let achados=S.buscaCompletaDe===termo?null:await buscarSpotsPeloNome(texto,centroDaBusca());
       if(myReqId!==searchReqId)return; // busca mais nova já foi disparada, ignora essa resposta atrasada
       const barata=!!(achados&&achados.length);
+      let noTeto=false;
       if(!barata){
         const resp=await googlePlaces('searchText',{
           method:'POST',
@@ -13260,6 +13261,7 @@ function searchPlaces(v){
           body:JSON.stringify(Object.assign({textQuery:texto,languageCode:'pt-BR',maxResultCount:10},centroDaBusca()))
         });
         if(myReqId!==searchReqId)return;
+        noTeto=!!(resp&&resp.capped);
         achados=(await resp.json()).places;
         if(myReqId!==searchReqId)return;
       }
@@ -13267,7 +13269,8 @@ function searchPlaces(v){
       const mais=barata?'<div class="search-mais" onclick="buscaCompleta()">Ver mais resultados</div>':'';
       // Google não achou nada (um Airbnb, casa de amigo, pousada fora do Maps):
       // não trava — a pessoa segue com o que digitou.
-      if(!data.places||!data.places.length){r.innerHTML=linhaDigitado(termo);return}
+      // No teto do mês (30/11): diz o porquê, em vez de parecer que o lugar não existe.
+      if(!data.places||!data.places.length){r.innerHTML=(noTeto?'<div class="search-loading">A busca chegou ao limite por agora. Salve com o nome que você escreveu.</div>':'')+linhaDigitado(termo);return}
       // Cidade, estado, país, rua: não é spot (Joinville salvo dentro de Joinville, 01/10).
       const lugares=data.places.filter(p=>!naoEhSpot(p));
       if(!lugares.length){r.innerHTML='<div class="search-loading">Isso é uma cidade ou região. Busque um lugar dentro dela.</div>'+linhaDigitado(termo)+mais;return}

@@ -36,12 +36,16 @@ import { avisarDono } from './_aviso-dono.js';
 //
 // Agora o teto global é a própria borda do gratuito: passou de 5.000, para.
 // Quem quiser ir além muda este número de propósito, sabendo o preço.
-const CAP_MENSAL = 5000;
-// E o teto por pessoa sobe de 600 pra 1.500: 600 é pouco pra quem usa o app
-// de verdade (o Lucas bateu em duas semanas testando), e 3 pessoas a 1.500
-// ainda cabem nos 5.000 grátis. O que este número protege é o caso de uma
-// conta criada de propósito pra queimar a cota de todos.
-const CAP_USUARIO = 1500;
+//
+// 30/11 (preparando a divulgação): com 5.000 o app inteiro parava em horas
+// com 10 mil pessoas. 15.000 = no pior mês US$ 320 além do grátis, e o aviso
+// no celular em 50/80/100% continua. Desde 11/11 o Adicionar spot usa o
+// Autocomplete (lugar.js), então isto aqui é quase só o Explorar.
+const CAP_MENSAL = 15000;
+// Por pessoa: 1.500 cabia quando eram 3 pessoas; com muitas, uma só não pode
+// levar um décimo do mês. 600 é o que o Lucas usou em duas semanas TESTANDO.
+// Conta com menos de 48 h tem um terço disso (podeGastar, _auth.js).
+const CAP_USUARIO = 600;
 const TTL_BUSCA = 60 * 60 * 24 * 7;
 // A 1ª página do Explorar (06/10). Mais curto que a busca solta: é a lista
 // que muda com a nota, e é a que mais se repete. 24 h desde o Explorar v3
@@ -161,7 +165,7 @@ export async function onRequestPost(context) {
   // o pior caso é alguém gastar 1.500 + 200 em vez de 1.500.
   const fundo = body.uso === 'coordenada' ? 'coord' : 'places';
   const tetoDoFundo = fundo === 'coord' ? 200 : CAP_USUARIO;
-  if (!await podeGastar(env, fundo, quem.uid, 1, tetoDoFundo)) {
+  if (!await podeGastar(env, fundo, quem.uid, 1, tetoDoFundo, 3)) {
     return json({ places: [], capped: true, scope: 'user', fundo });
   }
 
