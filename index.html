@@ -4315,7 +4315,12 @@ async function sbFetch(path,opts,extraHeaders){
     return fetch(SB_URL+path,Object.assign({},opts,{headers:h}));
   };
   let r=await monta(false);
-  if(r.status===401||r.status===403){
+  // 403 só renova o token quando o próprio erro fala dele (30/11). O 403
+  // comum é o RLS dizendo "isto não é seu": renovar ali dobrava o pedido e
+  // gastava a renovação de sessão do Supabase à toa (que tem limite por IP).
+  let renovar=r.status===401;
+  if(r.status===403){try{renovar=/jwt|token/i.test(await r.clone().text())}catch(e){}}
+  if(renovar){
     r=await monta(true);
     // Só avisa quem de fato TINHA sessão: pra visitante anônimo, 401 é a
     // resposta esperada do RLS, não uma sessão que venceu.
