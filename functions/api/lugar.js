@@ -23,6 +23,12 @@ const TETO_PESSOA = 600;
 const MEMORIA_SUGESTAO = 60 * 60 * 24 * 7;
 const MEMORIA_DETALHE = 60 * 60 * 24 * 30;   // o Google permite guardar coordenada por 30 dias
 const CAMPOS_DETALHE = 'id,displayName,location,viewport,types,addressComponents';
+// A ficha do lugar ESCOLHIDO no Adicionar spot (30/11). Era uma busca de
+// texto por nome+endereço (US$ 35 por mil, faixa Enterprise); pelo id é o
+// detalhe (US$ 20 por mil), e com o token da sessão o Google deixa de cobrar
+// as sugestões que vieram antes. Mesmos campos que o app pedia (CAMPOS_DA_FICHA).
+const CAMPOS_FICHA = 'id,displayName,formattedAddress,addressComponents,location,photos,rating,websiteUri,googleMapsUri,types,nationalPhoneNumber,regularOpeningHours,priceLevel,primaryType';
+const MEMORIA_FICHA = 60 * 60 * 24 * 7;
 // BUSCA DE SPOT PELO NOME (11/11/2026). A lista do "Adicionar spot" usava a
 // busca de texto do Google: US$ 32 por mil, 5.000 grátis. A sugestão custa
 // US$ 2,83 por mil, com 10.000 grátis — e é o pedido que cresce com o número
@@ -53,16 +59,17 @@ export async function onRequestPost(context) {
   let body;
   try { body = await request.json() } catch (e) { return json({ error: 'bad_request' }, 400) }
   const op = String(body.op || '');
-  if (op !== 'sugerir' && op !== 'detalhe' && op !== 'buscar') return json({ error: 'op_invalida' }, 400);
+  if (op !== 'sugerir' && op !== 'detalhe' && op !== 'buscar' && op !== 'ficha') return json({ error: 'op_invalida' }, 400);
 
-  const texto = op !== 'detalhe' ? limparTexto(body.texto) : '';
+  const porId = op === 'detalhe' || op === 'ficha';
+const texto = !porId ? limparTexto(body.texto) : '';
   const area = op === 'buscar' ? centroDaBusca(body.centro, body.raio) : null;
-  const id = op === 'detalhe' ? String(body.id || '') : '';
+  const id = porId ? String(body.id || '') : '';
   // Token de sessão do Google (11/10): só formato seguro; fora da chave do cache.
   const sessao = /^[A-Za-z0-9-]{8,64}$/.test(String(body.sessao || '')) ? String(body.sessao) : '';
   if (op === 'sugerir' && texto.length < 3) return json({ sugestoes: [] });
   if (op === 'buscar' && texto.length < 3) return json({ places: [] });
-  if (op === 'detalhe' && !idValido(id)) return json({ error: 'id_invalido' }, 400);
+  if (porId && !idValido(id)) return json({ error: 'id_invalido' }, 400);
 
   const quem = await quemEsta(request, env);
   // Sem uid não há teto por pessoa (06/10): o "deixa passar" do _auth.js
@@ -76,6 +83,7 @@ export async function onRequestPost(context) {
   const semAcento = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const chave = op === 'sugerir' ? 'lugar_sug3_' + (await hash(semAcento))
     : op === 'buscar' ? 'lugar_bus1_' + (await hash(semAcento + '|' + (area ? area.center.latitude + ',' + area.center.longitude + ',' + area.radius : '')))
+    : op === 'ficha' ? 'lugar_ficha1_' + (await hash(id))
     : 'lugar_det_' + (await hash(id));
   const guardado = await lerKV(env, chave);
   if (guardado) { try { return json(JSON.parse(guardado)) } catch (e) {} }
@@ -97,12 +105,13 @@ export async function onRequestPost(context) {
   let resposta;
   try {
     resposta = op === 'sugerir' ? await sugerir(env, texto, sessao)
-      : op === 'buscar' ? await buscar(env, texto, area) : await detalhe(env, id, sessao);
+      : op === 'buscar' ? await buscar(env, texto, area, sessao)
+      : op === 'ficha' ? await ficha(env, id, sessao) : await detalhe(env, id, sessao);
   } catch (e) {
     return json({ erro_rede: true });
   }
   if (!resposta) return json({ erro: true });   // falha do Google: não guarda
-  await gravarKV(env, chave, JSON.stringify(resposta), op === 'sugerir' ? MEMORIA_SUGESTAO : op === 'buscar' ? MEMORIA_BUSCA : MEMORIA_DETALHE);
+  await gravarKV(env, chave, JSON.stringify(resposta), op === 'sugerir' ? MEMORIA_SUGESTAO : op === 'buscar' ? MEMORIA_BUSCA : op === 'ficha' ? MEMORIA_FICHA : MEMORIA_DETALHE);
   return json(resposta);
 }
 
@@ -178,11 +187,14 @@ export function organizarSpots(lista, filtrarAqui) {
 // Devolve no MESMO formato da busca de texto ({places:[...]}), pra lista do
 // app não saber a diferença. Sem token de sessão de propósito: sessão que
 // termina num detalhe com campo pago sobe pra faixa mais cara do Google.
-async function buscar(env, texto, area) {
+async function buscar(env, texto, area, sessao) {
   const pedir = (comTipo) => fetch('https://places.googleapis.com/v1/places:autocomplete', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY },
-    body: JSON.stringify(Object.assign({ input: texto, languageCode: 'pt-BR' },
+    // Token da sessão (30/11): a sessão termina na ficha do lugar escolhido, e aí
+    // estas sugestões não são cobradas. A foto de cada uma (fotosDoLugar) vai SEM
+    // token de propósito: com ele, ela encerraria a sessão antes da escolha.
+    body: JSON.stringify(Object.assign({ input: texto, languageCode: 'pt-BR' }, sessao ? { sessionToken: sessao } : {},
       comTipo ? { includedPrimaryTypes: ['establishment'] } : {}, area ? { locationBias: { circle: area } } : {}))
   });
   let r = await pedir(true), filtrarAqui = false;
@@ -213,6 +225,15 @@ async function fotosDoLugar(env, id) {
     await gravarKV(env, k, JSON.stringify(lista), lista.length ? MEMORIA_FOTO : 60 * 60 * 24);
     return lista;
   } catch (e) { return [] }
+}
+
+async function ficha(env, id, sessao) {
+  const r = await fetch('https://places.googleapis.com/v1/places/' + encodeURIComponent(id) + '?languageCode=pt-BR' + (sessao ? '&sessionToken=' + encodeURIComponent(sessao) : ''), {
+    headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': CAMPOS_FICHA }
+  });
+  if (!r.ok) return null;
+  const p = await r.json().catch(() => null);
+  return p && p.id ? { place: p } : null;
 }
 
 async function detalhe(env, id, sessao) {

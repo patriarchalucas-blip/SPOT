@@ -157,3 +157,32 @@ test('buscar: falha do Google nao e guardada, e sem login nao consulta', async (
     assert.strictEqual(google, antes);
   } finally { globalThis.fetch = antigo }
 });
+
+// 30/11: a ficha do lugar escolhido no Adicionar spot vem pelo id (detalhe,
+// ~US$ 20 por mil) e não mais por busca de texto (~US$ 35); com o token da
+// sessão, as sugestões de antes deixam de ser cobradas.
+test('ficha: detalhe pelo id, com os campos da ficha e o token da sessao; a foto das sugestoes vai sem token', async () => {
+  const { env } = ambiente();
+  const antigo = globalThis.fetch; const vistos = [];
+  globalThis.fetch = async (u, o) => {
+    const s = String(u);
+    if (s.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'eu' }), { status: 200 });
+    vistos.push({ url: s, mascara: o && o.headers && o.headers['X-Goog-FieldMask'], corpo: o && o.body });
+    if (s.includes('places:autocomplete')) return new Response(JSON.stringify({ suggestions: [PRED('ChIJkazu_sushi_0001', 'Kazu Sushi', 'Itaim Bibi, São Paulo', ['restaurant', 'establishment'])] }), { status: 200 });
+    if (s.includes('/places/ChIJkazu_sushi_0001')) return new Response(JSON.stringify({ id: 'ChIJkazu_sushi_0001', displayName: { text: 'Kazu Sushi' }, rating: 4.6, photos: [] }), { status: 200 });
+    return new Response('{}', { status: 200 });
+  };
+  try {
+    const sessao = 'abcd1234-sessao';
+    await onRequestPost({ request: pedido({ op: 'buscar', texto: 'kazu sushi', sessao }), env, waitUntil: () => {} });
+    const auto = vistos.find((v) => v.url.includes('places:autocomplete'));
+    assert.strictEqual(JSON.parse(auto.corpo).sessionToken, sessao);
+    const foto = vistos.find((v) => v.url.includes('/places/ChIJkazu') && v.mascara === 'photos');
+    assert.ok(foto && !foto.url.includes('sessionToken'), 'a foto da sugestao nao pode encerrar a sessao');
+    const r = await (await onRequestPost({ request: pedido({ op: 'ficha', id: 'ChIJkazu_sushi_0001', sessao }), env, waitUntil: () => {} })).json();
+    assert.strictEqual(r.place.rating, 4.6);
+    const det = vistos.find((v) => v.url.includes('/places/ChIJkazu') && v.mascara && v.mascara.includes('rating'));
+    assert.ok(det.url.includes('sessionToken=' + sessao));
+    assert.ok(!vistos.some((v) => v.url.includes('searchText')), 'nao pode ter busca de texto');
+  } finally { globalThis.fetch = antigo }
+});

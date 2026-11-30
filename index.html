@@ -10177,8 +10177,9 @@ function guardarRecente(item){
 let SESSAO_LUGAR='';
 function sessaoDoLugar(){if(!SESSAO_LUGAR){try{SESSAO_LUGAR=crypto.randomUUID()}catch(e){SESSAO_LUGAR=String(Date.now())+Math.random().toString(36).slice(2)}}return SESSAO_LUGAR}
 async function pedirLugar(corpo){
-  if(corpo&&(corpo.op==='sugerir'||corpo.op==='detalhe'))corpo=Object.assign({sessao:sessaoDoLugar()},corpo);
-  if(corpo&&corpo.op==='detalhe')SESSAO_LUGAR='';
+  // 30/11: o Adicionar spot também (buscar → ficha). A ficha/detalhe encerra a sessão.
+  if(corpo&&['sugerir','detalhe','buscar','ficha'].includes(corpo.op))corpo=Object.assign({sessao:sessaoDoLugar()},corpo);
+  if(corpo&&(corpo.op==='detalhe'||corpo.op==='ficha'))SESSAO_LUGAR='';
   try{
     const tk=await ensureToken();
     const r=await fetch('/api/lugar',{method:'POST',
@@ -13565,6 +13566,12 @@ async function pickSearchResult(i){
 async function fichaDoLugar(base,cat){
   let p=base;
   try{
+    // Pelo id do lugar (30/11): o detalhe custa ~US$ 20 por mil contra ~US$ 35
+    // da busca de texto, e encerra a sessão das sugestões (que aí não são
+    // cobradas). Sem id, ou se o detalhe falhar, a busca de texto de antes.
+    let g=null;
+    if(base.id){const f=await pedirLugar({op:'ficha',id:base.id});g=f&&f.place||null}
+    if(!g){
     const resp=await googlePlaces('searchText',{
       method:'POST',
       headers:{'Content-Type':'application/json','X-Goog-FieldMask':CAMPOS_DA_FICHA},
@@ -13572,7 +13579,8 @@ async function fichaDoLugar(base,cat){
         languageCode:'pt-BR',maxResultCount:1})
     });
     const d=await resp.json();
-    const g=d&&d.places&&d.places[0];
+    g=d&&d.places&&d.places[0];
+    }
     if(g){
       const addr=g.formattedAddress||base.address;
       const fotos=placePhotoUrls(g);
@@ -18647,6 +18655,10 @@ function carregarMapaJS(chave){
   return MAPA_JS;
 }
 
+// UM mapa só, reaproveitado (30/11): o Google cobra cada mapa criado, e esta
+// tela criava um novo a cada visita. Agora o mesmo mapa muda de lugar na tela
+// e só troca os pinos — quem olha não vê diferença.
+let MAPA_CIDADE=null;
 // Devolve true se conseguiu desenhar. False manda quem chamou usar a imagem.
 async function mapaInterativoDaCidade(box,spotsDaCidade){
   const chave=await chaveDoMapa();
@@ -18654,23 +18666,27 @@ async function mapaInterativoDaCidade(box,spotsDaCidade){
   try{await carregarMapaJS(chave)}catch(e){return false}
   if(!window.google||!google.maps)return false;
 
-  box.innerHTML='<div class="ml-mapa"><div class="ml-mapavivo" id="mlMapaVivo"></div>'
-    +'<div class="ml-cartao" id="mlCartao" style="display:none"></div></div>';
-  const el=document.getElementById('mlMapaVivo');
-  const mapa=new google.maps.Map(el,{
-    styles:ESTILO_DO_MAPA,
-    disableDefaultUI:true,
-    zoomControl:false,
-    gestureHandling:'greedy', // arrasta com um dedo: o mapa está dentro de uma tela que rola
-    clickableIcons:false
-  });
+  box.innerHTML='<div class="ml-mapa"><div class="ml-cartao" id="mlCartao" style="display:none"></div></div>';
+  if(MAPA_CIDADE)MAPA_CIDADE.marcadores.forEach(function(m){m.setMap(null)});
+  else{
+    const novo=document.createElement('div');novo.className='ml-mapavivo';novo.id='mlMapaVivo';
+    MAPA_CIDADE={el:novo,marcadores:[],mapa:new google.maps.Map(novo,{
+      styles:ESTILO_DO_MAPA,
+      disableDefaultUI:true,
+      zoomControl:false,
+      gestureHandling:'greedy', // arrasta com um dedo: o mapa está dentro de uma tela que rola
+      clickableIcons:false
+    })};
+  }
+  const el=MAPA_CIDADE.el,mapa=MAPA_CIDADE.mapa;
+  box.querySelector('.ml-mapa').insertBefore(el,box.querySelector('.ml-mapa').firstChild);
 
   // O CARTÃO DO RODAPÉ. Um pino verde sozinho não diz que lugar é aquele —
   // e no celular não existe passar o mouse por cima pra descobrir. Tocar o
   // pino troca o cartão; tocar o cartão abre a ficha. É o que o desenho pede,
   // e separa "quero ver qual é" de "quero entrar", que são gestos diferentes.
   const cartao=document.getElementById('mlCartao');
-  const marcadores=[];
+  const marcadores=[];MAPA_CIDADE.marcadores=marcadores;
   function mostrarNoCartao(s,indice){
     const foto=s.photo_url?'<span class="mlc-foto" style="background-image:'+cssUrl(fotoNaLargura(s.photo_url,200))+'"></span>':'<span class="mlc-foto"></span>';
     const nota=Number(s.my_rating)>0?fmtRating(s.my_rating):'';
