@@ -240,3 +240,49 @@ test('nome sem cirilico passa intacto', () => {
   assert.strictEqual(A.cityCore('Bragança Paulista'), 'braganca paulista');
   assert.strictEqual(A.cityCore('Tóquio'), 'toquio');
 });
+
+// Montevideu: o Google poe a regiao da cidade como "Municipio B" (a cidade e
+// dividida em Municipios A-G e CH). A letra nao e cidade: dois spots do Lucas
+// (Abasto, La Cocina de Pedro) viraram a cidade "B" em 29/11.
+test('Municipio com letra (Montevideu) fica com a cidade, nao com a letra', () => {
+  const montevideu = comp([['Montevideo', 'locality'], ['Municipio B', 'administrative_area_level_2'], ['Departamento de Montevideo', 'administrative_area_level_1'], ['Uruguai', 'country']]);
+  assert.strictEqual(A.cityFromComponents(montevideu), 'Montevideo');
+  const ch = comp([['Montevideo', 'locality'], ['Municipio CH', 'administrative_area_level_2'], ['Departamento de Montevideo', 'administrative_area_level_1'], ['Uruguai', 'country']]);
+  assert.strictEqual(A.cityFromComponents(ch), 'Montevideo');
+});
+
+// 30/11: o adm2 só vence a locality quando é a CAPITAL da região de cima
+// (Lima, Santiago). No resto do mundo ele é região, e dezenas de spots no
+// banco tinham a região no lugar da cidade. Endereços copiados do banco.
+test('adm2 que é região não toma o lugar da cidade', () => {
+  const casos = [
+    ['Lyon', [['Lyon', 'locality'], ['Rhône', 'administrative_area_level_2'], ['Auvergne-Rhône-Alpes', 'administrative_area_level_1']]],
+    ['Heidelberg', [['Heidelberg', 'locality'], ['Karlsruhe', 'administrative_area_level_2'], ['Baden-Württemberg', 'administrative_area_level_1']]],
+    ['Versailles', [['Versailles', 'locality'], ['Yvelines', 'administrative_area_level_2'], ['Île-de-France', 'administrative_area_level_1']]],
+    ['Liverpool', [['Liverpool', 'locality'], ['Merseyside', 'administrative_area_level_2'], ['England', 'administrative_area_level_1']]],
+    ['Ramatuelle', [['Ramatuelle', 'locality'], ['Var', 'administrative_area_level_2'], ["Provence-Alpes-Côte d'Azur", 'administrative_area_level_1']]],
+    ['München', [['München', 'locality'], ['Alta Baviera', 'administrative_area_level_2'], ['Baviera', 'administrative_area_level_1']]],
+    ['Obertraun', [['Obertraun', 'locality'], ['Gmunden', 'administrative_area_level_2'], ['Alta Áustria', 'administrative_area_level_1']]],
+    ['Alcalá de Henares', [['Alcalá de Henares', 'locality'], ['Madrid', 'administrative_area_level_2'], ['Comunidad de Madrid', 'administrative_area_level_1']]],
+  ];
+  for (const [esperado, c] of casos) assert.strictEqual(A.cityFromComponents(comp(c)), esperado);
+});
+
+test('distrito de Lima e de Santiago continua indo pra capital', () => {
+  assert.strictEqual(A.cityFromComponents(comp([['Barranco', 'locality'], ['Lima', 'administrative_area_level_2'], ['Lima', 'administrative_area_level_1'], ['Peru', 'country']])), 'Lima');
+  assert.strictEqual(A.cityFromComponents(comp([['Providencia', 'locality'], ['Santiago', 'administrative_area_level_2'], ['Región Metropolitana de Santiago', 'administrative_area_level_1'], ['Chile', 'country']])), 'Santiago');
+});
+
+test('sem locality e com adm2 de divisão, a cidade sai do endereço', () => {
+  assert.strictEqual(A.cityFromComponents(comp([['Città metropolitana di Roma Capitale', 'administrative_area_level_2'], ['Lazio', 'administrative_area_level_1'], ['Itália', 'country']]), 'V. Ferrùccio, 12/b/c, 00185 Roma RM, Itália'), 'Roma');
+  assert.strictEqual(A.cityFromComponents(comp([['Comuna 14', 'administrative_area_level_2'], ['Buenos Aires', 'administrative_area_level_1'], ['Argentina', 'country']]), 'Guatemala 4699, C1425 Cdad. Autónoma de Buenos Aires, Argentina'), 'Cdad. Autónoma de Buenos Aires');
+});
+
+test('conserto de 30/11 só reconfere spot com cidade fora do endereço', () => {
+  const f = A.cidadeForaDoEndereco;
+  assert.strictEqual(f({ city: 'Rhône', address: '102 Cr Lafayette F, 69003 Lyon, França' }), true);
+  assert.strictEqual(f({ city: 'B', address: 'Salto 1050, 11200 Montevideo, Uruguai' }), true);
+  assert.strictEqual(f({ city: 'Lyon', address: '102 Cr Lafayette F, 69003 Lyon, França' }), false);
+  assert.strictEqual(f({ city: 'São Paulo', address: 'R. Augusta, 100 - Consolação, São Paulo - SP, Brasil' }), false);
+  assert.strictEqual(f({ city: 'Lyon', address: '' }), false);
+});

@@ -7949,7 +7949,7 @@ async function loadDashboard(){
   S.trips.forEach(t=>{t._spotsLoaded=true});
   // Só com os spots carregados de verdade: com a consulta de spots falhando
   // toda viagem pareceria vazia.
-  if(!falhou(allSpots)){limparViagensVaziasRepetidas();consertarCidadeQueEraEstado();juntarSpotsDeCasa()}
+  if(!falhou(allSpots)){limparViagensVaziasRepetidas();consertarCidadeQueEraEstado();juntarSpotsDeCasa();consertarCidadesQueEramRegiao()}
   const visivelAntes=S.trips.filter(naAbaViagens).map(t=>t.id).join(',');
   rebuildCityCanon(); // funde "Split" e "Split-Dalmatia County" antes de contar
   // Conta AQUI: depois da fusao de nomes (senao "Split" conta duas vezes) e
@@ -13409,7 +13409,16 @@ function cityFromComponents(comps,addr){
     // local — "Grad Split" (croata), "City of X" —, ele CONTÉM a locality como
     // palavra inteira. Aí é o mesmo lugar, e o nome limpo é o da locality.
     // Sem isso Split virava "Grad Split", uma segunda cidade na mesma viagem.
-    if(adm2&&!mesmoLugar(adm2,loc)&&!contemComoPalavra(adm2,loc)&&!CITY_ADMIN_TEST.test(adm2))return adm2;
+    //
+    // 30/11: essa regra, sozinha, estava ERRADA no resto do mundo. Fora de
+    // Lima e Santiago o adm2 é região, não cidade, e quase nunca traz a
+    // palavra de tipo: Lyon virou "Rhône", Heidelberg "Karlsruhe", Versalhes
+    // "Yvelines", Liverpool "Merseyside", Ramatuelle "Var" (dezenas de spots
+    // no banco). O que separa Lima e Santiago: o adm2 é a CAPITAL da região
+    // de cima — o adm1 tem o mesmo nome ("Lima"/"Lima") ou se apresenta como
+    // a região metropolitana dela ("Región Metropolitana de Santiago").
+    // Rhône dentro de "Auvergne-Rhône-Alpes" não passa: não é metropolitana.
+    if(adm2&&!mesmoLugar(adm2,loc)&&!contemComoPalavra(adm2,loc)&&!CITY_ADMIN_TEST.test(adm2)&&capitalDaRegiao(adm2,adm1))return adm2;
     return loc;
   }
   // ═══ SEM CIDADE NOS COMPONENTES (praia, parque, mirante) ═══
@@ -13418,11 +13427,21 @@ function cityFromComponents(comps,addr){
   // Barcelona (28/09). O endereço escrito ainda diz a cidade ("08003
   // Barcelona, Espanha"). Só entra quando a alternativa seria o ESTADO: onde
   // existe adm2 (Brasil, Bragança/Santos) nada muda.
-  if(!municipio&&!adm2&&addr){
+  // Vale também quando o adm2 se apresenta como divisão ("Città metropolitana
+  // di Roma Capitale", "Comuna 14" em Buenos Aires): o endereço diz a cidade.
+  if(!municipio&&(!adm2||CITY_ADMIN_TEST.test(adm2))&&addr){
     const e=cidadeDoEndereco(addr,comps);
     if(e&&!mesmoLugar(e,adm1||''))return e;
   }
   return municipio||adm2||adm1||'';
+}
+// O adm2 é a cidade (e a locality, distrito dela) só quando ele é a capital
+// da região de cima: mesmo nome, ou região metropolitana DELE.
+const METRO_RE=/\b(metropolitana?|metropolitano|metropolitan|metropolitaine)\b/i;
+function capitalDaRegiao(adm2,adm1){
+  if(!adm2||!adm1)return false;
+  if(mesmoLugar(adm2,adm1))return true;
+  return METRO_RE.test(adm1)&&contemComoPalavra(adm1,adm2);
 }
 // A cidade dentro do endereço escrito: a última parte antes do país, sem o
 // código postal. Recusa o que for o próprio lugar (praia, rua, ponto) — em
@@ -13434,7 +13453,8 @@ function cidadeDoEndereco(addr,comps){
   const naoCidade=(comps||[]).filter(c=>(c.types||[]).some(t=>TIPOS_QUE_NAO_SAO_CIDADE.includes(t)))
     .flatMap(c=>[c.longText,c.shortText]).filter(Boolean);
   for(let i=partes.length-2;i>=0;i--){
-    const t=partes[i].replace(/\b[A-Z]{0,3}-?\d[\d\s-]{2,}\b/g,'').replace(/\s+-\s+[A-Z]{2}$/,'').replace(/\s+/g,' ').trim();
+    // tira CEP, " - SP" e a sigla de província colada ("Roma RM", "Firenze FI")
+    const t=partes[i].replace(/\b[A-Z]{0,3}-?\d[\d\s-]{2,}\b/g,'').replace(/\s+-\s+[A-Z]{2}$/,'').replace(/\s+[A-Z]{2}$/,'').replace(/\s+/g,' ').trim();
     if(!t||/\d/.test(t))continue;
     if(naoCidade.some(n=>mesmoLugar(n,t)))return'';
     return t;
@@ -13449,6 +13469,9 @@ const MUNICIPIO_RE=/\b(municipality|munic[ií]pio|municipio|municipalidad|op[sš
 function nomeDeMunicipio(x){
   if(!x||!MUNICIPIO_RE.test(x))return'';
   const nome=String(x).replace(MUNICIPIO_RE,'').replace(/\b(of|de|do|da|di|the)\b/gi,'').replace(/\s+/g,' ').trim();
+  // Montevideu divide a cidade em "Municipio A" a "G" e "CH": letra e codigo
+  // de regiao, nao nome de cidade (30/11: spots viravam a cidade "B").
+  if(nome.length<=2||/\d/.test(nome))return'';
   return nome||'';
 }
 // ═══ NOME CANÔNICO DE CIDADE ═══
@@ -15553,7 +15576,7 @@ function fmtRating(v){
 // cityFromComponents, mas os spots salvos antes disso continuam no banco com o
 // nome longo. Em vez de pedir mais uma rodada de SQL, a fusão acontece na
 // leitura: se uma cidade é o começo de outra, as duas contam como a mais curta.
-const CITY_ADMIN_SRC='(county|municipality|province|prefecture|district|region|metropolitan city|city of|comune di|provincia|departamento|condado|municipio|regiao)';
+const CITY_ADMIN_SRC='(county|municipality|province|prefecture|district|region|metropolitan city|city of|comune di|provincia|departamento|condado|municipio|regiao|comuna|citt[aà] metropolitana)';
 const CITY_ADMIN_TEST=new RegExp('\\b'+CITY_ADMIN_SRC+'\\b','i');
 const CITY_ADMIN_RE=new RegExp('\\b'+CITY_ADMIN_SRC+'\\b','gi');
 // Reduz o nome salvo a um "núcleo" comparável, sem acento e sem descritor
@@ -15651,14 +15674,37 @@ function cityOf(s){
 // eles nunca mais seriam reconsultados. v3 refaz a passagem, agora canonizando.
 const MIGR_CIDADE='spot_cidades_conferidas_v3';
 const MIGR_TETO=25;
-function jaConferidos(){
-  try{return new Set(JSON.parse(localStorage.getItem(MIGR_CIDADE)||'[]'))}catch(e){return new Set()}
+function jaConferidos(chave){
+  try{return new Set(JSON.parse(localStorage.getItem(chave||MIGR_CIDADE)||'[]'))}catch(e){return new Set()}
 }
-function marcarConferido(ids){
+function marcarConferido(ids,chave){
   try{
-    const s=jaConferidos();ids.forEach(i=>s.add(i));
-    localStorage.setItem(MIGR_CIDADE,JSON.stringify([...s].slice(-4000)));
+    const s=jaConferidos(chave);ids.forEach(i=>s.add(i));
+    localStorage.setItem(chave||MIGR_CIDADE,JSON.stringify([...s].slice(-4000)));
   }catch(e){}
+}
+// ═══ CONSERTO DE 30/11: CIDADE QUE ERA REGIÃO ═══
+// A regra do adm2 (ver cityFromComponents) gravou região no lugar da cidade:
+// "Rhône" em Lyon, "Karlsruhe" em Heidelberg, "B" em Montevidéu — 47 spots de
+// 8 contas. Só reconfere o spot cuja cidade NÃO aparece no endereço que o
+// próprio Google devolveu ("Viena" x "Wien" também entra, e sai igual: é uma
+// busca a mais, uma vez). Roda sozinho na abertura, até 25 por vez, e cada
+// spot conferido não volta a gastar busca.
+const MIGR_CIDADE4='spot_cidades_conferidas_v4';
+function cidadeForaDoEndereco(s){
+  if(!s||!s.city||!s.address)return false;
+  const n=x=>String(x).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+  const end=n(s.address);
+  return !n(s.city).split(/[^a-z0-9]+/).filter(p=>p.length>=3).some(p=>end.includes(p));
+}
+let consertandoRegiao=false; // loadDashboard roda a cada toque em Viagens: uma rodada por vez
+function consertarCidadesQueEramRegiao(){
+  if(!S.user||consertandoRegiao)return;
+  const feitos=jaConferidos(MIGR_CIDADE4);
+  if(!allSpotsFlat().some(s=>!feitos.has(s.id)&&cidadeForaDoEndereco(s)))return;
+  consertandoRegiao=true;
+  corrigirCidadesAntigas({chave:MIGR_CIDADE4,so:s=>cidadeForaDoEndereco(s),silencioso:true})
+    .catch(()=>{}).finally(()=>{consertandoRegiao=false});
 }
 // Nome do Google x nome salvo. Um contem o outro depois de tirar acento e
 // pontuacao — "Padaria Bragantina" casa com "Padaria Bragantina - Centro",
@@ -15689,8 +15735,8 @@ async function corrigirCidadesAntigas(opcoes){
   if(!S.user)return r;
   const todos=allSpotsFlat();
   r.total=todos.length;
-  const feitos=o.forcar?new Set():jaConferidos();
-  const comEndereco=todos.filter(s=>s.name&&s.address);
+  const feitos=o.forcar?new Set():jaConferidos(o.chave);
+  const comEndereco=todos.filter(s=>s.name&&s.address&&(!o.so||o.so(s)));
   r.semEndereco=todos.length-comEndereco.length;
   const pendentes=comEndereco.filter(s=>!feitos.has(s.id));
   const alvos=o.forcar?pendentes:pendentes.slice(0,MIGR_TETO);
@@ -15742,7 +15788,7 @@ async function corrigirCidadesAntigas(opcoes){
       olhados.push(s.id);
     }catch(e){r.erro++;r.exemplos.push(s.name+': '+(e&&e.message||'falhou'))}
   }
-  marcarConferido(olhados);
+  marcarConferido(olhados,o.chave);
   r.corrigidos=mudou;
   if(mudou){
     rebuildCityCanon();
