@@ -1,26 +1,58 @@
 # Capturas da App Store
 
-As cinco em `capturas/` são as que vão pra loja (23/09/2026): 1320×2868, o
-tamanho do iPhone de 6,9". Substituem as oito de `mobile/app-store/capturas/`,
-que são do visual escuro antigo.
+As cinco em `capturas/` são do redesenho "noite verde" (01/12/2026), com a
+barra de cinco (Você · Hotspots · + · Explorar · Listas):
+
+| arquivo | tela |
+|---|---|
+| `01-voce.png` | Você: mapa, placar, Em casa, Viagens |
+| `02-ficha.png` | Ficha do Mercado Municipal: nota da Marina, "Indicado por 5 perfis", cartões da Ana e do Rafa |
+| `03-hotspots.png` | Hotspots, Para você: nº 1 da semana em São Paulo e a lista |
+| `04-lista.png` | Listas V4: a viagem "Rio em janeiro" no roteiro de dois dias |
+| `05-amiga.png` | Perfil da Ana: mapa dela, "5 spots da sua lista Quero ir", cidades |
+
+**Tamanho: 1290×2796** (430×932 pontos a 3×), que a App Store aceita no
+espaço do iPhone de 6,9" junto com 1320×2868. Não é 1320 porque o `body` do
+app tem `max-width:430px`: a 440 pontos a tela sai com uma faixa escura de 5 px
+de cada lado.
+
+**Explorar ficou de fora:** o mapa é do Google e a chave vem de
+`/api/mapa-chave` em meuspot.app. Sem ela a folha aparece sobre um vazio.
+
+`landing-nova/` tem os quatro JPG da landing (/sobre), 860×1864, saídos das
+mesmas telas: `viagens.jpg` = Você, `ficha.jpg` = Ficha,
+`perfil.jpg` = Hotspots, `explorar.jpg` = perfil da Ana. Ainda não
+substituem `/landing/`. As legendas da /sobre ("Perfil: seus spots em Fui,
+Quero ir...") precisam acompanhar a troca.
 
 ## Como gerar de novo
 
-Saem de um **Chrome de verdade** em modo automático, não do html2canvas — ele
-errava em cinco coisas diferentes (PNG preto, desfoque, `<textarea>`, aba
-emoldurada, cartão sem margem). O que o Chrome desenha é o que existe.
+Da raiz do projeto:
 
 ```
-npm install --no-save puppeteer-core
+npm install --prefix ferramentas/capturas-loja
 node ferramentas/capturas-loja/srv.js . ferramentas/capturas-loja/capturas
-node ferramentas/capturas-loja/capturar.cjs
+node ferramentas/capturas-loja/capturar.cjs          # as cinco
+SO=03 node ferramentas/capturas-loja/capturar.cjs    # só uma
 ```
 
-- `srv.js` — serve o app a partir da raiz do projeto e guarda em cache as fotos
-  externas (sem cache o Wikimedia devolve 429). Argumentos: raiz, pasta de
-  saída, porta (padrão 8795).
-- `demo.js` — a conta de demonstração: nada toca o Supabase. Toda foto é do
-  lugar que a tela nomeia, tirada do Wikimedia Commons. **Lugar sem foto dele
-  mesmo não entra** — captura que representa mal o app é recusa (2.3.3).
-- `capturar.cjs` — abre as cinco telas a 440×956 com `deviceScaleFactor: 3`.
-  O caminho do Chrome está fixo no topo do arquivo.
+- `srv.js` — serve o app da raiz do projeto e guarda em cache as fotos
+  externas em `%TEMP%/spot-fotos` (sem cache o Wikimedia devolve 429).
+  Argumentos: raiz, pasta de saída, porta (padrão 8795).
+- `demo.js` — a conta de demonstração (Marina, amigas Ana, Rafa, Bia e Téo,
+  todos inventados). O `capturar.cjs` injeta o arquivo antes do app carregar
+  (`evaluateOnNewDocument`). Ele troca o `fetch` por um banco falso em memória:
+  tabelas, RPC e `/api/` (inclusive a lista de Hotspots) respondem dali. Nada
+  toca o Supabase. Escrita responde "ok" e não guarda nada.
+- `capturar.cjs` — uma página nova por tela. Antes do print, confere se toda
+  foto da tela abriu e avisa em `ERROS:` se alguma falhou. O Chrome sai de
+  `CHROME` ou do caminho padrão do Windows.
+
+**Fotos:** todo spot tem foto DAQUELE lugar, do Wikimedia Commons, e cada uma
+foi olhada antes de entrar. Lugar sem foto dele mesmo não entra: captura que
+representa mal o app é motivo de recusa (2.3.3). O Commons só entrega
+miniatura em larguras-padrão: `1280px-` e `1920px-` funcionam, `640px-` dá 400.
+
+`capturas-android/` é do visual antigo e não foi refeita (o Android está
+pausado). `LOJA=android` ainda gera 1080×1920, mas ninguém conferiu o
+redesenho nesse tamanho.
