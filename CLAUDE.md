@@ -19,6 +19,7 @@ script; reconhece o app por `window.enderecoDeVoltaDoLogin` ou
 senha, `/l/`, `/c/`, `/sobre`, `/privacidade`, e localhost (testes). Mudança
 nas telas do site chega em TODOS os apps (App Store e TestFlight) na hora: não
 há área de teste — ver Dívida técnica 4.
+Desde 01/12 (divulgação) o aviso sai em inglês pra navegador fora do pt, no Android diz "só pra iPhone" (sem botão, sem prometer versão), e todo link da loja vai SEM país (`apps.apple.com/app/id6814856044`: a Apple leva pra loja de quem abre). Cadastro com o teto do Resend estourado mostra `ERRO_ENVIO_EMAIL` (manda pra Apple/Google).
 
 ## Redesenho NO AR desde 18/11/2026
 

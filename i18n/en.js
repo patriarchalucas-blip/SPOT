@@ -630,3 +630,123 @@ window.SPOT_EN_MODELOS.push(
   ['Foto: {x}', 'Photo: {x}', true], ['{x} deu {n}★', '{x} gave it {n}★', true],
   ['{x} também foi', '{x} also went', true], ['{x} também foram', '{x} also went', true], ['{x} foram', '{x} went', true]
 );
+
+// Redesenho (01/12/2026): Listas V4 com roteiro, Hotspots, aba Você, Amigos,
+// busca com IA no Explorar, onboarding, ficha do país e o "Salvar" da lista pública.
+Object.assign(window.SPOT_EN, {
+  // login e ajustes
+  'Email': 'Email', 'Senha': 'Password', 'Senha (8+ com letras e números)': 'Password (8+ with letters and numbers)',
+  'Continuar com email': 'Continue with email', 'Mostrar': 'Show', 'Ocultar': 'Hide', 'Esqueci a senha': 'Forgot password',
+  'Ao continuar, você aceita os': 'By continuing, you accept the', 'Termos': 'Terms', 'Privacidade': 'Privacy',
+  'Não deu pra mandar o e-mail agora. Tente mais tarde, ou entre com a Apple ou o Google.': "Couldn't send the email right now. Try again later, or sign in with Apple or Google.",
+  'Foto de perfil': 'Profile photo', 'Preferências': 'Preferences', 'Sobre': 'About',
+  // abas, Amigos, Atividade
+  'Hotspots': 'Hotspots', 'Hotspots da semana': "This week's Hotspots", 'Listas': 'Lists', 'Suas': 'Yours',
+  'Convidar': 'Invite', 'Buscar por nome ou @': 'Search by name or @', 'Em casa': 'At home',
+  'Chame seus amigos': 'Invite your friends', 'O Spot fica bom quando você vê onde eles foram.': 'Spot gets good when you see where they went.',
+  'te chamou pra lista': 'invited you to the list',
+  'Nada de amigos por aqui ainda.': 'Nothing from friends yet.', 'Nada nos seus spots ainda.': 'Nothing on your spots yet.',
+  'Quando alguém te chamar pra uma lista ou puser spots numa lista sua, aparece aqui.': 'When someone invites you to a list or adds spots to one of yours, it shows up here.',
+  'Curtir': 'Like', 'Não curtiu': "Couldn't like it", 'Responder': 'Reply', 'Responder...': 'Reply...', 'não recomenda': "doesn't recommend",
+  // Hotspots (o que a pessoa vê)
+  'A lista da semana sai sexta às 17h.': "This week's list comes out Friday at 5 pm.",
+  'Nº {n} da semana': 'No. {n} this week', 'Indicado por {n} perfil': 'Recommended by {n} profile', 'Indicado por {n} perfis': 'Recommended by {n} profiles',
+  'Quando seus amigos salvarem spots, eles aparecem aqui.': 'When your friends save spots, they show up here.',
+  // Listas V4
+  'Nova lista': 'New list', 'Buscar lista ou spot': 'Search lists or spots', 'Viagem': 'Trip', 'Viagem feita': 'Past trip',
+  'Junte spots numa lista e chame quem vai com você.': "Put spots in a list and invite whoever's going with you.",
+  'Criar minha primeira lista': 'Create my first list', 'Todas as listas': 'All lists',
+  'Quando um amigo chamar você pra uma lista, ela aparece aqui.': 'When a friend invites you to a list, it shows up here.',
+  'Nenhuma lista de amigo assim.': 'No friend lists like that.', 'Nenhuma viagem em planejamento.': 'No trips being planned.',
+  'Nenhuma lista ainda.': 'No lists yet.', 'Nenhuma lista em aberto.': 'No open lists.', 'Você ainda não criou uma lista.': "You haven't created a list yet.",
+  'Nota {n}, trocar': 'Rating {n}, change', 'Essa lista não existe mais.': 'This list no longer exists.', 'Ver suas listas': 'See your lists',
+  'Data': 'Date', 'Roteiro': 'Itinerary', 'Nenhum spot ainda.': 'No spots yet.',
+  'Arraste um spot pra esquerda quando você for. Pra direita, ele sai da lista.': 'Swipe a spot left once you go. Swipe right to take it off the list.',
+  'Apagar lista': 'Delete list', 'Sair da lista': 'Leave list', 'Ela saiu da aba Listas.': 'It moved out of the Lists tab.',
+  'Manhã': 'Morning', 'Almoço': 'Lunch', 'Tarde': 'Afternoon', 'Jantar': 'Dinner',
+  'Falta um almoço': 'No lunch yet', 'Falta um jantar': 'No dinner yet', 'Livre': 'Free',
+  '{n} m a pé': '{n} m walk', '{n} km': '{n} km', '{n} dia': '{n} day', '{n} dias': '{n} days',
+  'Toque num spot pra mudar de dia ou de turno.': 'Tap a spot to change its day or time slot.',
+  'Dia': 'Day', 'Dia {n}': 'Day {n}', 'Tirar dia': 'Remove day', 'Adicionar dia': 'Add day', 'Se der tempo': "If there's time",
+  'Apagar roteiro': 'Delete itinerary', 'Um dia a menos': 'One day fewer', 'Um dia a mais': 'One more day', 'Montar roteiro': 'Build itinerary',
+  'Turno': 'Time slot', 'Pôr aqui': 'Put it here', 'Tirar do roteiro': 'Remove from itinerary',
+  'Da viagem, fora do roteiro': 'From the trip, not in the itinerary', 'Adicionar outro spot': 'Add another spot',
+  'Dia tirado': 'Day removed', 'Os spots dele foram pra Se der tempo.': "Its spots moved to If there's time.",
+  'Apagar o roteiro?': 'Delete the itinerary?', 'Os spots continuam na viagem.': 'The spots stay in the trip.',
+  'Toque no dia da ida': 'Tap the day you leave', 'Agora o dia da volta': 'Now the day you come back',
+  'Quando': 'When', 'Mês anterior': 'Previous month', 'Próximo mês': 'Next month', 'Tirar a data': 'Remove dates',
+  'Uma viagem': 'A trip', 'Um destino, com data se quiser': 'A destination, with dates if you like',
+  'Uma lista': 'A list', 'Um tema: bares pra sexta, cafés': 'A theme: Friday bars, cafés',
+  'Nome': 'Name', 'Pra ir com a Nati': 'To go with Nati', 'Com quem': 'Who with', 'Criar': 'Create', 'Falta o nome': 'The name is missing',
+  'Lista criada': 'List created', 'Não deu pra chamar todo mundo agora. Chame de novo dentro da lista.': "Couldn't invite everyone right now. Invite them again from inside the list.",
+  'Chamar pra lista': 'Invite to list', 'Todos os seus amigos já estão nesta lista.': 'All your friends are already on this list.', 'Não chamou': "Couldn't invite",
+  'Buscar spot ou lugar novo': 'Search your spots or a new place', 'Dos seus spots': 'From your spots', 'Lugar novo': 'New place',
+  'Buscar esse lugar': 'Search for this place', 'Não achou? Digite o nome de qualquer lugar.': "Can't find it? Type the name of any place.",
+  'Não pôs': "Couldn't add it", 'Some pra todo mundo que está nela.': 'It disappears for everyone on it.', 'Não apagou': "Couldn't delete it",
+  'Você deixa de ver a lista.': "You'll stop seeing the list.", 'Não saiu': "Couldn't leave",
+  'dom {n}/{n}': 'Sun {n}/{n}', 'seg {n}/{n}': 'Mon {n}/{n}', 'ter {n}/{n}': 'Tue {n}/{n}', 'qua {n}/{n}': 'Wed {n}/{n}',
+  'qui {n}/{n}': 'Thu {n}/{n}', 'sex {n}/{n}': 'Fri {n}/{n}', 'sáb {n}/{n}': 'Sat {n}/{n}',
+  // Explorar: busca com IA e mapa
+  'Busque um lugar ou peça algo': 'Search a place or ask for something', 'Peça do seu jeito': 'Ask your way',
+  'Japonês até R$ 100 por pessoa': 'Japanese under R$ 100 per person', 'Bar bom pra date': 'Good bar for a date',
+  'Café tranquilo pra trabalhar': 'Quiet café to work from', 'O que fazer num domingo de sol': 'What to do on a sunny Sunday',
+  'R$ {n}–{n} por pessoa': 'R$ {n}–{n} per person', 'Entendendo o pedido…': 'Understanding your request…',
+  'Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.': "You've used all of this month's AI searches. Regular search still works.",
+  'Não deu pra buscar agora. Confere a conexão e tenta de novo.': "Couldn't search right now. Check your connection and try again.",
+  '1 lugar': '1 place', '{n} lugares': '{n} places', 'Nada encontrado com esse pedido. Tenta de outro jeito.': 'Nothing found for that. Try asking another way.',
+  'Lugares do Google, escolhidos pelo que você pediu.': 'Places from Google, picked for what you asked.',
+  'Por aqui': 'Around here', 'Toque pra ver': 'Tap to see', 'Ver detalhes ›': 'See details ›',
+  'Nenhum amigo marcou nada aqui ainda': 'No friend has marked anything here yet',
+  '{n} spot de amigo por aqui': "{n} friend's spot around here", '{n} spots de amigos por aqui': "{n} friends' spots around here",
+  '{n} spot de amigo': "{n} friend's spot", '{n} spots de amigos': "{n} friends' spots",
+  'Esse lugar saiu da busca': 'This place dropped out of the search', 'Abra ele de novo pra salvar.': 'Open it again to save it.',
+  'Com esse nome': 'With this name', 'A busca chegou ao limite por agora. Salve com o nome que você escreveu.': 'Search hit its limit for now. Save it with the name you typed.',
+  // importar notas e onboarding
+  'Parte da lista não foi lida': "Part of the list wasn't read", 'Os lugares das outras partes estão aqui. Cole o resto de novo depois.': 'The places from the other parts are here. Paste the rest again later.',
+  'Onde você já esteve': "Where you've been", 'Lugares anotados': 'Places you jotted down', 'Seu mapa': 'Your map',
+  // ficha do país
+  'Capital': 'Capital', 'Habitantes': 'Population', 'Fuso': 'Time zone', 'Língua': 'Language', 'Moeda': 'Currency',
+  'US$ {n} vale': 'US$ {n} is worth', 'Igual a São Paulo': 'Same as São Paulo', '+{n}h de São Paulo': '+{n}h from São Paulo', '-{n}h de São Paulo': '-{n}h from São Paulo',
+  '+{n}h{n} de São Paulo': '+{n}h{n} from São Paulo', '-{n}h{n} de São Paulo': '-{n}h{n} from São Paulo',
+  '{n} milhão': '{n} million', '{n} milhões': '{n} million', '{n} bilhão': '{n} billion', '{n} bilhões': '{n} billion',
+  'Ver seus spots': 'See your spots',
+  '{n} spot dele que você não salvou': "{n} of their spots you haven't saved", '{n} spots deles que você não salvou': "{n} of their spots you haven't saved",
+  // Amigos: pedidos e lista pública
+  '{n} pedido de amizade esperando': '{n} friend request waiting', '{n} pedidos de amizade esperando': '{n} friend requests waiting',
+  'pôs {n} spot em': 'added {n} spot to', 'pôs {n} spots em': 'added {n} spots to',
+  'Salvar os {n}': 'Save all {n}', '{n} spots salvos em Quero ir': '{n} spots saved to Wishlist',
+  'Não deu pra salvar agora': "Couldn't save right now", 'Abre o link da lista de novo pra tentar.': 'Open the list link again to retry.',
+  'Vocês passam a ver os spots um do outro.': "You'll see each other's spots."
+});
+window.SPOT_EN_MODELOS.push(
+  ['{x} pôs', '{x} added', true], ['Responder {x}...', 'Reply to {x}...', true],
+  ['Nenhuma lista nem spot com “{x}”.', 'No list or spot matching “{x}”.'],
+  ['{x} virou viagem feita', '{x} is now a past trip'], ['Roteiro de {x}', 'Itinerary for {x}'],
+  ['{x} está nesse turno e troca de lugar.', '{x} is in that slot, so they swap places.'],
+  ['{x} está nesse turno e vai pra Se der tempo.', "{x} is in that slot and moves to If there's time."],
+  ['Seus spots em {x}', 'Your spots in {x}'], ['Busque um lugar em {x}.', 'Search for a place in {x}.'],
+  ['Entrou em {x}', 'Added to {x}'], ['Apagar "{x}"?', 'Delete "{x}"?'], ['Sair de "{x}"?', 'Leave "{x}"?'],
+  ['Adicionar “{x}”', 'Add “{x}”'], ['Seu mapa, {x}', 'Your map, {x}'],
+  ['{x} te mandou {n} spot de {x}', '{x} sent you {n} spot from {x}'], ['{x} te mandou {n} spots de {x}', '{x} sent you {n} spots from {x}'],
+  ['Salvar em Quero ir? Entram na sua lista com a indicação de {x}.', 'Save to Wishlist? It goes on your list, recommended by {x}.'],
+  ['Salvar todos em Quero ir? Entram na sua lista com a indicação de {x}.', 'Save all to Wishlist? They go on your list, recommended by {x}.'],
+  ['indicação de {x}', 'recommended by {x}', true],
+  ['Adicionar {x} como amigo?', 'Add {x} as a friend?', true],
+  ['Assim que {x} aceitar, vocês veem os spots um do outro.', "Once {x} accepts, you'll see each other's spots.", true]
+);
+// Datas das Listas: "12 mar 2027", "12–18 mar 2027", "28 mar – 3 abr 2027"; calendário "março 2027".
+(function () {
+  var M3 = { jan: 'Jan', fev: 'Feb', mar: 'Mar', abr: 'Apr', mai: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', set: 'Sep', out: 'Oct', nov: 'Nov', dez: 'Dec' };
+  var MES = { janeiro: 'January', fevereiro: 'February', 'março': 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+  var d = {};
+  Object.keys(MES).forEach(function (m) { d[m + ' {n}'] = MES[m] + ' {n}'; });
+  Object.keys(M3).forEach(function (a) {
+    d['{n} ' + a + ' {n}'] = '{n} ' + M3[a] + ' {n}';
+    d['{n}–{n} ' + a + ' {n}'] = '{n}–{n} ' + M3[a] + ' {n}';
+    Object.keys(M3).forEach(function (b) {
+      d['{n} ' + a + ' – {n} ' + b + ' {n}'] = '{n} ' + M3[a] + ' – {n} ' + M3[b] + ' {n}';
+      d['{n} ' + a + ' {n} – {n} ' + b + ' {n}'] = '{n} ' + M3[a] + ' {n} – {n} ' + M3[b] + ' {n}';
+    });
+  });
+  Object.assign(window.SPOT_EN, d);
+})();
