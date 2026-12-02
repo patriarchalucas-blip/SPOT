@@ -476,11 +476,21 @@ function Conteudo() {
     // WKWebView quase nunca dizia se a localização estava liberada, e o
     // Explorar abria sempre na cidade de casa, mesmo em viagem. Aqui o iPhone
     // responde — mas SÓ com permissão já dada: nunca pergunta daqui.
-    if (dados && dados.tipo === 'pedir-local') {
+    // 'pedir-permissao-local' (02/12): o mesmo, mas PERGUNTA — só vem de um
+    // toque da pessoa ("Usar minha localização"). Sem isto o app nunca pedia
+    // e o iPhone nem mostrava "Localização" nos Ajustes do Spot: quem pulou o
+    // passo do cadastro ficava sem jeito de ligar. Já recusou (o iOS não
+    // pergunta 2x): abre os Ajustes do Spot, onde a chave agora existe.
+    if (dados && (dados.tipo === 'pedir-local' || dados.tipo === 'pedir-permissao-local')) {
+      const perguntar = dados.tipo === 'pedir-permissao-local';
       (async () => {
         let pos = null;
         try {
-          const p = await Location.getForegroundPermissionsAsync();
+          let p = await Location.getForegroundPermissionsAsync();
+          if (!p.granted && perguntar) {
+            if (p.canAskAgain) p = await Location.requestForegroundPermissionsAsync();
+            else Linking.openSettings().catch(() => {});
+          }
           if (p.granted) {
             pos = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 });
             if (!pos) pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -725,6 +735,8 @@ function Conteudo() {
               // Casca que responde 'pedir-local' (build 14+). As antigas não
               // respondem, e o site não pode ficar esperando por elas.
               'window.cascaTemLocal=true;' +
+              // Casca que PERGUNTA a localização ('pedir-permissao-local').
+              'window.cascaPedeLocal=true;' +
               // Casca que sabe mostrar o Explorar do SITE na aba (build 17+,
               // o Explorar com mapa). As antigas seguem com a tela nativa.
               'window.cascaTemExplorarWeb=true;true;'

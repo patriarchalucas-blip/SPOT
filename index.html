@@ -11016,6 +11016,24 @@ async function posicaoSemPerguntar(){
     return{lat:p.coords.latitude,lng:p.coords.longitude};
   }catch(e){return null}
 }
+// PEDIR DE VERDADE, só no toque da pessoa (02/12). No app, o iPhone pergunta
+// pela casca (permissão do APP, que ele lembra e que passa a aparecer nos
+// Ajustes); já recusado, a casca abre os Ajustes do Spot. Casca sem
+// 'pedir-permissao-local' e navegador: navigator.geolocation.
+function podePedirLocal(){return naCasca()?!!window.cascaPedeLocal:!!navigator.geolocation}
+async function pedirLocalComToque(){
+  if(naCasca()){
+    if(!window.cascaPedeLocal)return null;
+    return await new Promise(ok=>{
+      const fim=setTimeout(()=>ok(null),20000);
+      window.addEventListener('spot-local-pronto',()=>{clearTimeout(fim);ok(window.__spotLocal||null)},{once:true});
+      falarComACasca({tipo:'pedir-permissao-local'});
+    });
+  }
+  if(!navigator.geolocation)return null;
+  return await new Promise(ok=>navigator.geolocation.getCurrentPosition(
+    p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),()=>ok(null),{timeout:15000}));
+}
 // LENTIDÃO (08/10): a posição ficava no sessionStorage, que zera a cada vez
 // que o app abre — e o Explorar esperava até 4 s pelo iPhone + uma busca no
 // Google pelo nome da cidade, ANTES de buscar qualquer lugar. Agora a última
@@ -12593,15 +12611,17 @@ async function exmRecentralizar(){
 // casca ainda não sabe pedir (proxima-build.md); no navegador, só no estado
 // "ainda não respondeu". Recusou uma vez, não pergunta de novo.
 let EXM_LOCAL_PROMPT=false;
-function exmPodePedirLocal(){return !naCasca()&&EXM_LOCAL_PROMPT}
+function exmPodePedirLocal(){return EXM_LOCAL_PROMPT&&podePedirLocal()}
 function exmConferirLocal(){
-  try{if(!naCasca()&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'})
+  // No app não há como saber se já foi perguntado: o botão aparece com a casca que pergunta.
+  if(naCasca()){EXM_LOCAL_PROMPT=!!window.cascaPedeLocal&&!window.__spotAqui;return}
+  try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'})
     .then(st=>{EXM_LOCAL_PROMPT=!!st&&st.state==='prompt';exmAgendar()}).catch(()=>{})}catch(e){}
 }
-function exmPedirLocal(){
-  if(!navigator.geolocation)return;
-  navigator.geolocation.getCurrentPosition(p=>{window.__spotAqui={lat:p.coords.latitude,lng:p.coords.longitude};
-    EXM_LOCAL_PROMPT=false;EXPLORE_ABRIU=false;exmAbrirInicial()},()=>{EXM_LOCAL_PROMPT=false;exmAgendar()},{timeout:15000});
+async function exmPedirLocal(){
+  const aq=await pedirLocalComToque();
+  if(aq){window.__spotAqui=aq;try{localStorage.removeItem(AQUI_GUARDADO)}catch(e){}EXM_LOCAL_PROMPT=false;EXPLORE_ABRIU=false;exmAbrirInicial()}
+  else{EXM_LOCAL_PROMPT=false;exmAgendar()}
 }
 // Abrir: com a sua localização, a leva de ~1,4 km em volta de você (centro
 // numa grade fixa de ~1 km, guardada 7 dias no servidor); sem ela, a sua cidade; sem
@@ -12967,6 +12987,16 @@ function resetSearchSheet(){
   showNearbySuggestions();
 }
 let S_nearbyResults=[];
+async function usarLocalNaBusca(){
+  const r=document.getElementById('searchResults');
+  if(r)r.innerHTML='<div class="search-loading">Procurando...</div>';
+  const aq=await pedirLocalComToque();
+  if(aq){window.__spotAqui=aq;try{localStorage.removeItem(AQUI_GUARDADO)}catch(e){}}
+  const si=document.getElementById('placeSearch');
+  if(si&&si.value.trim())return;
+  if(aq)showNearbySuggestions();
+  else if(r)r.innerHTML='<div class="search-loading">Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.</div>';
+}
 function showNearbySuggestions(){
   const r=document.getElementById('searchResults');
   r.innerHTML='<div class="search-loading">Digite para buscar...</div>';
@@ -12974,7 +13004,15 @@ function showNearbySuggestions(){
   // produção) — qualquer um desses casos só mantém o texto padrão. Nunca
   // impede a busca manual normal.
   posicaoSemPerguntar().then(async(aq)=>{
-    if(!aq)return;
+    // 02/12: sem posição, dizia só "Digite para buscar..." e ninguém sabia
+    // que faltava a permissão (no app ela nunca era pedida).
+    if(!aq){
+      const si0=document.getElementById('placeSearch');
+      if(podePedirLocal()&&!(si0&&si0.value.trim()))
+        r.innerHTML='<div class="search-loading">Digite para buscar...</div>'
+          +'<div class="search-loading" style="padding-top:0"><button class="onb-link" onclick="usarLocalNaBusca()">Usar minha localização</button></div>';
+      return;
+    }
     const pos={coords:{latitude:aq.lat,longitude:aq.lng}};
     const si=document.getElementById('placeSearch');
     if(si&&si.value.trim())return; // já digitou algo enquanto localizava
@@ -15126,9 +15164,11 @@ function onbConvidar(){return convidarAmigo()}
 // segundo, sem contexto, que é quando a pessoa nega por reflexo. Se ela já
 // deu no passo da cidade, ou já tinha dado antes, o cartão nem aparece.
 async function onbTalvezPedirLocal(){
-  if(ONB.localOk||!navigator.geolocation)return;
+  if(ONB.localOk||!podePedirLocal())return;
+  // No app: se a casca já devolve posição, a permissão está dada.
+  if(naCasca()&&await posicaoSemPerguntar())return;
   try{
-    if(navigator.permissions&&navigator.permissions.query){
+    if(!naCasca()&&navigator.permissions&&navigator.permissions.query){
       const st=await navigator.permissions.query({name:'geolocation'});
       if(st&&st.state==='granted')return;
     }
@@ -15145,7 +15185,7 @@ async function onbTalvezPedirLocal(){
 function onbPedirLocal(){
   // A resposta, sim ou não, só decide se o "perto de você" funciona depois:
   // o cadastro termina do mesmo jeito.
-  navigator.geolocation.getCurrentPosition(()=>onbTerminar(),()=>onbTerminar(),{timeout:15000});
+  pedirLocalComToque().then(()=>onbTerminar(),()=>onbTerminar());
 }
 // Marca na conta de login que o cadastro acabou. Falhar aqui não trava
 // nada: a cidade gravada já impede o cadastro de reabrir.
