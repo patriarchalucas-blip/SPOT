@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { onRequestPost, onRequestGet, semanaDe, pontuar, citacoesValidas, cidadeDaLista, ehPubliPeloTexto,
-  ehHoraDePublicar, lugarDoGoogle, spotDoHotspot, categoriaPelosTipos, jsonDepoisDe, FONTES_DEPOIS, comVozes , jeitoDaFonte, montarLista, FONTES_FORA } from '../functions/api/hotspots.js';
+  ehHoraDePublicar, lugarDoGoogle, spotDoHotspot, categoriaPelosTipos, jsonDepoisDe, FONTES_DEPOIS, comVozes , jeitoDaFonte, montarLista, FONTES_FORA, pesoDaData, primeiraVezNaPagina } from '../functions/api/hotspots.js';
 
 // O robô dos Hotspots (26/10/2026). Nada sai pra rede: YouTube, IA, Google,
 // Supabase e KV são falsos.
@@ -311,6 +311,72 @@ test('hotspots: uma fonte é uma voz; hotel não entra; capa de notícia não fa
   assert.strictEqual(pontuar(veja, 'São Paulo', AGORA, 1)[0].n, 1);
   assert.strictEqual(pontuar(veja.slice().reverse(), 'São Paulo', AGORA, 1)[0].n, 1);
   assert.ok(!FONTES_DEPOIS.some((x) => FONTES_FORA.includes(x.id)));
+});
+
+// 08/12, o Lucas: "o 1º de São Paulo é sempre o mesmo". Três regras seguravam o topo.
+test('hotspots: o topo esfria — voz perde força toda semana, a ordem é só dos pontos, página não renova a data', () => {
+  const dia = (n) => new Date(AGORA - n * 86400000).toISOString().slice(0, 10);
+  const c = (nome, voz, fonte, dias, mais) => Object.assign({ nome, voz, fonte, cidade: 'São Paulo', data: dia(dias), g: { id: 'g' + nome, nome, categoria: 'food' } }, mais || {});
+  // O peso cai de uma sexta pra outra (antes: cheio por 45 dias).
+  assert.ok(pesoDaData(dia(7), AGORA) < pesoDaData(dia(0), AGORA));
+  assert.ok(Math.abs(pesoDaData(dia(21), AGORA) - 0.5) < 0.03);
+  assert.ok(pesoDaData(dia(-2), AGORA) <= 1, 'data no futuro não passa de 1');
+  // Rio de 04/12: 4 vozes de dois meses atrás não seguram o 1º contra 2 vozes da semana.
+  const p = pontuar([c('Consagrado', 'a', 'yt:A', 60), c('Consagrado', 'b', 'yt:B', 60), c('Consagrado', 'd', 'yt:D', 60), c('Consagrado', 'e', 'yt:E', 60),
+    c('Novidade', 'a', 'yt:A', 2), c('Novidade', 'b', 'yt:B', 3)], 'São Paulo', AGORA);
+  assert.deepStrictEqual(p.map((x) => x.nome), ['Novidade', 'Consagrado']);
+  // São Paulo de 04/12: um único lugar com 2 vozes. Fresco, é o 1º; cinco semanas
+  // depois, sem citação nova, o lugar citado nesta semana passa na frente.
+  const unico = (idade) => montarLista([c('Unico', 'a', 'yt:A', idade), c('Unico', 'b', 'yt:B', idade), c('Fresco', 'd', 'yt:D', 1)], 'São Paulo', AGORA).map((x) => x.nome);
+  assert.deepStrictEqual(unico(3), ['Unico', 'Fresco']);
+  assert.deepStrictEqual(unico(35), ['Fresco', 'Unico']);
+  // Quem completa com uma voz continua marcado pra página de aprovar.
+  assert.strictEqual(montarLista([c('Unico', 'a', 'yt:A', 35), c('Unico', 'b', 'yt:B', 35), c('Fresco', 'd', 'yt:D', 1)], 'São Paulo', AGORA)[0].umaVoz, true);
+  // A página relida hoje não rejuvenesce o lugar que já estava nela há 40 dias;
+  // o que entrou hoje é de hoje; vídeo citando de novo continua valendo o novo.
+  const cit = primeiraVezNaPagina([
+    c('Antigo', 'Guia', 'pg:G', 40, { pagina: true }), c('Antigo', 'Guia', 'pg:G', 0, { pagina: true }), c('Chegou', 'Guia', 'pg:G', 0, { pagina: true }),
+    c('Antigo', 'Outro guia', 'pg:O', 0, { pagina: true }), c('Antigo', 'Canal', 'yt:C', 40), c('Antigo', 'Canal', 'yt:C', 0)]);
+  assert.deepStrictEqual(cit.map((x) => x.data), [dia(40), dia(40), dia(0), dia(0), dia(40), dia(0)]);
+});
+
+// 08/12, o Lucas: "todos lugares devem ser trocados semanalmente".
+test('hotspots: a lista troca inteira — quem estava na última publicada não volta; quem saiu antes só completa', () => {
+  const c = (nome, voz, fonte) => ({ nome, voz, fonte, cidade: 'São Paulo', data: HOJE, g: { id: nome, nome, categoria: 'food' } });
+  const sem = 7 * 86400000;
+  const cit = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((n) => c(n, 'v' + n, 'yt:' + n)).concat([c('A', 'outra', 'yt:Z')]);
+  // A (2 vozes, o mais forte) e B estavam na lista da semana passada: fora os dois.
+  const l = montarLista(cit, 'São Paulo', AGORA, { 'g:A': AGORA - sem, 'g:B': AGORA - sem }).map((x) => x.nome);
+  assert.deepStrictEqual(l.slice().sort(), ['C', 'D', 'E', 'F', 'G']);
+  // C saiu há 3 semanas: fica de fora enquanto houver lugar novo pra fechar os 5...
+  const saiu = { 'g:A': AGORA - sem, 'g:B': AGORA - sem, 'g:C': AGORA - 3 * sem };
+  assert.deepStrictEqual(montarLista(cit, 'São Paulo', AGORA, saiu).map((x) => x.nome).sort(), ['C', 'D', 'E', 'F', 'G']);
+  // ...e, havendo, nem ele entra.
+  const mais = cit.concat([c('H', 'vH', 'yt:H')]);
+  assert.deepStrictEqual(montarLista(mais, 'São Paulo', AGORA, saiu).map((x) => x.nome).sort(), ['D', 'E', 'F', 'G', 'H']);
+  // Só tem repetido da última lista: a lista sai vazia de repetido (menor), nunca com ele.
+  assert.deepStrictEqual(montarLista(cit.slice(0, 2), 'São Paulo', AGORA, { 'g:A': AGORA - sem, 'g:B': AGORA - sem }), []);
+});
+
+test('hotspots: publicar anota o que saiu e a rodada seguinte não repete nenhum', async () => {
+  const w = mundo({ logado: DONO, trip: true });
+  const r1 = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  const antes = r1.listas.flatMap((l) => l.lugares.map((x) => x.chave));
+  assert.ok(antes.length >= 3);
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'tirar', chave: 'g:gAna' }, true));
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'publicar' }, true));
+  const saiu = JSON.parse(w.env.SPOT_KV.m.get('hs_ja_saiu'));
+  assert.deepStrictEqual(Object.keys(saiu).sort(), antes.filter((k) => k !== 'g:gAna').sort(), 'o tirado pelo dono não foi publicado: não conta como já saiu');
+  // Publicar de novo a mesma semana não cria uma "lista anterior" a mais.
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'publicar' }, true));
+  assert.strictEqual(new Set(Object.values(JSON.parse(w.env.SPOT_KV.m.get('hs_ja_saiu')))).size, 1);
+  const r2 = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  const depois = r2.listas.flatMap((l) => l.lugares.map((x) => x.chave));
+  assert.deepStrictEqual(depois.filter((k) => saiu[k]), [], 'nenhum lugar da lista publicada volta na seguinte');
+  // Antes de a anotação existir (até 08/12), vale a lista que está no ar: a vitrine.
+  const v = mundo({ logado: DONO, kv: [['hs_vitrine', JSON.stringify({ v: 2, criada: 5, listas: [{ cidade: 'Rio de Janeiro', lugares: [{ id: 'gSats', nome: "Galeto Sat's" }] }] })]] });
+  const r3 = await comFetch(v.fetchFalso, async () => (await post(v.env, { op: 'rodar' }, true)).json());
+  assert.ok(!r3.listas.flatMap((l) => l.lugares.map((x) => x.chave)).includes('g:gSats'));
 });
 
 import { resumirWikidata } from '../functions/api/pais.js';

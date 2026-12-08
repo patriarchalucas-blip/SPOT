@@ -45,6 +45,7 @@ const POR_CIDADE = 5;            // lugares por lista (o Lucas, 11/11: "5 tá su
 const MINIMO_POR_CIDADE = 5;
 const MIN_VOZES = 2;
 const JANELA_DIAS = 180;         // o que conta
+const DESCANSO_SEMANAS = 8;      // quem já saiu na lista fica de fora esse tempo (ver montarLista)
 const MAX_VIDEOS_NOVOS = 80;     // por rodada: freio contra fonte que despeja centenas
 const MAX_BUSCAS_GOOGLE = 150;   // por rodada
 const ANO = 60 * 60 * 24 * 365;
@@ -88,7 +89,8 @@ export const FONTES_DEPOIS = [
   // 18/11, o Lucas: "queria coisas mais high level em restaurantes". Saem os
   // canais de boteco/burger (FONTES_FORA) e entram guia e crítico. Testados
   // daqui: Michelin responde 202 (barra robô) e a Time Out não tem página de SP.
-  // O 50 Best é uma lista parada: lida uma vez, pesa cheio 45 dias e depois cai.
+  // O 50 Best é uma lista parada: vale a data da 1ª leitura e vai esfriando
+  // (primeiraVezNaPagina), mesmo que a página mude e seja relida.
   { id: 'pg:50best-latam', tipo: 'pagina', url: 'https://www.theworlds50best.com/latinamerica/en/list/1-50', nome: "Latin America's 50 Best", cidades: ['São Paulo', 'Rio de Janeiro'] },
   // O crítico da Veja SP. vozDe: é a mesma casa da capa da Veja — as duas
   // juntas contam UMA voz (e, por ele, deixa de ser só notícia).
@@ -296,13 +298,13 @@ async function rodar(env) {
       if (data && data < limite) continue;
       idx.push({ chave: x.chave, data });
       if (lido.publi) continue;
-      for (const l of lido.lugares || []) citacoes.push(Object.assign({}, l, { data, fonte: f.id, cidadesDaFonte: f.cidades || [] }, jeitoDaFonte(f)));
+      for (const l of lido.lugares || []) citacoes.push(Object.assign({}, l, { data, fonte: f.id, pagina: f.tipo === 'pagina', cidadesDaFonte: f.cidades || [] }, jeitoDaFonte(f)));
     }
     if (idx.length !== antes.length) await gravarKV(env, 'hs_idx_' + f.id, JSON.stringify(idx), ANO * 2);
   }
 
   // 3. achar no Google o que ainda não foi achado (só o que pode contar)
-  const validas = citacoesValidas(citacoes, Date.now());
+  const validas = citacoesValidas(primeiraVezNaPagina(citacoes), Date.now());
   let buscas = 0;
   const porLugar = new Map();
   for (const c of validas) {
@@ -322,7 +324,8 @@ async function rodar(env) {
 
   // 4. contar e montar
   const anterior = await lerJSON(env, 'hs_semana');
-  const listas = CIDADES.map((cidade) => ({ cidade, lugares: montarLista(validas, cidade, Date.now()) }));
+  const jaSaiu = await lerJaSaiu(env);
+  const listas = CIDADES.map((cidade) => ({ cidade, lugares: montarLista(validas, cidade, Date.now(), jaSaiu) }));
   const semana = { criada: Date.now(), listas, tirados: [], log };
   // Lugar tirado na semana passada continua tirado se voltar (o Lucas já disse não).
   if (anterior && anterior.tirados) {
@@ -483,15 +486,53 @@ export function cidadeDaLista(c) {
 // O coração: agrupa por lugar (o id do Google; sem ele, o nome), conta vozes
 // DIFERENTES e dá peso ao recente — a lista de sexta tem que ter novidade,
 // não só os consagrados.
-export function montarLista(validas, cidade, agora) {
-  const lugares = pontuar(validas, cidade, agora).slice(0, POR_CIDADE);
-  if (lugares.length >= MINIMO_POR_CIDADE) return lugares;
-  const ja = new Set(lugares.map((x) => x.chave));
-  const extra = pontuar(validas, cidade, agora, 1)
-    .filter((x) => x.n === 1 && x.g && !ja.has(x.chave))
-    .slice(0, MINIMO_POR_CIDADE - lugares.length)
+//
+// QUEM ENTRA e EM QUE ORDEM são duas contas (08/12): entra primeiro quem tem
+// 2+ vozes, e o que faltar pra 5 vem de uma voz só. A ORDEM da lista pronta é
+// só a dos pontos (vozes × frescor). Antes quem tinha 2+ vozes ficava sempre
+// acima de quem completava: em São Paulo só UM lugar tinha 2 vozes, então ele
+// era o 1º toda semana, por regra, enquanto os outros quatro giravam.
+//
+// A LISTA TROCA INTEIRA TODA SEMANA (o Lucas, 08/12: "todos lugares devem ser
+// trocados semanalmente"). jaSaiu = { chave: quando foi publicado pela última
+// vez }. Quem estava na ÚLTIMA lista publicada não entra de jeito nenhum; quem
+// saiu há menos de DESCANSO_SEMANAS só volta se faltar lugar novo pra fechar
+// os 5, começando por quem saiu há mais tempo.
+export function montarLista(validas, cidade, agora, jaSaiu) {
+  const saiu = jaSaiu || {};
+  const ultimaPub = Math.max(0, ...Object.values(saiu));
+  const naUltima = (x) => ultimaPub > 0 && saiu[x.chave] === ultimaPub;
+  const descansando = (x) => saiu[x.chave] > agora - DESCANSO_SEMANAS * 7 * 86400000;
+  const cruzados = pontuar(validas, cidade, agora).filter((x) => !naUltima(x));
+  const deUma = pontuar(validas, cidade, agora, 1).filter((x) => x.n === 1 && x.g && !naUltima(x))
     .map((x) => Object.assign({}, x, { umaVoz: true }));
-  return lugares.concat(extra);
+  const lista = [], ja = new Set();
+  const por = (cands, max) => { for (const x of cands) if (lista.length < max && !ja.has(x.chave)) { lista.push(x); ja.add(x.chave) } };
+  por(cruzados.filter((x) => !descansando(x)), POR_CIDADE);
+  por(deUma.filter((x) => !descansando(x)), MINIMO_POR_CIDADE);
+  por(cruzados.concat(deUma).filter(descansando).sort((a, b) => saiu[a.chave] - saiu[b.chave]), MINIMO_POR_CIDADE);
+  return lista.sort(ordemDaLista);
+}
+
+// Empate nos pontos: mais vozes, depois a citação mais recente (antes era ordem
+// alfabética, e quem completava a lista era o que começava com A).
+function ordemDaLista(a, b) {
+  return b.pontos - a.pontos || b.n - a.n || String(b.ultima).localeCompare(String(a.ultima)) || a.nome.localeCompare(b.nome, 'pt-BR');
+}
+
+// Página (guia, coluna, capa) não tem data por lugar: a data do item é o dia em
+// que o robô leu. Como a página é relida toda vez que muda uma vírgula, o lugar
+// que continua lá ganhava a data de HOJE toda semana e nunca esfriava. O que
+// vale é a 1ª vez que o lugar apareceu naquela página.
+export function primeiraVezNaPagina(citacoes) {
+  const primeira = new Map();
+  const chave = (c) => c.fonte + '|' + normalizar(c.nome) + '|' + normalizar(c.cidade);
+  for (const c of citacoes) {
+    if (!c.pagina || !c.data) continue;
+    const k = chave(c), d = primeira.get(k);
+    if (!d || c.data < d) primeira.set(k, c.data);
+  }
+  return citacoes.map((c) => (c.pagina && primeira.has(chave(c)) ? Object.assign({}, c, { data: primeira.get(chave(c)) }) : c));
 }
 
 export function pontuar(citacoes, cidade, agora, minVozes) {
@@ -536,16 +577,19 @@ export function pontuar(citacoes, cidade, agora, minVozes) {
         ultima: g.ultima || ''
       };
     })
-    // Empate: a citação mais recente na frente (antes era ordem alfabética, e
-    // quem completava a lista era o que começava com A).
-    .sort((a, b) => b.pontos - a.pontos || b.n - a.n || String(b.ultima).localeCompare(String(a.ultima)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    .sort(ordemDaLista);
 }
 
+// Cada voz perde metade da força a cada 3 semanas (08/12). Antes era em
+// degraus — peso cheio por 45 dias, 0,6 até 120 — e a lista não tinha como
+// mudar de uma sexta pra outra: quem juntou mais vozes ficava no topo por
+// meses (no Rio, 4 vozes antigas = 2,4 ganhavam de 2 vozes da semana = 2,0).
+const MEIA_VIDA_DIAS = 21;
 export function pesoDaData(data, agora) {
   const t = Date.parse(data || '');
   if (!t) return 0.5;
-  const dias = (agora - t) / 86400000;
-  return dias < 45 ? 1 : dias < 120 ? 0.6 : 0.3;
+  const dias = Math.max(0, (agora - t) / 86400000);
+  return Math.pow(0.5, dias / MEIA_VIDA_DIAS);
 }
 
 async function acharNoGoogle(env, c) {
@@ -723,10 +767,31 @@ async function publicar(env, forcar) {
     if (entrar.length) await sbEscrever(env, 'POST', '/rest/v1/spots', entrar.map((l) => spotDoHotspot(l, conta.id, trip.id, lista.cidade)));
     resultado.push({ cidade: lista.cidade, entraram: entrar.length, sairam: sair.length, total: lugares.length });
   }
-  await gravarKV(env, 'hs_publicada', JSON.stringify({ semana: semana.criada, em: Date.now(), resultado }), ANO);
+  // O que já saiu: a próxima rodada não repete nenhum destes (montarLista).
+  // Publicar de novo a MESMA semana (o dono tirou um lugar) troca a marca dela,
+  // não cria uma "lista anterior" a mais.
+  const jaSaiu = await lerJaSaiu(env);
+  const mesmaSemana = pub && pub.semana === semana.criada ? pub.em : 0;
+  const agora = Date.now();
+  for (const k of Object.keys(jaSaiu)) if (jaSaiu[k] === mesmaSemana || jaSaiu[k] < agora - JANELA_DIAS * 86400000) delete jaSaiu[k];
+  for (const lista of semana.listas) for (const l of lista.lugares) if (!tirados.has(l.chave) && l.g) jaSaiu[l.chave] = agora;
+  await gravarKV(env, 'hs_ja_saiu', JSON.stringify(jaSaiu), ANO);
+  await gravarKV(env, 'hs_publicada', JSON.stringify({ semana: semana.criada, em: agora, resultado }), ANO);
   // O que a aba Hotspots mostra até a próxima publicação.
   await gravarKV(env, 'hs_vitrine', JSON.stringify(await previa(env)), ANO);
   return { ok: true, resultado };
+}
+
+// { chave do lugar: quando foi publicado pela última vez }. Antes de existir
+// (até 08/12), o que se sabe é a lista que está no ar: a vitrine.
+async function lerJaSaiu(env) {
+  const h = await lerJSON(env, 'hs_ja_saiu');
+  if (h) return h;
+  const [vit, pub] = await Promise.all([lerJSON(env, 'hs_vitrine'), lerJSON(env, 'hs_publicada')]);
+  const em = (pub && pub.em) || (vit && vit.criada) || Date.now();
+  const saiu = {};
+  for (const l of (vit && vit.listas) || []) for (const x of l.lugares || []) if (x.id) saiu['g:' + x.id] = em;
+  return saiu;
 }
 
 export function spotDoHotspot(l, uid, tripId, cidade) {
