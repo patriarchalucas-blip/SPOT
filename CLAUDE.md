@@ -97,8 +97,14 @@ no código, só no site (nada nativo), pra ele ver em vídeo antes de publicar:
   texto: não inventa fato), lugares onde amigo já foi primeiro, e dá pra
   continuar ("Mais barato"): `/api/busca-ia` aceita `antes` (a pergunta
   anterior) e a IA junta os dois. Sem `antes`, chaves e custo iguais aos de
-  antes. O campo fica no ALTO da folha de propósito (campo no pé depende da
-  medida do teclado, que já falhou no app de iPhone).
+  antes. **Estrutura do "Pierre AI"** (o Lucas mandou o print): tela cheia,
+  fechar no alto à esquerda, abertura com a marca + "Onde você quer ir?" + três
+  sugestões em linhas (`biaSugestoes`: a do meio é a próxima viagem; SEM
+  preposição com nome de lugar), e a barra de pergunta EMBAIXO com uma luz
+  rodando na borda (`.bia-campo::before`, gradiente cônico com `@property`).
+  A barra é fixa no HTML (`biaEnviar`), só a conversa é repintada. Com o
+  teclado aberto ela encosta nele pela mesma conta das outras folhas
+  (`--vv-h`) — **não visto no iPhone**.
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.

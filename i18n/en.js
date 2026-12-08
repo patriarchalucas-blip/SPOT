@@ -770,10 +770,12 @@ Object.assign(window.SPOT_EN, {
   'já foi em todos.': 'has been to all of them.', 'já foram em todos.': 'have been to all of them.',
   'já foi em um deles, que vem primeiro.': 'has been to one of them, shown first.',
   'já foram em um deles, que vem primeiro.': 'have been to one of them, shown first.',
+  'Onde você quer ir?': 'Where do you want to go?', 'Jantar até R$ 100 por pessoa': 'Dinner under R$ 100 per person',
   'Mais barato': 'Cheaper', 'Mais perto de mim': 'Closer to me', 'Carregando': 'Loading'
 });
 window.SPOT_EN_MODELOS.push(
   ['Achei {n} lugares.', 'Found {n} places.'],
   ['já foi em {n} deles, que vêm primeiro.', 'has been to {n} of them, shown first.'],
-  ['já foram em {n} deles, que vêm primeiro.', 'have been to {n} of them, shown first.']
+  ['já foram em {n} deles, que vêm primeiro.', 'have been to {n} of them, shown first.'],
+  ['{x}: o que fazer', '{x}: things to do', true]
 );

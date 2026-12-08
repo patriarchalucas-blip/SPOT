@@ -3133,15 +3133,41 @@ button.lp-chip{cursor:pointer}
 #lsRotBt[disabled]{opacity:.4}
 /* Busca com IA (19/11) */
 .exm-tentar{margin:4px 20px 0}
-.bia-folha{max-height:92dvh}
-#biaCorpo{display:flex;flex-direction:column;flex:1;min-height:0}
-.bia-campo{flex:none}
-.bia-rola{padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:contain}
+/* SpotAI em TELA CHEIA (08/12, estrutura do "Pierre AI" que o Lucas mandou):
+   fechar no alto à esquerda, a conversa no meio, a barra de pergunta embaixo.
+   O overlay já é a área visível (--vv-h): com o teclado aberto a barra fica
+   encostada nele, pela mesma conta das outras folhas. */
+#ov-buscaia{padding-top:0;background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none}
+.bia-folha{max-height:none;border-radius:0;background:var(--base) var(--grad-topo) no-repeat}
+.bia-folha .sheet-close{left:16px;right:auto;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:22px;z-index:3}
+#biaCorpo{flex:1;min-height:0;padding-top:calc(68px + env(safe-area-inset-top,0px));overscroll-behavior:contain}
+#biaCorpo.bia-zero{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.bia-ola{padding:0 20px;text-align:center}
+.bia-marca{display:inline-grid;place-items:center;color:var(--ink)}
+.bia-marca svg.ic{width:44px;height:44px}
+.bia-ola h2{margin:18px 0 28px;font-size:34px;line-height:1.05;font-weight:700}
+.bia-sugs{text-align:left;box-shadow:inset 0 1px 0 rgba(245,245,243,.09)}
+.bia-sugs button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 4px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:inset 0 -1px 0 rgba(245,245,243,.09)}
+.bia-sugs button span{flex:1}
+.bia-sugs button svg.ic{width:16px;height:16px;flex:none;color:var(--ink3)}
+/* A luz que roda na borda da barra de pergunta. É um arco claro num gradiente
+   cônico, recortado pra sobrar só a borda; o ângulo é uma propriedade
+   registrada pra poder animar. Navegador sem @property mostra o arco parado. */
+@property --bia-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes bia-gira{to{--bia-giro:360deg}}
+.bia-campo::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--bia-giro),rgba(242,237,227,0) 0deg,rgba(242,237,227,0) 250deg,rgba(242,237,227,.95) 330deg,rgba(242,237,227,0) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:bia-gira 3.6s linear infinite}
+@media (prefers-reduced-motion:reduce){.bia-campo::before{animation:none}}
+.bia-manda{flex:none;width:40px;height:40px;border:0;border-radius:20px;padding:0;background:var(--green);color:var(--on-green);display:grid;place-items:center;cursor:pointer}
+.bia-manda svg.ic{width:18px;height:18px}
 .bia-entendi{padding:0 20px 8px 48px;font-size:13px;color:var(--ink3)}
 .bia-ic{background:var(--green)!important;color:var(--on-green)!important}
 .bia-sg b{color:var(--ink)}
-.bia-campo{display:flex;align-items:center;gap:10px;margin:6px 60px 0 20px;height:48px;padding:0 16px;border-radius:24px;background:var(--surface);color:var(--ink3)}
-.bia-campo svg{width:18px;height:18px;flex:none}
+.bia-campo{flex:none;position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px calc(12px + env(safe-area-inset-bottom,0px));height:56px;padding:0 8px 0 18px;border-radius:28px;background:rgba(245,245,243,.07);color:var(--ink3)}
+.bia-campo-ic{display:grid;place-items:center;flex:none}
+.bia-campo-ic svg.ic{width:18px;height:18px}
 .bia-campo input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
 .bia-espera{display:flex;align-items:center;gap:10px;margin:28px 20px;color:var(--ink2);font-size:15px}
 .bia-ponto{width:10px;height:10px;border-radius:50%;background:var(--green);animation:bia-pulsa 1s ease-in-out infinite}
@@ -3867,7 +3893,7 @@ button.lp-chip{cursor:pointer}
 
 <!-- O ⋯ da ficha. O lápis flutuante e a engrenagem viraram este menu: tudo que
      é raro mora aqui, e a tela fica com o que se usa todo dia. -->
-<div class="overlay" id="ov-buscaia" onclick="closeOut(event,'ov-buscaia')"><div class="sheet sheet-fixa bia-folha"><button class="sheet-close" onclick="closeOv('ov-buscaia')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div id="biaCorpo"></div></div></div>
+<div class="overlay" id="ov-buscaia"><div class="sheet sheet-fixa bia-folha"><button class="sheet-close" onclick="closeOv('ov-buscaia')" data-ic="close" aria-label="Fechar"></button><div id="biaCorpo" class="lista-rolante"></div><form class="bia-campo" onsubmit="event.preventDefault();biaEnviar()"><span class="bia-campo-ic" data-ic="spark"></span><input id="biaCampo" type="text" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button class="bia-manda" data-ic="sobe" aria-label="Enviar"></button></form></div></div>
 <div class="overlay" id="ov-pais" onclick="closeOut(event,'ov-pais')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-pais')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div id="paisCorpo"></div></div></div>
 <div class="overlay" id="ov-menulugar" onclick="closeOut(event,'ov-menulugar')"><div class="sheet"><div class="sheet-handle"></div><div class="fi-menunome" id="fiMenuNome"></div>
 <div class="prof-linha" onclick="closeOv('ov-menulugar');compartilharLugar()"><span class="pl-ic" data-ic="share"></span><span class="pl-txt">Compartilhar spot</span></div>
@@ -4131,6 +4157,8 @@ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 3 1
 edit:'<path d="M4 20l1-4.2L15.5 5.3a1.6 1.6 0 0 1 2.3 0l1 1a1.6 1.6 0 0 1 0 2.3L8.2 19 4 20Z"/><path d="M14 6.8l3 3"/>',
 trash:'<path d="M4.5 7h15"/><path d="M9 7V5a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 5v2"/><path d="M6.5 7l1 12.3a1.2 1.2 0 0 0 1.2 1.1h6.6a1.2 1.2 0 0 0 1.2-1.1L18 7"/><path d="M10 10.5v6M14 10.5v6"/>',
 back:'<path d="M19 12H5"/><path d="M11.5 5.5 5 12l6.5 6.5"/>',
+sobe:'<path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/>',
+vai:'<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
 close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
 plus:'<path d="M12 5.5v13M5.5 12h13"/>',
 chevron:'<path d="M9 5.5 15.5 12 9 18.5"/>',
@@ -10543,14 +10571,14 @@ function aoEnterNoExplorar(){
 // algum amigo já foi —, e dá pra continuar ("mais barato", "e no Itaim?"): a
 // pergunta anterior vai junto pro servidor. A frase é montada AQUI, a partir do
 // que voltou e dos spots dos amigos que já estão no aparelho: a IA não escreve
-// texto nenhum, então não tem como inventar fato. O campo fica no ALTO da folha
-// (campo no pé depende da medida do teclado, que já falhou no app de iPhone).
-// A casca chama abrirSpotAI() pelo nome.
+// texto nenhum, então não tem como inventar fato. Tela cheia, com a barra de
+// pergunta embaixo (estrutura do "Pierre AI"): o overlay é a área visível, então
+// com o teclado aberto a barra encosta nele. A casca chama abrirSpotAI() pelo nome.
 function abrirSpotAI(){
   biaConferir();
   BIA.q='';BIA.estado='inicio';BIA.d=null;BIA.fio=[];BIA.antes='';BIA.lista=[];BIA.tela=telaAtual();
+  {const c=document.getElementById('biaCampo');if(c)c.value=''}
   showOv('ov-buscaia');biaPintar();
-  setTimeout(()=>{const c=document.getElementById('biaCampo');if(c)c.focus()},250);
 }
 // Pergunta feita de DENTRO da conversa (campo da folha, sugestão de continuar).
 function biaPerguntar(texto){
@@ -10636,13 +10664,13 @@ function biaFraseHTML(){
 }
 function biaPintar(){
   const box=document.getElementById('biaCorpo');if(!box)return;
-  let h='<div class="bia-campo">'+icon('spark')+'<input id="biaCampo" type="text" value="" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key===\'Enter\')biaPerguntar(this.value)"></div>';
-  // Só a conversa rola; o campo fica no alto. Repintar (os spots dos amigos
-  // chegam depois da resposta) não devolve a rolagem pro começo.
-  const rolava=box.querySelector('.bia-rola'),y=rolava&&!BIA.sobe?rolava.scrollTop:0;BIA.sobe=false;
-  h+='<div class="lista-rolante bia-rola">';
-  const fecha=()=>{box.innerHTML=h+'</div>';hydrateIcons(box);const r=box.querySelector('.bia-rola');if(r&&y)r.scrollTop=y};
-  if(BIA.estado==='inicio'){h+=exemplosDaIA();fecha();return}
+  // Só a conversa é repintada: a barra de pergunta é fixa (repintar não apaga
+  // o que a pessoa está escrevendo) e a rolagem não volta pro começo quando os
+  // spots dos amigos chegam depois da resposta.
+  let h='';
+  const y=BIA.sobe?0:box.scrollTop;BIA.sobe=false;
+  const fecha=()=>{box.innerHTML=h;hydrateIcons(box);box.classList.toggle('bia-zero',BIA.estado==='inicio');box.scrollTop=y};
+  if(BIA.estado==='inicio'){h=biaInicioHTML();fecha();return}
   const resp=m=>'<div class="bia-resp">'+icon('spark')+'<p>'+m+'</p></div>';
   h+='<div class="bia-turno"><div class="bia-eu"><span>'+esc(BIA.q)+'</span></div>';
   if(BIA.estado==='buscando')h+='<div class="bia-resp">'+icon('spark')+'<span class="bia-pontos" role="status" aria-label="Entendendo o pedido…"><i></i><i></i><i></i></span></div>';
@@ -10677,6 +10705,25 @@ function biaPintar(){
   // O que já foi perguntado nesta conversa, mais apagado, do mais novo pro mais velho.
   if((BIA.fio||[]).length)h+='<div class="bia-velho">'+BIA.fio.map(v=>'<div class="bia-eu"><span>'+esc(v.q)+'</span></div><div class="bia-resp">'+icon('spark')+'<p>'+v.frase+'</p></div>').join('')+'</div>';
   fecha();
+}
+// A abertura: a marca, a pergunta e três sugestões. A do meio é a próxima
+// viagem da pessoa, quando ela tem uma; as outras valem pra cidade onde ela
+// mora (que o pedido já leva sozinho). Tocar numa já pergunta.
+function biaSugestoes(){
+  let dest='';
+  try{const p=(S.trips||[]).find(t=>viagemPlanejada(t));dest=p?((p.destinations||[])[0]||p.name||''):''}catch(e){}
+  return ['Jantar até R$ 100 por pessoa',dest?dest+': o que fazer':'O que fazer num domingo de sol','Bar bom pra date'];
+}
+function biaInicioHTML(){
+  BIA.sug=biaSugestoes();
+  return '<div class="bia-ola"><span class="bia-marca">'+icon('spark')+'</span><h2>Onde você quer ir?</h2>'
+    +'<div class="bia-sugs">'+BIA.sug.map((s,i)=>'<button onclick="biaSugerida('+i+')"><span>'+esc(s)+'</span>'+icon('vai')+'</button>').join('')+'</div></div>';
+}
+function biaSugerida(i){const s=(BIA.sug||[])[i];if(s)biaPerguntar(s)}
+function biaEnviar(){
+  const c=document.getElementById('biaCampo');if(!c)return;
+  const v=c.value.trim();if(v.length<3)return;
+  c.value='';biaPerguntar(v);
 }
 // Abre a prévia da ficha (Quero ir / Fui / Salvar). Voltar devolve a conversa.
 function biaAbrir(i){
