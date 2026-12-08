@@ -1134,21 +1134,73 @@ html.cv-digitando #cvSalvar{display:none}
    escura descolada do rodapé, com sombra e borda. A barra passa a ser o
    próprio rodapé da página — mesma cor da base, sem borda, sem sombra, e
    encostada embaixo. O que separa ela do conteúdo é o desfoque. */
+/* 08/12/2026 (o Lucas, depois de usar o Pierre): a barra volta a flutuar, mais
+   fina, com o + separado. Rolou a tela, ela vira "Pergunte ao SpotAI"
+   (body.rolou.tem-spotai). O esmaecido atrás é o que deixa o conteúdo passar
+   por baixo sem brigar com os ícones. */
 .bottom-nav{
   position:fixed;
   bottom:0;left:50%;transform:translateX(-50%);
-  width:min(430px, 100%);
-  height:calc(56px + env(safe-area-inset-bottom, 0px));
-  padding-bottom:env(safe-area-inset-bottom, 0px);
-  background:rgba(7,32,25,.72);
-  -webkit-backdrop-filter:blur(20px);
-  backdrop-filter:blur(20px);
-  display:flex;align-items:center;z-index:40;
+  width:min(430px, 100%);box-sizing:border-box;
+  height:calc(96px + env(safe-area-inset-bottom, 0px));
+  background:linear-gradient(to top,var(--base) 30%,rgba(7,32,25,0));
+  pointer-events:none;z-index:40;
 }
+.bn-cheia,.bn-curta{position:absolute;left:16px;right:16px;bottom:calc(22px + env(safe-area-inset-bottom, 0px));height:54px;
+  display:flex;align-items:center;gap:8px;pointer-events:auto;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.bn-curta{opacity:0;pointer-events:none;transform:translateY(10px)}
+body.rolou.tem-spotai .bn-cheia{opacity:0;pointer-events:none;transform:translateY(10px)}
+body.rolou.tem-spotai .bn-curta{opacity:1;pointer-events:auto;transform:none}
+.bn-pil,.bn-eu,.bn-ai{background:rgba(22,40,34,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.bn-pil{flex:1;min-width:0;height:54px;box-sizing:border-box;padding:0 6px;border-radius:27px;display:flex;align-items:center;justify-content:space-between}
+.bn-mais,.bn-eu{flex:none;width:54px;height:54px;border:0;border-radius:27px;padding:0;display:grid;place-items:center;cursor:pointer}
+.bn-mais{background:var(--green);color:var(--on-green)}
+.bn-eu{color:var(--ink)}
+.bn-ai{flex:1;min-width:0;height:54px;border:0;border-radius:27px;display:flex;align-items:center;gap:10px;padding:0 18px;
+  font:inherit;font-size:15px;color:var(--ink2);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden}
+/* svg.ic{width:1em} vem depois no arquivo com a mesma força: por isso o .ic aqui. */
+.bn-mais svg.ic,.bn-eu svg.ic{width:22px;height:22px}
+.bn-ai svg.ic{width:18px;height:18px;flex:none;color:var(--green)}
+/* Ajustes (08/12): o topo com a foto, o nome e dois atalhos. */
+.aj-eu{display:flex;flex-direction:column;align-items:center;padding:4px 20px 6px}
+.aj-av{width:96px;height:96px;border-radius:48px;background:var(--photo-empty) center/cover no-repeat;display:grid;place-items:center;font-size:36px;font-weight:700;color:var(--ink)}
+.aj-eu>b{margin-top:14px;font-stretch:68%;font-size:30px;font-weight:700;line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.aj-eu>small{margin-top:6px;font-size:14px;color:var(--ink2)}
+.aj-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:18px}
+.aj-atalhos button{min-width:0;border:0;border-radius:22px;background:var(--surface);padding:14px 16px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.aj-atalhos b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aj-atalhos small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+/* Pop-up de localização (08/12): a pessoa pulsando num mapa sem nome de lugar. */
+.lc-mapa{position:relative;height:200px;margin:8px 20px 0;border-radius:24px;background:#12382E;overflow:hidden}
+.lc-mapa i{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:var(--green);opacity:.14;animation:lcOnda 2.4s ease-out infinite}
+.lc-mapa i+i{animation-delay:1.2s}
+.lc-mapa span{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--photo-empty) center/cover no-repeat;
+  box-shadow:0 0 0 4px var(--green);display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--ink);animation:lcRespira 2.4s ease-in-out infinite}
+@keyframes lcOnda{0%{transform:scale(.35);opacity:.5}100%{transform:scale(1);opacity:0}}
+@keyframes lcRespira{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.lc-mapa i,.lc-mapa span{animation:none}}
+.lc-tit{margin:18px 20px 0;font-stretch:68%;font-size:30px;font-weight:700;line-height:1.05}
+.lc-txt{margin:8px 20px 0;font-size:16px;line-height:1.4;color:var(--ink2)}
+#ov-local .btn-largo{margin:20px 20px 0;width:calc(100% - 40px)}
+.lc-nao{display:block;width:100%;height:48px;margin:4px 0 12px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+#dashAnelArco{transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+/* O topo curto: aparece ao rolar nas abas de título grande (Listas, Hotspots),
+   como o título grande do iPhone que encolhe. Fica por cima, não empurra nada. */
+.topo-curto{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(430px,100%);box-sizing:border-box;
+  height:calc(52px + env(safe-area-inset-top, 0px));padding:env(safe-area-inset-top, 0px) 16px 0 20px;
+  display:flex;align-items:center;justify-content:space-between;background:rgba(7,32,25,.78);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);z-index:39;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.topo-curto b{font-stretch:68%;font-size:22px;font-weight:700;line-height:1}
+.topo-curto button{width:36px;height:36px;border:0;border-radius:18px;background:var(--green);color:var(--on-green);display:none;place-items:center;cursor:pointer;padding:0}
+.topo-curto button svg.ic{width:18px;height:18px}
+.topo-curto.com-acao button{display:grid}
+body.rolou.com-topo .topo-curto{opacity:1;pointer-events:auto}
 /* Sem blur no navegador que não suporta: aí o fundo vira opaco, senão a
    barra ficaria semitransparente por cima do conteúdo, ilegível. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .bottom-nav{background:var(--dark)}
+  .bn-pil,.bn-eu,.bn-ai{background:#16281F}
+  .topo-curto{background:var(--base)}
 }
 /* Dentro da casca nativa quem desenha a navegação é o app, não a página.
    A barra daqui sai, mas o espaço que ela ocupava FICA: a barra nativa
@@ -1167,10 +1219,10 @@ body.na-casca .bottom-nav{display:none}
 }
 
 /* Itens da nav: sem pastilha de selecao. O ativo e so cor. */
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
-  background:none;border:none;padding:0;cursor:pointer;color:var(--ink3)}
+.nav-item{flex:none;width:62px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;
+  background:none;border:none;padding:0;cursor:pointer;color:var(--ink3);transition:background .2s ease}
 .nav-item:active{opacity:.6}
-.nav-item.active{color:var(--green)}
+.nav-item.active{color:var(--green);background:rgba(255,255,255,.10)}
 .nav-icon{font-size:22px;height:24px;display:flex;align-items:center}
 .nav-label{font-size:11px;font-weight:500;color:var(--ink3)}
 .nav-item.active .nav-label{color:var(--green);font-weight:600}
@@ -1393,7 +1445,7 @@ body.na-casca .bottom-nav{display:none}
 /* Faixa de "sem conexão". Fixa, não toast: quem abriu o app no avião
    precisa continuar sabendo que o que está na tela pode estar velho. Fica
    acima da barra de navegação de baixo pra não cobrir os botões. */
-.aviso-offline{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:60;
+.aviso-offline{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;
   display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:11px;
   background:rgba(22,35,42,.94);border:1px solid rgba(255,255,255,.13);
   backdrop-filter:blur(10px);color:var(--ink);font-size:12.5px;line-height:1.35;
@@ -2685,6 +2737,25 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .exm-card-quem{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden}
 .exm-card-quem span:last-child{overflow:hidden;text-overflow:ellipsis}
 .exm-rot{padding:4px 20px 10px;font-size:13px;color:var(--ink3)}
+/* País: o nome da cidade separa os spots dos amigos (04/12). */
+.exm-rot-cid{padding:16px 20px 8px;font-size:16px;font-weight:600;color:var(--ink)}
+.exm-sub2{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:18px;background:rgba(7,32,25,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.exm-sub2 button{height:30px;border:0;border-radius:15px;background:none;padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .2s ease,color .2s ease}
+.exm-sub2 button.on{background:var(--green);color:var(--on-green)}
+/* O que cada aba faz, na primeira vez que ela abre (04/12). */
+.aba-ex{padding:8px 20px 4px}
+.aba-ex+.aba-ex{padding-top:20px}
+.aba-ex-ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--green)}
+.aba-ex-ic svg{width:22px;height:22px}
+.aba-ex h2{margin:14px 0 0;font-stretch:68%;font-size:30px;font-weight:700;line-height:1.05}
+.aba-ex p{margin:8px 0 0;font-size:16px;line-height:1.4;color:var(--ink2)}
+.aba-ex.lin{display:flex;gap:14px;align-items:flex-start}
+.aba-ex.lin .aba-ex-ic{flex:none}
+.aba-ex.lin h2{margin:0;font-size:18px;font-stretch:normal;line-height:1.2}
+.aba-ex.lin p{margin-top:4px;font-size:15px}
+#ov-aba .btn-largo{margin:24px 20px 24px;width:calc(100% - 40px)}
+.pa-amigos.toca{cursor:pointer}
+.pa-amigos .pa-seta{margin-left:auto;flex:none;font-size:20px;color:var(--ink3)}
 .exm-linha{display:flex;align-items:center;gap:12px;padding:0 20px;margin-bottom:14px;cursor:pointer}
 .exm-linha:active{opacity:.7}
 .exm-foto{position:relative;flex:none;width:64px;height:64px;border-radius:14px;overflow:hidden;background-size:cover}
@@ -2890,14 +2961,18 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .ls-topo{display:flex;align-items:baseline;justify-content:space-between;padding:56px 20px 0}
 .ls-tit{margin:0;font-stretch:68%;font-size:52px;font-weight:700;line-height:1}
 #lsCorpo{padding:0 20px}
+/* 08/12: a barra flutuante ocupa 76px a partir de baixo (22 + 54); o fim de
+   Listas e Hotspots não pode ficar preso atrás dela, no site nem na casca. */
+#listas,#hotspots{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
 /* Listas V4 (13/11): pilhas, prateleiras, busca e filtro */
 .ls-topo{align-items:center}
 .lp-mais{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:var(--green);color:var(--on-green);display:grid;place-items:center;cursor:pointer}
 .lp-mais svg{width:20px;height:20px}
 .lp-cab{padding:0 20px}
-.lp-abas{display:flex;gap:22px;margin-top:22px}
-.lp-abas button{border:0;background:none;padding:0 0 8px;font:inherit;font-size:17px;font-weight:600;color:var(--ink3);cursor:pointer}
-.lp-abas button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--green)}
+/* 08/12: sub-abas em pílula (um trilho, a escolhida clara), no lugar do texto sublinhado. */
+.lp-abas{display:inline-flex;gap:2px;margin-top:22px;padding:3px;border-radius:21px;background:var(--surface)}
+.lp-abas button{height:34px;border:0;border-radius:17px;background:none;padding:0 18px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .2s ease,color .2s ease}
+.lp-abas button[aria-pressed="true"]{background:var(--green);color:var(--on-green)}
 .lp-busca{margin-top:14px;height:48px;border-radius:24px;background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--ink2)}
 .lp-busca>span{display:grid;place-items:center;flex:none}
 .lp-busca>span svg{width:19px;height:19px}
@@ -3136,9 +3211,26 @@ button.lp-chip{cursor:pointer}
 /* ═══ HOTSPOTS (redesenho 06/11: "Para você · capa" e "Amigos") ═══ */
 .hv-capa{position:relative;height:520px;background:#2F5C4C center/cover no-repeat;cursor:pointer}
 .hv-capa::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.45),transparent 30%,transparent 50%,rgba(0,0,0,.7))}
-.hv-abas{position:relative;z-index:2;display:flex;gap:20px;padding:56px 20px 0}
-.hv-abas button{border:0;background:none;padding:0 0 6px;font:inherit;font-size:15px;font-weight:600;color:rgba(245,245,243,.6);cursor:pointer}
-.hv-abas button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.hv-topo{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:52px 16px 0}
+.hv-abas{display:inline-flex;gap:2px;padding:3px;border-radius:21px;background:rgba(7,32,25,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hv-abas button{height:34px;border:0;border-radius:17px;background:none;padding:0 15px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .2s ease,color .2s ease}
+.hv-abas button.on{background:var(--green);color:var(--on-green)}
+.hv-sem-capa .hv-abas{background:var(--surface)}
+/* A cidade da lista, no topo: qualquer pessoa troca (08/12). */
+.hv-cid-btn{height:40px;border:0;border-radius:20px;padding:0 12px 0 15px;background:rgba(7,32,25,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:var(--ink);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.hv-cid-btn svg{width:14px;height:14px}
+.hv-sem-capa .hv-cid-btn{background:var(--surface)}
+.hv-quantos{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:600;color:var(--ink)}
+.hv-quantos .pln-av{box-shadow:0 0 0 2px var(--base)}
+.hv-quantos .pln-av+.pln-av{margin-left:-7px}
+.hv-txt i{font-style:normal;font-size:13px;color:var(--ink)}
+.hv-quantos em,.hv-txt i em{font-style:normal}
+.hv-pe .hv-quantos span{color:var(--ink)}
+.hc-linha{display:flex;align-items:center;width:100%;height:54px;border:0;background:none;padding:0;font:inherit;font-size:17px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.hc-linha span{flex:1}
+.hc-linha small{font-size:13px;font-weight:400;color:var(--ink2)}
+.hc-linha.on svg{width:18px;height:18px;margin-left:10px}
 .hv-sem-capa{padding-bottom:8px}
 .hv-pe{position:absolute;z-index:2;left:20px;right:20px;bottom:24px;color:var(--green)}
 .hv-pe small{display:block;font-size:13px;font-weight:600}
@@ -3558,7 +3650,7 @@ button.lp-chip{cursor:pointer}
 <div class="screen" id="listas">
   <div class="ls-topo"><h1 class="ls-tit">Listas</h1><button class="lp-mais" onclick="lsAbrirNova()" data-ic="plus" aria-label="Nova lista"></button></div>
   <div class="lp-cab" id="lsCab" style="display:none">
-    <div class="lp-abas"><button data-aba="suas" aria-pressed="true" onclick="lsAba('suas')">Suas</button><button data-aba="amigos" aria-pressed="false" onclick="lsAba('amigos')">Amigos</button></div>
+    <div class="lp-abas"><button data-aba="suas" aria-pressed="true" onclick="lsAba('suas')">Suas</button><button data-aba="amigos" aria-pressed="false" onclick="lsAba('amigos')">Compartilhadas</button></div>
     <label class="lp-busca"><span data-ic="search"></span><input id="lsQ" type="search" placeholder="Buscar lista ou spot" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar lista ou spot" oninput="LS2.q=this.value;LS2.todas=false;lsPintar()"><button class="lp-limpar" id="lsLimpar" style="display:none" onclick="event.preventDefault();lsLimpar()" data-ic="close" aria-label="Limpar busca"></button></label>
     <div class="lp-pils"><button data-f="tudo" aria-pressed="true" onclick="lsFiltro('tudo')">Tudo</button><button data-f="viagens" aria-pressed="false" onclick="lsFiltro('viagens')">Viagens</button><button data-f="listas" aria-pressed="false" onclick="lsFiltro('listas')">Listas</button></div>
   </div>
@@ -3716,6 +3808,13 @@ button.lp-chip{cursor:pointer}
 <!-- Como o Spot funciona (09/10, handoff-tutorial do Claude Design, T1–T6): tour
      pelo próprio app — escurece a tela e recorta o botão de verdade, um por vez.
      A mesma peça mostra a dica única de Fui/Quero ir na primeira ficha. -->
+<div class="overlay" id="ov-aba" onclick="if(event.target===this)fecharExplicaAba()"><div class="sheet"><div class="sheet-handle"></div><div id="abaExCorpo"></div><button class="btn-primario btn-largo" onclick="fecharExplicaAba()">Entendi</button></div></div>
+<div class="overlay" id="ov-local" onclick="closeOut(event,'ov-local')"><div class="sheet"><div class="sheet-handle"></div>
+<div class="lc-mapa" aria-hidden="true"><i></i><i></i><span id="lcEu"></span></div>
+<h2 class="lc-tit">Ligue sua localização</h2><p class="lc-txt">Adicione spots ao se aproximar deles.</p>
+<button class="btn-primario btn-largo" onclick="localAtivar()">Ativar</button><button class="lc-nao" onclick="closeOv('ov-local')">Agora não</button></div></div>
+<div class="topo-curto" id="topoCurto"><b id="topoCurtoTit"></b><button id="topoCurtoAcao" data-ic="plus" aria-label="Nova lista" onclick="lsAbrirNova()"></button></div>
+<div class="overlay" id="ov-hscid" onclick="closeOut(event,'ov-hscid')"><div class="sheet"><div class="sheet-handle"></div><div id="hsCidCorpo" style="padding:4px 20px 20px"></div></div></div>
 <div class="overlay tour-ov" id="ov-tutorial" role="dialog" aria-label="Como o Spot funciona" onclick="tourToque(event)"><div class="tour-luz" id="tourLuz"></div>
 <div class="tour-balao" id="tourBalao" onclick="event.stopPropagation()"><span class="tour-seta" id="tourSeta"></span>
 <p class="tour-txt" id="tourTxt" aria-live="polite"></p>
@@ -3723,6 +3822,8 @@ button.lp-chip{cursor:pointer}
 </div>
 
 <div class="overlay" id="ov-editperfil" onclick="closeOut(event,'ov-editperfil')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-editperfil')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Ajustes</div>
+<!-- 08/12 (o Lucas gostou do perfil do Pierre): foto no centro, nome, @ e dois atalhos, antes dos grupos. -->
+<div class="aj-eu" id="ajEu"></div>
 <!-- 19/11 (ronda + V3): em grupos. Antes era uma pilha só, misturando editar o
      nome com sair da conta e termos, com linhas desalinhadas. Os ids são os
      mesmos de antes: quem preenche e quem lê não mudou. -->
@@ -3754,7 +3855,7 @@ button.lp-chip{cursor:pointer}
 </div>
 <div class="aj-tit">Sobre</div>
 <div class="aj-grupo">
-<div class="prof-linha" onclick="closeOv('ov-editperfil');setTimeout(abrirTutorial,250)"><span class="pl-ic" data-ic="spark"></span><span class="pl-txt">Como o Spot funciona</span><span class="pl-seta">›</span></div>
+<div class="prof-linha" onclick="closeOv('ov-editperfil');setTimeout(abrirComoFunciona,250)"><span class="pl-ic" data-ic="spark"></span><span class="pl-txt">Como o Spot funciona</span><span class="pl-seta">›</span></div>
 <!-- Termos e privacidade acessiveis DE DENTRO do app: a diretriz 1.2 da Apple
      pede termos publicados, e o revisor procura por eles aqui. -->
 <a class="prof-linha" href="/suporte" target="_blank" rel="noopener"><span class="pl-ic" data-ic="help"></span><span class="pl-txt">Ajuda e suporte</span><span class="pl-seta">›</span></a>
@@ -7491,15 +7592,34 @@ function contarPlacar(){
 function atualizarPlacar(){
   try{contarPlacar();pintarPlacar();if(naCasca())darDadosDeViagens()}catch(e){}
 }
+// 08/12 (a experiência do Pierre): na primeira pintura desta abertura os
+// números do placar contam do zero até o valor. Com setTimeout e não
+// requestAnimationFrame: em aba escondida o rAF não roda e o número ficaria no
+// zero. Quem pediu menos movimento no aparelho vê o valor direto.
+let PLACAR_CONTOU=false;
+const PLACAR_CONTA_MS=900;
+function pintarContando(id,v){
+  const el=document.getElementById(id);if(!el)return;
+  v=Number(v)||0;
+  let calmo=false;try{calmo=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(PLACAR_CONTOU||!v||calmo){el.textContent=v;return}
+  const t0=Date.now();
+  (function passo(){
+    const k=Math.min(1,(Date.now()-t0)/PLACAR_CONTA_MS);
+    el.textContent=k<1?Math.round(v*(1-Math.pow(1-k,3))):v;
+    if(k<1)setTimeout(passo,40);
+  })();
+}
 function pintarPlacar(){
   const pinta=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
   pinta('statTrips',PLACAR.viagens);
-  pinta('statSpots',PLACAR.spots);
-  pinta('statCities',PLACAR.cidades);
+  pintarContando('statSpots',PLACAR.spots);
+  pintarContando('statCities',PLACAR.cidades);
   // O contador de países virou a frase do topo, e leva pra mesma lista de antes.
   // 195 é o número de países soberanos — o mesmo denominador que o Perfil já
   // usa pra calcular a porcentagem (o "X/243" de lá conta territórios também).
-  pinta('dashPaisesN',PLACAR.paises);
+  pintarContando('dashPaisesN',PLACAR.paises);
+  if(PLACAR.paises)PLACAR_CONTOU=true;
   // 06/10: singular com 1 ("1 cidade", não "1 cidades"). O rótulo é o 1º
   // texto do span ao lado (a seta › vem depois, num <i>).
   const rotulo=(id,n,um,varios)=>{
@@ -7597,12 +7717,40 @@ function temJanelaAberta(){
 // (09/10: o site desenhar Viagens e Amigos dentro do app foi considerado e
 // descartado pelo Lucas — a diferença pras nativas era pequena. Elas seguem
 // nativas.)
+function temSpotAI(){try{return !!BIA.ligado}catch(e){return false}}
 function avisarTelaAtual(id){
   // barraNova: este site tem Listas e Hotspots. A casca só troca a barra de
   // quatro abas pela de cinco quando ouve isto — casca nova com site antigo
   // (ou o contrário) segue com a barra de antes, sem botão que não leva a nada.
-  falarComACasca({tipo:'tela',aba:id,comAbas:!!ABAS_DO_APP[id]&&!temJanelaAberta(),explorarWeb:EXM_LIGADO,barraNova:true});
+  // spotai (08/12): a casca só transforma a barra em "Pergunte ao SpotAI"
+  // quando a busca com IA está ligada no servidor.
+  falarComACasca({tipo:'tela',aba:id,comAbas:!!ABAS_DO_APP[id]&&!temJanelaAberta(),explorarWeb:EXM_LIGADO,barraNova:true,spotai:temSpotAI()});
 }
+// ═══ ROLOU (08/12) ═══
+// A experiência que o Lucas trouxe do Pierre: rolou a tela de uma aba, a barra
+// de baixo vira "Pergunte ao SpotAI" e o título grande vira um topo curto e
+// translúcido. Um lugar só decide isso (a classe no body), e a casca fica
+// sabendo pra fazer o mesmo na barra nativa.
+let ROLOU=false;
+const ROLOU_APOS=24;
+const TOPO_CURTO={
+  listas:()=>'Listas',
+  hotspots:()=>(HSV.soAmigos||HSV.aba==='amigos')?'Amigos':(HSV.cidade||'Hotspots')
+};
+function marcarRolou(k){
+  const tela=telaAtual();
+  k=!!k&&!!ABAS_DO_APP[tela];
+  const topo=TOPO_CURTO[tela];
+  document.body.classList.toggle('com-topo',!!topo);
+  if(k&&topo){
+    const t=document.getElementById('topoCurtoTit');if(t){const txt=topo();if(t.textContent!==txt)t.textContent=txt}
+    const b=document.getElementById('topoCurto');if(b)b.classList.toggle('com-acao',tela==='listas');
+  }
+  if(k===ROLOU)return;
+  ROLOU=k;document.body.classList.toggle('rolou',k);
+  falarComACasca({tipo:'barra',curta:k});
+}
+window.addEventListener('scroll',()=>marcarRolou(window.scrollY>ROLOU_APOS),{passive:true});
 
 // Janela que abre POR CIMA (configurações, criar viagem, adicionar amigo,
 // marcar país) não troca de tela, então o aviso de tela nunca saía — e a tela
@@ -10242,6 +10390,8 @@ function biaConferir(){
   if(BIA.ligado!==null)return;
   BIA.ligado=false;
   fetch('/api/busca-ia').then(r=>r.ok?r.json():null).then(d=>{BIA.ligado=!!(d&&d.ligado);
+    // 08/12: com a IA ligada, a barra pode virar "Pergunte ao SpotAI" (site e casca).
+    document.body.classList.toggle('tem-spotai',BIA.ligado);if(BIA.ligado)avisarTelaAtual(telaAtual());
     // a resposta chega depois do 1º toque no campo: repinta pra os exemplos aparecerem
     if(BIA.ligado&&document.activeElement===document.getElementById('exploreCitySearch'))pintarSugestoes()}).catch(()=>{});
 }
@@ -10263,7 +10413,7 @@ function linhaDaIA(){
   if(!BIA.ligado||!(pareceDePedido(t)||semNada))return '';
   return '<button class="ex-sg bia-sg" onmousedown="event.preventDefault()" onclick="buscarComIA()">'
     +'<span class="ex-sg-foto ex-sg-ic bia-ic">'+icon('spark')+'</span>'
-    +'<span class="ex-sg-txt"><b>Buscar com IA</b><span>'+esc(t)+'</span></span></button>';
+    +'<span class="ex-sg-txt"><b>Perguntar ao SpotAI</b><span>'+esc(t)+'</span></span></button>';
 }
 // Campo vazio (tocou na busca): exemplos de pedido, cada um vira a busca com IA.
 const BIA_EXEMPLOS=['Japonês até R$ 100 por pessoa','Bar bom pra date','Café tranquilo pra trabalhar','O que fazer num domingo de sol'];
@@ -10276,6 +10426,15 @@ function aoEnterNoExplorar(){
   const t=((document.getElementById('exploreCitySearch')||{}).value||'').trim();
   if(BIA.ligado&&pareceDePedido(t)){buscarComIA();return}
   fecharSugestoes();runExplore();
+}
+// "Pergunte ao SpotAI" (08/12): a barra, depois de rolar, abre a busca com IA
+// já com o campo no dedo e os exemplos embaixo. É a mesma busca do Explorar,
+// com nome próprio. A casca chama esta função pelo nome.
+function abrirSpotAI(){
+  biaConferir();
+  BIA.q='';BIA.estado='inicio';BIA.d=null;
+  showOv('ov-buscaia');biaPintar();
+  setTimeout(()=>{const c=document.getElementById('biaCampo');if(c)c.focus()},250);
 }
 async function buscarComIA(texto){
   const campo=document.getElementById('exploreCitySearch');
@@ -10321,7 +10480,8 @@ function biaAmigos(x){
 }
 function biaPintar(){
   const box=document.getElementById('biaCorpo');if(!box)return;
-  let h='<div class="bia-campo">'+icon('search')+'<input id="biaCampo" type="text" value="'+esc(BIA.q)+'" enterkeyhint="search" autocomplete="off" onkeydown="if(event.key===\'Enter\')buscarComIA(this.value)"></div>';
+  let h='<div class="bia-campo">'+icon('search')+'<input id="biaCampo" type="text" value="'+esc(BIA.q)+'" placeholder="Pergunte ao SpotAI" enterkeyhint="search" autocomplete="off" onkeydown="if(event.key===\'Enter\')buscarComIA(this.value)"></div>';
+  if(BIA.estado==='inicio'){box.innerHTML=h+exemplosDaIA();hydrateIcons(box);return}
   if(BIA.estado==='buscando'){box.innerHTML=h+'<div class="bia-espera"><span class="bia-ponto"></span>Entendendo o pedido…</div>';hydrateIcons(box);return}
   if(BIA.estado==='teto'){box.innerHTML=h+'<p class="bia-msg">Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</p>';hydrateIcons(box);return}
   if(BIA.estado==='erro'){box.innerHTML=h+'<p class="bia-msg">Não deu pra buscar agora. Confere a conexão e tenta de novo.</p><button class="btn-primario bia-de-novo" onclick="buscarComIA(BIA.q)">Tentar de novo</button>';hydrateIcons(box);return}
@@ -11174,6 +11334,10 @@ async function runExplore(rotulo,lugarEscolhido,opts){
   // busca no Google — 20 lugares espalhados por um país não dizem nada, e é
   // uma busca paga. A busca acontece ao tocar numa cidade.
   EXPLORE.modoPais=!!(EXM_LIGADO&&lugar&&lugar.ehPais);
+  // País buscado agora (04/12, o Lucas: "quero ir pro Japão, quero ver se meus
+  // amigos foram"): a lista dos amigos vem INTEIRA, de toda categoria, por
+  // cidade. Tocar numa categoria volta a filtrar (exmTrocarCat).
+  if(!EXPLORE.modoPais)EXM.paisTodas=false;else if(!repetida)EXM.paisTodas=true;
   if(EXM_LIGADO)exmDepoisDeBuscar(!!(opts&&opts.sozinha));
   const pontual=!!(lugar&&lugar.tipo!=='area');
   if(pontual){
@@ -11827,6 +11991,8 @@ function exmTopoDa(parada){
 }
 function exmIrPara(parada,semAnimar){
   EXM.parada=parada;exmMedirBarra();
+  // No país, a pílula Spots | Mapa acompanha a folha (inclusive arrastada à mão).
+  if(EXPLORE.modoPais){try{exmPintarChips()}catch(e){}}
   const f=document.getElementById('exmFolha');if(!f)return;
   const t=exmTopoDa(parada);
   f.style.transition=semAnimar?'none':'transform .25s ease';
@@ -11956,15 +12122,17 @@ function exmFraseDoGrupo(g){
   return{texto:com.my_review||com.my_note||'',nota:Number(com.my_rating)||0,uid:com.user_id,
     quem:String(friendName(g.perfis[com.user_id])||'').split(' ')[0]};
 }
+// País recém-buscado: todas as categorias juntas, nenhuma acesa.
+function exmPaisInteiro(){return !!(EXPLORE.modoPais&&EXM.paisTodas)}
 function exmNoPais(s){
   const l=EXPLORE.lugar;if(!l||!l.ehPais)return true;
   if(s.lat!=null&&exmNaArea(Number(s.lat),Number(s.lng)))return true;
   return !!(s._pais&&mesmoLugar(s._pais,l.nome));
 }
 function exmMontarTudo(){
-  const itens=[],cat=EXPLORE.cat;
+  const itens=[],cat=EXPLORE.cat,todas=exmPaisInteiro();
   exmGruposDosAmigos().forEach(g=>{
-    if(g.categoria&&g.categoria!==cat)return;
+    if(!todas&&g.categoria&&g.categoria!==cat)return;
     if(EXPLORE.modoPais&&!exmNoPais(g.capa))return;
     const c=g.capa;
     itens.push({tipo:'amigo',g,nome:c.name||'',lat:c.lat!=null?Number(c.lat):null,lng:c.lng!=null?Number(c.lng):null,
@@ -11975,7 +12143,7 @@ function exmMontarTudo(){
   // Os seus spots, com o anel do seu status. Lugar que também é de amigo
   // fica UM pino (o do amigo), com o seu status por cima.
   allSpotsFlat().forEach(s=>{
-    if(s.category!==cat||s.lat==null||s.lng==null||ehSoACidade(s))return;
+    if((!todas&&s.category!==cat)||s.lat==null||s.lng==null||ehSoACidade(s))return;
     const la=Number(s.lat),lo=Number(s.lng);
     const par=itens.find(it=>it.tipo==='amigo'&&mesmoLugar(it.nome,s.name)&&(it.lat==null||exmDistKm(it,{lat:la,lng:lo})<0.25));
     if(par){par.meu=s;return}
@@ -12107,7 +12275,7 @@ function exmDesenhar(){
   const it=EXM.itens[EXM.sel];
   const f=EXM.filtros;
   const chave=[EXM.parada,EXM.sel>=0&&it?it.nome+it.lat:'',EXM.itens.map(x=>x.nome+':'+x.lat+':'+x.foram+':'+x.querem+':'+(x.meu?x.meu.status:'')+':'+(x.foto?1:0)).join('|'),
-    f.amigos,f.quero,f.aberto,EXPLORE.cat,EXPLORE.cozinha,EXPLORE_ESTADO,!!EXPLORE.cota,navigator.onLine,!!EXPLORE.carregandoMais,!!EXPLORE.fim,!!EXPLORE.modoPais].join('#');
+    f.amigos,f.quero,f.aberto,EXPLORE.cat,EXPLORE.cozinha,EXPLORE_ESTADO,!!EXPLORE.cota,navigator.onLine,!!EXPLORE.carregandoMais,!!EXPLORE.fim,!!EXPLORE.modoPais,!!EXM.paisTodas].join('#');
   if(chave===EXM.chaveFolha&&corpo.firstElementChild){exmPinos();return}
   EXM.chaveFolha=chave;
   if(EXM.sel>=0&&it){corpo.innerHTML=exmPrevia(it,EXM.sel);hydrateIcons(corpo)}
@@ -12185,9 +12353,20 @@ function exmLista(){
   const grupo=(rot,tipo)=>{const g=l.map((it,i)=>[it,i]).filter(([it])=>it.tipo===tipo);
     if(!g.length)return '';
     return (rot?'<div class="exm-rot">'+esc(rot)+'</div>':'')+g.map(([it,i])=>linha(it,i)).join('')};
+  // País: os spots dos amigos por CIDADE, a que tem mais primeiro (04/12).
+  if(EXPLORE.modoPais){
+    const por=new Map();
+    l.forEach((it,i)=>{if(it.tipo!=='amigo')return;const k=normName(it.cidade)||'~';
+      if(!por.has(k))por.set(k,{nome:it.cidade||'',l:[]});por.get(k).l.push([it,i])});
+    const cids=[...por.values()].sort((a,b)=>(!a.nome)-(!b.nome)||b.l.length-a.l.length||String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+    html+=cids.map(c=>'<div class="exm-rot exm-rot-cid">'+esc(c.nome||'Outros lugares')+'</div>'+c.l.map(([it,i])=>linha(it,i)).join('')).join('')
+      +grupo('Seus spots','meu');
+    if(!cids.length)html+='<p class="exm-nada">Nenhum amigo marcou nada aqui ainda</p>';
+    return html;
+  }
   html+=grupo('','amigo')+grupo('Seus spots','meu')+grupo('Sugestões','google');
   if(EXPLORE.carregandoMais)html+='<div class="exm-esq"></div><div class="exm-esq"></div><div class="exm-mais">Carregando mais…</div>';
-  else if(EXPLORE.fim||EXPLORE.modoPais)html+='<div class="exm-fim"><b>Isso é tudo por aqui.</b><span>Amplie o mapa para ver mais.</span></div>';
+  else if(EXPLORE.fim)html+='<div class="exm-fim"><b>Isso é tudo por aqui.</b><span>Amplie o mapa para ver mais.</span></div>';
   if((EXPLORE.items||[]).length)html+='<div class="search-powered" style="justify-content:center;padding:18px 0 8px"><span>Lugares e fotos via</span><strong>Google</strong></div>';
   return html;
 }
@@ -12215,12 +12394,21 @@ function exmPintarChips(){
   const n=exmNaTela(EXM.todosSemFiltro||EXM.todos||[]).filter(it=>it.tipo==='amigo').length;
   const c=EXPLORE.cat,f=EXM.filtros;
   let h='<button class="exm-chip'+(f.amigos?' on':'')+'" onclick="exmChipAmigos()">Amigos'+(n?' <i>'+n+'</i>':'')+'</button>';
-  h+=['food','hotel','experience'].map(id=>'<button class="exm-chip'+(id===c?' on':'')+'" onclick="exmTrocarCat(\''+id+'\')">'+esc(catLabel(id))+'</button>').join('');
-  if(c==='food')h+='<button class="exm-chip" onclick="abrirCozinhas()">'+esc(EXPLORE.cozinha?cozinhaAtual().rotulo:'Cozinha')+' <i>▾</i></button>';
+  const todas=exmPaisInteiro();
+  h+=['food','hotel','experience'].map(id=>'<button class="exm-chip'+(id===c&&!todas?' on':'')+'" onclick="exmTrocarCat(\''+id+'\')">'+esc(catLabel(id))+'</button>').join('');
+  if(c==='food'&&!todas)h+='<button class="exm-chip" onclick="abrirCozinhas()">'+esc(EXPLORE.cozinha?cozinhaAtual().rotulo:'Cozinha')+' <i>▾</i></button>';
   const extra=(f.quero?1:0)+(f.aberto?1:0);
   h+='<button class="exm-chip'+(extra?' on':'')+'" onclick="exmAbrirFiltros(true)">Filtros'+(extra?' <i>'+extra+'</i>':'')+'</button>';
+  // País (08/12): Spots | Mapa em pílula, antes das categorias. "Spots" e não
+  // "Lista", pra não repetir o nome da aba Listas (o Lucas).
+  if(EXPLORE.modoPais){
+    const sp=EXM.parada==='cheia';
+    h='<span class="exm-sub2"><button class="'+(sp?'on':'')+'" onclick="exmPaisVista(\'spots\')">Spots</button>'
+      +'<button class="'+(sp?'':'on')+'" onclick="exmPaisVista(\'mapa\')">Mapa</button></span>'+h;
+  }
   if(box.innerHTML!==h)box.innerHTML=h;
 }
+function exmPaisVista(v){EXM.sel=-1;exmIrPara(v==='spots'?'cheia':'peek');exmDesenhar()}
 function exmChipAmigos(){EXM.filtros.amigos=!EXM.filtros.amigos;EXM.sel=-1;exmDesenhar()}
 // ── o campo do topo ──
 function exmPintarCampo(){
@@ -12357,6 +12545,12 @@ function exmAbrirFiltros(nasChaves){
 function exmFiltro(k){EXM.filtros[k]=!EXM.filtros[k];EXM.sel=-1;exmAbrirFiltros(false);exmDesenhar()}
 function exmTrocarCat(id){
   closeOv('ov-exfiltros');
+  // País com tudo junto: o toque numa categoria (mesmo a que já era a de
+  // antes) passa a filtrar; tocar de novo na acesa volta a mostrar tudo.
+  if(EXPLORE.modoPais){
+    EXM.paisTodas=!EXM.paisTodas&&id===EXPLORE.cat;
+    EXM.sel=-1;EXPLORE.cozinha='';setExploreCat(id);return;
+  }
   if(id===EXPLORE.cat)return;
   EXPLORE.cozinha='';setExploreCat(id);
 }
@@ -12655,7 +12849,13 @@ function exmDepoisDeBuscar(sozinha){
   EXM.cardsScroll=0;EXM.foco='';
   EXM.sel=-1;EXM.selIt=null;EXM.pessoaMexeu=false;EXPLORE.cota=null;
   {const c=document.getElementById('exploreCitySearch');if(c&&document.activeElement===c)c.blur()}
-  if(EXM.parada==='previa'||EXM.parada==='cheia'||EXM.parada==='peek')exmIrPara('media');
+  // País com spots de amigos: a LISTA primeiro, o mapa a um toque (04/12, o
+  // Lucas: "seria interessante uma visualização em lista antes").
+  // Sempre em Spots, mesmo antes de os spots dos amigos chegarem (08/12: abria
+  // no mapa quando a busca era mais rápida que eles). Sem amigo lá, a lista diz isso.
+  const listaDoPais=exmPaisInteiro();
+  if(listaDoPais)exmIrPara('cheia');
+  else if(EXM.parada==='previa'||EXM.parada==='cheia'||EXM.parada==='peek')exmIrPara('media');
   exmPrepararMapa();
   exmCarregarDeles();
 }
@@ -15303,6 +15503,78 @@ function fecharTutorial(jaSem){
     if(TUT_PEDIR_PUSH){TUT_PEDIR_PUSH=false;falarComACasca({tipo:'pedir-push'})}
   }
 }
+// ── O que cada aba faz (04/12) ──
+// O Lucas: "quando abre a aba de listas, ele explica o que ela faz". Uma folha
+// curta na primeira vez que a aba abre, uma vez por conta neste aparelho. A
+// Você só se explica pra conta nova (logo depois do cadastro): quem já usa o
+// app não precisa de uma folha na cara ao abrir. Tudo de novo em Ajustes →
+// "Como o Spot funciona".
+const ABA_EXPLICA={
+  dashboard:{ic:'user',t:'Você',p:'Seus spots, suas cidades e o seu mapa. O + salva um lugar novo.'},
+  hotspots:{ic:'fire',t:'Hotspots',p:'Os lugares em alta e o que seus amigos acabaram de salvar.'},
+  explore:{ic:'search',t:'Explorar',p:'Busque uma cidade ou um país e veja onde seus amigos foram.'},
+  listas:{ic:'grade',t:'Listas',p:'Junte spots numa lista, sozinho ou com amigos, e monte o roteiro da viagem.'}
+};
+// A marca fica no aparelho depois de sair da conta (senão a explicação
+// voltava a cada login), então não leva o id da conta: leva um resumo dele,
+// que não identifica ninguém pra quem pegar o aparelho depois.
+function resumoDaConta(){
+  const u=String((S.user&&S.user.id)||'');let h=5381;
+  for(let i=0;i<u.length;i++)h=((h*33)^u.charCodeAt(i))>>>0;
+  return h.toString(36);
+}
+function chaveDaAba(id){return 'spot_aba_explicada_'+id+'_'+resumoDaConta()}
+// ═══ POP-UP DE LOCALIZAÇÃO (08/12, o Lucas) ═══
+// "Ligue sua localização e adicione spots ao se aproximar deles." Sobe sozinho
+// na aba Você, com a pessoa pulsando num mapa SEM nome de lugar (a posição não
+// é precisa a ponto de dizer em que restaurante ela está). Critério dele: não
+// pode aparecer toda vez. Então: só depois do 1º spot salvo; recusou, volta em
+// LOCAL_POP_DIAS, no máximo LOCAL_POP_VEZES; nunca pra quem já tem localização.
+const LOCAL_POP_DIAS=30,LOCAL_POP_VEZES=2;
+function chaveDoPopLocal(){return 'spot_pop_local_'+resumoDaConta()}
+async function talvezPedirLocal(){
+  if(!S.user||telaAtual()!=='dashboard'||!podePedirLocal()||window.__spotAqui)return;
+  if(document.querySelector('.overlay.show,.cropper-overlay.show'))return;
+  if(!allSpotsFlat().some(s=>!ehSoACidade(s)))return;
+  let g={n:0,t:0};
+  try{
+    if(localStorage.getItem(AQUI_GUARDADO))return;          // já mediu a posição alguma vez: tem permissão
+    g=JSON.parse(localStorage.getItem(chaveDoPopLocal())||'null')||g;
+  }catch(e){return}
+  if(g.n>=LOCAL_POP_VEZES||(g.t&&Date.now()-g.t<LOCAL_POP_DIAS*864e5))return;
+  // No navegador dá pra saber se a pessoa já respondeu; no app, não.
+  if(!naCasca()){
+    try{const st=await navigator.permissions.query({name:'geolocation'});if(!st||st.state!=='prompt')return}catch(e){return}
+    if(telaAtual()!=='dashboard'||document.querySelector('.overlay.show'))return;
+  }
+  try{localStorage.setItem(chaveDoPopLocal(),JSON.stringify({n:g.n+1,t:Date.now()}))}catch(e){return}
+  const eu=document.getElementById('lcEu'),p=S.profile||{},foto=safeUrl(p.avatar_url||'');
+  if(eu){eu.style.backgroundImage=foto?cssUrl(foto):'';eu.textContent=foto?'':(nomeDeExibicao().charAt(0)||'').toUpperCase()}
+  showOv('ov-local');
+}
+async function localAtivar(){
+  closeOv('ov-local');
+  const aq=await pedirLocalComToque();
+  if(aq){window.__spotAqui=aq;try{localStorage.removeItem(AQUI_GUARDADO)}catch(e){}}
+}
+function abaExHTML(id,lin){const a=ABA_EXPLICA[id];
+  return '<div class="aba-ex'+(lin?' lin':'')+'"><span class="aba-ex-ic" data-ic="'+a.ic+'"></span><div><h2>'+esc(a.t)+'</h2><p>'+esc(a.p)+'</p></div></div>'}
+// Devolve true se a folha abriu.
+function explicarAba(id){
+  if(!S.user||!ABA_EXPLICA[id]||telaAtual()!==id||document.querySelector('.overlay.show'))return false;
+  try{if(localStorage.getItem(chaveDaAba(id)))return false;localStorage.setItem(chaveDaAba(id),'1')}catch(e){return false}
+  const c=document.getElementById('abaExCorpo');c.innerHTML=abaExHTML(id,false);hydrateIcons(c);
+  showOv('ov-aba');return true;
+}
+function abrirComoFunciona(){
+  const c=document.getElementById('abaExCorpo');
+  c.innerHTML=Object.keys(ABA_EXPLICA).map(id=>abaExHTML(id,true)).join('');hydrateIcons(c);
+  showOv('ov-aba');
+}
+function fecharExplicaAba(){
+  closeOv('ov-aba');
+  if(TUT_PEDIR_PUSH){TUT_PEDIR_PUSH=false;falarComACasca({tipo:'pedir-push'})}
+}
 // T6: a dica de Fui/Quero ir, uma vez, na primeira ficha aberta — só pra quem
 // passou pelo tour (contas novas). Nunca por cima de outra janela.
 function talvezDicaDeStatus(){
@@ -15324,8 +15596,13 @@ function onbTerminar(){
   // Como o Spot funciona (09/10): logo depois do primeiro acesso, uma vez. O
   // pedido de notificação do iPhone espera o tutorial fechar — por cima dele,
   // a pessoa recusava sem ler. Quem colou uma lista vai direto pra ela.
+  // 04/12: o tour apontava as abas da barra antiga (Amigos, Perfil). No lugar,
+  // cada aba se explica na primeira vez que abre; aqui, a Você.
   const tutorial=!(colado&&IMP.ligado)&&!tutorialJaVisto();
-  if(tutorial){TUT_PEDIR_PUSH=true;setTimeout(abrirTutorial,350)}
+  if(tutorial){
+    try{localStorage.setItem(chaveDoTutorial(),'1')}catch(e){}
+    TUT_PEDIR_PUSH=true;setTimeout(()=>{if(telaAtual()!=='dashboard')goTo('dashboard');if(!explicarAba('dashboard')){TUT_PEDIR_PUSH=false;falarComACasca({tipo:'pedir-push'})}},350);
+  }
   else falarComACasca({tipo:'pedir-push'});
   closeOv('ov-onb');
   renderTrips();populateTripOpts();
@@ -16158,11 +16435,14 @@ function barraNova(){
     const nav=sc.querySelector(':scope > .bottom-nav');if(!nav)return;
     const ativa=ABA_DA_TELA[sc.id]||'';
     const it=(k,ic,rot,acao)=>'<div class="nav-item'+(ativa===k?' active':'')+'" role="button" aria-label="'+rot+'" onclick="'+acao+'"><div class="nav-icon" data-ic="'+ic+'"></div></div>';
-    nav.innerHTML=it('voce','user','Você',"goTo('dashboard');loadDashboard()")
+    const mais='<button class="bn-mais" aria-label="Adicionar" onclick="adicionarDoTopo()" data-ic="plus"></button>';
+    // 08/12: pílula com as quatro abas e o + separado; rolou, vira o SpotAI.
+    nav.innerHTML='<div class="bn-cheia"><div class="bn-pil">'+it('voce','user','Você',"goTo('dashboard');loadDashboard()")
       +it('hotspots','fire','Hotspots','hsAbrir()')
-      +'<div class="nav-item nav-mais" onclick="adicionarDoTopo()"><div class="nav-icon" data-ic="plus"></div></div>'
       +it('explorar','search','Explorar',"goTo('explore');loadExplore()")
-      +it('listas','grade','Listas','lsAbrir()');
+      +it('listas','grade','Listas','lsAbrir()')+'</div>'+mais+'</div>'
+      +'<div class="bn-curta"><button class="bn-eu" aria-label="Você" onclick="goTo(\'dashboard\');loadDashboard()" data-ic="user"></button>'
+      +'<button class="bn-ai" onclick="abrirSpotAI()"><span data-ic="spark"></span>Pergunte ao SpotAI</button>'+mais+'</div>';
     hydrateIcons(nav);
   });
 }
@@ -16202,18 +16482,56 @@ async function hsAbrir(){
   try{HSV.cidadeAqui=await comPrazo(cidadeOndeEstou(),5000,'')||HSV.cidadeAqui||''}catch(e){}
   // Mudou a cidade (viajou, trocou Onde moro, trocou de conta): decide de novo.
   const casa=normName(HSV.cidadeAqui||'')+'|'+normName((S.profile&&S.profile.home_city)||'');
-  if(casa!==HSV.casa){HSV.casa=casa;HSV.cidade='';HSV.cat=''}
+  const mudou=casa!==HSV.casa;
+  if(mudou){HSV.casa=casa;HSV.cidade='';HSV.cat=''}
+  // 08/12 (o Lucas: "deixar disponível pro cara visualizar hotspots em todos
+  // os lugares disponíveis"): com QUALQUER lista publicada existe "Para você",
+  // e a cidade troca no topo. Quem mora onde não há lista abre nos Amigos,
+  // como antes, mas pode ir pra "Para você" e escolher a cidade. Só fica
+  // "só Amigos" enquanto não houver lista nenhuma.
+  const listas=(HSV.dados&&HSV.dados.listas)||[];
   const deCasa=hsListaDeCasa(),eraSo=HSV.soAmigos;
-  HSV.soAmigos=!deCasa;
+  HSV.soAmigos=!listas.length;
   if(HSV.soAmigos)HSV.aba='amigos';
-  else{if(eraSo)HSV.aba='voce';if(!HSV.cidade)HSV.cidade=deCasa.cidade}
+  else{
+    if(eraSo)HSV.aba='voce';
+    if(!HSV.cidade)HSV.cidade=(deCasa||listas[0]).cidade;
+    // Mudou de cidade ou de conta (a 1ª abertura conta): com lista de onde a
+    // pessoa está, abre nela; sem, abre nos Amigos, com "Para você" ao lado.
+    if(mudou)HSV.aba=deCasa?'voce':'amigos';
+  }
+  // Quantos amigos foram ou querem ir a cada lugar da lista (os spots deles
+  // já ficam no aparelho; o servidor não precisa saber).
+  plnSpotsDeles().then(l=>{HSV.deles=l||[];if(telaAtual()==='hotspots'&&HSV.aba==='voce')hsPintar()}).catch(()=>{});
   hsPintar();
   if(HSV.aba==='amigos')hsCarregarAmigos();
 }
 function hsAba(a){HSV.aba=a;hsPintar();if(a==='amigos'&&!HSV.amigos)hsCarregarAmigos()}
-function hsTrocarCidade(){
-  const l=(HSV.dados&&HSV.dados.listas)||[];if(l.length<2)return;
-  const i=l.findIndex(x=>x.cidade===HSV.cidade);HSV.cidade=l[(i+1)%l.length].cidade;HSV.cat='';hsPintar();
+// A cidade da lista: uma folha com todas as que têm Hotspots publicados.
+function hsAbrirCidades(){
+  const l=(HSV.dados&&HSV.dados.listas)||[],casa=normName((S.profile&&S.profile.home_city)||'');
+  const c=document.getElementById('hsCidCorpo');if(!c)return;
+  c.innerHTML='<h2 style="margin:0 0 8px;font-stretch:68%;font-size:26px;font-weight:700">Hotspots</h2>'
+    +l.map((x,i)=>'<button class="hc-linha'+(x.cidade===HSV.cidade?' on':'')+'" onclick="hsEscolherCidade('+i+')"><span>'+esc(x.cidade)+'</span>'
+      +(normName(x.cidade)===casa?'<small>Onde você mora</small>':'')+'</button>').join('');
+  showOv('ov-hscid');
+}
+function hsEscolherCidade(i){
+  const x=((HSV.dados&&HSV.dados.listas)||[])[i];if(!x)return;
+  HSV.cidade=x.cidade;HSV.cat='';closeOv('ov-hscid');hsPintar();window.scrollTo(0,0);
+}
+// "Ana foi" / "3 amigos foram · 2 querem ir". Com um só, o nome (não se sabe o
+// gênero pra dizer "1 amigo" ou "1 amiga"); com mais, a conta.
+function hsQuantos(x){
+  const cid=normName(HSV.cidade);
+  const la=(HSV.deles||[]).filter(s=>!estaBloqueado(s.user_id)&&mesmoLugar(s.name,x.nome)&&(!cityOf(s)||normName(cityOf(s))===cid));
+  const foram=[...new Set(la.filter(s=>s.status!=='want').map(s=>s.user_id))];
+  const querem=[...new Set(la.filter(s=>s.status==='want').map(s=>s.user_id))].filter(u=>!foram.includes(u));
+  const p=[];
+  if(foram.length)p.push(foram.length===1?plnPrimeiro(foram[0])+' foi':foram.length+' amigos foram');
+  if(querem.length)p.push(querem.length===1?plnPrimeiro(querem[0])+' quer ir':querem.length+(foram.length?' querem ir':' amigos querem ir'));
+  // Cada parte no seu <em>: a tradução casa o texto inteiro de cada pedaço.
+  return{ids:foram.concat(querem),txt:p.map(x=>'<em>'+esc(x)+'</em>').join(' · ')};
 }
 function hsCat(c){HSV.cat=HSV.cat===c?'':c;hsPintar()}
 const HS_CAT={food:'Gastronomia',experience:'Experiência',hotel:'Hospedagem'};
@@ -16223,8 +16541,11 @@ function hsLugares(){
 }
 function hsAbas(){
   if(HSV.soAmigos)return '';
-  return '<div class="hv-abas"><button class="'+(HSV.aba==='voce'?'on':'')+'" onclick="event.stopPropagation();hsAba(\'voce\')">Para você</button>'
-    +'<button class="'+(HSV.aba==='amigos'?'on':'')+'" onclick="event.stopPropagation();hsAba(\'amigos\')">Amigos</button></div>';
+  const seta='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const nCid=((HSV.dados&&HSV.dados.listas)||[]).length;
+  return '<div class="hv-topo"><div class="hv-abas"><button class="'+(HSV.aba==='voce'?'on':'')+'" onclick="event.stopPropagation();hsAba(\'voce\')">Para você</button>'
+    +'<button class="'+(HSV.aba==='amigos'?'on':'')+'" onclick="event.stopPropagation();hsAba(\'amigos\')">Amigos</button></div>'
+    +(HSV.aba==='voce'&&HSV.cidade?'<button class="hv-cid-btn" onclick="event.stopPropagation();'+(nCid>1?'hsAbrirCidades()':'')+'">'+esc(HSV.cidade)+(nCid>1?seta:'')+'</button>':'')+'</div>';
 }
 function hsPintar(){
   const c=document.getElementById('hsCorpo');if(!c)return;
@@ -16240,14 +16561,16 @@ function hsPintar(){
   const lista=HSV.cat?todos.filter(x=>x.categoria===HSV.cat):todos;
   const meta=x=>esc([hsTipo(x.tipo),x.bairro].filter(Boolean).join(' · '));
   const n1=todos[0],iDe=x=>todos.indexOf(x);
+  const quantos=(x,comRostos)=>{const q=hsQuantos(x);if(!q.txt)return '';
+    return comRostos?'<div class="hv-quantos">'+q.ids.slice(0,3).map(u=>plnAvatar(u,'p')).join('')+'<span>'+q.txt+'</span></div>':'<i>'+q.txt+'</i>'};
   let h='<div class="hv-capa" style="background-image:'+(n1.foto?esc(cssUrl(n1.foto)):'none')+'" onclick="hsAbrirLugar(0)">'+hsAbas()
-    +'<div class="hv-pe"><small>Nº 1 da semana · '+(((HSV.dados.listas||[]).length>1)?'<button onclick="event.stopPropagation();hsTrocarCidade()">'+esc(HSV.cidade)+'</button>':esc(HSV.cidade))+'</small>'
-    +'<b>'+esc(n1.nome)+'</b><span>'+meta(n1)+'</span></div></div>';
+    +'<div class="hv-pe"><small>Nº 1 da semana</small>'
+    +'<b>'+esc(n1.nome)+'</b><span>'+meta(n1)+'</span>'+quantos(n1,true)+'</div></div>';
   if(cats.length>1)h+='<div class="hv-pils">'+cats.map(k=>'<button class="pil'+(HSV.cat===k?' on':'')+'" onclick="hsCat(\''+k+'\')">'+HS_CAT[k]+'</button>').join('')+'</div>';
   h+=lista.filter(x=>x!==n1).map(x=>{const i=iDe(x);
     return '<div class="hv-linha" onclick="hsAbrirLugar('+i+')"><span class="hv-num">'+(i+1)+'</span>'
       +'<span class="hv-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(fotoNaLargura(x.foto,240)))+'"':'')+'></span>'
-      +'<span class="hv-txt"><b>'+esc(x.nome)+'</b><span>'+meta(x)+'</span></span></div>'}).join('');
+      +'<span class="hv-txt"><b>'+esc(x.nome)+'</b><span>'+meta(x)+'</span>'+quantos(x)+'</span></div>'}).join('');
   c.innerHTML=h;hydrateIcons(c);
 }
 function hsTipo(t){return (t&&TIPO_ROTULO[t])||''}
@@ -18133,8 +18456,17 @@ function visitedCityCount(){
   S.trips.forEach(t=>(t._spots||[]).forEach(s=>{const c=cityOf(s);if(c)set.add(c)}));
   return set.size;
 }
+function pintarTopoDosAjustes(p){
+  const el=document.getElementById('ajEu');if(!el)return;
+  const nome=nomeDeExibicao(),foto=safeUrl(p.avatar_url||''),n=Number(AMIGOS_TOTAL)||0;
+  el.innerHTML='<span class="aj-av"'+(foto?' style="background-image:'+esc(cssUrl(foto))+'"':'')+'>'+(foto?'':esc((nome.charAt(0)||'').toUpperCase()))+'</span>'
+    +'<b>'+esc(nome)+'</b>'+(p.username?'<small>@'+esc(p.username)+'</small>':'')
+    +'<div class="aj-atalhos"><button onclick="closeOv(\'ov-editperfil\');abrirAmigos()"><b>'+(n?n+(n===1?' amigo':' amigos'):'Amigos')+'</b><small>Ver e convidar</small></button>'
+    +'<button onclick="closeOv(\'ov-editperfil\');abrirCidadeDeCasa()"><b>'+esc(p.home_city||'Onde você mora')+'</b><small>'+(p.home_city?'Onde você mora':'Escolher a cidade')+'</small></button></div>';
+}
 function abrirConfig(){
   const p=S.profile||{};
+  pintarTopoDosAjustes(p);
   preencherNomeDaConfig(p);
   document.getElementById('usernameInput').value=p.username||'';
   document.getElementById('bioInput').value=p.bio||'';
@@ -19497,8 +19829,19 @@ function paisDosAmigos(nome){
   const deles=PAIS_DELES||[];
   const la=deles.filter(s=>s._pais===nome&&s.status!=='want');
   const quem=[...new Set(la.map(s=>s.user_id))];
-  const naoTenho=la.filter(s=>!meuSpotIgual(s.name,cityOf(s))).length;
-  return{quem,naoTenho};
+  // Só querem ir: ninguém foi, mas há o que ver na lista.
+  const querem=[...new Set(deles.filter(s=>s._pais===nome&&s.status==='want'&&!quem.includes(s.user_id)).map(s=>s.user_id))];
+  return{quem:quem.filter(u=>!estaBloqueado(u)),querem:querem.filter(u=>!estaBloqueado(u))};
+}
+// O resumo do país dizia "12 spots deles que você não salvou" e não abria
+// nada (04/12). Agora a linha dos amigos leva pra lista do país no Explorar.
+function paisVerDosAmigos(e){
+  if(e&&e.target&&e.target.closest&&e.target.closest('[data-perfil]'))return;
+  const n=PAIS_ABERTO;if(!n)return;
+  closeOv('ov-pais');
+  EXPLORE_ABRIU=true;
+  const c=document.getElementById('exploreCitySearch');if(c)c.value=n;
+  goTo('explore');loadExplore();runExplore('');
 }
 function pintarPais(){
   const box=document.getElementById('paisCorpo');if(!box)return;
@@ -19508,10 +19851,11 @@ function pintarPais(){
   const am=paisDosAmigos(nome);
   let h='<div class="pa-cab"><span class="pa-band">'+c.flag+'</span><h2>'+esc(nome)+'</h2></div>'
     +'<div class="pa-foto" id="paisFoto"></div>';
-  if(am.quem.length){
-    h+='<div class="pa-amigos"><span class="pa-avs">'+am.quem.slice(0,3).map(id=>plnAvatar(id,'p')).join('')+'</span>'
-      +'<span><b>'+esc(plnNomesCurtos(am.quem))+(am.quem.length===1?' foi':' foram')+'</b>'
-      +(am.naoTenho?'<small>'+am.naoTenho+(am.naoTenho===1?' spot dele que você não salvou':' spots deles que você não salvou')+'</small>':'')+'</span></div>';
+  const gente=am.quem.length?am.quem:am.querem;
+  if(gente.length){
+    const verbo=am.quem.length?(gente.length===1?' foi':' foram'):(gente.length===1?' quer ir':' querem ir');
+    h+='<div class="pa-amigos toca" role="button" onclick="paisVerDosAmigos(event)"><span class="pa-avs">'+gente.slice(0,3).map(id=>plnAvatar(id,'p')).join('')+'</span>'
+      +'<span><b>'+esc(plnNomesCurtos(gente)+verbo)+'</b><small>Ver spots dos amigos</small></span><span class="pa-seta">›</span></div>';
   }
   if(!d)h+='<div class="pa-dados pa-carregando">Carregando...</div>';
   else if(d.falhou)h+='<div class="pa-dados pa-carregando">Não carregou. Confere a conexão.</div>';
@@ -20224,8 +20568,14 @@ function goTo(id,manterRolagem){
   if(manterRolagem&&ROLAGEM[id])restaurarRolagem(ROLAGEM[id]);
   else window.scrollTo(0,0);
   avisarTelaAtual(id);
+  marcarRolou(window.scrollY>ROLOU_APOS);
+  try{if(S.user)biaConferir()}catch(e){}
+  // O pop-up de localização espera a tela assentar e os spots chegarem.
+  if(id==='dashboard')setTimeout(()=>{try{talvezPedirLocal()}catch(e){}},2500);
   // Dica única de Fui/Quero ir na primeira ficha (09/10, handoff T6).
   if(id==='place')setTimeout(()=>{try{talvezDicaDeStatus()}catch(e){}},500);
+  // O que a aba faz, na primeira vez (04/12). A Você fica pro cadastro.
+  if(id!=='dashboard'&&ABA_EXPLICA[id])setTimeout(()=>{try{explicarAba(id)}catch(e){}},700);
 }
 // ═══ PERGUNTA ═══
 //

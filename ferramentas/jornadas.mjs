@@ -518,8 +518,8 @@ confere(!(await janelas(pb)).includes('ov-onb'), 'onb: termina e fecha');
 confere(B.meta.onboarding_done === true, 'onb: marca cadastro feito na conta de login', B.meta);
 // 09/10: depois do primeiro acesso vem o "Como o Spot funciona"; o pedido de
 // notificação espera ele fechar.
-confere((await janelas(pb)).includes('ov-tutorial'), 'onb: abre o tutorial no fim', await janelas(pb));
-await ir(pb, `fecharTutorial()`, 500);
+confere((await janelas(pb)).includes('ov-aba'), 'onb: explica a aba Você no fim', await janelas(pb));
+await ir(pb, `fecharExplicaAba()`, 500);
 const pushPedido = (await casca(pb, 'pedir-push')).length;
 confere(pushPedido >= 1, 'casca: pede permissão de push no fim do primeiro acesso (depois do tutorial)');
 const placarB = await ev(pb, () => ({ paises: PLACAR.paises, cidades: PLACAR.cidades }));
@@ -1216,13 +1216,13 @@ LISTA_CONEXAO = null;
 // Como o Spot funciona (09/10): fim do primeiro acesso abre o tutorial uma vez;
 // o pedido de notificação espera ele fechar.
 await limpaCasca(pj);
-await ir(pj, `(()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));localStorage.removeItem(chaveDoTutorial());onbTerminar()})()`, 900);
-confere((await janelas(pj)).includes('ov-tutorial'), 'fim do primeiro acesso abre o tutorial', await janelas(pj));
-confere(!(await casca(pj, 'pedir-push')).length, 'notificação ainda não foi pedida com o tutorial aberto');
-await ir(pj, `fecharTutorial()`, 500);
-confere((await casca(pj, 'pedir-push')).length === 1, 'pular o tutorial pede a notificação');
+await ir(pj, `(()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));localStorage.removeItem(chaveDoTutorial());localStorage.removeItem(chaveDaAba('dashboard'));onbTerminar()})()`, 900);
+confere((await janelas(pj)).includes('ov-aba'), 'fim do primeiro acesso explica a aba Você', await janelas(pj));
+confere(!(await casca(pj, 'pedir-push')).length, 'notificação ainda não foi pedida com a explicação aberta');
+await ir(pj, `fecharExplicaAba()`, 500);
+confere((await casca(pj, 'pedir-push')).length === 1, 'fechar a explicação pede a notificação');
 await ir(pj, `(()=>{onbTerminar()})()`, 900);
-confere(!(await janelas(pj)).includes('ov-tutorial'), 'tutorial não aparece de novo', await janelas(pj));
+confere(!(await janelas(pj)).includes('ov-aba'), 'a explicação não aparece de novo', await janelas(pj));
 // Conta antiga (Ana, criada em 01/09) não é perguntada nem consulta o servidor.
 A.criada = '2026-09-01T10:00:00Z';
 const antes9 = CONSULTAS_CONEXAO;
@@ -1370,18 +1370,24 @@ await ir(pb, `(async()=>{document.querySelectorAll('.overlay.show').forEach(o=>c
 const hs10 = await texto(pb, '#hsCorpo');
 confere(/Nº 1 da semana/.test(hs10 || '') && /Bar do Teste[\s\S]*Cantina Dois|Boteco Rio/.test(hs10 || ''), 'Hotspots mostra a lista da semana', hs10);
 try { await pb.screenshot({ path: process.env.TEMP + '/jornada-hotspots.png' }) } catch (e) {}
-await ir(pb, `hsTrocarCidade()`, 400);
+// 08/12: a cidade troca numa folha com todas as que têm lista (antes era um toque no nome).
+await ir(pb, `(()=>{const l=HSV.dados.listas;hsAbrirCidades();hsEscolherCidade((l.findIndex(x=>x.cidade===HSV.cidade)+1)%l.length)})()`, 500);
 const hsb10 = await texto(pb, '#hsCorpo') || '';
 confere(/Boteco Rio/.test(hs10 || '') ? /Bar do Teste/.test(hsb10) : /Boteco Rio/.test(hsb10), 'tocar na cidade troca de cidade', hsb10);
 await ir(pb, `hsAba('amigos')`, 2000);
 const hsa10 = await texto(pb, '#hsCorpo');
 confere(!spA10 || (hsa10 || '').includes(spA10.name), 'Hotspots · Amigos mostra o spot de A', hsa10);
 try { await pb.screenshot({ path: process.env.TEMP + '/jornada-hotspots-amigos.png' }) } catch (e) {}
-// Mora onde não há lista publicada: a aba é só o feed dos amigos, sem "Para
-// você" e sem a lista de outra cidade. Voltando pra cidade com lista, volta.
+// Mora onde não há lista publicada (08/12, o Lucas: "deixar disponível pro
+// cara visualizar hotspots em todos os lugares"): abre no feed dos amigos, e
+// "Para você" fica ao lado com as cidades que têm lista. Voltando pra cidade
+// com lista, abre nela.
 await ir(pb, `(async()=>{window._casaDeAntes=S.profile.home_city;window._cidadeOrig0=cidadeOndeEstou;cidadeOndeEstou=async()=>'';S.profile.home_city='Curitiba';await hsAbrir()})()`, 2000);
 const hsc10 = await texto(pb, '#hsCorpo') || '';
-confere(!/Para você|Nº 1 da semana|Bar do Teste|Boteco Rio/.test(hsc10) && /Amigos/.test(hsc10) && (!spA10 || hsc10.includes(spA10.name)), 'sem Hotspots na cidade: só o feed dos amigos', hsc10);
+confere(!/Nº 1 da semana|Bar do Teste|Boteco Rio/.test(hsc10) && /Para você/.test(hsc10) && /Amigos/.test(hsc10) && (!spA10 || hsc10.includes(spA10.name)), 'sem Hotspots na cidade: abre no feed dos amigos', hsc10);
+await ir(pb, `hsAba('voce')`, 600);
+const hsf10 = await texto(pb, '#hsCorpo') || '';
+confere(/Nº 1 da semana/.test(hsf10) && /Bar do Teste|Boteco Rio/.test(hsf10), 'quem mora fora vê os Hotspots de outra cidade em Para você', hsf10.slice(0, 160));
 try { await pb.screenshot({ path: process.env.TEMP + '/jornada-hotspots-sem-lista.png' }) } catch (e) {}
 await ir(pb, `(async()=>{S.profile.home_city=window._casaDeAntes;cidadeOndeEstou=window._cidadeOrig0;await hsAbrir()})()`, 1500);
 const hsd10 = await texto(pb, '#hsCorpo') || '';

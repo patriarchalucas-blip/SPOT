@@ -25,6 +25,52 @@ Desde 01/12 (divulgação) o aviso sai em inglês pra navegador fora do pt, no A
 
 O branch `redesenho` (noite verde, Archivo, Listas V4 com roteiro, Hotspots com "Indicado por N perfis") foi juntado no `main` em 18/11/2026, com o OK do Lucas. Antes do merge foi um EAS Update (branch `production`, runtime 1.0.4, grupo `67417e9d`) com as abas nativas escuras e a barra de cinco: Você · Hotspots · + · Explorar · Listas (`ABAS_NOVAS` em `mobile/BarraDeAbas.js`). A casca só usa a barra nova quando o site manda `barraNova:true` na mensagem `tela`. O login da Expo é o token de `mobile/build.ps1` (fora do git); o Lucas autorizou o uso em 18/11 — pedir de novo antes de usar. A consulta à Apple deu 403 "required agreement missing or expired": falta ele aceitar o contrato em Business. As seções de design abaixo (direção "F", claro) descrevem o visual ANTERIOR.
 
+## Experiência "Pierre" (08/12/2026) — no branch `redesenho`, NÃO está no `main`
+
+O Lucas trouxe o app Pierre (finanças) como referência de sensação ("comfort,
+agradável de mexer"). Depois de nove rodadas de desenho da aba Você, a decisão
+dele foi: **o layout das telas é o de hoje; do Pierre entra a experiência**.
+Desenho aprovado: página "Proposta" do canvas no Claude Design (arquivos
+`F*.dc.html` em `_local/design-pais/project/`; pra olhar um antes de publicar:
+`node _local/design-pais/ver2.cjs <Arquivo.dc.html>`). O que entrou no código:
+
+- **Barra flutuante** (`barraNova` + CSS `.bn-*`): pílula com as quatro abas e o
+  + separado. Rolou a tela (`marcarRolou`, classe `body.rolou`, limiar
+  `ROLOU_APOS`), ela vira **"Pergunte ao SpotAI"** — só com a busca com IA
+  ligada (`body.tem-spotai`, `temSpotAI()`). O site avisa a casca:
+  campo `spotai` na mensagem `tela` e mensagem `{tipo:'barra',curta}`; a casca
+  chama `window.abrirSpotAI()`. **SpotAI** é o nome da busca com IA que já
+  existia (`BIA`, `/api/busca-ia`): não há servidor novo.
+- **Topo curto** (`#topoCurto`, `TOPO_CURTO`): ao rolar em Listas e Hotspots o
+  título grande vira uma faixa translúcida. Fica por cima; não empurra nada.
+- **Sub-abas em pílula** (`.lp-abas`, `.hv-abas`, `.exm-sub2`). Nomes pra não
+  repetir "lista": no Explorar de um país é **Spots | Mapa**; nas Listas é
+  **Suas | Compartilhadas**. O filtro "Listas" de dentro da aba Listas NÃO
+  mudou (propus "Dia a dia", ele não confirmou).
+- **Explorar um país** (`EXM.paisTodas`, `exmPaisInteiro`): abre em Spots (folha
+  cheia), todas as categorias juntas, agrupado por cidade. O resumo do país
+  (`ov-pais`) leva pra lá pela linha dos amigos (`paisVerDosAmigos`).
+- **Hotspots**: a cidade fica no topo e QUALQUER pessoa troca (`hsAbrirCidades`,
+  folha `ov-hscid`) — isto DESFAZ a regra de 11/11 ("sem lista na cidade, só o
+  feed dos amigos"): quem mora fora abre nos Amigos, com "Para você" ao lado.
+  Cada lugar diz quantos amigos foram ou querem ir (`hsQuantos`; com um só, o
+  nome, porque não se sabe o gênero).
+- **O que cada aba faz** (`ABA_EXPLICA`, folha `ov-aba`): no lugar do tutorial
+  antigo, que apontava a barra de quatro abas. Uma vez por conta no aparelho;
+  a marca usa `resumoDaConta()` (não o id: nada da conta sobra no aparelho).
+- **Ajustes** (`pintarTopoDosAjustes`): foto, nome, @ e dois atalhos no topo.
+- **Pop-up de localização** (`talvezPedirLocal`, folha `ov-local`): só depois
+  do 1º spot salvo; recusou, volta em 30 dias, no máximo 2 vezes; nunca pra
+  quem já mediu a posição. Sem nome de lugar (a posição não é precisa).
+- **Placar da Você conta** ao abrir (`pintarContando`).
+- **Nativo** (`mobile/`, só JavaScript, ver `mobile/proxima-build.md`): barra
+  flutuante que vira SpotAI e placar contando. Passou no eslint e no
+  `expo export`; **não foi visto rodando** e só chega por EAS Update.
+
+Recusado pelo Lucas nesse dia (não reabrir sem pedido): verde-limão como
+destaque, mapa-múndi dentro de cartão, cartões só de número, viagens em linhas
+de lista, saudação por horário, mapa que pisca quando amigo salva.
+
 ## Arquitetura atual
 
 - **Frontend:** `index.html` — single file, HTML+CSS+JS inline, sem framework, sem build step. ~10.500 linhas em 24/09/2026 (este número envelhece rápido; ver Dívida técnica 3).
