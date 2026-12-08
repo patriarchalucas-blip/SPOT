@@ -25,7 +25,13 @@ Desde 01/12 (divulgação) o aviso sai em inglês pra navegador fora do pt, no A
 
 O branch `redesenho` (noite verde, Archivo, Listas V4 com roteiro, Hotspots com "Indicado por N perfis") foi juntado no `main` em 18/11/2026, com o OK do Lucas. Antes do merge foi um EAS Update (branch `production`, runtime 1.0.4, grupo `67417e9d`) com as abas nativas escuras e a barra de cinco: Você · Hotspots · + · Explorar · Listas (`ABAS_NOVAS` em `mobile/BarraDeAbas.js`). A casca só usa a barra nova quando o site manda `barraNova:true` na mensagem `tela`. O login da Expo é o token de `mobile/build.ps1` (fora do git); o Lucas autorizou o uso em 18/11 — pedir de novo antes de usar. A consulta à Apple deu 403 "required agreement missing or expired": falta ele aceitar o contrato em Business. As seções de design abaixo (direção "F", claro) descrevem o visual ANTERIOR.
 
-## Experiência "Pierre" (08/12/2026) — no branch `redesenho`, NÃO está no `main`
+## Experiência "Pierre" (08/12/2026) — NO AR desde 08/12/2026
+
+Publicada com o OK do Lucas ("Publicar"): EAS Update primeiro (canal
+`production`, runtime 1.0.4, grupo `293e1901-bff6-4f32-85fa-772855c10c2d`),
+depois o `redesenho` no `main` (commit `ef38175`, avanço direto). Foi junto o
+conserto do nº 1 dos Hotspots (`6f6905d`). `/api/busca-ia` responde
+`ligado:true` em produção. Nada foi visto num iPhone antes de publicar.
 
 O Lucas trouxe o app Pierre (finanças) como referência de sensação ("comfort,
 agradável de mexer"). Depois de nove rodadas de desenho da aba Você, a decisão
@@ -65,7 +71,7 @@ Desenho aprovado: página "Proposta" do canvas no Claude Design (arquivos
 - **Placar da Você conta** ao abrir (`pintarContando`).
 - **Nativo** (`mobile/`, só JavaScript, ver `mobile/proxima-build.md`): barra
   flutuante que vira SpotAI e placar contando. Passou no eslint e no
-  `expo export`; **não foi visto rodando** e só chega por EAS Update.
+  `expo export`; **não foi visto rodando**. Foi por EAS Update em 08/12.
 
 Recusado pelo Lucas nesse dia (não reabrir sem pedido): verde-limão como
 destaque, mapa-múndi dentro de cartão, cartões só de número, viagens em linhas

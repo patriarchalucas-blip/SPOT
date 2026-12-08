@@ -101,6 +101,11 @@ vira a barra de todo mundo. Não visto rodando num iPhone.
 
 ## Barra flutuante, "Pergunte ao SpotAI" e placar que conta (08/12/2026)
 
+> **08/12/2026: foi por EAS Update** (canal production, runtime 1.0.4, update
+> group `293e1901-bff6-4f32-85fa-772855c10c2d`), e o site foi pro `main` logo
+> depois. O `eas update` sem pergunta agora pede `--environment production`.
+> A próxima BUILD leva isto junto (já está no código).
+
 Só JS (`BarraDeAbas.js`, `App.js`, `TelaViagens.js`, `TelaAmigos.js`,
 `idioma.js`): pode ir por EAS Update, runtime igual, sem build e sem biblioteca
 nova. **NÃO foi visto rodando** (sem simulador nesta máquina): passou no
