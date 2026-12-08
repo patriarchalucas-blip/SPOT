@@ -3144,12 +3144,36 @@ button.lp-chip{cursor:pointer}
 #biaCorpo.bia-zero{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
 .bia-ola{padding:0 20px;text-align:center}
 .bia-marca{display:inline-grid;place-items:center;color:var(--ink)}
-.bia-marca svg.ic{width:44px;height:44px}
+/* A MARCA DO SPOTAI: a pilha de pedras do fim da trilha do logo, com um brilho
+   (escolha do Lucas entre três, 08/12). Na abertura as pedras pousam uma sobre
+   a outra (--i, de baixo pra cima) e o brilho acende por último e fica piscando
+   devagar; pensando (.anda), as pedras acendem em fila e o brilho pulsa. */
+.bia-logo{display:block;width:96px;height:76px;fill:var(--ink);overflow:visible}
+.bia-logo ellipse,.bia-logo path{transform-box:fill-box;transform-origin:center}
+.bia-logo ellipse{animation:bia-pousa .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*110ms)}
+.bia-logo path{animation:bia-acende .45s cubic-bezier(.2,.8,.2,1) .42s both,bia-pisca 2.8s ease-in-out 1.2s infinite}
+@keyframes bia-pousa{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+@keyframes bia-acende{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+@keyframes bia-pisca{0%,100%{opacity:1;scale:1}50%{opacity:.5;scale:.78}}
+.bia-logo.anda{width:44px;height:35px;flex:none}
+.bia-logo.anda ellipse{animation:bia-anda 1.2s ease-in-out infinite;animation-delay:calc(var(--i)*170ms)}
+.bia-logo.anda path{animation:bia-pisca 1.2s ease-in-out .5s infinite}
+@keyframes bia-anda{0%,100%{opacity:.22}30%{opacity:1}}
+.bia-pilha{width:22px;height:19px;flex:none;margin-top:1px;fill:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.bia-logo ellipse,.bia-logo path,.bia-logo.anda ellipse,.bia-logo.anda path{animation:none}}
+/* O fundo: pontos quadrados com um brilho que vem do alto e de trás do logo.
+   É um canvas desenhado uma vez por tamanho de tela (biaFundo). Na conversa
+   ele recua, pra não disputar com as fotos e o texto. */
+.bia-fundo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .4s ease}
+.bia-folha.em-conversa .bia-fundo{opacity:.4}
+.bia-folha #biaCorpo{position:relative;z-index:1}
+.bia-folha .bia-campo{z-index:1}
 .bia-ola h2{margin:18px 0 28px;font-size:34px;line-height:1.05;font-weight:700}
 .bia-sugs{text-align:left;box-shadow:inset 0 1px 0 rgba(245,245,243,.09)}
 .bia-sugs button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 4px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:inset 0 -1px 0 rgba(245,245,243,.09)}
 .bia-sugs button span{flex:1}
 .bia-sugs button svg.ic{width:16px;height:16px;flex:none;color:var(--ink3)}
+.bia-campo{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 /* A luz que roda na borda da barra de pergunta. É um arco claro num gradiente
    cônico, recortado pra sobrar só a borda; o ângulo é uma propriedade
    registrada pra poder animar. Navegador sem @property mostra o arco parado. */
@@ -3162,7 +3186,7 @@ button.lp-chip{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.bia-campo::before{animation:none}}
 .bia-manda{flex:none;width:40px;height:40px;border:0;border-radius:20px;padding:0;background:var(--green);color:var(--on-green);display:grid;place-items:center;cursor:pointer}
 .bia-manda svg.ic{width:18px;height:18px}
-.bia-entendi{padding:0 20px 8px 48px;font-size:13px;color:var(--ink3)}
+.bia-entendi{padding:0 20px 8px 52px;font-size:13px;color:var(--ink3)}
 .bia-ic{background:var(--green)!important;color:var(--on-green)!important}
 .bia-sg b{color:var(--ink)}
 .bia-campo{flex:none;position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px calc(12px + env(safe-area-inset-bottom,0px));height:56px;padding:0 8px 0 18px;border-radius:28px;background:rgba(245,245,243,.07);color:var(--ink3)}
@@ -4159,6 +4183,7 @@ trash:'<path d="M4.5 7h15"/><path d="M9 7V5a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 
 back:'<path d="M19 12H5"/><path d="M11.5 5.5 5 12l6.5 6.5"/>',
 sobe:'<path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/>',
 vai:'<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
+curva:'<path d="M6 5v6a4 4 0 0 0 4 4h8"/><path d="M14.5 11.5 18 15l-3.5 3.5"/>',
 close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
 plus:'<path d="M12 5.5v13M5.5 12h13"/>',
 chevron:'<path d="M9 5.5 15.5 12 9 18.5"/>',
@@ -10669,11 +10694,12 @@ function biaPintar(){
   // spots dos amigos chegam depois da resposta.
   let h='';
   const y=BIA.sobe?0:box.scrollTop;BIA.sobe=false;
-  const fecha=()=>{box.innerHTML=h;hydrateIcons(box);box.classList.toggle('bia-zero',BIA.estado==='inicio');box.scrollTop=y};
+  const fecha=()=>{box.innerHTML=h;hydrateIcons(box);box.classList.toggle('bia-zero',BIA.estado==='inicio');box.scrollTop=y;
+    const f=box.closest('.bia-folha');if(f)f.classList.toggle('em-conversa',BIA.estado!=='inicio');biaFundo()};
   if(BIA.estado==='inicio'){h=biaInicioHTML();fecha();return}
-  const resp=m=>'<div class="bia-resp">'+icon('spark')+'<p>'+m+'</p></div>';
+  const resp=m=>'<div class="bia-resp">'+biaPilha()+'<p>'+m+'</p></div>';
   h+='<div class="bia-turno"><div class="bia-eu"><span>'+esc(BIA.q)+'</span></div>';
-  if(BIA.estado==='buscando')h+='<div class="bia-resp">'+icon('spark')+'<span class="bia-pontos" role="status" aria-label="Entendendo o pedido…"><i></i><i></i><i></i></span></div>';
+  if(BIA.estado==='buscando')h+='<div class="bia-resp" role="status" aria-label="Entendendo o pedido…">'+biaLogo('anda')+'</div>';
   else if(BIA.estado==='teto')h+=resp('<span>Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</span>');
   else if(BIA.estado==='erro')h+=resp('<span>Não deu pra buscar agora. Confere a conexão e tenta de novo.</span>')+'<button class="btn-primario bia-de-novo" onclick="buscarComIA(BIA.q,true)">Tentar de novo</button>';
   else{
@@ -10703,7 +10729,7 @@ function biaPintar(){
   }
   h+='</div>';
   // O que já foi perguntado nesta conversa, mais apagado, do mais novo pro mais velho.
-  if((BIA.fio||[]).length)h+='<div class="bia-velho">'+BIA.fio.map(v=>'<div class="bia-eu"><span>'+esc(v.q)+'</span></div><div class="bia-resp">'+icon('spark')+'<p>'+v.frase+'</p></div>').join('')+'</div>';
+  if((BIA.fio||[]).length)h+='<div class="bia-velho">'+BIA.fio.map(v=>'<div class="bia-eu"><span>'+esc(v.q)+'</span></div><div class="bia-resp">'+biaPilha()+'<p>'+v.frase+'</p></div>').join('')+'</div>';
   fecha();
 }
 // A abertura: a marca, a pergunta e três sugestões. A do meio é a próxima
@@ -10714,10 +10740,43 @@ function biaSugestoes(){
   try{const p=(S.trips||[]).find(t=>viagemPlanejada(t));dest=p?((p.destinations||[])[0]||p.name||''):''}catch(e){}
   return ['Jantar até R$ 100 por pessoa',dest?dest+': o que fazer':'O que fazer num domingo de sol','Bar bom pra date'];
 }
+// A MARCA DO SPOTAI (08/12, escolhida pelo Lucas entre três): a pilha de pedras
+// em que a trilha do logo do Spot termina, com um brilho. A trilha leva até o
+// lugar; o SpotAI é o marco no fim dela. Em SVG pra poder animar pedra por
+// pedra. Sem o brilho e pequena (biaPilha), assina cada resposta.
+const BIA_PILHA=[[60,84,50,17],[60,50,35,14],[62,21,20,11]]; // base, meio, topo
+const BIA_BRILHO='M110 2c1.6 8.4 4.6 11.4 13 13-8.4 1.6-11.4 4.6-13 13-1.6-8.4-4.6-11.4-13-13 8.4-1.6 11.4-4.6 13-13Z';
+function biaElipses(l){return l.map((p,i)=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+p[2]+'" ry="'+p[3]+'" style="--i:'+i+'"/>').join('')}
+function biaLogo(cls){
+  return '<svg class="bia-logo'+(cls?' '+cls:'')+'" viewBox="0 0 132 104" aria-hidden="true">'+biaElipses(BIA_PILHA)+'<path d="'+BIA_BRILHO+'"/></svg>';
+}
+function biaPilha(){return '<svg class="bia-pilha" viewBox="8 8 104 94" aria-hidden="true">'+biaElipses(BIA_PILHA)+'</svg>'}
+// O fundo pontilhado. Sorteio com semente fixa: o desenho é sempre o mesmo, e
+// só é refeito quando o tamanho da tela muda (teclado abrindo, por exemplo).
+function biaFundo(){
+  const f=document.querySelector('#ov-buscaia .bia-folha');if(!f)return;
+  let c=f.querySelector('canvas.bia-fundo');
+  if(!c){c=document.createElement('canvas');c.className='bia-fundo';c.setAttribute('aria-hidden','true');f.insertBefore(c,f.firstChild)}
+  const w=f.clientWidth,h=f.clientHeight;
+  if(!w||!h||(c._w===w&&c._h===h))return;
+  c._w=w;c._h=h;
+  const d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*d);
+  const x=c.getContext('2d');if(!x)return;x.scale(d,d);
+  let s=7;const sorte=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const PASSO=8,LADO=6;
+  for(let yy=0;yy<h;yy+=PASSO)for(let xx=0;xx<w;xx+=PASSO){
+    // dois brilhos: um largo vindo do alto à direita, outro atrás do logo
+    const g=Math.max(0,1-Math.hypot((xx-w*.74)/(w*.95),(yy-h*.02)/(h*.44)))+Math.max(0,1-Math.hypot((xx-w*.5)/(w*.72),(yy-h*.4)/(h*.2)))*.55;
+    const v=g*(.25+.75*sorte());
+    if(v<.16)continue;
+    x.fillStyle='rgba(64,156,110,'+(v>.62?.5:v>.4?.32:.16)+')';
+    x.fillRect(xx,yy,LADO,LADO);
+  }
+}
 function biaInicioHTML(){
   BIA.sug=biaSugestoes();
-  return '<div class="bia-ola"><span class="bia-marca">'+icon('spark')+'</span><h2>Onde você quer ir?</h2>'
-    +'<div class="bia-sugs">'+BIA.sug.map((s,i)=>'<button onclick="biaSugerida('+i+')"><span>'+esc(s)+'</span>'+icon('vai')+'</button>').join('')+'</div></div>';
+  return '<div class="bia-ola"><span class="bia-marca">'+biaLogo()+'</span><h2>Onde você quer ir?</h2>'
+    +'<div class="bia-sugs">'+BIA.sug.map((s,i)=>'<button onclick="biaSugerida('+i+')">'+icon('curva')+'<span>'+esc(s)+'</span>'+icon('vai')+'</button>').join('')+'</div></div>';
 }
 function biaSugerida(i){const s=(BIA.sug||[])[i];if(s)biaPerguntar(s)}
 function biaEnviar(){

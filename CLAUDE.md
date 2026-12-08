@@ -104,7 +104,17 @@ no código, só no site (nada nativo), pra ele ver em vídeo antes de publicar:
   rodando na borda (`.bia-campo::before`, gradiente cônico com `@property`).
   A barra é fixa no HTML (`biaEnviar`), só a conversa é repintada. Com o
   teclado aberto ela encosta nele pela mesma conta das outras folhas
-  (`--vv-h`) — **não visto no iPhone**.
+  (`--vv-h`) — **não visto no iPhone**. Visual (o Lucas achou a 1ª versão
+  "bem simples"): **a marca do SpotAI é a pilha de pedras com um brilho**
+  (`biaLogo`, `BIA_PILHA` + `BIA_BRILHO`) — escolhida pelo Lucas entre três
+  ("esse aqui ficou top"; as outras eram o logo inteiro e a pilha personagem
+  de óculos, em `_local/design-pais/spotai-marcas.png`). É a pilha em que a
+  trilha do logo do Spot termina. Na abertura as pedras pousam e o brilho
+  acende; pensando, acendem em fila (`.bia-logo.anda`, no lugar dos três
+  pontos); sem o brilho e pequena (`biaPilha`) assina cada resposta. **Fundo
+  pontilhado com brilho** num canvas (`biaFundo`, semente fixa, refeito só
+  quando o tamanho muda). A barra de baixo ("Pergunte ao SpotAI", site e
+  casca) ainda usa o ícone antigo de faísca.
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.
