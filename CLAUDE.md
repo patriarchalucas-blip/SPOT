@@ -73,6 +73,39 @@ Desenho aprovado: página "Proposta" do canvas no Claude Design (arquivos
   flutuante que vira SpotAI e placar contando. Passou no eslint e no
   `expo export`; **não foi visto rodando**. Foi por EAS Update em 08/12.
 
+### 2ª rodada (08/12, tarde) — no branch `redesenho`, NÃO publicada
+
+O Lucas viu a 1ª no iPhone ("ficou bom, mas ainda vi pouca mudança"). Entrou
+no código, só no site (nada nativo), pra ele ver em vídeo antes de publicar:
+
+- **Movimento entre telas** (`marcarMovimento`, `body[data-mov]`): ir pra dentro
+  entra pela direita, voltar pela esquerda, aba só esmaece. Quem se move são os
+  FILHOS da `.screen`, pela propriedade `translate` — `transform` na `.screen`
+  tira do lugar tudo que é `position:fixed` (ver o comentário no CSS), e
+  `transform` nos filhos apagaria o de quem já tem. Botão cede ao toque
+  (`button:active{scale:.96}`).
+- **Topo que encolhe nas telas de dentro** (`TOPO_DENTRO`, `marcarRolouDentro`,
+  `body.rolou-dentro`): aparece quando o NOME da tela passa por baixo do topo;
+  o voltar e o "mais" tocam nos botões que a própria tela já tem
+  (`topoCurtoToca`). Tela nova de dentro: pôr o seletor do nome em `TOPO_DENTRO`.
+- **Silhueta no lugar de "Carregando..."** (`esqueleto(tipo,n)`, CSS `.esq`):
+  Hotspots, feed dos amigos, Listas, Atividade, Amigos, perfil do amigo.
+- **Ficha**: Quero ir | Fui | Não recomendo num trilho só. O resto da ficha já
+  era o da Proposta.
+- **SpotAI em conversa** (`biaPerguntar`, `biaOrdem`, `biaFraseHTML`, `BIA.fio`):
+  pergunta em balão, resposta numa frase MONTADA NO APARELHO (a IA não escreve
+  texto: não inventa fato), lugares onde amigo já foi primeiro, e dá pra
+  continuar ("Mais barato"): `/api/busca-ia` aceita `antes` (a pergunta
+  anterior) e a IA junta os dois. Sem `antes`, chaves e custo iguais aos de
+  antes. O campo fica no ALTO da folha de propósito (campo no pé depende da
+  medida do teclado, que já falhou no app de iPhone).
+- **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
+  "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
+  Esperando o Lucas escolher.
+- **Vídeo do app sem ffmpeg**: quadros do Chrome (screencast) tocados num
+  canvas e gravados com MediaRecorder em mp4. Receita no scratchpad da sessão
+  (`gravar.cjs`); vale copiar pra `ferramentas/` se for usar de novo.
+
 Recusado pelo Lucas nesse dia (não reabrir sem pedido): verde-limão como
 destaque, mapa-múndi dentro de cartão, cartões só de número, viagens em linhas
 de lista, saudação por horário, mapa que pisca quando amigo salva.

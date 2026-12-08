@@ -7,6 +7,26 @@ import { onRequestPost as buscaIA } from '../functions/api/busca-ia.js';
 // diferentes, é paga UMA vez. Aqui o Google e o Supabase são falsos e contam
 // quantas vezes foram chamados.
 
+// SpotAI em conversa (08/12): a pergunta anterior vai junto pra IA, e o que
+// fica guardado de "mais barato" depois de uma pergunta não serve pra outra.
+test('Busca com IA: a pergunta anterior vai pra IA e separa o que fica guardado', async () => {
+  const conta = { google: 0, ia: 0 };
+  instalarFetch(conta);
+  const env = { SPOT_KV: kvFalso(), GOOGLE_PLACES_KEY: 'k', ANTHROPIC_API_KEY: 'a' };
+  const ctx = (c, t) => ({ request: pedido(c, t), env, waitUntil() {} });
+  await buscaIA(ctx({ q: 'mais barato', antes: 'japonês no Itaim', cidade: 'São Paulo' }, TOKEN));
+  assert.strictEqual(conta.iaLeu, 'Pedido anterior: japonês no Itaim\nPedido agora: mais barato');
+  // A mesma continuação de OUTRA conversa não reaproveita o entendimento desta.
+  await buscaIA(ctx({ q: 'mais barato', antes: 'bar pra date', cidade: 'São Paulo' }, TOKEN));
+  assert.strictEqual(conta.ia, 2);
+  assert.strictEqual(conta.iaLeu, 'Pedido anterior: bar pra date\nPedido agora: mais barato');
+  // Sem pergunta anterior, o pedido vai sozinho, como sempre foi.
+  await buscaIA(ctx({ q: 'mais barato', cidade: 'São Paulo' }, TOKEN));
+  assert.strictEqual(conta.iaLeu, 'mais barato');
+  // A mesma conversa repetida sai do guardado.
+  await buscaIA(ctx({ q: 'Mais  barato', antes: 'Japonês no Itaim', cidade: 'São Paulo' }, TOKEN_B));
+  assert.strictEqual(conta.ia, 3);
+});
 function kvFalso() {
   const m = new Map();
   return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, String(v)) } };
@@ -33,6 +53,7 @@ function instalarFetch(conta) {
     }
     if (url.includes('api.anthropic.com')) {
       conta.ia++;
+      conta.iaLeu = JSON.parse(op.body).messages[0].content;
       return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ etiquetas: ['Japonês'], consulta: 'restaurante japonês', lugar: '', perto: true, categoria: 'food', preco_max: 0 }) }] });
     }
     throw new Error('fetch inesperado: ' + url);

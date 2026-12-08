@@ -761,3 +761,19 @@ window.SPOT_EN_MODELOS.push(
   });
   Object.assign(window.SPOT_EN, d);
 })();
+
+// SpotAI em conversa, silhueta de carregamento e topo das telas de dentro (08/12).
+Object.assign(window.SPOT_EN, {
+  'Achei 1 lugar.': 'Found 1 place.',
+  'Não achei nada com esse pedido. Tenta de outro jeito.': 'Found nothing for that. Try asking another way.',
+  'já foi lá.': 'has been there.', 'já foram lá.': 'have been there.',
+  'já foi em todos.': 'has been to all of them.', 'já foram em todos.': 'have been to all of them.',
+  'já foi em um deles, que vem primeiro.': 'has been to one of them, shown first.',
+  'já foram em um deles, que vem primeiro.': 'have been to one of them, shown first.',
+  'Mais barato': 'Cheaper', 'Mais perto de mim': 'Closer to me', 'Carregando': 'Loading'
+});
+window.SPOT_EN_MODELOS.push(
+  ['Achei {n} lugares.', 'Found {n} places.'],
+  ['já foi em {n} deles, que vêm primeiro.', 'has been to {n} of them, shown first.'],
+  ['já foram em {n} deles, que vêm primeiro.', 'have been to {n} of them, shown first.']
+);

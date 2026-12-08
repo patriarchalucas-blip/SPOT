@@ -125,6 +125,21 @@ h1,h2,.cond{font-stretch:68%}
 @keyframes screenIn{from{opacity:0}to{opacity:1}}
 .screen.active{animation:screenIn .28s ease}
 .screen.active{display:flex}
+/* MOVIMENTO (08/12). Ir pra dentro entra pela direita; voltar, pela esquerda;
+   trocar de aba continua só esmaecendo. Quem se move são os FILHOS da tela, e
+   pela propriedade `translate` — não `transform` na .screen (ver acima: ela
+   tira do lugar tudo que é fixo), nem `transform` nos filhos (apagaria o
+   transform de quem já tem um). A barra e o rodapé fixos ficam parados. O
+   body só leva data-mov durante a troca (goTo tira em seguida). */
+@keyframes telaIda{from{translate:28px 0}to{translate:0 0}}
+@keyframes telaVolta{from{translate:-28px 0}to{translate:0 0}}
+@media (prefers-reduced-motion:no-preference){
+  body[data-mov="ida"] .screen.active>*:not(.bottom-nav):not(.pln-rodape){animation:telaIda .32s cubic-bezier(.2,.8,.2,1)}
+  body[data-mov="volta"] .screen.active>*:not(.bottom-nav):not(.pln-rodape){animation:telaVolta .32s cubic-bezier(.2,.8,.2,1)}
+  /* O toque responde: o botão cede um pouco enquanto o dedo está nele. */
+  button{transition:scale .14s ease}
+  button:active{scale:.96}
+}
 
 /* LOADING */
 #loading{background:var(--dark);align-items:center;justify-content:center}
@@ -1194,8 +1209,18 @@ body.rolou.tem-spotai .bn-curta{opacity:1;pointer-events:auto;transform:none}
 .topo-curto b{font-stretch:68%;font-size:22px;font-weight:700;line-height:1}
 .topo-curto button{width:36px;height:36px;border:0;border-radius:18px;background:var(--green);color:var(--on-green);display:none;place-items:center;cursor:pointer;padding:0}
 .topo-curto button svg.ic{width:18px;height:18px}
-.topo-curto.com-acao button{display:grid}
+.topo-curto.com-acao #topoCurtoAcao{display:grid}
 body.rolou.com-topo .topo-curto{opacity:1;pointer-events:auto}
+/* Nas telas de DENTRO (08/12): o nome grande saiu de vista, ele reaparece
+   aqui em cima, com o voltar e o "mais" da própria tela. */
+.topo-curto.dentro{justify-content:flex-start;gap:10px;padding-left:12px;padding-right:12px}
+.topo-curto.dentro b{flex:1;min-width:0;font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo-curto.dentro #topoCurtoAcao{display:none}
+.topo-curto #tcVolta,.topo-curto #tcMais{width:40px;height:40px;border-radius:20px;flex:none;background:rgba(255,255,255,.08);color:var(--ink)}
+.topo-curto.dentro #tcVolta{display:grid}
+.topo-curto.dentro.com-mais #tcMais{display:grid}
+.topo-curto #tcVolta svg.ic,.topo-curto #tcMais svg.ic{width:20px;height:20px}
+body.rolou-dentro .topo-curto{opacity:1;pointer-events:auto}
 /* Sem blur no navegador que não suporta: aí o fundo vira opaco, senão a
    barra ficaria semitransparente por cima do conteúdo, ilegível. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -2476,7 +2501,7 @@ body.na-casca.tour-rodando .bottom-nav{display:flex}
 .onb-nota::placeholder{color:var(--ink3)}
 .onb-cartao{display:flex;gap:12px;padding:16px;background:var(--surface);border-radius:var(--r-card);margin-top:16px}
 .sheet{background:var(--base);border-radius:var(--r-sheet) var(--r-sheet) 0 0;width:100%;max-width:430px;
-  margin:0 auto;max-height:100%;overflow-y:auto;scrollbar-width:none;animation:slideUp .28s ease;position:relative}
+  margin:0 auto;max-height:100%;overflow-y:auto;scrollbar-width:none;animation:slideUp .36s cubic-bezier(.2,.85,.25,1);position:relative}
 /* Ficha de lista longa: quem rola e a LISTA, nao a ficha. Assim titulo,
    busca e botao ficam parados enquanto a lista encolhe ao digitar — antes a
    ficha inteira encolhia junto e os resultados desciam pro pe da tela. */
@@ -2852,6 +2877,37 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .pf-seg,.fi-status{background:none;padding:0;gap:8px;height:auto;border-radius:0}
 .pf-op,.fi-st{flex:1;height:44px;border-radius:22px;background:rgba(245,245,243,.08);color:rgba(245,245,243,.82);font-weight:600}
 .pf-op.on,.fi-st.on{background:var(--green);color:var(--on-green)}
+/* Ficha (08/12, quadro "Ficha" da Proposta): as três opções num trilho só, e a
+   escolhida desliza de cor em vez de trocar seca. */
+#place .fi-status{background:rgba(245,245,243,.08);padding:3px;gap:2px;border-radius:24px}
+#place .fi-st{height:40px;border-radius:20px;background:none;transition:background .2s ease,color .2s ease}
+#place .fi-st.on{background:var(--green);color:var(--on-green)}
+#place #t-skip{flex:1.5}
+/* ═══ SILHUETA (08/12) ═══ Enquanto os dados não chegam, a tela mostra o
+   formato do que vem (foto, nome, linha) pulsando de leve, no lugar da palavra
+   "Carregando...". Quando chega, o conteúdo entra no mesmo lugar: nada pula. */
+.esq{padding:4px 20px 0;animation:esqPulsa 1.4s ease-in-out infinite}
+@keyframes esqPulsa{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.esq{animation:none}}
+.esq i,.esq b,.esq s{display:block;background:rgba(245,245,243,.08);border-radius:7px}
+.esq-l{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.esq-l i{width:64px;height:64px;border-radius:16px;flex:none}
+.esq-l.r i{width:44px;height:44px;border-radius:22px}
+.esq-l div{flex:1;min-width:0}
+.esq-l b{height:14px;width:62%}
+.esq-l s{height:11px;width:38%;margin-top:10px}
+.esq-capa{height:300px;margin-bottom:24px}
+.esq .esq-capa{border-radius:22px}
+.esq-c{margin-bottom:26px}
+.esq-c i{height:230px;border-radius:22px;margin-top:12px}
+.esq-c b{height:14px;width:44%}
+.esq-pilhas{display:flex;gap:16px;margin-top:28px}
+.esq-pilhas div{flex:1}
+.esq-pilhas i{aspect-ratio:1;border-radius:22px}
+.esq-pilhas b{height:14px;width:70%;margin:14px auto 0}
+.esq-t{height:26px;width:40%;margin:8px 0 22px}
+.esq-fr b{height:12px;width:86%;margin-bottom:10px}
+.esq-fr s{height:12px;width:54%}
 .pf-op.on i{color:inherit;opacity:.55}
 .cat-tab{color:var(--ink3)}
 .cat-tab.active{color:var(--ink)}
@@ -3077,7 +3133,11 @@ button.lp-chip{cursor:pointer}
 #lsRotBt[disabled]{opacity:.4}
 /* Busca com IA (19/11) */
 .exm-tentar{margin:4px 20px 0}
-.bia-folha{max-height:92dvh;overflow-y:auto}
+.bia-folha{max-height:92dvh}
+#biaCorpo{display:flex;flex-direction:column;flex:1;min-height:0}
+.bia-campo{flex:none}
+.bia-rola{padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:contain}
+.bia-entendi{padding:0 20px 8px 48px;font-size:13px;color:var(--ink3)}
 .bia-ic{background:var(--green)!important;color:var(--on-green)!important}
 .bia-sg b{color:var(--ink)}
 .bia-campo{display:flex;align-items:center;gap:10px;margin:6px 60px 0 20px;height:48px;padding:0 16px;border-radius:24px;background:var(--surface);color:var(--ink3)}
@@ -3091,7 +3151,6 @@ button.lp-chip{cursor:pointer}
 .bia-de-novo{margin:0 20px 24px}
 .bia-etiquetas{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0}
 .bia-etiquetas span{padding:6px 14px;border-radius:16px;background:var(--surface);font-size:14px;font-weight:600}
-.bia-conta{padding:16px 20px 6px;font-size:14px;color:var(--ink2)}
 .bia-linha{display:flex;gap:14px;width:100%;padding:10px 20px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .bia-foto{width:72px;height:72px;flex:none;border-radius:var(--r-card);background:var(--photo-empty) center/cover}
 .bia-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -3100,6 +3159,26 @@ button.lp-chip{cursor:pointer}
 .bia-tx .bia-preco{color:var(--ink)}
 .bia-am{align-self:flex-start;margin-top:4px;padding:3px 10px;border-radius:12px;background:var(--green);color:var(--on-green);font-style:normal;font-size:13px;font-weight:600}
 .bia-pe{margin:14px 20px 28px;font-size:12px;color:var(--ink3)}
+/* SpotAI em conversa (08/12): a pergunta num balão, a resposta numa frase. */
+.bia-turno{padding-top:16px}
+.bia-eu{display:flex;justify-content:flex-end;padding:0 20px}
+.bia-eu span{max-width:82%;padding:10px 16px;border-radius:20px 20px 6px 20px;background:var(--green);color:var(--on-green);font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.bia-resp{display:flex;gap:10px;align-items:flex-start;padding:16px 20px 6px;font-size:16px;line-height:1.4;color:var(--ink)}
+.bia-resp>svg.ic{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink2)}
+.bia-resp p{margin:0}
+.bia-resp b{font-weight:600}
+.bia-pontos{display:inline-flex;gap:5px;padding:7px 0}
+.bia-pontos i{width:7px;height:7px;border-radius:50%;background:var(--ink2);animation:bia-salta 1s ease-in-out infinite}
+.bia-pontos i:nth-child(2){animation-delay:.15s}
+.bia-pontos i:nth-child(3){animation-delay:.3s}
+@keyframes bia-salta{0%,60%,100%{opacity:.3;translate:0 0}30%{opacity:1;translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.bia-pontos i{animation:none}}
+.bia-turno .bia-de-novo{margin-top:12px}
+.bia-segue{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 0}
+.bia-segue button{height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.bia-velho{margin-top:6px;padding:18px 0 28px;opacity:.5}
+.bia-velho .bia-eu span{background:var(--surface);color:var(--ink)}
+.bia-velho .bia-resp{padding-bottom:18px}
 /* Amigos (V3, 19/11) */
 #amigos{background:var(--base)}
 .am2-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
@@ -3813,7 +3892,7 @@ button.lp-chip{cursor:pointer}
 <div class="lc-mapa" aria-hidden="true"><i></i><i></i><span id="lcEu"></span></div>
 <h2 class="lc-tit">Ligue sua localização</h2><p class="lc-txt">Adicione spots ao se aproximar deles.</p>
 <button class="btn-primario btn-largo" onclick="localAtivar()">Ativar</button><button class="lc-nao" onclick="closeOv('ov-local')">Agora não</button></div></div>
-<div class="topo-curto" id="topoCurto"><b id="topoCurtoTit"></b><button id="topoCurtoAcao" data-ic="plus" aria-label="Nova lista" onclick="lsAbrirNova()"></button></div>
+<div class="topo-curto" id="topoCurto"><button id="tcVolta" data-ic="back" aria-label="Voltar" onclick="topoCurtoToca('back')"></button><b id="topoCurtoTit"></b><button id="tcMais" data-ic="mais" aria-label="Mais opções" onclick="topoCurtoToca('mais')"></button><button id="topoCurtoAcao" data-ic="plus" aria-label="Nova lista" onclick="lsAbrirNova()"></button></div>
 <div class="overlay" id="ov-hscid" onclick="closeOut(event,'ov-hscid')"><div class="sheet"><div class="sheet-handle"></div><div id="hsCidCorpo" style="padding:4px 20px 20px"></div></div></div>
 <div class="overlay tour-ov" id="ov-tutorial" role="dialog" aria-label="Como o Spot funciona" onclick="tourToque(event)"><div class="tour-luz" id="tourLuz"></div>
 <div class="tour-balao" id="tourBalao" onclick="event.stopPropagation()"><span class="tour-seta" id="tourSeta"></span>
@@ -6766,7 +6845,7 @@ function pintarAtividade(){
   }
   const itens=ATIV.itens;
   ATIV_TELA=itens||[];
-  if(!itens){h+='<div class="at-vazio">Carregando...</div>';box.innerHTML=h;hydrateIcons(box);return}
+  if(!itens){h+=esqueleto('pessoas');box.innerHTML=h;hydrateIcons(box);return}
   // 06/10: offline mostrava o vazio ("Quando seus amigos…") como se não houvesse nada.
   if(!itens.length&&ATIV.erro){
     h+='<div class="at-vazio">Não carregou. Confere a conexão.<br><button class="btn-primario" style="margin-top:16px" onclick="abrirAtividade()">Tentar de novo</button></div>';
@@ -7737,8 +7816,37 @@ const TOPO_CURTO={
   listas:()=>'Listas',
   hotspots:()=>(HSV.soAmigos||HSV.aba==='amigos')?'Amigos':(HSV.cidade||'Hotspots')
 };
+// O MESMO TOPO NAS TELAS DE DENTRO (08/12). Aqui a regra não é "rolou 24": é
+// o nome grande da tela ter passado por baixo do topo. Cada tela diz onde está
+// o nome dela; o voltar e o "mais" do topo tocam nos botões que a própria tela
+// já tem, então nenhuma tela ganhou caminho novo de saída.
+const TOPO_DENTRO={trip:'#tripName',city:'#cityName',friend:'#friendName',friendTrip:'#ftName',friendCity:'#fcName',
+  place:'#placeName',seusspots:'#ssTit',lista:'#lista h1',list:'#listTitle',atividade:'#atividade h1',
+  amigos:'#amigos .am2-tit',topordem:'#toTitulo'};
+let ROLOU_DENTRO=false;
+function botaoDaTela(ic){
+  const t=document.querySelector('.screen.active');if(!t)return null;
+  return [...t.querySelectorAll('button[data-ic="'+ic+'"]')].find(b=>b.offsetParent!==null)||null;
+}
+function topoCurtoToca(ic){const b=botaoDaTela(ic);if(b)b.click()}
+function marcarRolouDentro(){
+  const b=document.getElementById('topoCurto');if(!b)return;
+  const sel=TOPO_DENTRO[telaAtual()];
+  let k=false,el=null;
+  if(sel&&window.scrollY>ROLOU_APOS){el=document.querySelector(sel);k=!!el&&el.offsetParent!==null&&el.getBoundingClientRect().bottom<b.offsetHeight}
+  b.classList.toggle('dentro',!!sel);
+  if(k){
+    const n=el.firstChild&&el.firstChild.nodeType===3&&el.firstChild.textContent.trim()?el.firstChild:el;
+    const txt=(n.textContent||'').trim(),t=document.getElementById('topoCurtoTit');
+    if(t&&t.textContent!==txt)t.textContent=txt;
+    b.classList.toggle('com-mais',!!botaoDaTela('mais'));
+  }
+  if(k===ROLOU_DENTRO)return;
+  ROLOU_DENTRO=k;document.body.classList.toggle('rolou-dentro',k);
+}
 function marcarRolou(k){
   const tela=telaAtual();
+  marcarRolouDentro();
   k=!!k&&!!ABAS_DO_APP[tela];
   const topo=TOPO_CURTO[tela];
   document.body.classList.toggle('com-topo',!!topo);
@@ -7751,6 +7859,8 @@ function marcarRolou(k){
   falarComACasca({tipo:'barra',curta:k});
 }
 window.addEventListener('scroll',()=>marcarRolou(window.scrollY>ROLOU_APOS),{passive:true});
+// O iPhone só pinta :active (o botão cedendo ao dedo) se alguém ouve o toque.
+document.addEventListener('touchstart',()=>{},{passive:true});
 
 // Janela que abre POR CIMA (configurações, criar viagem, adicionar amigo,
 // marcar país) não troca de tela, então o aviso de tela nunca saía — e a tela
@@ -8868,7 +8978,7 @@ function backFromPlace(){
   // Salvo como Fui pelo Explorar: volta pra lista de onde a pessoa veio.
   if(S.placeOrigin==='explore'){goTo('explore',true);renderExploreResults();return}
   if(S.placeOrigin==='hotspots'){goTo('hotspots',true);hsPintar();return}
-  if(S.placeOrigin==='buscaia'){goTo('explore',true);showOv('ov-buscaia');biaPintar();return}
+  if(S.placeOrigin==='buscaia'){goTo(ABAS_DO_APP[BIA.tela]?BIA.tela:'explore',true);showOv('ov-buscaia');biaPintar();return}
   // Aberto de dentro da tela da cidade, o voltar tem que devolver PRA cidade.
   // Antes caía sempre na tela da viagem, um nível acima de onde a pessoa estava.
   if(S.placeOrigin==='city'&&S.curCity){goTo('city',true);updateCityHeader();renderCityBody();return}
@@ -10385,7 +10495,7 @@ function sugerirLugar(v){
 // com condição ("japonês no Itaim até 100", "trilha perto de São Paulo"): aí a
 // linha "Buscar com IA" aparece no topo, e o Enter também vai pra ela. Nome de
 // lugar ("Japão", "Barbacoa") nunca passa pela IA.
-const BIA={ligado:null,q:'',estado:'',d:null,deles:[]};
+const BIA={ligado:null,q:'',estado:'',d:null,deles:[],fio:[],antes:'',lista:[]};
 function biaConferir(){
   if(BIA.ligado!==null)return;
   BIA.ligado=false;
@@ -10427,20 +10537,38 @@ function aoEnterNoExplorar(){
   if(BIA.ligado&&pareceDePedido(t)){buscarComIA();return}
   fecharSugestoes();runExplore();
 }
-// "Pergunte ao SpotAI" (08/12): a barra, depois de rolar, abre a busca com IA
-// já com o campo no dedo e os exemplos embaixo. É a mesma busca do Explorar,
-// com nome próprio. A casca chama esta função pelo nome.
+// ═══ SPOTAI EM CONVERSA (08/12, o Lucas: "dale") ═══
+// A busca com IA de sempre (/api/busca-ia), agora como conversa: a pergunta vira
+// um balão, o SpotAI responde numa frase e mostra os lugares — primeiro os que
+// algum amigo já foi —, e dá pra continuar ("mais barato", "e no Itaim?"): a
+// pergunta anterior vai junto pro servidor. A frase é montada AQUI, a partir do
+// que voltou e dos spots dos amigos que já estão no aparelho: a IA não escreve
+// texto nenhum, então não tem como inventar fato. O campo fica no ALTO da folha
+// (campo no pé depende da medida do teclado, que já falhou no app de iPhone).
+// A casca chama abrirSpotAI() pelo nome.
 function abrirSpotAI(){
   biaConferir();
-  BIA.q='';BIA.estado='inicio';BIA.d=null;
+  BIA.q='';BIA.estado='inicio';BIA.d=null;BIA.fio=[];BIA.antes='';BIA.lista=[];BIA.tela=telaAtual();
   showOv('ov-buscaia');biaPintar();
   setTimeout(()=>{const c=document.getElementById('biaCampo');if(c)c.focus()},250);
 }
-async function buscarComIA(texto){
+// Pergunta feita de DENTRO da conversa (campo da folha, sugestão de continuar).
+function biaPerguntar(texto){
+  const c=document.getElementById('biaCampo');if(c)c.blur();
+  buscarComIA(texto,true);
+}
+async function buscarComIA(texto,continua){
   const campo=document.getElementById('exploreCitySearch');
   const q=String(texto||(campo&&campo.value)||'').trim();if(q.length<3)return;
   fecharSugestoes();if(campo)campo.blur();
-  BIA.q=q;BIA.estado='buscando';BIA.d=null;
+  if(!Array.isArray(BIA.fio))BIA.fio=[];
+  if(continua&&BIA.estado==='pronto'&&BIA.q&&normName(BIA.q)!==normName(q)){
+    // A resposta de antes desce pro histórico e a pergunta dela vira contexto.
+    BIA.fio.unshift({q:BIA.q,frase:biaFraseHTML()});if(BIA.fio.length>4)BIA.fio.length=4;
+    BIA.antes=((BIA.antes?BIA.antes+' · ':'')+BIA.q).slice(-200);
+  }else if(!continua){BIA.fio=[];BIA.antes='';BIA.tela=telaAtual()}
+  const antes=BIA.antes||'';
+  BIA.q=q;BIA.estado='buscando';BIA.d=null;BIA.lista=[];BIA.sobe=true;
   showOv('ov-buscaia');biaPintar();
   plnSpotsDeles().then(l=>{BIA.deles=l||[];if(BIA.estado==='pronto')biaPintar()}).catch(()=>{});
   const a=window.__spotAqui||null;
@@ -10448,7 +10576,7 @@ async function buscarComIA(texto){
   try{
     const tk=await ensureToken();
     const r=await comPrazo(fetch('/api/busca-ia',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tk?{'Authorization':'Bearer '+tk}:{}),
-      body:JSON.stringify(Object.assign({q,cidade},a?{lat:a.lat,lng:a.lng}:{}))}),30000);
+      body:JSON.stringify(Object.assign({q,cidade},antes?{antes}:{},a?{lat:a.lat,lng:a.lng}:{}))}),30000);
     const d=await r.json().catch(()=>null);
     if(BIA.q!==q)return;
     if(d&&d.capped){BIA.estado='teto'}
@@ -10469,41 +10597,90 @@ function biaPreco(x){
   if(x.preco)return '$'.repeat(x.preco);
   return '';
 }
+// Os spots dos amigos que são este lugar: mesmo nome, e a cidade do spot
+// dentro do endereço.
+function biaDeles(x){
+  return (BIA.deles||[]).filter(s=>mesmoLugar(s.name,x.nome)&&(!x.endereco||!cityOf(s)||normName(x.endereco).includes(normName(cityOf(s)))));
+}
 // "Ana foi · 5★" / "Rafa quer ir": o que os amigos têm desse lugar.
 function biaAmigos(x){
-  const la=(BIA.deles||[]).filter(s=>mesmoLugar(s.name,x.nome)&&(!x.endereco||!cityOf(s)||normName(x.endereco).includes(normName(cityOf(s)))));
+  const la=biaDeles(x);
   if(!la.length)return '';
   const foi=la.filter(s=>s.status!=='want').sort((a,b)=>(Number(b.my_rating)||0)-(Number(a.my_rating)||0));
   if(foi.length){const s=foi[0],n=Number(s.my_rating)>0?' · '+fmtRating(s.my_rating)+'★':'';
-    return plnPrimeiro(s.user_id)+(foi.length>1?' e mais '+(foi.length-1):'')+' foi'+(foi.length>1?'ram':'')+n}
+    return plnPrimeiro(s.user_id)+(foi.length>1?' e mais '+(foi.length-1):'')+(foi.length>1?' foram':' foi')+n}
   return plnPrimeiro(la[0].user_id)+(la.length>1?' e mais '+(la.length-1):'')+(la.length>1?' querem ir':' quer ir');
+}
+// A ordem da resposta: primeiro onde algum amigo já FOI (na ordem do Google
+// entre eles), depois o resto. Cada item leva quem foi.
+function biaOrdem(){
+  const l=((BIA.d&&BIA.d.lugares)||[]).map(x=>({x,foi:biaDeles(x).filter(s=>s.status!=='want')}));
+  return l.filter(o=>o.foi.length).concat(l.filter(o=>!o.foi.length));
+}
+// A frase da resposta. Em pedaços, pra o nome de gente (que é dado) não se
+// misturar com o texto que o app em inglês traduz.
+function biaFraseHTML(){
+  const l=biaOrdem(),n=l.length;
+  if(!n)return '<span>Não achei nada com esse pedido. Tenta de outro jeito.</span>';
+  let h='<span>'+(n===1?'Achei 1 lugar.':'Achei '+n+' lugares.')+'</span>';
+  const com=l.filter(o=>o.foi.length),k=com.length;
+  if(!k)return h;
+  const quem=[...new Set(com.flatMap(o=>o.foi.map(s=>s.user_id)))];
+  const nomes=quem.length===1?esc(plnPrimeiro(quem[0])):quem.length===2?esc(plnPrimeiro(quem[0])+' e '+plnPrimeiro(quem[1])):quem.length+' amigos';
+  const um=quem.length===1;
+  const resto=n===1?(um?'já foi lá.':'já foram lá.')
+    :k===n?(um?'já foi em todos.':'já foram em todos.')
+    :k===1?(um?'já foi em um deles, que vem primeiro.':'já foram em um deles, que vem primeiro.')
+    :(um?'já foi em '+k+' deles, que vêm primeiro.':'já foram em '+k+' deles, que vêm primeiro.');
+  return h+' <b>'+nomes+'</b> <span>'+resto+'</span>';
 }
 function biaPintar(){
   const box=document.getElementById('biaCorpo');if(!box)return;
-  let h='<div class="bia-campo">'+icon('search')+'<input id="biaCampo" type="text" value="'+esc(BIA.q)+'" placeholder="Pergunte ao SpotAI" enterkeyhint="search" autocomplete="off" onkeydown="if(event.key===\'Enter\')buscarComIA(this.value)"></div>';
-  if(BIA.estado==='inicio'){box.innerHTML=h+exemplosDaIA();hydrateIcons(box);return}
-  if(BIA.estado==='buscando'){box.innerHTML=h+'<div class="bia-espera"><span class="bia-ponto"></span>Entendendo o pedido…</div>';hydrateIcons(box);return}
-  if(BIA.estado==='teto'){box.innerHTML=h+'<p class="bia-msg">Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</p>';hydrateIcons(box);return}
-  if(BIA.estado==='erro'){box.innerHTML=h+'<p class="bia-msg">Não deu pra buscar agora. Confere a conexão e tenta de novo.</p><button class="btn-primario bia-de-novo" onclick="buscarComIA(BIA.q)">Tentar de novo</button>';hydrateIcons(box);return}
-  const d=BIA.d||{lugares:[],etiquetas:[]};
-  if((d.etiquetas||[]).length)h+='<div class="bia-etiquetas">'+d.etiquetas.map(e=>'<span>'+esc(e)+'</span>').join('')+'</div>';
-  const l=d.lugares||[];
-  h+='<div class="bia-conta">'+(l.length?(l.length===1?'1 lugar':l.length+' lugares'):'Nada encontrado com esse pedido. Tenta de outro jeito.')+'</div>';
-  h+=l.map((x,i)=>{
-    const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
-    const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
-    const preco=[biaPreco(x),x.nota?'★ '+fmtRating(x.nota):''].filter(Boolean).join(' · ');
-    const am=biaAmigos(x);
-    return '<button class="bia-linha" onclick="biaAbrir('+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
-      +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+(preco?'<span class="bia-preco">'+esc(preco)+'</span>':'')
-      +(am?'<i class="bia-am">'+esc(am)+'</i>':'')+'</span></button>';
-  }).join('');
-  if(l.length)h+='<p class="bia-pe">Lugares do Google, escolhidos pelo que você pediu.</p>';
-  box.innerHTML=h;hydrateIcons(box);
+  let h='<div class="bia-campo">'+icon('spark')+'<input id="biaCampo" type="text" value="" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" onkeydown="if(event.key===\'Enter\')biaPerguntar(this.value)"></div>';
+  // Só a conversa rola; o campo fica no alto. Repintar (os spots dos amigos
+  // chegam depois da resposta) não devolve a rolagem pro começo.
+  const rolava=box.querySelector('.bia-rola'),y=rolava&&!BIA.sobe?rolava.scrollTop:0;BIA.sobe=false;
+  h+='<div class="lista-rolante bia-rola">';
+  const fecha=()=>{box.innerHTML=h+'</div>';hydrateIcons(box);const r=box.querySelector('.bia-rola');if(r&&y)r.scrollTop=y};
+  if(BIA.estado==='inicio'){h+=exemplosDaIA();fecha();return}
+  const resp=m=>'<div class="bia-resp">'+icon('spark')+'<p>'+m+'</p></div>';
+  h+='<div class="bia-turno"><div class="bia-eu"><span>'+esc(BIA.q)+'</span></div>';
+  if(BIA.estado==='buscando')h+='<div class="bia-resp">'+icon('spark')+'<span class="bia-pontos" role="status" aria-label="Entendendo o pedido…"><i></i><i></i><i></i></span></div>';
+  else if(BIA.estado==='teto')h+=resp('<span>Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</span>');
+  else if(BIA.estado==='erro')h+=resp('<span>Não deu pra buscar agora. Confere a conexão e tenta de novo.</span>')+'<button class="btn-primario bia-de-novo" onclick="buscarComIA(BIA.q,true)">Tentar de novo</button>';
+  else{
+    const d=BIA.d||{lugares:[],etiquetas:[]},ordem=biaOrdem();
+    BIA.lista=ordem.map(o=>o.x);
+    h+=resp(biaFraseHTML());
+    if((d.etiquetas||[]).length)h+='<div class="bia-entendi">'+d.etiquetas.map(e=>esc(e)).join(' · ')+'</div>';
+    h+=BIA.lista.map((x,i)=>{
+      const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
+      const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
+      const preco=[biaPreco(x),x.nota?'★ '+fmtRating(x.nota):''].filter(Boolean).join(' · ');
+      const am=biaAmigos(x);
+      return '<button class="bia-linha" onclick="biaAbrir('+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
+        +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+(preco?'<span class="bia-preco">'+esc(preco)+'</span>':'')
+        +(am?'<i class="bia-am">'+esc(am)+'</i>':'')+'</span></button>';
+    }).join('');
+    if(BIA.lista.length){
+      // Continuar a conversa: no máximo duas sugestões, e só as que fazem sentido.
+      const segue=[];
+      if(d.categoria==='food')segue.push('Mais barato');
+      if(window.__spotAqui)segue.push('Mais perto de mim');
+      const ja=normName((BIA.antes||'')+' '+BIA.q);
+      for(let i=segue.length-1;i>=0;i--)if(ja.includes(normName(segue[i])))segue.splice(i,1);
+      if(segue.length)h+='<div class="bia-segue">'+segue.map(s=>'<button onclick="biaPerguntar(this.textContent)">'+esc(s)+'</button>').join('')+'</div>';
+      h+='<p class="bia-pe">Lugares do Google, escolhidos pelo que você pediu.</p>';
+    }
+  }
+  h+='</div>';
+  // O que já foi perguntado nesta conversa, mais apagado, do mais novo pro mais velho.
+  if((BIA.fio||[]).length)h+='<div class="bia-velho">'+BIA.fio.map(v=>'<div class="bia-eu"><span>'+esc(v.q)+'</span></div><div class="bia-resp">'+icon('spark')+'<p>'+v.frase+'</p></div>').join('')+'</div>';
+  fecha();
 }
-// Abre a prévia da ficha (Quero ir / Fui / Salvar). Voltar devolve o resultado.
+// Abre a prévia da ficha (Quero ir / Fui / Salvar). Voltar devolve a conversa.
 function biaAbrir(i){
-  const x=((BIA.d&&BIA.d.lugares)||[])[i];if(!x)return;
+  const x=(BIA.lista||[])[i];if(!x)return;
   closeOv('ov-buscaia');
   const cid=cityOf({address:x.endereco})||'';
   const meu=meuSpotIgual(x.nome,cid);
@@ -16554,7 +16731,7 @@ function hsPintar(){
   if(HSV.erro){c.innerHTML='<div class="hv-sem-capa">'+hsAbas()+'</div><div class="at-vazio">Não carregou. Confere a conexão.<br><button class="btn-primario" style="margin-top:16px" onclick="HSV.dados=null;hsAbrir()">Tentar de novo</button></div>';return}
   // Antes da lista chegar não se sabe se a pessoa tem "Para você": sem abas,
   // pra elas não aparecerem e sumirem em quem mora onde não há lista.
-  if(!HSV.dados){c.innerHTML='<div class="at-vazio" style="padding:56px 20px 0">Carregando...</div>';return}
+  if(!HSV.dados){c.innerHTML='<div style="padding-top:64px">'+esqueleto('ranking')+'</div>';return}
   const todos=hsLugares();
   if(!todos.length){c.innerHTML='<div class="hv-sem-capa">'+hsAbas()+'</div><div class="at-vazio" style="padding:0 20px">A lista da semana sai sexta às 17h.</div>';return}
   const cats=[...new Set(todos.map(x=>x.categoria))].filter(k=>HS_CAT[k]);
@@ -16612,7 +16789,7 @@ async function hsCarregarAmigos(){
   if(HSV.aba==='amigos')hsPintar();
 }
 function hsPintarAmigos(){
-  if(!HSV.amigos)return '<div class="at-vazio">Carregando...</div>';
+  if(!HSV.amigos)return esqueleto('feed');
   if(!HSV.amigos.length)return '<div class="at-vazio">Quando seus amigos salvarem spots, eles aparecem aqui.</div>';
   return '<div class="hv-am">'+HSV.amigos.map((s,i)=>{
     const quem='<b data-perfil="'+esc(s.user_id)+'">'+esc(plnPrimeiro(s.user_id))+'</b>',cs=CURT_SPOT[s.id]||{n:0,meu:false};
@@ -16656,7 +16833,7 @@ function lsQuando(l){
 async function lsAbrir(){
   goTo('listas');
   const c=document.getElementById('lsCorpo');
-  if(!LS2.carregou&&c)c.innerHTML='<div class="at-vazio">Carregando...</div>';
+  if(!LS2.carregou&&c)c.innerHTML=esqueleto('pilhas');
   await lsCarregar();
   lsPintar();
 }
@@ -20550,6 +20727,21 @@ function restaurarRolagem(r){
   // quando o desenho assentar.
   aplicar();requestAnimationFrame(aplicar);setTimeout(aplicar,150);
 }
+// De que lado a tela entra (08/12). Entre abas, e vindo do carregamento ou do
+// login, só esmaece. Entrar numa aba que não é "voltar" também: a aba não é
+// uma tela de dentro. A marca sai sozinha: fica só enquanto a tela entra.
+const SEM_MOVIMENTO={loading:1,login:1,convite:1};
+let MOV_T=0;
+function marcarMovimento(de,para,voltando){
+  let m='';
+  if(de&&de!==para&&!SEM_MOVIMENTO[de]&&!SEM_MOVIMENTO[para]){
+    if(voltando)m='volta';
+    else if(!ABAS_DO_APP[para])m='ida';
+  }
+  clearTimeout(MOV_T);
+  if(m){document.body.dataset.mov=m;MOV_T=setTimeout(()=>{delete document.body.dataset.mov},420)}
+  else delete document.body.dataset.mov;
+}
 function goTo(id,manterRolagem){
   if(FAIXA.el&&FAIXA.tela!==id)esconderFaixaSalvo();
   esconderFaixaDesfazer(); // 06/10: não segue pra outra tela
@@ -20560,6 +20752,7 @@ function goTo(id,manterRolagem){
   if(voltando)NAVEGACAO.pop();
   else if(NAVEGACAO[NAVEGACAO.length-1]!==id){NAVEGACAO.push(id);if(NAVEGACAO.length>40)NAVEGACAO.shift()}
   manterRolagem=manterRolagem||voltando;
+  marcarMovimento(antes?antes.id:'',id,voltando);
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   // Voltar pra viagem redesenha: mudar categoria ou excluir um spot lá dentro
@@ -20639,6 +20832,20 @@ function prepNewTrip(){
   const cs=document.getElementById('countrySearch');if(cs)cs.value='';
   document.getElementById('countryList').innerHTML='';
   const btn=document.getElementById('createTripBtn');if(btn){btn.textContent='Escolha uma cidade ou país';btn.style.opacity='.4';btn.style.pointerEvents='none'}
+}
+// SILHUETA (08/12): o formato da tela enquanto os dados chegam. Um tipo por
+// desenho de tela, pra o conteúdo entrar no lugar onde a silhueta estava.
+function esqueleto(tipo,n){
+  const l='<div class="esq-l"><i></i><div><b></b><s></s></div></div>';
+  const corpo={
+    linhas:()=>l.repeat(n||4),
+    pessoas:()=>l.replace('esq-l"','esq-l r"').repeat(n||5),
+    ranking:()=>'<i class="esq-capa"></i>'+l.repeat(n||3),
+    feed:()=>'<div class="esq-c"><b></b><i></i></div>'.repeat(n||2),
+    pilhas:()=>'<b class="esq-t"></b><div class="esq-pilhas"><div><i></i><b></b></div><div><i></i><b></b></div></div>',
+    frase:()=>'<div class="esq-fr"><b></b><s></s></div>'
+  }[tipo];
+  return '<div class="esq" role="status" aria-label="Carregando">'+(corpo?corpo():'')+'</div>';
 }
 function toast(t,m,ic){
   const el=document.getElementById('toast');
@@ -21611,7 +21818,7 @@ function am2Pintar(){
   const box=document.getElementById('am2Corpo');if(!box)return;
   const d=FRIENDS_DATA;
   const n=document.getElementById('am2N');
-  if(!d){box.innerHTML='<div class="at-vazio">Carregando...</div>';if(n)n.textContent='';return}
+  if(!d){box.innerHTML=esqueleto('pessoas');if(n)n.textContent='';return}
   const ids=(d.friendIds||[]).filter(id=>!estaBloqueado(id));
   if(n)n.textContent=ids.length?String(ids.length):'';
   const q=normName(AM2_Q.replace(/^@/,''));
@@ -21701,7 +21908,7 @@ async function openFriend(id){
   applyAvatar('friendAvatar',nome,null);
   plnPintarBotaoDoAmigo();
   ['fStatTrips','fStatSpots','fStatCities','fStatCountries'].forEach(k=>document.getElementById(k).textContent='0');
-  document.getElementById('friendTripsList').innerHTML='<div class="empty-state" style="padding:30px 0"><p>Carregando...</p></div>';
+  document.getElementById('friendTripsList').innerHTML=esqueleto('linhas');
   goTo('friend');
 
   // Perfil, viagens e spots AO MESMO TEMPO (01/10): eram três consultas em
