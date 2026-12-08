@@ -73,10 +73,16 @@ Desenho aprovado: página "Proposta" do canvas no Claude Design (arquivos
   flutuante que vira SpotAI e placar contando. Passou no eslint e no
   `expo export`; **não foi visto rodando**. Foi por EAS Update em 08/12.
 
-### 2ª rodada (08/12, tarde) — no branch `redesenho`, NÃO publicada
+### 2ª rodada (08/12, tarde) — NO AR desde 08/12/2026 (commit `d29a49c`)
+
+Publicada com o OK do Lucas ("pode aplicar no app já", depois de ver o vídeo e
+escolher a marca do SpotAI). Só site: sem EAS Update. Conferido em produção:
+código novo servido, `/api/busca-ia` ligado. **Não visto no iPhone antes de
+publicar**, e a IA de verdade entendendo "mais barato" (`antes`) só foi testada
+com resposta simulada.
 
 O Lucas viu a 1ª no iPhone ("ficou bom, mas ainda vi pouca mudança"). Entrou
-no código, só no site (nada nativo), pra ele ver em vídeo antes de publicar:
+no código, só no site (nada nativo):
 
 - **Movimento entre telas** (`marcarMovimento`, `body[data-mov]`): ir pra dentro
   entra pela direita, voltar pela esquerda, aba só esmaece. Quem se move são os
