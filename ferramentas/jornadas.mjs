@@ -48,7 +48,7 @@ let B = null;   // nasce no cadastro (jornada 1)
 
 // ═══ banco ═══
 const agora = () => new Date().toISOString();
-const DB = { profiles: [], trips: [], spots: [], follows: [], spot_comments: [], spot_fotos: [], cidades_visitadas: [], bloqueios: [], invites: [], push_tokens: [], denuncias: [], listas: [], lista_membros: [], lista_spots: [], spot_curtidas: [], comentario_curtidas: [] };
+const DB = { profiles: [], trips: [], spots: [], follows: [], spot_comments: [], spot_fotos: [], cidades_visitadas: [], bloqueios: [], invites: [], push_tokens: [], denuncias: [], listas: [], lista_membros: [], lista_spots: [], spot_curtidas: [], comentario_curtidas: [], spotai_conversas: [] };
 DB.profiles.push({ id: A.id, display_name: 'Ana Teste', username: 'anateste', home_city: 'São Paulo', home_country: 'Brasil', avatar_url: null, bio: '', created_at: '2026-09-01T10:00:00Z' });
 DB.trips.push({ id: uuid(), user_id: A.id, name: 'São Paulo', destinations: ['Brasil'], dates: '__casa__', status: 'planning', initial_city: 'São Paulo', privada: false, proxima: false, created_at: '2026-09-01T10:00:00Z' });
 
@@ -82,6 +82,8 @@ const RLS = {
   spot_fotos: { ver: (u, r) => spotVisivel(u, DB.spots.find(s => s.id === r.spot_id)), por: (u, r) => r.user_id === u && (DB.spots.find(s => s.id === r.spot_id) || {}).user_id === u, tirar: (u, r) => r.user_id === u },
   cidades_visitadas: { ver: (u, r) => r.user_id === u || amigos(u, r.user_id), por: (u, r) => r.user_id === u, tirar: (u, r) => r.user_id === u },
   bloqueios: { ver: (u, r) => r.bloqueador_id === u, por: (u, r) => r.bloqueador_id === u, tirar: (u, r) => r.bloqueador_id === u },
+  // 042 (conversas do SpotAI): só o dono lê e escreve.
+  spotai_conversas: { ver: (u, r) => r.user_id === u, por: (u, r) => r.user_id === u, mudar: (u, r) => r.user_id === u, depois: (u, r) => r.user_id === u, tirar: (u, r) => r.user_id === u },
   invites: { ver: (u, r) => r.user_id === u, por: (u, r) => r.user_id === u, mudar: (u, r) => r.user_id === u, tirar: (u, r) => r.user_id === u },
   push_tokens: { ver: (u, r) => r.user_id === u, por: (u, r) => r.user_id === u, mudar: (u, r) => r.user_id === u, tirar: (u, r) => r.user_id === u },
   denuncias: { ver: (u, r) => r.autor_id === u, por: (u, r) => r.autor_id === u },
@@ -101,6 +103,7 @@ function donoDaLista(u, l) { return DB.listas.some(x => x.id === l && x.dono_id 
 const UNICOS = { spot_curtidas: ['spot_id', 'user_id'], comentario_curtidas: ['comentario_id', 'user_id'], lista_membros: ['lista_id', 'user_id'], follows: ['follower_id', 'following_id'], bloqueios: ['bloqueador_id', 'bloqueado_id'], cidades_visitadas: ['user_id', 'chave'], profiles: ['id'] };
 const PADRAO = {
   spot_fotos: u => ({ user_id: u }),   // default auth.uid() (030)
+  spotai_conversas: u => ({ user_id: u, titulo: '', turnos: [], updated_at: new Date().toISOString() }),   // 042
   trips: () => ({ privada: false, proxima: false, status: 'planning', dates: '', destinations: [] }),
   spots: () => ({ status: 'want', my_rating: null, my_review: null, my_note: null, photo_url: null, from_user_id: null, fui_em: null }),
 };
@@ -391,6 +394,7 @@ async function trataPedido(pg, r) {
     if (api === 'place-photo' || api === 'foto' || api === 'city-photo' && metodo === 'GET' && /img=1/.test(u)) return responde(200, PNG1, 'image/png');
     // Hotspots da semana (vitrine pública): duas cidades, 3 lugares em SP.
     if (api === 'hotspots') return responde(200, JSON.stringify({ listas: [{ cidade: 'São Paulo', lugares: [{ id: 'g1', categoria: 'food', nome: 'Bar do Teste', bairro: 'Pinheiros', tipo: 'bar', foto: '', n: 6 }, { id: 'g2', categoria: 'food', nome: 'Cantina Dois', bairro: 'Bixiga', tipo: '', foto: '' }, { id: 'g3', categoria: 'experience', nome: 'Museu Três', bairro: 'Centro', tipo: '', foto: '' }] }, { cidade: 'Rio de Janeiro', lugares: [{ id: 'g4', categoria: 'food', nome: 'Boteco Rio', bairro: 'Botafogo', tipo: '', foto: '' }] }] }));
+    if (api === 'busca-ia' && metodo !== 'GET') { try { PEDIDOS_IA.push(JSON.parse(r.postData() || '{}')) } catch (e) {} }
     if (api === 'busca-ia') return responde(200, JSON.stringify(metodo === 'GET' ? { ligado: true } : { etiquetas: ['Japonês', 'Lisboa', 'Até R$ 100'], categoria: 'food', lugares: [{ id: 'gT', nome: 'Taberna da Rua das Flores', endereco: 'R. da Rua das Flores, 103 - Chiado, Lisboa, Portugal', lat: 38.71, lng: -9.14, nota: 4.6, preco: 2, precoDe: 60, precoAte: 90, tipo: 'restaurant', maps: '', site: '', foto: '', categoria: 'food' }] }));
     if (api === 'pais') return responde(200, JSON.stringify({ capital: 'Lisboa', habitantes: 10347892, linguas: ['português'], moeda: 'EUR', fuso: 'Europe/Lisbon', dolar: 0.86, dolarEmReal: 5.4 }));
     if (api === 'importar') return responde(200, JSON.stringify(metodo === 'GET' ? { ligado: true } : { lugares: [] }));
@@ -463,6 +467,7 @@ async function adicionarSpot(pg, { busca, status, nota, texto: frase, foto, trip
 }
 
 // ════════════════════════════════════════════════════════════════════════
+const PEDIDOS_IA = [];
 const pa = await abrirAparelho('A', { casca: false });
 const pb = await abrirAparelho('B', { casca: true });
 
@@ -1452,6 +1457,28 @@ await ir(pb, "(async()=>{await buscarComIA('japonês em Lisboa até 100')})()", 
 const bia10 = await texto(pb, '#biaCorpo') || '';
 confere(/Japonês/.test(bia10) && /Até R\$ 100/.test(bia10) && /Taberna da Rua das Flores/.test(bia10) && /R\$ 60–90 por pessoa/.test(bia10) && /Ana foi/.test(bia10), 'a busca com IA mostra etiquetas, preço por pessoa e Ana foi', bia10);
 try { await pb.screenshot({ path: process.env.TEMP + '/jornada-busca-ia.png' }) } catch (e) {}
+// SpotAI: UMA conversa só, guardada na conta (08/12, migração 042).
+await espera(600);
+const cv1 = DB.spotai_conversas.filter(c => c.user_id === B.id);
+confere(cv1.length === 1 && cv1[0].titulo === 'japonês em Lisboa até 100' && cv1[0].turnos.length === 1 && cv1[0].turnos[0].d.lugares.length > 0, 'a conversa com o SpotAI fica guardada na conta', cv1.map(c => [c.titulo, c.turnos.length]));
+await ir(pb, "biaPerguntar('mais barato')", 2500);
+const cv2 = DB.spotai_conversas.filter(c => c.user_id === B.id);
+const bia11 = await pb.evaluate(() => ({ turnos: BIA.turnos.length, ordem: [...document.querySelectorAll('#biaCorpo .bia-eu')].map(e => e.textContent) }));
+confere(cv2.length === 1 && cv2[0].turnos.length === 2 && bia11.turnos === 2 && bia11.ordem.length === 2 && bia11.ordem[1] === 'mais barato', 'continuar a pergunta segue na MESMA conversa, em ordem, e não cria outra', { guardadas: cv2.map(c => c.turnos.length), bia11 });
+const pedidoIA = PEDIDOS_IA[PEDIDOS_IA.length - 1] || {};
+confere(pedidoIA.q === 'mais barato' && pedidoIA.antes === 'japonês em Lisboa até 100', 'a pergunta anterior vai junto pro servidor', pedidoIA);
+const deA = await pa.evaluate(async () => { const r = await sbFetch('/rest/v1/spotai_conversas?select=id', {}); return r.ok ? (await r.json()).length : -1 });
+confere(deA === 0, 'a conversa do SpotAI de uma conta não aparece pra outra', deA);
+await ir(pb, "closeOv('ov-buscaia')", 300);
+await ir(pb, "abrirSpotAI()", 700);
+confere(await pb.evaluate(() => document.querySelectorAll('#biaCorpo .bia-eu').length) === 2, 'fechar e abrir o SpotAI não perde a conversa');
+await ir(pb, "(async()=>{await biaAbrirHistorico()})()", 900);
+const hist11 = await texto(pb, '#biaHistCorpo') || '';
+await ir(pb, "biaNova()", 500);
+const zerou11 = await pb.evaluate(() => BIA.turnos.length === 0 && !!document.querySelector('#biaCorpo .bia-ola') && !document.getElementById('ov-biahist').classList.contains('show'));
+await ir(pb, "(async()=>{await biaAbrirHistorico();await biaAbrirConversa(0)})()", 1400);
+const voltou11 = await pb.evaluate(() => [...document.querySelectorAll('#biaCorpo .bia-eu')].map(e => e.textContent));
+confere(/Nova conversa/.test(hist11) && /japonês em Lisboa até 100/.test(hist11) && zerou11 && voltou11.length === 2 && voltou11[1] === 'mais barato', 'o relógio lista as conversas, Nova conversa zera e a antiga reabre inteira', { hist11, zerou11, voltou11 });
 await ir(pb, "closeOv('ov-buscaia')", 300);
 // Resumo do país (V3): tocar num país do mapa abre a folha com os dados.
 await ir(pb, "(async()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));await tocouNoPais('Portugal')})()", 1500);

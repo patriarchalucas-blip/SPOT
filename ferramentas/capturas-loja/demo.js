@@ -220,7 +220,7 @@ const HOTSPOTS_SP = [
 
 // ── O banco falso ──────────────────────────────────────────────────────────
 const DB = { trips: [], spots: [], profiles: PERFIS, follows: [], listas: [], lista_membros: [], lista_spots: [],
-  spot_curtidas: [], spot_comments: [], comentario_curtidas: [], cidades_visitadas: [], spot_fotos: [] };
+  spot_curtidas: [], spot_comments: [], comentario_curtidas: [], cidades_visitadas: [], spot_fotos: [], spotai_conversas: [] };
 
 function montarBanco() {
   const viagem = (nome, extra) => Object.assign({
@@ -326,6 +326,19 @@ function montarBanco() {
 }
 montarBanco();
 
+// Conversas antigas com o SpotAI (migração 042), pro histórico não abrir vazio.
+(function () {
+  const lugar = (nome, bairro, i) => ({ id: 'd' + i, nome, endereco: 'R. Exemplo, ' + (i + 1) + ' - ' + bairro + ', São Paulo - SP, Brasil', lat: -23.55, lng: -46.63,
+    nota: 4.3 + (i % 4) / 10, preco: 1 + (i % 3), precoDe: null, precoAte: null, tipo: 'bar', maps: '', site: '', foto: FOTO[nome] ? P(FOTO[nome]) : '', categoria: 'food' });
+  const ha = dias => new Date(Date.now() - dias * 86400000).toISOString();
+  DB.spotai_conversas.push(
+    { id: novoId(), user_id: EU, titulo: 'Bar bom pra date', created_at: ha(2), updated_at: ha(2),
+      turnos: [{ q: 'Bar bom pra date', d: { etiquetas: ['Bar', 'Pra date'], categoria: 'food', lugares: [lugar('Bar Léo', 'Santa Ifigênia', 0), lugar('Bar da Dona Onça', 'República', 1), lugar('Bar Estadão', 'República', 2)] } }] },
+    { id: novoId(), user_id: EU, titulo: 'Café tranquilo pra trabalhar', created_at: ha(9), updated_at: ha(9),
+      turnos: [{ q: 'Café tranquilo pra trabalhar', d: { etiquetas: ['Café', 'Pra trabalhar'], categoria: 'food', lugares: [lugar('Café Girondino', 'Centro', 3), lugar('Padaria Santa Tereza', 'Sé', 4)] } }] }
+  );
+})();
+
 const HOTSPOTS = { listas: [{ cidade: 'São Paulo', semana: '2026-11-27', lugares: HOTSPOTS_SP.map(([nome, categoria, tipo, bairro, n]) => ({
   nome, categoria, tipo, bairro, n, foto: FOTO[nome] ? P(FOTO[nome]) : '', endereco: bairro + ', São Paulo', site: '', maps: '', preco: null
 })) }] };
@@ -388,6 +401,16 @@ window.fetch = async function (entrada, op) {
   if (m) {
     if (m[1] === 'rpc') return json([]);
     if (metodo === 'GET' || metodo === 'HEAD') return json(filtrar(m[1], m[3]));
+    // As conversas do SpotAI são gravadas de verdade (na memória): a que é feita
+    // na hora tem que aparecer no histórico.
+    if (m[1] === 'spotai_conversas') {
+      let b = {}; try { b = JSON.parse((op && op.body) || '{}'); } catch (e) {}
+      const id = (new URLSearchParams(m[3]).get('id') || '').replace(/^eq\./, '');
+      const agora = new Date().toISOString();
+      if (metodo === 'POST') { const l = Object.assign({ id: novoId(), user_id: EU, created_at: agora, updated_at: agora }, b); DB.spotai_conversas.push(l); return json([l], 201); }
+      if (metodo === 'PATCH') { const l = DB.spotai_conversas.find(x => x.id === id); if (l) Object.assign(l, b, { updated_at: agora }); return json(l ? [l] : []); }
+      if (metodo === 'DELETE') { const fica = id ? DB.spotai_conversas.filter(x => x.id !== id) : []; DB.spotai_conversas.length = 0; DB.spotai_conversas.push(...fica); return json([]); }
+    }
     // escrita: responde como se tivesse gravado, sem guardar
     let corpo = []; try { corpo = JSON.parse((op && op.body) || '[]'); } catch (e) {}
     return json(Array.isArray(corpo) ? corpo : [Object.assign({ id: novoId() }, corpo)], metodo === 'POST' ? 201 : 200);

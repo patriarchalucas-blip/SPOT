@@ -3226,9 +3226,22 @@ button.lp-chip{cursor:pointer}
 .bia-turno .bia-de-novo{margin-top:12px}
 .bia-segue{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 0}
 .bia-segue button{height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.bia-velho{margin-top:6px;padding:18px 0 28px;opacity:.5}
-.bia-velho .bia-eu span{background:var(--surface);color:var(--ink)}
-.bia-velho .bia-resp{padding-bottom:18px}
+/* Uma conversa só: as perguntas em ordem, uma embaixo da outra. O que rola
+   some antes de chegar nos botões do alto, em vez de passar por baixo deles. */
+.bia-folha.em-conversa #biaCorpo{-webkit-mask-image:linear-gradient(to bottom,transparent calc(46px + env(safe-area-inset-top,0px)),#000 calc(70px + env(safe-area-inset-top,0px)));
+  mask-image:linear-gradient(to bottom,transparent calc(46px + env(safe-area-inset-top,0px)),#000 calc(70px + env(safe-area-inset-top,0px)))}
+.bia-turno+.bia-turno{margin-top:14px}
+.bia-vermais{display:block;margin:2px 20px 0;height:40px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.bia-folha .bia-hist{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;border-radius:22px;padding:0;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3}
+.bia-hist svg.ic{width:20px;height:20px}
+#biaHistCorpo{padding:4px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.bia-h-linha{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 -1px 0 rgba(245,245,243,.08)}
+.bia-h-linha b{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bia-h-linha span{flex:none;font-size:13px;color:var(--ink3)}
+.bia-h-linha.atual b{color:var(--ink2)}
+.bia-h-nova svg.ic{width:18px;height:18px;flex:none}
+.bia-h-vazio{margin:22px 0 8px;font-size:15px;color:var(--ink2)}
+.bia-h-apagar{display:block;margin:18px auto 0;height:40px;border:0;background:none;color:var(--ink3);font:inherit;font-size:15px;cursor:pointer}
 /* Amigos (V3, 19/11) */
 #amigos{background:var(--base)}
 .am2-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
@@ -3917,7 +3930,8 @@ button.lp-chip{cursor:pointer}
 
 <!-- O ⋯ da ficha. O lápis flutuante e a engrenagem viraram este menu: tudo que
      é raro mora aqui, e a tela fica com o que se usa todo dia. -->
-<div class="overlay" id="ov-buscaia"><div class="sheet sheet-fixa bia-folha"><button class="sheet-close" onclick="closeOv('ov-buscaia')" data-ic="close" aria-label="Fechar"></button><div id="biaCorpo" class="lista-rolante"></div><form class="bia-campo" onsubmit="event.preventDefault();biaEnviar()"><span class="bia-campo-ic" data-ic="spark"></span><input id="biaCampo" type="text" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button class="bia-manda" data-ic="sobe" aria-label="Enviar"></button></form></div></div>
+<div class="overlay" id="ov-buscaia"><div class="sheet sheet-fixa bia-folha"><button class="sheet-close" onclick="closeOv('ov-buscaia')" data-ic="close" aria-label="Fechar"></button><button class="bia-hist" onclick="biaAbrirHistorico()" data-ic="clock" aria-label="Conversas"></button><div id="biaCorpo" class="lista-rolante"></div><form class="bia-campo" onsubmit="event.preventDefault();biaEnviar()"><span class="bia-campo-ic" data-ic="spark"></span><input id="biaCampo" type="text" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button class="bia-manda" data-ic="sobe" aria-label="Enviar"></button></form></div></div>
+<div class="overlay" id="ov-biahist" onclick="closeOut(event,'ov-biahist')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-biahist')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Conversas</div><div id="biaHistCorpo"></div></div></div>
 <div class="overlay" id="ov-pais" onclick="closeOut(event,'ov-pais')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-pais')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div id="paisCorpo"></div></div></div>
 <div class="overlay" id="ov-menulugar" onclick="closeOut(event,'ov-menulugar')"><div class="sheet"><div class="sheet-handle"></div><div class="fi-menunome" id="fiMenuNome"></div>
 <div class="prof-linha" onclick="closeOv('ov-menulugar');compartilharLugar()"><span class="pl-ic" data-ic="share"></span><span class="pl-txt">Compartilhar spot</span></div>
@@ -9031,7 +9045,7 @@ function backFromPlace(){
   // Salvo como Fui pelo Explorar: volta pra lista de onde a pessoa veio.
   if(S.placeOrigin==='explore'){goTo('explore',true);renderExploreResults();return}
   if(S.placeOrigin==='hotspots'){goTo('hotspots',true);hsPintar();return}
-  if(S.placeOrigin==='buscaia'){goTo(ABAS_DO_APP[BIA.tela]?BIA.tela:'explore',true);showOv('ov-buscaia');biaPintar();return}
+  if(S.placeOrigin==='buscaia'){goTo(ABAS_DO_APP[BIA.tela]?BIA.tela:'explore',true);showOv('ov-buscaia');BIA.vaiPro='volta';biaPintar();return}
   // Aberto de dentro da tela da cidade, o voltar tem que devolver PRA cidade.
   // Antes caía sempre na tela da viagem, um nível acima de onde a pessoa estava.
   if(S.placeOrigin==='city'&&S.curCity){goTo('city',true);updateCityHeader();renderCityBody();return}
@@ -10548,7 +10562,7 @@ function sugerirLugar(v){
 // com condição ("japonês no Itaim até 100", "trilha perto de São Paulo"): aí a
 // linha "Buscar com IA" aparece no topo, e o Enter também vai pra ela. Nome de
 // lugar ("Japão", "Barbacoa") nunca passa pela IA.
-const BIA={ligado:null,q:'',estado:'',d:null,deles:[],fio:[],antes:'',lista:[]};
+const BIA={ligado:null,deles:[],turnos:[],conv:null,hist:null,histOk:null,tela:'',vaiPro:''};
 function biaConferir(){
   if(BIA.ligado!==null)return;
   BIA.ligado=false;
@@ -10590,53 +10604,72 @@ function aoEnterNoExplorar(){
   if(BIA.ligado&&pareceDePedido(t)){buscarComIA();return}
   fecharSugestoes();runExplore();
 }
-// ═══ SPOTAI EM CONVERSA (08/12, o Lucas: "dale") ═══
-// A busca com IA de sempre (/api/busca-ia), agora como conversa: a pergunta vira
-// um balão, o SpotAI responde numa frase e mostra os lugares — primeiro os que
-// algum amigo já foi —, e dá pra continuar ("mais barato", "e no Itaim?"): a
-// pergunta anterior vai junto pro servidor. A frase é montada AQUI, a partir do
-// que voltou e dos spots dos amigos que já estão no aparelho: a IA não escreve
-// texto nenhum, então não tem como inventar fato. Tela cheia, com a barra de
-// pergunta embaixo (estrutura do "Pierre AI"): o overlay é a área visível, então
-// com o teclado aberto a barra encosta nele. A casca chama abrirSpotAI() pelo nome.
+// ═══ SPOTAI EM CONVERSA (08/12) ═══
+// A busca com IA de sempre (/api/busca-ia) como UMA conversa: as perguntas e as
+// respostas ficam em ordem, uma embaixo da outra (BIA.turnos), e cada pergunta
+// nova leva as anteriores pro servidor, que entende "mais barato" ou "e no
+// Itaim?" como continuação. A frase de cada resposta é montada AQUI, com o que
+// voltou e com os spots dos amigos que já estão no aparelho: a IA não escreve
+// texto nenhum, então não tem como inventar fato.
+// Fechar a tela não perde nada: a conversa continua na memória e, a cada
+// resposta, é guardada na conta (tabela spotai_conversas, migração 042) — o
+// relógio do canto abre as anteriores. Tela cheia, com a barra de pergunta
+// embaixo (estrutura do "Pierre AI"): o overlay é a área visível, então com o
+// teclado aberto a barra encosta nele. A casca chama abrirSpotAI() pelo nome.
+const BIA_MAX_TURNOS=20;      // por conversa (o banco recusa mais que isso)
+const BIA_TABELA='spotai_conversas';
+function biaAtual(){return BIA.turnos[BIA.turnos.length-1]||null}
 function abrirSpotAI(){
   biaConferir();
-  BIA.q='';BIA.estado='inicio';BIA.d=null;BIA.fio=[];BIA.antes='';BIA.lista=[];BIA.tela=telaAtual();
+  BIA.tela=telaAtual();
   {const c=document.getElementById('biaCampo');if(c)c.value=''}
-  showOv('ov-buscaia');biaPintar();
+  showOv('ov-buscaia');
+  // Com conversa em andamento, volta pra ela, no fim.
+  BIA.vaiPro=BIA.turnos.length?'fim':'';
+  biaPintar();
 }
-// Pergunta feita de DENTRO da conversa (campo da folha, sugestão de continuar).
+// Começa do zero (a de antes já está guardada).
+function biaNova(){
+  BIA.turnos=[];BIA.conv=null;
+  closeOv('ov-biahist');
+  {const c=document.getElementById('biaCampo');if(c)c.value=''}
+  biaPintar();
+}
+// Pergunta feita de DENTRO da conversa (barra, sugestão da abertura, continuar).
 function biaPerguntar(texto){
   const c=document.getElementById('biaCampo');if(c)c.blur();
   buscarComIA(texto,true);
 }
+function biaDeNovo(){const u=biaAtual();if(u)buscarComIA(u.q,true)}
 async function buscarComIA(texto,continua){
   const campo=document.getElementById('exploreCitySearch');
   const q=String(texto||(campo&&campo.value)||'').trim();if(q.length<3)return;
   fecharSugestoes();if(campo)campo.blur();
-  if(!Array.isArray(BIA.fio))BIA.fio=[];
-  if(continua&&BIA.estado==='pronto'&&BIA.q&&normName(BIA.q)!==normName(q)){
-    // A resposta de antes desce pro histórico e a pergunta dela vira contexto.
-    BIA.fio.unshift({q:BIA.q,frase:biaFraseHTML()});if(BIA.fio.length>4)BIA.fio.length=4;
-    BIA.antes=((BIA.antes?BIA.antes+' · ':'')+BIA.q).slice(-200);
-  }else if(!continua){BIA.fio=[];BIA.antes='';BIA.tela=telaAtual()}
-  const antes=BIA.antes||'';
-  BIA.q=q;BIA.estado='buscando';BIA.d=null;BIA.lista=[];BIA.sobe=true;
-  showOv('ov-buscaia');biaPintar();
-  plnSpotsDeles().then(l=>{BIA.deles=l||[];if(BIA.estado==='pronto')biaPintar()}).catch(()=>{});
-  const a=window.__spotAqui||null;
+  // Vindo do campo do Explorar é conversa nova, aberta daquela aba.
+  if(!continua){BIA.turnos=[];BIA.conv=null;BIA.tela=telaAtual()}
+  // Pergunta que falhou não fica na conversa: sai pra dar lugar à nova tentativa.
+  {const u=biaAtual();if(u&&u.estado!=='pronto')BIA.turnos.pop()}
+  if(BIA.turnos.length>=BIA_MAX_TURNOS)BIA.turnos.shift();
+  const antes=BIA.turnos.map(x=>x.q).join(' · ').slice(-200);
+  const turno={q,estado:'buscando',d:null};
+  BIA.turnos.push(turno);
+  showOv('ov-buscaia');BIA.vaiPro='ultimo';biaPintar();
+  plnSpotsDeles().then(l=>{BIA.deles=l||[];if(turno.estado==='pronto')biaPintar()}).catch(()=>{});
+  const aq=window.__spotAqui||null;
   const cidade=(EXPLORE&&EXPLORE.city)||(S.profile&&S.profile.home_city)||'';
+  let d=null,ok=false;
   try{
     const tk=await ensureToken();
     const r=await comPrazo(fetch('/api/busca-ia',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tk?{'Authorization':'Bearer '+tk}:{}),
-      body:JSON.stringify(Object.assign({q,cidade},antes?{antes}:{},a?{lat:a.lat,lng:a.lng}:{}))}),30000);
-    const d=await r.json().catch(()=>null);
-    if(BIA.q!==q)return;
-    if(d&&d.capped){BIA.estado='teto'}
-    else if(!r.ok||!d||!Array.isArray(d.lugares)){BIA.estado='erro'}
-    else{BIA.d=d;BIA.estado='pronto'}
-  }catch(e){if(BIA.q===q)BIA.estado='erro'}
+      body:JSON.stringify(Object.assign({q,cidade},antes?{antes}:{},aq?{lat:aq.lat,lng:aq.lng}:{}))}),30000);
+    d=await r.json().catch(()=>null);ok=r.ok;
+  }catch(e){}
+  if(biaAtual()!==turno)return;          // a conversa mudou enquanto esperava
+  if(d&&d.capped)turno.estado='teto';
+  else if(!ok||!d||!Array.isArray(d.lugares))turno.estado='erro';
+  else{turno.d=d;turno.estado='pronto'}
   biaPintar();
+  if(turno.estado==='pronto')biaGuardar();
 }
 function bairroDoEndereco(e){
   // "R. Tal, 123 - Itaim Bibi, São Paulo - SP, ..." → "Itaim Bibi"
@@ -10664,16 +10697,16 @@ function biaAmigos(x){
     return plnPrimeiro(s.user_id)+(foi.length>1?' e mais '+(foi.length-1):'')+(foi.length>1?' foram':' foi')+n}
   return plnPrimeiro(la[0].user_id)+(la.length>1?' e mais '+(la.length-1):'')+(la.length>1?' querem ir':' quer ir');
 }
-// A ordem da resposta: primeiro onde algum amigo já FOI (na ordem do Google
+// A ordem de uma resposta: primeiro onde algum amigo já FOI (na ordem do Google
 // entre eles), depois o resto. Cada item leva quem foi.
-function biaOrdem(){
-  const l=((BIA.d&&BIA.d.lugares)||[]).map(x=>({x,foi:biaDeles(x).filter(s=>s.status!=='want')}));
+function biaOrdem(d){
+  const l=((d&&d.lugares)||[]).map(x=>({x,foi:biaDeles(x).filter(s=>s.status!=='want')}));
   return l.filter(o=>o.foi.length).concat(l.filter(o=>!o.foi.length));
 }
 // A frase da resposta. Em pedaços, pra o nome de gente (que é dado) não se
 // misturar com o texto que o app em inglês traduz.
-function biaFraseHTML(){
-  const l=biaOrdem(),n=l.length;
+function biaFraseHTML(l){
+  const n=l.length;
   if(!n)return '<span>Não achei nada com esse pedido. Tenta de outro jeito.</span>';
   let h='<span>'+(n===1?'Achei 1 lugar.':'Achei '+n+' lugares.')+'</span>';
   const com=l.filter(o=>o.foi.length),k=com.length;
@@ -10687,50 +10720,130 @@ function biaFraseHTML(){
     :(um?'já foi em '+k+' deles, que vêm primeiro.':'já foram em '+k+' deles, que vêm primeiro.');
   return h+' <b>'+nomes+'</b> <span>'+resto+'</span>';
 }
+// Uma pergunta com a resposta dela. A ÚLTIMA mostra tudo e oferece como
+// continuar; as de cima mostram os três primeiros lugares e "Ver os N".
+const BIA_RESUMO=3;
+function biaTurnoHTML(t,k,ultimo){
+  const resp=m=>'<div class="bia-resp">'+biaPilha()+'<p>'+m+'</p></div>';
+  let h='<div class="bia-turno"><div class="bia-eu"><span>'+esc(t.q)+'</span></div>';
+  if(t.estado==='buscando')return h+'<div class="bia-resp" role="status" aria-label="Entendendo o pedido…">'+biaLogo('anda')+'</div></div>';
+  if(t.estado==='teto')return h+resp('<span>Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</span>')+'</div>';
+  if(t.estado==='erro')return h+resp('<span>Não deu pra buscar agora. Confere a conexão e tenta de novo.</span>')+'<button class="btn-primario bia-de-novo" onclick="biaDeNovo()">Tentar de novo</button></div>';
+  const d=t.d||{lugares:[],etiquetas:[]},ordem=biaOrdem(d);
+  t.lista=ordem.map(o=>o.x);
+  h+=resp(biaFraseHTML(ordem));
+  if((d.etiquetas||[]).length)h+='<div class="bia-entendi">'+d.etiquetas.map(e=>esc(e)).join(' · ')+'</div>';
+  const inteiro=ultimo||t.aberto||t.lista.length<=BIA_RESUMO;
+  h+=(inteiro?t.lista:t.lista.slice(0,BIA_RESUMO)).map((x,i)=>{
+    const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
+    const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
+    const preco=[biaPreco(x),x.nota?'★ '+fmtRating(x.nota):''].filter(Boolean).join(' · ');
+    const am=biaAmigos(x);
+    return '<button class="bia-linha" onclick="biaAbrir('+k+','+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
+      +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+(preco?'<span class="bia-preco">'+esc(preco)+'</span>':'')
+      +(am?'<i class="bia-am">'+esc(am)+'</i>':'')+'</span></button>';
+  }).join('');
+  if(!inteiro)h+='<button class="bia-vermais" onclick="biaVerTodos('+k+')">Ver os '+t.lista.length+'</button>';
+  if(ultimo&&t.lista.length){
+    // Continuar a conversa: no máximo duas sugestões, e só as que fazem sentido.
+    const segue=[];
+    if(d.categoria==='food')segue.push('Mais barato');
+    if(window.__spotAqui)segue.push('Mais perto de mim');
+    const ja=normName(BIA.turnos.map(x=>x.q).join(' '));
+    for(let i=segue.length-1;i>=0;i--)if(ja.includes(normName(segue[i])))segue.splice(i,1);
+    if(segue.length)h+='<div class="bia-segue">'+segue.map(s=>'<button onclick="biaPerguntar(this.dataset.q)" data-q="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
+    h+='<p class="bia-pe">Lugares do Google, escolhidos pelo que você pediu.</p>';
+  }
+  return h+'</div>';
+}
+function biaVerTodos(k){const t=BIA.turnos[k];if(t){t.aberto=true;biaPintar()}}
 function biaPintar(){
   const box=document.getElementById('biaCorpo');if(!box)return;
+  const folha=box.closest('.bia-folha'),n=BIA.turnos.length;
   // Só a conversa é repintada: a barra de pergunta é fixa (repintar não apaga
-  // o que a pessoa está escrevendo) e a rolagem não volta pro começo quando os
+  // o que a pessoa está escrevendo) e a rolagem não sai do lugar quando os
   // spots dos amigos chegam depois da resposta.
-  let h='';
-  const y=BIA.sobe?0:box.scrollTop;BIA.sobe=false;
-  const fecha=()=>{box.innerHTML=h;hydrateIcons(box);box.classList.toggle('bia-zero',BIA.estado==='inicio');box.scrollTop=y;
-    const f=box.closest('.bia-folha');if(f)f.classList.toggle('em-conversa',BIA.estado!=='inicio');biaFundo()};
-  if(BIA.estado==='inicio'){h=biaInicioHTML();fecha();return}
-  const resp=m=>'<div class="bia-resp">'+biaPilha()+'<p>'+m+'</p></div>';
-  h+='<div class="bia-turno"><div class="bia-eu"><span>'+esc(BIA.q)+'</span></div>';
-  if(BIA.estado==='buscando')h+='<div class="bia-resp" role="status" aria-label="Entendendo o pedido…">'+biaLogo('anda')+'</div>';
-  else if(BIA.estado==='teto')h+=resp('<span>Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</span>');
-  else if(BIA.estado==='erro')h+=resp('<span>Não deu pra buscar agora. Confere a conexão e tenta de novo.</span>')+'<button class="btn-primario bia-de-novo" onclick="buscarComIA(BIA.q,true)">Tentar de novo</button>';
+  const y=box.scrollTop,vai=BIA.vaiPro;BIA.vaiPro='';
+  box.innerHTML=n?BIA.turnos.map((t,k)=>biaTurnoHTML(t,k,k===n-1)).join(''):biaInicioHTML();
+  hydrateIcons(box);
+  box.classList.toggle('bia-zero',!n);
+  if(folha)folha.classList.toggle('em-conversa',!!n);
+  biaFundo();
+  if(!n){box.scrollTop=0;return}
+  // A última pergunta ocupa pelo menos a tela: assim ela consegue subir até o
+  // alto quando é feita, como em toda conversa, mesmo com resposta curta.
+  const ult=box.lastElementChild,topo=parseFloat(getComputedStyle(box).paddingTop)||0;
+  if(ult)ult.style.minHeight=Math.max(0,box.clientHeight-topo)+'px';
+  box.scrollTop=vai==='ultimo'&&ult?ult.offsetTop-topo:vai==='fim'?box.scrollHeight:vai==='volta'?(BIA.yVolta||0):y;
+}
+// ── Conversas guardadas na conta (migração 042). Fala direto com o banco, sem
+// os ajudantes db*, porque aqui "a tabela ainda não existe" é resposta, não
+// erro: o SpotAI segue funcionando, só sem histórico (BIA.histOk=false).
+async function biaBanco(metodo,consulta,corpo){
+  try{
+    const r=await sbFetch('/rest/v1/'+BIA_TABELA+(consulta?'?'+consulta:''),Object.assign({method:metodo},corpo?{body:JSON.stringify(corpo)}:{}),
+      {'Content-Type':'application/json','Prefer':'return=representation'});
+    let dados=null;try{dados=await r.json()}catch(e){}
+    if(r.status===404||(dados&&dados.code==='PGRST205'))BIA.histOk=false;
+    else if(r.ok)BIA.histOk=true;
+    return{ok:r.ok,dados};
+  }catch(e){return{ok:false,dados:null}}
+}
+// Uma gravação por vez, em fila: duas respostas seguidas não criam duas conversas.
+function biaGuardar(){BIA.fila=(BIA.fila||Promise.resolve()).then(biaGuardarJa).catch(()=>{})}
+async function biaGuardarJa(){
+  if(BIA.histOk===false||!S.user)return;
+  const turnos=BIA.turnos.filter(t=>t.estado==='pronto'&&t.d).map(t=>({q:t.q,d:{etiquetas:(t.d.etiquetas||[]).slice(0,4),categoria:t.d.categoria||'food',lugares:(t.d.lugares||[]).slice(0,15)}}));
+  if(!turnos.length)return;
+  if(BIA.conv){await biaBanco('PATCH','id=eq.'+encodeURIComponent(BIA.conv),{turnos})}
   else{
-    const d=BIA.d||{lugares:[],etiquetas:[]},ordem=biaOrdem();
-    BIA.lista=ordem.map(o=>o.x);
-    h+=resp(biaFraseHTML());
-    if((d.etiquetas||[]).length)h+='<div class="bia-entendi">'+d.etiquetas.map(e=>esc(e)).join(' · ')+'</div>';
-    h+=BIA.lista.map((x,i)=>{
-      const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
-      const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
-      const preco=[biaPreco(x),x.nota?'★ '+fmtRating(x.nota):''].filter(Boolean).join(' · ');
-      const am=biaAmigos(x);
-      return '<button class="bia-linha" onclick="biaAbrir('+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
-        +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+(preco?'<span class="bia-preco">'+esc(preco)+'</span>':'')
-        +(am?'<i class="bia-am">'+esc(am)+'</i>':'')+'</span></button>';
-    }).join('');
-    if(BIA.lista.length){
-      // Continuar a conversa: no máximo duas sugestões, e só as que fazem sentido.
-      const segue=[];
-      if(d.categoria==='food')segue.push('Mais barato');
-      if(window.__spotAqui)segue.push('Mais perto de mim');
-      const ja=normName((BIA.antes||'')+' '+BIA.q);
-      for(let i=segue.length-1;i>=0;i--)if(ja.includes(normName(segue[i])))segue.splice(i,1);
-      if(segue.length)h+='<div class="bia-segue">'+segue.map(s=>'<button onclick="biaPerguntar(this.textContent)">'+esc(s)+'</button>').join('')+'</div>';
-      h+='<p class="bia-pe">Lugares do Google, escolhidos pelo que você pediu.</p>';
-    }
+    const r=await biaBanco('POST','',{titulo:turnos[0].q.slice(0,80),turnos});
+    const linha=r.ok&&(Array.isArray(r.dados)?r.dados[0]:r.dados);
+    if(linha&&linha.id)BIA.conv=linha.id;
   }
-  h+='</div>';
-  // O que já foi perguntado nesta conversa, mais apagado, do mais novo pro mais velho.
-  if((BIA.fio||[]).length)h+='<div class="bia-velho">'+BIA.fio.map(v=>'<div class="bia-eu"><span>'+esc(v.q)+'</span></div><div class="bia-resp">'+biaPilha()+'<p>'+v.frase+'</p></div>').join('')+'</div>';
-  fecha();
+  BIA.hist=null;
+}
+// O relógio: "Nova conversa" e as anteriores, da mais recente pra mais antiga.
+async function biaAbrirHistorico(){
+  const c=document.getElementById('biaCampo');if(c)c.blur();
+  showOv('ov-biahist');biaPintarHistorico();
+  if(BIA.histOk===false)return;
+  const r=await biaBanco('GET','select=id,titulo,updated_at&order=updated_at.desc&limit=40');
+  BIA.hist=r.ok&&Array.isArray(r.dados)?r.dados:(BIA.histOk===false?[]:null);
+  BIA.histFalhou=!r.ok&&BIA.histOk!==false;
+  biaPintarHistorico();
+}
+function biaPintarHistorico(){
+  const box=document.getElementById('biaHistCorpo');if(!box)return;
+  let h='<button class="bia-h-linha bia-h-nova" onclick="biaNova()">'+icon('plus')+'<b>Nova conversa</b></button>';
+  const l=BIA.hist;
+  if(BIA.histFalhou)h+='<p class="bia-h-vazio">Não carregou. Confere a conexão.</p>';
+  else if(!l&&BIA.histOk!==false)h+=esqueleto('frase');
+  else if(!l||!l.length)h+='<p class="bia-h-vazio">Suas conversas com o SpotAI aparecem aqui.</p>';
+  else{
+    h+=l.map((c,i)=>'<button class="bia-h-linha'+(c.id===BIA.conv?' atual':'')+'" onclick="biaAbrirConversa('+i+')"><b>'+esc(c.titulo||'Conversa')+'</b><span>'+esc(timeAgo(c.updated_at))+'</span></button>').join('');
+    h+='<button class="bia-h-apagar" onclick="biaApagarHistorico()">Apagar histórico</button>';
+  }
+  box.innerHTML=h;hydrateIcons(box);
+}
+async function biaAbrirConversa(i){
+  const c=(BIA.hist||[])[i];if(!c)return;
+  closeOv('ov-biahist');
+  if(c.id===BIA.conv&&BIA.turnos.length)return;
+  const r=await biaBanco('GET','id=eq.'+encodeURIComponent(c.id)+'&select=id,turnos');
+  const linha=r.ok&&Array.isArray(r.dados)&&r.dados[0];
+  if(!linha||!Array.isArray(linha.turnos)){toast('Não carregou','Confere a conexão e tenta de novo.');return}
+  BIA.conv=linha.id;
+  BIA.turnos=linha.turnos.filter(t=>t&&t.q&&t.d&&Array.isArray(t.d.lugares)).slice(-BIA_MAX_TURNOS).map(t=>({q:String(t.q),estado:'pronto',d:t.d}));
+  BIA.vaiPro='fim';biaPintar();
+  plnSpotsDeles().then(l=>{BIA.deles=l||[];biaPintar()}).catch(()=>{});
+}
+async function biaApagarHistorico(){
+  if(!await confirmar('Apagar histórico?','Todas as suas conversas com o SpotAI saem da sua conta. Não dá pra desfazer.','Apagar'))return;
+  const r=await biaBanco('DELETE','user_id=eq.'+encodeURIComponent(S.user.id));
+  if(!r.ok){toast('Não apagou','Confere a conexão e tenta de novo.');return}
+  BIA.hist=[];BIA.conv=null;BIA.turnos=[];
+  biaPintarHistorico();biaPintar();
 }
 // A abertura: a marca, a pergunta e três sugestões. A do meio é a próxima
 // viagem da pessoa, quando ela tem uma; as outras valem pra cidade onde ela
@@ -10785,8 +10898,9 @@ function biaEnviar(){
   c.value='';biaPerguntar(v);
 }
 // Abre a prévia da ficha (Quero ir / Fui / Salvar). Voltar devolve a conversa.
-function biaAbrir(i){
-  const x=(BIA.lista||[])[i];if(!x)return;
+function biaAbrir(k,i){
+  const x=((BIA.turnos[k]||{}).lista||[])[i];if(!x)return;
+  {const b=document.getElementById('biaCorpo');BIA.yVolta=b?b.scrollTop:0}
   closeOv('ov-buscaia');
   const cid=cityOf({address:x.endereco})||'';
   const meu=meuSpotIgual(x.nome,cid);

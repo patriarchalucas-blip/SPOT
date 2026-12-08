@@ -121,6 +121,23 @@ no código, só no site (nada nativo):
   pontilhado com brilho** num canvas (`biaFundo`, semente fixa, refeito só
   quando o tamanho muda). A barra de baixo ("Pergunte ao SpotAI", site e
   casca) ainda usa o ícone antigo de faísca.
+- **SpotAI: UMA conversa só + histórico (08/12, noite) — no branch `redesenho`,
+  NÃO publicado; migração 042 NÃO rodada.** O Lucas, depois de usar no iPhone:
+  "pedi um bar, ele me trouxe 15, eu peço um mais barato. precisa ser uma única
+  conversa" e "perco a conversa, não tem histórico; seria bom armazenar".
+  `BIA.turnos` em ordem, uma pergunta embaixo da outra (`biaTurnoHTML`; as de
+  cima mostram 3 lugares + "Ver os N"); a pergunta nova sobe pro alto da tela;
+  TODAS as perguntas anteriores vão em `antes`. Fechar e abrir volta pra
+  conversa (`abrirSpotAI` não zera mais). Guardada na conta a cada resposta
+  (`biaGuardar` → tabela `spotai_conversas`, **`migrations/042`**: só o dono,
+  20 perguntas por conversa, 50 conversas por pessoa, some com a conta). O
+  relógio do canto abre "Conversas" (`ov-biahist`): Nova conversa, as
+  anteriores, Apagar histórico. Sem a tabela o SpotAI funciona, só sem
+  histórico (`BIA.histOk=false`) — **rodar a 042 ANTES de publicar**. Ensaio
+  da 042 em PGlite com 13 checagens de RLS: `_local/ensaio-042/ensaio-042.mjs`.
+  Privacidade atualizada (SpotAI → Anthropic já devia estar escrito desde
+  19/11; conversas guardadas). Jornadas conferem: guarda, mesma conversa,
+  outra conta não lê, reabre.
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.

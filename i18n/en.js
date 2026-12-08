@@ -770,6 +770,11 @@ Object.assign(window.SPOT_EN, {
   'já foi em todos.': 'has been to all of them.', 'já foram em todos.': 'have been to all of them.',
   'já foi em um deles, que vem primeiro.': 'has been to one of them, shown first.',
   'já foram em um deles, que vem primeiro.': 'have been to one of them, shown first.',
+  'Nova conversa': 'New conversation', 'Conversas': 'Conversations', 'Conversa': 'Conversation',
+  'Suas conversas com o SpotAI aparecem aqui.': 'Your SpotAI conversations show up here.',
+  'Apagar histórico': 'Clear history', 'Apagar histórico?': 'Clear history?',
+  'Todas as suas conversas com o SpotAI saem da sua conta. Não dá pra desfazer.': "All your SpotAI conversations are removed from your account. This can't be undone.",
+  'Não apagou': "Couldn't delete", 'Não carregou': "Didn't load",
   'Onde você quer ir?': 'Where do you want to go?', 'Jantar até R$ 100 por pessoa': 'Dinner under R$ 100 per person',
   'Mais barato': 'Cheaper', 'Mais perto de mim': 'Closer to me', 'Carregando': 'Loading'
 });
