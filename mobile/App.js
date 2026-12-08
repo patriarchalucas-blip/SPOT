@@ -42,7 +42,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import BarraDeAbas from './BarraDeAbas';
+import BarraDeAbas, { espacoDaBarra } from './BarraDeAbas';
 import TelaAmigos from './TelaAmigos';
 import TelaExplorar from './TelaExplorar';
 import TelaViagens from './TelaViagens';
@@ -186,6 +186,14 @@ const TELAS = {
 const TINTA = BASE;
 const PAPEL = INK;
 const TERRA = GREEN;
+
+// A BARRA QUE ENCURTA AO ROLAR (08/12). Numa aba nativa quem rola é a tela
+// daqui, então é a casca que mede: passou deste tanto, a barra vira "Pergunte
+// ao SpotAI"; voltou pra cima dele, volta ao normal. Nas telas do site quem
+// mede é o site, e avisa com { tipo: 'barra', curta }.
+const ROLAGEM_QUE_ENCURTA = 24;
+// O aviso flutua logo acima da barra, com este respiro.
+const AVISO_ACIMA_DA_BARRA = 4;
 
 // Host do próprio app: tudo que for daqui navega dentro da casca. O resto sai
 // pro sistema.
@@ -346,6 +354,14 @@ function Conteudo() {
   // O site do redesenho avisa que tem Listas e Hotspots (18/11): só então a
   // barra vira a de cinco. Com o site de antes, seguem as quatro abas.
   const [barraNova, setBarraNova] = useState(false);
+  // A barra nova encurta ao rolar e vira "Pergunte ao SpotAI" (08/12). São
+  // duas respostas separadas: `temSpotAI` é o site dizendo que a tela do
+  // SpotAI existe (campo `spotai` da mensagem `tela`; o site de antes não
+  // manda e a barra nunca encurta), e `barraCurta` é a rolagem — do site
+  // ({ tipo: 'barra' }) ou da aba nativa (aoRolarNaAba). Toda troca de tela
+  // devolve a barra inteira.
+  const [temSpotAI, setTemSpotAI] = useState(false);
+  const [barraCurta, setBarraCurta] = useState(false);
   // Aba nativa que quebrou ao desenhar (11/10, auditoria): sai da frente e o
   // site aparece no lugar, em vez de o app inteiro cair. Volta a tentar quando
   // o site recarrega.
@@ -598,9 +614,19 @@ function Conteudo() {
       setMostrarAbas(!!dados.comAbas);
       if ('explorarWeb' in dados) setExplorarDoSite(!!dados.explorarWeb);
       setBarraNova(!!dados.barraNova);
+      // Site de antes não manda `spotai`: vira false e a barra não encurta.
+      setTemSpotAI(!!dados.spotai);
+      // Tela nova começa no topo, com a barra inteira.
+      setBarraCurta(false);
       // Saiu de Amigos pra uma tela de detalhe (perfil de amigo, ficha de
       // lugar): quem desenha volta a ser o site, então a tela nativa sai da
       // frente. Ela reaparece com os dados que já tinha.
+      return;
+    }
+    // O site rolou (ou voltou ao topo) numa tela dele: encurta ou devolve a
+    // barra. Sem o campo `curta`, é barra inteira.
+    if (dados && dados.tipo === 'barra') {
+      setBarraCurta(!!dados.curta);
       return;
     }
     // amigos | explorar | viagens | perfil -> a aba correspondente
@@ -613,6 +639,8 @@ function Conteudo() {
       } else {
         // "Ainda não tenho dados" também é resposta: sem apagar, a tela
         // nativa seguia mostrando a conta ANTERIOR depois de trocar de conta.
+        // A tela volta pro "carregando", sem rolagem: a barra volta inteira.
+        setBarraCurta(false);
         setDadosDaTela((d) => {
           if (!(qual in d)) return d;
           const n = { ...d };
@@ -665,6 +693,22 @@ function Conteudo() {
     (acao, valor) => acaoDaTela(abaAtiva)(acao, valor),
     [acaoDaTela, abaAtiva]
   );
+
+  // A aba nativa conta onde a rolagem dela está (y, em pontos). Chega a cada
+  // quadro da rolagem, mas o estado só muda ao cruzar a linha — valor igual
+  // não redesenha nada.
+  const aoRolarNaAba = useCallback((y) => {
+    setBarraCurta(Number(y) > ROLAGEM_QUE_ENCURTA);
+  }, []);
+
+  // Toque em "Pergunte ao SpotAI". Como toda ação, quem executa é o site: ele
+  // troca pra tela do SpotAI e manda a mensagem `tela`, que tira a aba nativa
+  // da frente e devolve a barra inteira. Nada é aceso aqui antes da resposta:
+  // se o site não tiver a função, a casca não fica apontando pra uma tela que
+  // não abriu.
+  const abrirSpotAI = useCallback(() => {
+    webRef.current?.injectJavaScript('window.abrirSpotAI && window.abrirSpotAI();true;');
+  }, []);
 
   // Decide o que navega dentro e o que sai pro sistema.
   const aoNavegar = useCallback((req) => {
@@ -739,7 +783,12 @@ function Conteudo() {
               'window.cascaPedeLocal=true;' +
               // Casca que sabe mostrar o Explorar do SITE na aba (build 17+,
               // o Explorar com mapa). As antigas seguem com a tela nativa.
-              'window.cascaTemExplorarWeb=true;true;'
+              'window.cascaTemExplorarWeb=true;' +
+              // Casca com a barra que encurta e vira "Pergunte ao SpotAI"
+              // (08/12): entende `spotai` na mensagem `tela`, a mensagem
+              // `barra` e chama window.abrirSpotAI(). As antigas ignoram os
+              // três, e o site precisa saber pra não contar com o botão.
+              'window.cascaBarraSpotAI=true;true;'
             }
             onMessage={aoReceberMensagem}
             // O iOS encerra o processo da página quando falta memória com o app
@@ -752,6 +801,7 @@ function Conteudo() {
               // Recarregou: até o site dizer onde está, a barra some. Melhor
               // nenhuma barra que uma barra apontando pra tela errada.
               setMostrarAbas(false);
+              setBarraCurta(false);
               // Troca de conta (06/10): as abas nativas não seguram o pacote
               // da conta anterior enquanto o site recarrega.
               setDadosDaTela({});
@@ -802,12 +852,29 @@ function Conteudo() {
                   dados: dadosDaTela[abaAtiva],
                   ocupado: ocupada === abaAtiva,
                   acao: acaoDaAbaAtiva,
+                  // Só mede a rolagem quando ela muda alguma coisa: sem
+                  // SpotAI a barra não encurta, e medir seria redesenhar a
+                  // casca à toa no meio da rolagem.
+                  aoRolar: barraNova && temSpotAI ? aoRolarNaAba : undefined,
+                  // A aba já está montada enquanto o girador de abertura
+                  // ainda cobre tudo; quem anima na chegada (o placar da
+                  // Você) espera por isto pra não animar escondido.
+                  visivel: !carregando,
                 })}
               </ProtecaoDaAba>
             </View>
           ) : null}
           {mostrarAbas ? (
-            <BarraDeAbas ativa={abaAtiva} aoTocar={trocarDeAba} margemDeBaixo={margem.bottom} pontos={{ friends: pedidosEsperando > 0, dashboard: barraNova && pedidosEsperando > 0 }} nova={barraNova} />
+            <BarraDeAbas
+              ativa={abaAtiva}
+              aoTocar={trocarDeAba}
+              margemDeBaixo={margem.bottom}
+              pontos={{ friends: pedidosEsperando > 0, dashboard: barraNova && pedidosEsperando > 0 }}
+              nova={barraNova}
+              // Curta só com as duas respostas: rolou E o site tem o SpotAI.
+              curta={barraNova && temSpotAI && barraCurta}
+              aoAbrirSpotAI={abrirSpotAI}
+            />
           ) : null}
           {/* Por cima de TUDO, inclusive das telas nativas: e o unico jeito
               de um aviso do site chegar em quem esta numa aba nativa. */}
@@ -818,7 +885,15 @@ function Conteudo() {
               </Text>
             </View>
           ) : null}
-          {aviso ? <Aviso aviso={aviso} aoSumir={tirarAviso} /> : null}
+          {/* A barra flutuante é mais alta que a de antes: o aviso sobe com
+              ela. Na barra de quatro abas fica onde sempre esteve. */}
+          {aviso ? (
+            <Aviso
+              aviso={aviso}
+              aoSumir={tirarAviso}
+              baixo={barraNova ? espacoDaBarra(margem.bottom, true) + AVISO_ACIMA_DA_BARRA : undefined}
+            />
+          ) : null}
         </View>
         {carregando ? (
           <View style={estilo.carregando} pointerEvents="none">
@@ -843,13 +918,13 @@ class ProtecaoDaAba extends React.Component {
 
 // O aviso some sozinho, como o do site: 3,5 segundos. O key no elemento pai
 // faz um aviso novo reiniciar a contagem em vez de herdar a do anterior.
-function Aviso({ aviso, aoSumir }) {
+function Aviso({ aviso, aoSumir, baixo }) {
   useEffect(() => {
     const t = setTimeout(aoSumir, 3500);
     return () => clearTimeout(t);
   }, [aviso, aoSumir]);
   return (
-    <View style={estilo.aviso} pointerEvents="none">
+    <View style={[estilo.aviso, baixo === undefined ? null : { bottom: baixo }]} pointerEvents="none">
       <View style={[estilo.avisoCaixa, aviso.erro && estilo.avisoErro]}>
         <Text style={estilo.avisoTitulo}>{aviso.titulo}</Text>
         {aviso.texto ? <Text style={estilo.avisoTexto}>{aviso.texto}</Text> : null}

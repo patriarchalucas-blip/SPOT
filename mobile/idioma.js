@@ -23,6 +23,8 @@ export function aoMudarIdioma(f) {
 const EN = {
   // barra de abas
   Viagens: 'Trips', Explorar: 'Explore', Amigos: 'Friends', Perfil: 'Profile',
+  // barra nova: os nomes só são lidos pelo leitor de tela; o do SpotAI aparece
+  'Você': 'You', Listas: 'Lists', 'Pergunte ao SpotAI': 'Ask SpotAI',
   // casca
   'Sem conexão': 'No connection', 'Tentar de novo': 'Try again',
   // Viagens

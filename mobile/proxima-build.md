@@ -98,3 +98,27 @@ Só JS: vai por EAS Update, sem build. `BarraDeAbas.js` ganhou `ABAS_NOVAS`
 manda `barraNova:true` na mensagem `tela`. Ordem segura: EAS Update primeiro
 (com o site de hoje nada muda), depois o merge do `redesenho` no `main`, que
 vira a barra de todo mundo. Não visto rodando num iPhone.
+
+## Barra flutuante, "Pergunte ao SpotAI" e placar que conta (08/12/2026)
+
+Só JS (`BarraDeAbas.js`, `App.js`, `TelaViagens.js`, `TelaAmigos.js`,
+`idioma.js`): pode ir por EAS Update, runtime igual, sem build e sem biblioteca
+nova. **NÃO foi visto rodando** (sem simulador nesta máquina): passou no
+`npx eslint .`, no `npx expo export --platform ios` e no `node checar-telas.cjs`.
+
+- **Barra flutuante** (só com `barraNova`; a de quatro abas não mudou): pílula
+  com Você · Hotspots · Explorar · Listas e o "+" redondo separado à direita.
+  Ocupa 54 + 10 + área segura do rodapé, 8 pt a mais que a de antes — as telas
+  nativas já reservam (`folgaDeRolagem`); as telas do SITE precisam ter pelo
+  menos isso de folga embaixo. O esmaecido atrás dela é gradiente do
+  `react-native-svg` (o `expo-linear-gradient` não está instalado).
+- **Barra curta**: com `spotai:true` na mensagem `tela` e a rolagem passando de
+  24 pt, vira [Você] [Pergunte ao SpotAI] [+]. Nas abas nativas (Você, Amigos)
+  quem mede é a casca; nas telas do site, a mensagem `{tipo:'barra',curta}`.
+  O toque chama `window.abrirSpotAI()` no site. A casca se anuncia com
+  `window.cascaBarraSpotAI=true`. Com o site de antes nada muda.
+- **Placar da Você**: países, cidades, spots e o anel "% do mundo" contam de 0
+  até o valor em 900 ms, uma vez por abertura do app.
+
+Ordem segura, como na barra de 18/11: EAS Update primeiro (o site de hoje não
+manda `spotai` e a barra só muda de forma), depois o site.

@@ -274,8 +274,15 @@ function CardDeVisita({ item, aoAbrir, aoPerfil, aoSalvar, salvando }) {
 
 // ── tela ──────────────────────────────────────────────────────────────────
 
-export default function TelaAmigos({ dados, ocupado, acao }) {
+// aoRolar (08/12): a casca quer saber onde a rolagem está pra encurtar a
+// barra de baixo. Opcional — casca que não manda, nada muda.
+export default function TelaAmigos({ dados, ocupado, acao, aoRolar }) {
   const margem = useSafeAreaInsets();
+  // As mesmas duas props nas duas listas da tela (o vazio e a de sempre).
+  // A cada quadro (16 ms): a barra tem que reagir junto com o dedo.
+  const rolagem = aoRolar
+    ? { scrollEventThrottle: 16, onScroll: (ev) => aoRolar(ev.nativeEvent.contentOffset.y) }
+    : null;
 
   // Carregando com saída (06/10): se a 1ª carga falha, puxar pra baixo
   // tenta de novo — antes era um girar sem fim.
@@ -303,6 +310,7 @@ export default function TelaAmigos({ dados, ocupado, acao }) {
         </View>
         <ScrollView
           style={e.corpo}
+          {...rolagem}
           contentContainerStyle={{ paddingTop: 16, paddingBottom: folgaDeRolagem(margem.bottom) }}
           refreshControl={
             <RefreshControl refreshing={!!ocupado} onRefresh={() => acao('recarregar')} tintColor={INK3} />
@@ -368,6 +376,7 @@ export default function TelaAmigos({ dados, ocupado, acao }) {
 
       <ScrollView
         style={e.corpo}
+        {...rolagem}
         contentContainerStyle={{ paddingTop: 16, paddingBottom: folgaDeRolagem(margem.bottom) }}
         refreshControl={
           <RefreshControl refreshing={!!ocupado} onRefresh={() => acao('recarregar')} tintColor={INK3} />

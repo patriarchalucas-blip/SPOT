@@ -22,6 +22,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Easing,
   Image,
   Pressable,
   RefreshControl,
@@ -47,12 +48,56 @@ function fracaoDoMundo(n) {
   return Math.round(Math.min(100, ((Number(n) || 0) / PAISES_NO_MUNDO) * 100)) + '%';
 }
 
+// A CONTAGEM DO PLACAR (08/12). Os números sobem de 0 até o valor e o anel
+// enche junto, desacelerando no fim. Uma vez por abertura do app: a tela é
+// desmontada e montada de novo a cada volta pra aba, e contar toda vez viraria
+// espera. Por isso a marca mora no módulo, fora do componente — o módulo só
+// nasce de novo quando o app abre do zero (ou recarrega por atualização).
+const DURACAO_DA_CONTAGEM = 900;
+const desacelerar = Easing.out(Easing.cubic);
+let placarJaContou = false;
+
+// Devolve o avanço da contagem, de 0 a 1. Quem não conta já nasce no 1, e o
+// placar é desenhado direto no valor final, como sempre foi.
+// `visivel`: na abertura os dados costumam chegar com o girador da casca
+// ainda por cima da tela; a contagem espera ele sair, senão acontece
+// escondida e a pessoa só vê o fim.
+function useContagemDoPlacar(visivel) {
+  const [contar] = React.useState(() => !placarJaContou);
+  const [avanco, setAvanco] = React.useState(contar ? 0 : 1);
+  React.useEffect(() => {
+    if (!contar || !visivel) return undefined;
+    placarJaContou = true;
+    const inicio = Date.now();
+    let quadro = 0;
+    const passo = () => {
+      const x = Math.min(1, (Date.now() - inicio) / DURACAO_DA_CONTAGEM);
+      setAvanco(desacelerar(x));
+      if (x < 1) quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [contar, visivel]);
+  return avanco;
+}
+
+// O número na altura `avanco` da contagem. No fim devolve o valor ORIGINAL,
+// intocado; e o que não for número (o site mandou outra coisa) não conta.
+function contado(valor, avanco) {
+  const n = Number(valor);
+  if (avanco >= 1 || !Number.isFinite(n)) return valor;
+  return Math.round(n * avanco);
+}
+
 // Sem onPress (continentes, desenho c1 de 05/10), a linha não é botão e
 // não leva a seta.
-function LinhaDoPlacar({ n, rotulo, onPress }) {
+// `n` é o que aparece; `total` é o valor de verdade, pro leitor de tela não
+// ler um número do meio da contagem.
+function LinhaDoPlacar({ n, total, rotulo, onPress }) {
+  const falado = (total === undefined ? n : total) + ' ' + rotulo;
   if (!onPress) {
     return (
-      <View style={e.pcItem} accessibilityLabel={n + ' ' + rotulo}>
+      <View style={e.pcItem} accessibilityLabel={falado}>
         <Text style={e.pcN}>{n}</Text>
         <Text style={e.pcR}>{rotulo}</Text>
       </View>
@@ -63,7 +108,7 @@ function LinhaDoPlacar({ n, rotulo, onPress }) {
       onPress={onPress}
       style={({ pressed }) => [e.pcItem, pressed && { opacity: 0.6 }]}
       accessibilityRole="button"
-      accessibilityLabel={n + ' ' + rotulo}
+      accessibilityLabel={falado}
     >
       <Text style={e.pcN}>{n}</Text>
       <Text style={e.pcR}>
@@ -215,10 +260,12 @@ function Mosaico({ viagens, acao }) {
 
 // O anel "% do mundo" (redesenho 06/11). Mesmo desenho do site (.vc-anel):
 // raio 46 num quadro de 104, traço 7, começa às 12h. País tem mínimo visível.
-function Anel({ paises }) {
+// `avanco` (0 a 1) é a contagem do placar: o arco cresce até o tamanho final
+// e o número de dentro acompanha os países já contados (`mostrados`).
+function Anel({ paises, mostrados, avanco }) {
   const volta = 2 * Math.PI * 46;
   const f = Math.min(1, (Number(paises) || 0) / PAISES_NO_MUNDO);
-  const arco = paises > 0 ? Math.max(f * volta, 6) : 0;
+  const arco = (paises > 0 ? Math.max(f * volta, 6) : 0) * avanco;
   return (
     <View style={e.anel}>
       <Svg width={100} height={100} viewBox="0 0 104 104">
@@ -227,14 +274,37 @@ function Anel({ paises }) {
           strokeDasharray={arco + ' ' + volta} transform="rotate(-90 52 52)" />
       </Svg>
       <View style={e.anelTx} pointerEvents="none">
-        <Text style={e.anelPct}>{fracaoDoMundo(paises)}</Text>
+        <Text style={e.anelPct}>{fracaoDoMundo(mostrados)}</Text>
         <Text style={e.anelRot}>{t('do mundo')}</Text>
       </View>
     </View>
   );
 }
 
-export default function TelaViagens({ dados, ocupado, acao }) {
+// O placar inteiro num componente só por causa da contagem: ela redesenha a
+// cada quadro por quase um segundo, e se o estado morasse na tela o
+// mapa-múndi seria redesenhado junto, ~50 vezes. Aqui só o anel e os três
+// números refazem. O desenho é o mesmo de antes.
+function Placar({ d, acao, visivel }) {
+  const avanco = useContagemDoPlacar(visivel);
+  const paises = contado(d.paises, avanco);
+  return (
+    <View style={e.placar}>
+      <Anel paises={d.paises} mostrados={paises} avanco={avanco} />
+      <View style={e.placarCol}>
+        <LinhaDoPlacar n={paises} total={d.paises} rotulo={t("países")} onPress={() => acao('mapa')} />
+        <LinhaDoPlacar n={contado(d.cidades, avanco)} total={d.cidades} rotulo={t("cidades")} onPress={() => acao('lista', 'cities')} />
+        <LinhaDoPlacar n={contado(d.spots, avanco)} total={d.spots} rotulo={t("spots")} onPress={() => acao('lista', 'spots')} />
+      </View>
+    </View>
+  );
+}
+
+// aoRolar (08/12): a casca quer saber onde a rolagem está pra encurtar a
+// barra de baixo. Opcional — casca que não manda, nada muda.
+// visivel (08/12): false enquanto o girador de abertura cobre a tela. Só o
+// `false` segura a contagem do placar; sem a prop, vale como visível.
+export default function TelaViagens({ dados, ocupado, acao, aoRolar, visivel }) {
   const margem = useSafeAreaInsets();
   // Dedo no mapa: a página não rola (o arrasto é do mapa).
   const [travado, setTravado] = React.useState(false);
@@ -254,6 +324,9 @@ export default function TelaViagens({ dados, ocupado, acao }) {
     <ScrollView
       style={e.fundo}
       scrollEnabled={!travado}
+      // A cada quadro (16 ms): a barra tem que reagir junto com o dedo.
+      scrollEventThrottle={16}
+      onScroll={aoRolar ? (ev) => aoRolar(ev.nativeEvent.contentOffset.y) : undefined}
       contentContainerStyle={{ paddingBottom: folgaDeRolagem(margem.bottom) }}
       refreshControl={
         <RefreshControl refreshing={!!ocupado} onRefresh={() => acao('recarregar')} tintColor={INK3} />
@@ -318,20 +391,9 @@ export default function TelaViagens({ dados, ocupado, acao }) {
       {/* A SOMBRA AQUI É EXCEÇÃO, e é a única do app: o --surface está a 12
           pontos de luminosidade do --base e sem ela o olho não acha a borda do
           bloco. Escolha do Lucas entre três saídas testadas. */}
-      {d.placar !== false ? (
-      <>
       {/* Redesenho 06/11 (quadro Você): o anel "% do mundo" ao lado dos
           números, sem caixa em volta. */}
-      <View style={e.placar}>
-        <Anel paises={d.paises} />
-        <View style={e.placarCol}>
-          <LinhaDoPlacar n={d.paises} rotulo={t("países")} onPress={() => acao('mapa')} />
-          <LinhaDoPlacar n={d.cidades} rotulo={t("cidades")} onPress={() => acao('lista', 'cities')} />
-          <LinhaDoPlacar n={d.spots} rotulo={t("spots")} onPress={() => acao('lista', 'spots')} />
-        </View>
-      </View>
-      </>
-      ) : null}
+      {d.placar !== false ? <Placar d={d} acao={acao} visivel={visivel !== false} /> : null}
 
       {/* Sem país nenhum, o placar zerado some e entram os três passos
           (rodada 1 do desenho de 25/09). */}
