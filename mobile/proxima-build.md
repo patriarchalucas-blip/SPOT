@@ -99,6 +99,22 @@ manda `barraNova:true` na mensagem `tela`. Ordem segura: EAS Update primeiro
 (com o site de hoje nada muda), depois o merge do `redesenho` no `main`, que
 vira a barra de todo mundo. Não visto rodando num iPhone.
 
+## Links da newsletter abrem no app (09/12/2026)
+
+> **09/12/2026: foi por EAS Update** (canal production, runtime 1.0.4, update
+> group `0927a728-4fea-47cc-ad9a-4d0524c384a8`), com o OK do Lucas ("Pode
+> fazer"), depois do site (`d09c98d`). A próxima BUILD leva junto.
+
+`App.js` (`hotspotDoLink`, chamado no começo de `conviteDoLink`): abre dentro
+do app o quiz da sexta (`/q/<data>?r=&teste=`, `spot://q/...`) e a aba
+Hotspots ou um lugar dela (`/?hs=1`, `/?hs=<id do Google>`, `spot://hs/...`).
+O AASA ganhou `/q/*` e `?hs=`; o iPhone só relê esse arquivo de tempos em
+tempos, então o link universal pode levar dias pra abrir o app em quem já tem
+o Spot instalado — enquanto isso, a página do quiz no navegador tem "Abrir no
+Spot" (spot://). Não visto rodando num iPhone: eslint, `expo export` e
+`checar-telas.cjs` ok, e a regra testada fora do RN
+(`_local/newsletter/testa-casca.cjs`).
+
 ## Barra flutuante, "Pergunte ao SpotAI" e placar que conta (08/12/2026)
 
 > **08/12/2026: foi por EAS Update** (canal production, runtime 1.0.4, update
