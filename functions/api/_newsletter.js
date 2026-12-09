@@ -80,55 +80,58 @@ export function montarEdicao(lista, data, quiz, teste) {
   const abertura = troca(daSemana(ABERTURAS, data));
   const preheader = quiz ? '+ o quiz da sexta: ' + quiz.pergunta.replace(/[“”"]/g, '') : 'Os lugares que a cena anda indicando, toda sexta.';
   const fonte = "font-family:'Archivo',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;";
+  // Fundo que o modo escuro do Gmail não troca (imagem em vez de cor) e
+  // texto que ele não escurece (gm: as duas camadas do truque do Gmail).
+  const fundo = (cor) => 'background-color:' + cor + ';background-image:linear-gradient(' + cor + ',' + cor + ');';
+  const gm = (h) => '<div class="gm-s"><div class="gm-d">' + h + '</div></div>';
   const linkBtn = (url, texto, cheio) => '<a href="' + esc(url) + '" style="' + fonte + 'display:inline-block;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:700;text-decoration:none;'
     + (cheio ? 'background:#F2EDE3;color:#0C1714;' : 'background:#1A312A;color:#F5F5F3;') + '">' + esc(texto) + '</a>';
 
   const blocos = lugares.map((x, i) => {
     const foto = x.foto ? (/^(https?|data):/.test(x.foto) ? x.foto : SITE + x.foto) : '';
     const meta = [x.bairro || '', PRECO[x.preco] || ''].filter(Boolean).join(' · ');
-    const vozes = x.n >= 2 ? 'Indicado por ' + x.n + ' perfis' : '';
     const botoes = [x.maps && linkBtn(x.maps, 'Como chegar', true), x.site && linkBtn(x.site, 'Site', false)].filter(Boolean).join('&nbsp;&nbsp;');
     return '<tr><td style="padding:36px 0 0">'
       + (foto ? '<img src="' + esc(foto) + '" width="560" alt="' + esc(x.nome) + '" style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;border:0">' : '')
-      + '<p style="' + fonte + 'margin:14px 0 0;font-size:13px;color:#9BA4A0">' + (i + 1) + (meta ? ' · ' + esc(meta) : '') + (x.novo ? ' · novo' : '') + '</p>'
+      + gm('<p style="' + fonte + 'margin:14px 0 0;font-size:13px;color:#9BA4A0">' + (i + 1) + (meta ? ' · ' + esc(meta) : '') + (x.novo ? ' · novo' : '') + '</p>'
       + '<p style="' + fonte + 'margin:4px 0 0;font-size:28px;line-height:1.05;font-weight:700;color:#F5F5F3">' + esc(x.nome) + '</p>'
       + (x.historia && x.historia.gancho ? '<p style="' + fonte + 'margin:8px 0 0;font-size:17px;line-height:1.3;font-weight:600;color:#F2EDE3">' + esc(x.historia.gancho) + '</p>' : '')
       + (x.historia && x.historia.historia ? '<p style="' + fonte + 'margin:8px 0 0;font-size:16px;line-height:1.6;color:#D9DEDB">' + esc(x.historia.historia) + '</p>' : '')
       + (x.historia && x.historia.peca ? '<p style="' + fonte + 'margin:10px 0 0;font-size:14px;line-height:1.45;color:#F5F5F3"><span style="color:#9BA4A0">Peça&nbsp;&nbsp;</span>' + esc(x.historia.peca) + '</p>' : '')
-      + (vozes ? '<p style="' + fonte + 'margin:8px 0 0;font-size:13px;font-weight:600;color:#9BA4A0">' + esc(vozes) + '</p>' : '')
       + (x.endereco ? '<p style="' + fonte + 'margin:8px 0 0;font-size:14px;line-height:1.45;color:#9BA4A0">' + esc(x.endereco) + '</p>' : '')
-      + (botoes ? '<p style="margin:14px 0 0">' + botoes + '</p>' : '')
+      + (botoes ? '<p style="margin:14px 0 0">' + botoes + '</p>' : ''))
       + '</td></tr>';
   }).join('');
 
-  const quizHtml = quiz ? '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B2A21;border-radius:20px"><tr><td style="padding:24px 20px">'
+  const quizHtml = quiz ? '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="' + fundo('#0B2A21') + 'border-radius:20px"><tr><td style="padding:24px 20px">' + gm(''
     + '<p style="' + fonte + 'margin:0;font-size:13px;font-weight:600;color:#9BA4A0">O quiz da sexta · ' + esc(quiz.formato) + '</p>'
     + '<p style="' + fonte + 'margin:6px 0 0;font-size:24px;line-height:1.1;font-weight:700;color:#F5F5F3">' + esc(quiz.pergunta) + '</p>'
     + quiz.opcoes.map((o, i) => '<a href="' + esc(linkQuiz(i)) + '" style="' + fonte + 'display:block;margin:10px 0 0;padding:14px 16px;border-radius:14px;background:#1A312A;color:#F5F5F3;font-size:15px;font-weight:600;text-decoration:none">'
       + String.fromCharCode(65 + i) + '&nbsp;&nbsp;' + esc(o) + '</a>').join('')
-    + '<p style="' + fonte + 'margin:12px 0 0;font-size:12px;color:#61716C">Toque numa resposta. A gente conta quantos acertaram.</p>'
+    + '<p style="' + fonte + 'margin:12px 0 0;font-size:12px;color:#61716C">Toque numa resposta. A gente conta quantos acertaram.</p>')
     + '</td></tr></table></td></tr>' : '';
 
   const html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">'
+    + '<style>u + .body .gm-s{background:#000;mix-blend-mode:screen}u + .body .gm-d{background:#000;mix-blend-mode:difference}</style>'
     + '<title>' + esc(assunto) + '</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></head>'
-    + '<body style="margin:0;padding:0;background:#072019" bgcolor="#072019">'
+    + '<body class="body" style="margin:0;padding:0;' + fundo('#072019') + '" bgcolor="#072019"><u></u>'
     + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(preheader) + '</div>'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#072019" style="background:#072019"><tr><td align="center" style="padding:24px 16px 40px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#072019" style="' + fundo('#072019') + '"><tr><td align="center" style="padding:24px 16px 40px;' + fundo('#072019') + '">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
     + '<tr><td><img src="' + SITE + '/icon-180.png" width="36" height="36" alt="Spot" style="display:block;border-radius:9px;border:0"></td></tr>'
-    + '<tr><td style="padding:36px 0 0"><p style="' + fonte + 'margin:0;font-size:13px;color:#9BA4A0">A lista da semana · ' + esc(data.split('-').reverse().slice(0, 2).join('/')) + '</p>'
+    + '<tr><td style="padding:36px 0 0">' + gm('<p style="' + fonte + 'margin:0;font-size:13px;color:#9BA4A0">A lista da semana · ' + esc(data.split('-').reverse().slice(0, 2).join('/')) + '</p>'
     + '<p style="' + fonte + 'margin:6px 0 0;font-size:48px;line-height:.95;font-weight:700;color:#F5F5F3">Hotspots<br><span style="color:#F2EDE3">' + esc(nc.de) + '</span></p>'
     + '<p style="' + fonte + 'margin:18px 0 0;font-size:17px;line-height:1.5;color:#D9DEDB">' + esc(abertura) + '</p>'
-    + '<p style="' + fonte + 'margin:10px 0 0;font-size:13px;color:#9BA4A0">' + n + ' lugares · zero publi · nome de quem indicou nunca aparece</p></td></tr>'
+    + '<p style="' + fonte + 'margin:10px 0 0;font-size:13px;color:#9BA4A0">' + n + ' lugares · zero publi · nome de quem indicou nunca aparece</p>') + '</td></tr>'
     + blocos + quizHtml
-    + '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2EDE3;border-radius:20px"><tr><td style="padding:24px 22px">'
-    + '<p style="' + fonte + 'margin:0;font-size:24px;line-height:1.05;font-weight:700;color:#0C1714">Agora responde o grupo.</p>'
-    + '<p style="' + fonte + 'margin:8px 0 0;font-size:15px;line-height:1.5;color:#33413C">A lista inteira está na aba Hotspots do Spot, com foto e mapa. Dá pra salvar e mandar pros amigos de lá.</p>'
+    + '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="' + fundo('#F2EDE3') + 'border-radius:20px"><tr><td style="padding:24px 22px">'
+    + '<p style="' + fonte + 'margin:0;font-size:24px;line-height:1.05;font-weight:700;color:#0C1714">Tudo isso já está no Spot.</p>'
+    + '<p style="' + fonte + 'margin:8px 0 0;font-size:15px;line-height:1.5;color:#33413C">Na aba Hotspots, com foto e mapa. Salva o que gostou e manda pros amigos de lá.</p>'
     + '<p style="margin:16px 0 0"><a href="' + LOJA + '" style="' + fonte + 'display:inline-block;padding:12px 20px;border-radius:99px;background:#0C1714;color:#F2EDE3;font-size:15px;font-weight:700;text-decoration:none">Abrir o Spot</a></p>'
     + '</td></tr></table></td></tr>'
-    + '<tr><td style="padding:28px 0 0"><p style="' + fonte + 'margin:0;font-size:12px;line-height:1.6;color:#61716C;text-align:center">Os Hotspots saem toda sexta às 8h. Ninguém pagou pra estar aqui.<br>Você recebe porque está testando a newsletter do Spot.</p></td></tr>'
+    + '<tr><td style="padding:28px 0 0"><p style="' + fonte + 'margin:0;font-size:12px;line-height:1.6;color:#61716C;text-align:center">Os Hotspots saem toda sexta às 8h. Ninguém pagou pra estar aqui.<br>Você recebe porque está testando a newsletter do Spot.</p>' + '</td></tr>'
     + '</table></td></tr></table></body></html>';
 
   const texto = [assunto, '', abertura, '']

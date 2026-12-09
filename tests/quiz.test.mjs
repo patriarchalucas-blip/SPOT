@@ -85,7 +85,8 @@ test('newsletter: edição por cidade, com o quiz do dia, escapada e sem nome de
   assert.ok(e.assunto.includes('São Paulo') || e.assunto.includes('2'));
   assert.ok(e.html.includes('Hotspots') && e.html.includes('de São Paulo'));
   assert.ok(!e.html.includes('<script>'), 'nome de lugar escapado');
-  assert.ok(e.html.includes('Indicado por 3 perfis') && !e.html.includes('Indicado por 1'));
+  assert.ok(!e.html.includes('Indicado por'), 'o e-mail não diz quantos perfis indicaram (o Lucas, 09/12)');
+  assert.ok(!e.html.includes('grupo') || e.html.includes('o grupo já perguntou'), 'o fim não fala de grupo');
   assert.ok(e.html.includes('https://meuspot.app/api/place-photo?ref='), 'foto com endereço completo');
   assert.ok(e.html.includes('https://meuspot.app/q/' + q.id + '?r=1') && e.html.includes('?r=4'));
   assert.ok(!e.html.includes(q.titulo), 'a resposta do quiz não vai no e-mail');

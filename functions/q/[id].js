@@ -55,8 +55,9 @@ export function paginaDoQuiz(p, proxima) {
     + '<div class="topo"><img src="/icon-180.png" alt="Spot"><span>Quiz da sexta</span></div>'
     + '<p class="rot">' + esc(p.formato) + '</p><h1>' + esc(p.pergunta) + '</h1>'
     + '<div class="ops" id="ops"></div><div id="res"></div>'
-    + (proxima ? '<p class="prox" id="prox" hidden><b>Próxima sexta</b>' + esc(proxima.formato) + '</p>' : '')
-    + '<div class="app"><b>Toda sexta, às 8h.</b><p>Os lugares que a cena anda indicando, e um quiz. Tudo no Spot.</p><a href="' + LOJA + '">Baixar o Spot</a></div>'
+    // 09/12, o Lucas: "veio muito poluído a resposta". Depois de responder
+    // fica só o resultado; fonte vira um link pequeno e o resto sai.
+    + '<p class="prox" id="baixar" hidden><a href="' + LOJA + '" style="color:var(--ink2)">Baixar o Spot</a></p>'
     + '</div><script>(function(){'
     + 'var P=' + dados + ';'
     + 'function e(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}'
@@ -70,10 +71,9 @@ export function paginaDoQuiz(p, proxima) {
     + 'function mostrar(d){if(!d||d.certa==null){res.innerHTML="<p class=\\"erro\\">Esta pergunta ainda não abriu.</p>";return}'
     + 'ops.hidden=true;var ordem=P.opcoes.map(function(o,i){return i}).sort(function(a,b){return d.por[b]-d.por[a]});'
     + 'var h="<p class=\\"ver\\">"+(d.acertou?"Acertou.":"Quase.")+"</p><h2>"+e(d.titulo)+"</h2><p class=\\"txt\\">"+neg(d.texto)+"</p><div class=\\"bs\\">";'
-    + 'ordem.forEach(function(i){h+="<div class=\\"b"+(i===d.certa?" c":"")+"\\"><div class=\\"ln\\"><span>"+e(P.opcoes[i])+(i===d.minha?" <span class=\\"vc\\">· você</span>":"")+"</span><span>"+d.por[i]+"%</span></div><div class=\\"tr\\"><i style=\\"width:0\\" data-w=\\""+d.por[i]+"\\"></i></div></div>"});'
-    + 'h+="</div><p class=\\"tot\\">"+(d.total<=1?"Você foi a primeira pessoa a responder.":d.total+" pessoas responderam.")+"</p>";'
-    + 'h+="<p class=\\"fts\\">Fontes: "+d.fontes.map(function(f){return "<a href=\\""+e(f[1])+"\\" rel=\\"noopener\\" target=\\"_blank\\">"+e(f[0])+"</a>"}).join(" · ")+"</p>";'
-    + 'res.innerHTML=h;var pr=document.getElementById("prox");if(pr)pr.hidden=false;'
+    + 'ordem.forEach(function(i){h+="<div class=\\"b"+(i===d.certa?" c":"")+"\\"><div class=\\"ln\\"><span>"+e(P.opcoes[i].split(" · ")[0])+"</span><span>"+d.por[i]+"%</span></div><div class=\\"tr\\"><i style=\\"width:0\\" data-w=\\""+d.por[i]+"\\"></i></div></div>"});'
+    + 'h+="</div><p class=\\"tot\\">"+(d.total<=1?"Você foi a primeira pessoa a responder.":d.total+" pessoas responderam")+(d.fontes&&d.fontes[0]?" · <a href=\\""+e(d.fontes[0][1])+"\\" rel=\\"noopener\\" target=\\"_blank\\" style=\\"color:inherit\\">fonte</a>":"")+"</p>";'
+    + 'res.innerHTML=h;if(!window.ReactNativeWebView){var bx=document.getElementById("baixar");if(bx)bx.hidden=false}'
     + 'setTimeout(function(){[].forEach.call(res.querySelectorAll("[data-w]"),function(x){x.style.width=x.getAttribute("data-w")+"%"})},50)}'
     + 'var r=parseInt(new URLSearchParams(location.search).get("r")||"",10);if(r>=1&&r<=P.opcoes.length)votar(r-1);'
     + '})()</script></body></html>';
