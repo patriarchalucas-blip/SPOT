@@ -649,7 +649,7 @@ Object.assign(window.SPOT_EN, {
   'Quando alguém te chamar pra uma lista ou puser spots numa lista sua, aparece aqui.': 'When someone invites you to a list or adds spots to one of yours, it shows up here.',
   'Curtir': 'Like', 'Não curtiu': "Couldn't like it", 'Responder': 'Reply', 'Responder...': 'Reply...', 'não recomenda': "doesn't recommend",
   // Hotspots (o que a pessoa vê)
-  'A lista da semana sai sexta às 17h.': "This week's list comes out Friday at 5 pm.",
+  'A lista da semana sai sexta às 8h.': "This week's list comes out Friday at 8 am.",
   'Nº {n} da semana': 'No. {n} this week', 'Indicado por {n} perfil': 'Recommended by {n} profile', 'Indicado por {n} perfis': 'Recommended by {n} profiles',
   'Quando seus amigos salvarem spots, eles aparecem aqui.': 'When your friends save spots, they show up here.',
   // Listas V4

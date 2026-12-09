@@ -17097,7 +17097,7 @@ function hsPintar(){
   // pra elas não aparecerem e sumirem em quem mora onde não há lista.
   if(!HSV.dados){c.innerHTML='<div style="padding-top:64px">'+esqueleto('ranking')+'</div>';return}
   const todos=hsLugares();
-  if(!todos.length){c.innerHTML='<div class="hv-sem-capa">'+hsAbas()+'</div><div class="at-vazio" style="padding:0 20px">A lista da semana sai sexta às 17h.</div>';return}
+  if(!todos.length){c.innerHTML='<div class="hv-sem-capa">'+hsAbas()+'</div><div class="at-vazio" style="padding:0 20px">A lista da semana sai sexta às 8h.</div>';return}
   const cats=[...new Set(todos.map(x=>x.categoria))].filter(k=>HS_CAT[k]);
   const lista=HSV.cat?todos.filter(x=>x.categoria===HSV.cat):todos;
   const meta=x=>esc([hsTipo(x.tipo),x.bairro].filter(Boolean).join(' · '));
@@ -19106,7 +19106,7 @@ function pintarHotspots(){
   st.textContent=!e.ligado?'O robô está sem uma das chaves no Cloudflare (Anthropic, Google ou Supabase).'
     :!sem?'O robô ainda não rodou. Toque em "Buscar novidades".'
     :publicadaEsta?'Publicada '+hsQuando(pub.em)+'.'
-    :'Montada '+hsQuando(sem.criada)+'. Se não mexer, sai sexta às 17h.';
+    :'Montada '+hsQuando(sem.criada)+'. Se não mexer, sai sexta às 8h.';
   const cidades=sem?sem.listas.map(l=>l.cidade):[];
   if(HS.cidade!=='__fontes'&&(!HS.cidade||!cidades.includes(HS.cidade)))HS.cidade=cidades[0]||null;
   abas.innerHTML=cidades.map(c=>'<button class="'+(c===HS.cidade?'on':'')+'" onclick="HS.cidade=this.dataset.c;pintarHotspots()" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')
@@ -19121,7 +19121,11 @@ function pintarHotspots(){
         const meta=[x.bairro||((x.endereco||'').split(' - ')[1]||'').split(',')[0],(x.umaVoz?'1 voz, completa os 5: ':x.n+' vozes: ')+x.vozes.join(', ')].filter(Boolean).map(esc).join(' · ')
           +(x.novo?' · <span class="hs-novo">novo</span>':'')+(x.g?'':' · não achei no Google (não sai)');
         return '<div class="hs-linha'+(fora?' fora':'')+'"><span class="hs-n">'+(i+1)+'</span><span class="hs-t"><span class="hs-nome">'+esc(x.nome)+'</span>'
-          +'<div class="hs-meta">'+meta+'</div></span>'
+          +'<div class="hs-meta">'+meta+'</div>'
+          // O rascunho da IA pra newsletter (functions/api/_historia.js): o
+          // dono lê aqui e tira o lugar se o texto não prestar.
+          +(x.historia?'<div class="hs-meta" style="margin-top:6px;color:var(--ink)"><b>'+esc(x.historia.gancho||'')+'</b> '+esc(x.historia.historia||'')+(x.historia.peca?' Peça: '+esc(x.historia.peca):'')+'</div>':'<div class="hs-meta" style="margin-top:6px">Sem história: sai na newsletter sem texto.</div>')
+          +'</span>'
           +'<button class="hs-acao" data-k="'+esc(x.chave)+'" onclick="hsTirar(this.dataset.k,'+(fora?'false':'true')+')">'+(fora?'Voltar':'Tirar')+'</button></div>';
       }).join('');
   }
