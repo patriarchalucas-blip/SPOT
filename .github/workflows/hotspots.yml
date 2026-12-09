@@ -7,6 +7,8 @@
 #
 #   quarta 23h (Brasília) = quinta 02h UTC -> rodar (e avisa o Lucas no celular)
 #   sexta 8h   (Brasília) = sexta 11h UTC  -> publicar + newsletter
+#   todo dia 9h10 (Brasília) = 12h10 UTC   -> newsletter_resto: o que parou no
+#     teto diário (60, reserva do login) sai no dia seguinte; sem pendência, nada.
 # Era quinta 23h / sexta 17h até 08/12/2026: o Lucas quis a newsletter de
 # manhã, e a rodada passou pra quarta pra ele ter a quinta pra aprovar a lista.
 # O GitHub às vezes atrasa o agendamento; por isso a publicação tem mais
@@ -20,6 +22,7 @@ on:
     - cron: '5 11 * * 5'
     - cron: '35 11 * * 5'
     - cron: '35 14 * * 5'
+    - cron: '10 12 * * *'
   workflow_dispatch:
 
 jobs:
@@ -31,7 +34,9 @@ jobs:
           # A operação sai de QUAL horário disparou, não do relógio: em 06/11 o
           # GitHub atrasou a publicação (então das 17h) pra depois da meia-noite UTC, o
           # relógio dizia "madrugada" e saiu "rodar" no lugar de "publicar".
-          if [ "${{ github.event.schedule }}" = "0 2 * * 4" ]; then OP=rodar; else OP=publicar; fi
+          if [ "${{ github.event.schedule }}" = "0 2 * * 4" ]; then OP=rodar;
+          elif [ "${{ github.event.schedule }}" = "10 12 * * *" ]; then OP=newsletter_resto;
+          else OP=publicar; fi
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && OP=rodar
           echo "op: $OP"
           curl -sS --max-time 600 -X POST https://meuspot.app/api/hotspots \

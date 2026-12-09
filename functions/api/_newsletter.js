@@ -9,7 +9,8 @@
 // Ajustes, página pública, sair da lista) é a fase seguinte.
 //
 // COMO ENVIA: API do Resend (o mesmo serviço do e-mail de login), plano
-// grátis — 100 por dia, divididos com o login. Chave em RESEND_API_KEY.
+// grátis — 100 por dia, divididos com o login: a newsletter para em 60 por
+// dia e deixa 40 pro login (ver TETO_DIA). Chave em RESEND_API_KEY.
 // Não repete: cada (edição, cidade, e-mail) enviado fica marcado no KV, e o
 // agendador chamar "publicar" três vezes na sexta não manda três e-mails.
 //
@@ -21,6 +22,7 @@
 import { lerKV, gravarKV } from './_kv.js';
 import { PERGUNTAS } from './_quiz-perguntas.js';
 import { escreverHistoria } from './_historia.js';
+import { avisarDono } from './_aviso-dono.js';
 
 const SITE = 'https://meuspot.app';
 const DE = 'Spot <hotspots@meuspot.app>';
@@ -155,13 +157,38 @@ async function resumo(s) {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
 }
 
+// RESERVA DO LOGIN (09/12/2026, pedido do Lucas): o Resend grátis dá 100
+// e-mails por DIA (UTC), divididos com a confirmação de cadastro e o
+// "esqueci a senha" (SMTP do Supabase). Uma sexta com muitos inscritos não
+// pode derrubar o login de todo mundo: a newsletter conta o que mandou no dia
+// e para em TETO_DIA, deixando o resto pro login. O que não saiu fica em
+// `news_pendente` (a data da edição) e o agendador chama "newsletter_resto"
+// todo dia de manhã até acabar; a marca de já enviado é por edição, então
+// ninguém recebe duas vezes. O dono é avisado no celular quando para.
+export const TETO_DIA = 60;
+const PENDENTE = 'news_pendente';
+
+function tetoDoDia(env) {
+  const n = parseInt((env && env.NEWSLETTER_TETO_DIA) || '', 10);
+  return n > 0 && n <= 95 ? n : TETO_DIA;
+}
+
+export function chaveDoContador(ms) {
+  return 'news_conta_' + new Date(ms).toISOString().slice(0, 10);
+}
+
 // Manda a edição de cada cidade da vitrine pra quem está na lista.
 // `repetir`: o dono pedindo um envio de teste (ignora a marca de já enviado).
-export async function enviarNewsletter(env, vitrine, agora, repetir) {
+// `dataEdicao`: continuar uma edição que parou no teto (newsletter_resto).
+export async function enviarNewsletter(env, vitrine, agora, repetir, dataEdicao) {
   if (!env.RESEND_API_KEY) return { ok: false, error: 'sem_chave_resend' };
   const para = destinatarios(env);
   if (!para.length) return { ok: false, error: 'sem_destinatarios' };
-  const data = dataBR(agora);
+  const data = dataEdicao || dataBR(agora);
+  const teto = tetoDoDia(env);
+  const contador = chaveDoContador(agora);
+  let mandados = parseInt((await lerKV(env, contador)) || '0', 10) || 0;
+  let adiados = 0;
   let quiz = quizDoDia(data);
   let teste = '';
   if (repetir) {
@@ -190,6 +217,7 @@ export async function enviarNewsletter(env, vitrine, agora, repetir) {
     for (const email of para) {
       const marca = 'news_env_' + data + '_' + await resumo(e.cidade + '|' + email);
       if (!repetir && await lerKV(env, marca)) { feito.push([e.cidade, 'ja']); continue }
+      if (mandados >= teto) { adiados++; continue }
       let ok = false;
       try {
         const r = await fetch('https://api.resend.com/emails', {
@@ -200,10 +228,41 @@ export async function enviarNewsletter(env, vitrine, agora, repetir) {
         });
         ok = r.ok;
       } catch (err) {}
+      if (ok) {
+        mandados++;
+        await gravarKV(env, contador, String(mandados), 60 * 60 * 48);
+      }
       if (ok && !repetir) await gravarKV(env, marca, '1', ANO);
       feito.push([e.cidade, ok ? 'enviado' : 'falhou']);
     }
   }
+  // O teste do dono não deixa pendência (é só pra ele ver); a edição de
+  // verdade sim, e some quando tudo saiu.
+  if (!repetir) {
+    if (adiados) await gravarKV(env, PENDENTE, data, 60 * 60 * 24 * 6);
+    else if (dataEdicao || await lerKV(env, PENDENTE) === data) await gravarKV(env, PENDENTE, '', 60);
+  }
+  // Um aviso por dia: o agendador chama "publicar" três vezes na sexta.
+  if (adiados && !(await lerKV(env, contador + '_avisou'))) {
+    await gravarKV(env, contador + '_avisou', '1', 60 * 60 * 48);
+    try {
+      await avisarDono(env, 'Newsletter parou no limite do dia',
+        adiados + ' e-mails ficaram pra amanhã: ' + teto + ' por dia, o resto fica pro login.', 'cota');
+    } catch (err) {}
+  }
   const historias = ((vitrine && vitrine.listas) || []).reduce((a, l) => a + (l.lugares || []).filter((x) => x.historia).length, 0);
-  return { ok: feito.every((f) => f[1] !== 'falhou'), data, quiz: quiz ? quiz.id : null, historias, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas: feito.filter((f) => f[1] === 'falhou').length };
+  return { ok: feito.every((f) => f[1] !== 'falhou'), data, quiz: quiz ? quiz.id : null, historias, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas: feito.filter((f) => f[1] === 'falhou').length, adiados, hoje: mandados, teto };
+}
+
+// O que ficou do teto de ontem: manda com a MESMA data de edição (mesmo quiz,
+// mesmas marcas). Uma edição só vale por 6 dias; depois disso a próxima sexta
+// já trouxe outra lista e a pendência é esquecida.
+export async function enviarRestoDaNewsletter(env, vitrine, agora) {
+  const data = await lerKV(env, PENDENTE);
+  if (!data) return { ok: true, pulou: 'nada_pendente' };
+  if (dataBR(agora) > dataBR(Date.parse(data + 'T12:00:00Z') + 6 * 86400 * 1000)) {
+    await gravarKV(env, PENDENTE, '', 60);
+    return { ok: true, pulou: 'vencida', data };
+  }
+  return enviarNewsletter(env, vitrine, agora, false, data);
 }

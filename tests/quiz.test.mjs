@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { PERGUNTAS } from '../functions/api/_quiz-perguntas.js';
 import { onRequestPost as votar, perguntaAberta, porcentagens } from '../functions/api/quiz.js';
 import { onRequestGet as paginaQ } from '../functions/q/[id].js';
-import { montarEdicao, enviarNewsletter, dataBR, destinatarios } from '../functions/api/_newsletter.js';
+import { montarEdicao, enviarNewsletter, enviarRestoDaNewsletter, TETO_DIA, chaveDoContador, dataBR, destinatarios } from '../functions/api/_newsletter.js';
 import { lerHistoria } from '../functions/api/_historia.js';
 import { onRequestPost as anotarLink } from '../functions/api/convite-conexao.js';
 import { chaveDaConexao, destinoDaNewsletter } from '../functions/api/_convite-conexao.js';
@@ -180,5 +180,44 @@ test('newsletter: manda uma vez por pessoa e cidade, mesmo com o agendador chama
     assert.strictEqual(enviados.length, 4);
     assert.strictEqual((await enviarNewsletter({ SPOT_KV: kvFalso(), NEWSLETTER_TESTE: 'a@x.com' }, VITRINE, agora)).error, 'sem_chave_resend');
     assert.strictEqual((await enviarNewsletter({ SPOT_KV: kvFalso(), RESEND_API_KEY: 'r' }, VITRINE, agora)).error, 'sem_destinatarios');
+  } finally { globalThis.fetch = orig }
+});
+
+test('newsletter: para no teto do dia (reserva do login) e o resto sai no dia seguinte, sem repetir', async () => {
+  const env = { SPOT_KV: kvFalso(), RESEND_API_KEY: 're_teste', NEWSLETTER_TESTE: 'a@x.com,b@x.com,c@x.com,d@x.com,e@x.com', NEWSLETTER_TETO_DIA: '3' };
+  const enviados = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (u, init) => {
+    if (String(u).includes('resend.com')) { enviados.push(JSON.parse(init.body).to[0]); return new Response('{"id":"1"}', { status: 200 }) }
+    return new Response('[]', { status: 200 });
+  };
+  try {
+    assert.strictEqual(TETO_DIA, 60);
+    const sexta = Date.parse('2026-12-11T11:05:00Z');
+    // Já saíram 2 e-mails hoje (o contador é do dia em UTC): sobra 1.
+    await env.SPOT_KV.put(chaveDoContador(sexta), '2');
+    const r1 = await enviarNewsletter(env, VITRINE, sexta, false);
+    assert.strictEqual(enviados.length, 1);
+    assert.strictEqual(r1.adiados, 4);
+    assert.strictEqual(await env.SPOT_KV.get('news_pendente'), '2026-12-11');
+    // Mais tarde, no mesmo dia: nada (o teto vale pra toda chamada do dia).
+    const r2 = await enviarRestoDaNewsletter(env, VITRINE, sexta + 60 * 60000);
+    assert.strictEqual(enviados.length, 1);
+    assert.strictEqual(r2.adiados, 4);
+    // Sábado: mais 3, com a mesma edição (mesmo quiz).
+    const sab = sexta + 86400000;
+    const r3 = await enviarRestoDaNewsletter(env, VITRINE, sab);
+    assert.strictEqual(r3.quiz, '2026-12-11');
+    assert.strictEqual(enviados.length, 4);
+    assert.strictEqual(r3.adiados, 1);
+    // Domingo: o último, e a pendência some.
+    await enviarRestoDaNewsletter(env, VITRINE, sab + 86400000);
+    assert.deepStrictEqual([...enviados].sort(), ['a@x.com', 'b@x.com', 'c@x.com', 'd@x.com', 'e@x.com'], 'cada um uma vez');
+    assert.strictEqual(await env.SPOT_KV.get('news_pendente'), '');
+    assert.strictEqual((await enviarRestoDaNewsletter(env, VITRINE, sab + 2 * 86400000)).pulou, 'nada_pendente');
+    // Pendência de mais de 6 dias é esquecida (a sexta seguinte já é outra lista).
+    await env.SPOT_KV.put('news_pendente', '2026-12-11');
+    assert.strictEqual((await enviarRestoDaNewsletter(env, VITRINE, sexta + 7 * 86400000)).pulou, 'vencida');
+    assert.strictEqual(enviados.length, 5);
   } finally { globalThis.fetch = orig }
 });

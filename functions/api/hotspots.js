@@ -2,7 +2,7 @@ import { quemEsta } from './_auth.js';
 import { acharDono, avisarDono } from './_aviso-dono.js';
 import { lerKV, gravarKV } from './_kv.js';
 import { idDaFoto } from './place-photo.js';
-import { enviarNewsletter } from './_newsletter.js';
+import { enviarNewsletter, enviarRestoDaNewsletter } from './_newsletter.js';
 import { escreverHistoria } from './_historia.js';
 
 // Cloudflare Pages Function — O ROBÔ DOS HOTSPOTS: /api/hotspots (26/10/2026).
@@ -191,6 +191,13 @@ export async function onRequestPost(context) {
       r.newsletter = { ok: n.ok, error: n.error, envios: n.envios, falhas: n.falhas, quiz: n.quiz };
     }
     return json(r);
+  }
+  // O que a newsletter deixou pra trás por causa do teto diário (reserva do
+  // login, _newsletter.js). O agendador chama todo dia; sem pendência não faz
+  // nada, e quem recebeu não recebe de novo — por isso dispensa login.
+  if (op === 'newsletter_resto') {
+    const n = await enviarRestoDaNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now());
+    return json({ ok: n.ok, pulou: n.pulou, error: n.error, envios: n.envios, falhas: n.falhas, adiados: n.adiados });
   }
   if (!dono) return json({ error: 'so_o_dono' }, 403);
 
