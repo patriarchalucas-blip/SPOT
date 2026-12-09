@@ -19131,7 +19131,19 @@ function pintarHotspots(){
   }
   pe.innerHTML=HS.cidade==='__fontes'?''
     :'<button class="hs-btn verde" id="hsPublicar" onclick="hsPublicar()"'+(sem&&e.ligado?'':' disabled')+'>'+(publicadaEsta?'Publicar de novo':'Publicar agora')+'</button>'
-    +'<button class="hs-btn cinza" id="hsRodar" onclick="hsRodar()"'+(e.ligado?'':' disabled')+'>Buscar novidades</button>';
+    +'<button class="hs-btn cinza" id="hsRodar" onclick="hsRodar()"'+(e.ligado?'':' disabled')+'>Buscar novidades</button>'
+    // A newsletter da lista publicada, agora, só pra lista de teste
+    // (NEWSLETTER_TESTE no Cloudflare). Sexta 8h ela sai sozinha.
+    +'<button class="hs-btn cinza" id="hsNewsTeste" onclick="hsNewsletterTeste()"'+(pub?'':' disabled')+'>Mandar e-mail de teste</button>';
+}
+async function hsNewsletterTeste(){
+  if(HS.ocupado)return;HS.ocupado=true;
+  const b=document.getElementById('hsNewsTeste');if(b){b.disabled=true;b.textContent='Mandando...'}
+  const r=await hsPedir('POST',{op:'newsletter_teste'},60000);
+  HS.ocupado=false;
+  if(b){b.disabled=false;b.textContent='Mandar e-mail de teste'}
+  if(r&&r.ok)toast('Mandado',(r.edicoes||[]).length+' cidade(s), '+(r.envios||0)+' e-mail(s). Confere a caixa (e o spam).','check');
+  else toast('Não mandou',r&&r.error==='sem_chave_resend'?'Falta a RESEND_API_KEY no Cloudflare.':r&&r.error==='sem_destinatarios'?'Falta a NEWSLETTER_TESTE no Cloudflare.':r&&r.falhas?'O Resend recusou '+r.falhas+' envio(s).':'Confere a conexão e tenta de novo.','alert');
 }
 function pintarFontesDosHotspots(){
   const fontes=(HS.estado&&HS.estado.fontes)||[];

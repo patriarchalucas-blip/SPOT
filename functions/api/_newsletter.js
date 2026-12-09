@@ -154,7 +154,9 @@ export async function enviarNewsletter(env, vitrine, agora, repetir) {
   const para = destinatarios(env);
   if (!para.length) return { ok: false, error: 'sem_destinatarios' };
   const data = dataBR(agora);
-  const quiz = quizDoDia(data);
+  // No teste do dono no meio da semana, o quiz que vem (a página dele só abre
+  // na sexta, então o link mostra "ainda não saiu").
+  const quiz = quizDoDia(data) || (repetir ? PERGUNTAS.find((p) => p.id > data) || null : null);
   const edicoes = ((vitrine && vitrine.listas) || []).map((l) => montarEdicao(l, data, quiz)).filter(Boolean);
   const feito = [];
   for (const e of edicoes) {
