@@ -168,6 +168,19 @@ no código, só no site (nada nativo):
   (juntar os dois modelos ficou pra depois). A tela `profile` segue existindo
   (testes e voltas apontam pra ela), sem entrada no app. Perfil do AMIGO com a
   foto no centro (só CSS, `#friend .am-cab` com `order`).
+- **Folha do "+" em três cards (08/12, noite) — NO AR.** O Lucas achou a
+  folha "Adicionar" amadora; recusou o caminho do "+" que abria direto a busca
+  ("ficou confuso") e pediu "três cards perguntando se é spot, cidade...".
+  Escolheu entre duas versões no Claude Design a "folha, estilo Pierre"
+  (`FMaisCardsB`): três cards de vidro (Spot · Cidade · País) sobre o
+  pontilhado com brilho do SpotAI, entrando em fila (`#ov-adicionar`,
+  `.ad-folha`, `.ad-card`). Mesmo `adEscolher`; o "+" da barra, do topo e da
+  casca abrem a mesma folha.
+- **Países que visitei (08/12, noite) — EM ANDAMENTO, fora do `index.html`**
+  (`_local/lote35.py` + `lote36.py`, aplicados nessa ordem). 1ª versão (contador
+  + mapa + "No seu mapa" primeiro) o Lucas achou pouca mudança; a 2ª tem mapa
+  grande tocável, pílulas de continente e grade de bandeiras, a folha inteira
+  rolando com busca e pílulas presas. Mostrada, esperando o OK.
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.

@@ -1004,15 +1004,30 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
-.ad-linha{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 20px;border:none;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
-.ad-linha:active{opacity:.6}
-.ad-linha:last-child{margin-bottom:24px}
-.ad-ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface);color:var(--green);display:flex;align-items:center;justify-content:center}
-.ad-ic svg{width:20px;height:20px}
-.ad-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ad-txt b{font-size:17px;font-weight:600;letter-spacing:-.02em}
-.ad-txt span{font-size:14px;color:var(--ink2)}
-.ad-seta{flex:none;font-size:20px;color:var(--ink3)}
+/* O "+" (08/12): três cards de vidro sobre o pontilhado com brilho. */
+.ad-folha{position:relative;overflow:hidden;background:#0B2A21;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.ad-fundo{position:absolute;left:0;top:0;width:100%;height:372px;pointer-events:none}
+.ad-folha>*:not(.ad-fundo){position:relative}
+.ad-topo{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 0}
+.ad-topo h2{margin:0;font-size:34px;line-height:1;font-weight:700;font-stretch:68%;color:var(--ink)}
+.ad-fecha{width:40px;height:40px;border:0;border-radius:20px;padding:0;background:rgba(245,245,243,.08);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ad-fecha svg.ic{width:16px;height:16px}
+.ad-cards{display:flex;gap:10px;padding:26px 20px 0}
+.ad-card{flex:1 1 0;min-width:0;height:168px;box-sizing:border-box;padding:18px 16px;border:0;border-radius:24px;background:rgba(245,245,243,.08);box-shadow:inset 0 0 0 1px rgba(245,245,243,.08);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.ad-ic{flex:none;width:46px;height:46px;border-radius:23px;background:rgba(245,245,243,.12);color:var(--ink);display:grid;place-items:center}
+.ad-ic1{background:#F2EDE3;color:#0C1714}
+.ad-ic svg.ic{width:22px;height:22px}
+.ad-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad-txt b{font-size:19px;font-weight:700}
+.ad-txt span{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes adCard{from{translate:0 18px;scale:.96;opacity:0}to{translate:0 0;scale:1;opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  #ov-adicionar.show .ad-card{animation:adCard .4s cubic-bezier(.2,.8,.2,1) both}
+  #ov-adicionar.show .ad-card:nth-child(1){animation-delay:.12s}
+  #ov-adicionar.show .ad-card:nth-child(2){animation-delay:.18s}
+  #ov-adicionar.show .ad-card:nth-child(3){animation-delay:.24s}
+}
 .cv-busca{padding:0 20px 4px}
 .cv-campo{height:48px}
 .cv-sel{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 0 4px}
@@ -3984,10 +3999,17 @@ button.lp-chip{cursor:pointer}
 <!-- CIDADES VISITADAS (06/10, ver o bloco no JS). 10a "Adicionar"; 9b a folha
      "Onde você já foi?" (o miolo é montado ao abrir: o passo do primeiro acesso
      usa os mesmos ids); 9e a cidade sem spot; 10c a pergunta depois do spot. -->
-<div class="overlay" id="ov-adicionar" onclick="closeOut(event,'ov-adicionar')"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-title">Adicionar</div>
-<button class="ad-linha" onclick="adEscolher('spot')"><span class="ad-ic" data-ic="pin"></span><span class="ad-txt"><b>Um spot</b><span>Restaurante, hotel, passeio</span></span><span class="ad-seta">›</span></button>
-<button class="ad-linha" onclick="adEscolher('cidades')"><span class="ad-ic" data-ic="check"></span><span class="ad-txt"><b>Cidades onde já fui</b><span>Contam no mapa, mesmo sem spot</span></span><span class="ad-seta">›</span></button>
-<button class="ad-linha" onclick="adEscolher('paises')"><span class="ad-ic" data-ic="globe"></span><span class="ad-txt"><b>Países onde já fui</b><span id="adPaisesSub"></span></span><span class="ad-seta">›</span></button>
+<!-- O "+" (08/12, versão "folha, estilo Pierre" escolhida pelo Lucas): três
+     cards de vidro sobre o pontilhado com brilho do SpotAI. -->
+<div class="overlay" id="ov-adicionar" onclick="closeOut(event,'ov-adicionar')"><div class="sheet ad-folha">
+<svg class="ad-fundo" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 390 372"><defs><pattern id="adPt" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#409C6E"/></pattern><radialGradient id="adRg" cx="0.72" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="adMk"><rect width="390" height="372" fill="url(#adRg)"/></mask></defs><rect width="390" height="372" fill="url(#adPt)" mask="url(#adMk)"/></svg>
+<div class="sheet-handle"></div>
+<div class="ad-topo"><h2>Adicionar</h2><button class="ad-fecha" onclick="closeOv('ov-adicionar')" data-ic="close" aria-label="Fechar"></button></div>
+<div class="ad-cards">
+<button class="ad-card" onclick="adEscolher('spot')"><span class="ad-ic ad-ic1" data-ic="pin"></span><span class="ad-txt"><b>Spot</b><span>Um lugar</span></span></button>
+<button class="ad-card" onclick="adEscolher('cidades')"><span class="ad-ic" data-ic="city"></span><span class="ad-txt"><b>Cidade</b><span>Onde já foi</span></span></button>
+<button class="ad-card" onclick="adEscolher('paises')"><span class="ad-ic" data-ic="globe"></span><span class="ad-txt"><b>País</b><span id="adPaisesSub"></span></span></button>
+</div>
 </div></div>
 <div class="overlay" id="ov-cidades" onclick="closeOut(event,'ov-cidades')"><div class="sheet sheet-fixa cv-folha" id="cvFolha"></div></div>
 <div class="overlay" id="ov-cvcidade" onclick="closeOut(event,'ov-cvcidade')"><div class="sheet"><div class="sheet-handle"></div><div class="cv-ficha"><div class="cv-ficha-topo"><span class="cv-ficha-foto" id="cvFichaFoto"></span><div><h2 id="cvFichaNome"></h2><div class="cv-ficha-sub" id="cvFichaSub"></div></div></div><button class="pf-bt pf-largo" id="cvFichaAdd" onclick="cvAdicionarSpotNaCidade()"></button><button class="btn-texto cv-desmarcar" onclick="cvDesmarcar()">Desmarcar cidade</button><p class="cv-ficha-nota">Sai do placar de cidades. O país continua no seu mapa.</p></div></div></div>
@@ -20519,7 +20541,7 @@ function abrirFolhaAdicionar(){
   if(!CV_LIGADO||!S.user){comecarSpotSemViagem();return}
   const n=visitedCountryNames().length;
   const el=document.getElementById('adPaisesSub');
-  if(el)el.textContent=n?n+(n===1?' marcado':' marcados'):'Pintam o seu mapa';
+  if(el)el.textContent=n?n+(n===1?' marcado':' marcados'):'Pinta o mapa';
   showOv('ov-adicionar');
 }
 function adEscolher(o){
