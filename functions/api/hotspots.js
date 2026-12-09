@@ -196,7 +196,20 @@ export async function onRequestPost(context) {
 
   // O dono manda a edição de agora pra lista de teste, quando quiser.
   if (op === 'newsletter_teste') {
-    return json(await enviarNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now(), true));
+    const r = await enviarNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now(), true);
+    // As histórias que o teste escreveu aparecem também na página de aprovar
+    // (a lista da semana), sem esperar a rodada de quarta.
+    const sem = await lerJSON(env, 'hs_semana');
+    if (sem && sem.listas) {
+      let mudou = false;
+      for (const l of sem.listas) for (const x of l.lugares || []) {
+        if (x.historia || !x.g || !x.g.id) continue;
+        const h = await lerJSON(env, 'hs_hist_' + x.g.id);
+        if (h) { x.historia = h; mudou = true }
+      }
+      if (mudou) await gravarKV(env, 'hs_semana', JSON.stringify(sem), ANO);
+    }
+    return json(r);
   }
 
   if (op === 'tirar' || op === 'voltar') {

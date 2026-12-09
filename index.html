@@ -19124,7 +19124,7 @@ function pintarHotspots(){
           +'<div class="hs-meta">'+meta+'</div>'
           // O rascunho da IA pra newsletter (functions/api/_historia.js): o
           // dono lê aqui e tira o lugar se o texto não prestar.
-          +(x.historia?'<div class="hs-meta" style="margin-top:6px;color:var(--ink)"><b>'+esc(x.historia.gancho||'')+'</b> '+esc(x.historia.historia||'')+(x.historia.peca?' Peça: '+esc(x.historia.peca):'')+'</div>':'<div class="hs-meta" style="margin-top:6px">Sem história: sai na newsletter sem texto.</div>')
+          +(x.historia?'<div class="hs-meta" style="margin-top:6px;color:var(--ink)"><b>'+esc(x.historia.gancho||'')+'</b> '+esc(x.historia.historia||'')+(x.historia.peca?' Peça: '+esc(x.historia.peca):'')+'</div>':'<div class="hs-meta" style="margin-top:6px">Sem história ainda: a IA escreve na rodada de quarta ou quando você manda o e-mail de teste. Se ela não achar fato com fonte, o lugar sai sem texto.</div>')
           +'</span>'
           +'<button class="hs-acao" data-k="'+esc(x.chave)+'" onclick="hsTirar(this.dataset.k,'+(fora?'false':'true')+')">'+(fora?'Voltar':'Tirar')+'</button></div>';
       }).join('');
@@ -19142,7 +19142,9 @@ async function hsNewsletterTeste(){
   // A IA pesquisa e escreve a história de cada lugar antes de mandar.
   const r=await hsPedir('POST',{op:'newsletter_teste'},300000);
   HS.ocupado=false;
-  if(b){b.disabled=false;b.textContent='Mandar e-mail de teste'}
+  // Repinta: as histórias escritas agora aparecem na lista.
+  const est=await hsPedir('GET');if(est&&!est.error){HS.estado=est;pintarHotspots()}
+  else if(b){b.disabled=false;b.textContent='Mandar e-mail de teste'}
   if(r&&r.ok)toast('Mandado',(r.edicoes||[]).length+' cidade(s), '+(r.envios||0)+' e-mail(s), '+(r.historias||0)+' lugar(es) com história. Confere a caixa (e o spam).','check');
   else toast('Não mandou',r&&r.error==='sem_chave_resend'?'Falta a RESEND_API_KEY no Cloudflare.':r&&r.error==='sem_destinatarios'?'Falta a NEWSLETTER_TESTE no Cloudflare.':r&&r.falhas?'O Resend recusou '+r.falhas+' envio(s).':'Confere a conexão e tenta de novo.','alert');
 }
