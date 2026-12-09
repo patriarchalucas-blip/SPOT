@@ -378,6 +378,10 @@ window.SPOT_EN = {
   'Adicionar amigo': 'Add friend', 'Quem você quer chamar ainda não está no Spot?': "The person you want isn't on Spot yet?", 'Compartilhar convite': 'Share invite',
   'Mora em': 'Lives in', 'Pedidos': 'Requests', 'quer adicionar você': 'wants to add you', 'Pedido enviado pra': 'Request sent to',
   'Quando seus amigos salvarem um spot que você indicou, forem num spot seu ou comentarem, aparece aqui.': 'When your friends save a spot you recommended, go to one of your spots or comment, it shows up here.',
+  // Atividade estilo Instagram (09/12).
+  'Hoje': 'Today', 'Últimos 7 dias': 'Last 7 days', 'Últimos 30 dias': 'Last 30 days', 'Pedidos de amizade': 'Friend requests', 'Pedidos enviados': 'Sent requests',
+  'Ver tudo': 'See all', 'Ver perfil': 'View profile', 'viraram seus amigos': 'became your friends', 'quer ir em': 'wants to go to', 'querem ir em': 'want to go to', 'foram em': 'went to',
+  'também foram em': 'also went to', 'comentaram em': 'commented on', 'e': 'and',
   'Você e': 'You and', 'agora são amigos': 'are now friends', 'marcou Quero ir em': 'wishlisted', ', que você indicou': ', which you recommended',
   'foi em': 'went to', ', e disse:': ', and said:', 'também foi em': 'also went to', 'e disse:': 'and said:', 'comentou em': 'commented on',
   'Em Listas ·': 'In Lists ·', 'está planejando uma viagem para': 'is planning a trip to', '+ minha lista': '+ my list',
@@ -620,6 +624,8 @@ Object.assign(window.SPOT_EN, {
   'julho': 'July', 'agosto': 'August', 'setembro': 'September', 'outubro': 'October', 'novembro': 'November', 'dezembro': 'December'
 });
 window.SPOT_EN_MODELOS.push(
+  ['e mais {n}', 'and {n} more'], ['{n} min', '{n}m'], ['{n} h', '{n}h'], ['{n} d', '{n}d'], ['{n} sem', '{n}w'],
+  ['{n} Jan {n}', 'Jan {n}, {n}'], ['{n} Fev {n}', 'Feb {n}, {n}'], ['{n} Mar {n}', 'Mar {n}, {n}'], ['{n} Abr {n}', 'Apr {n}, {n}'], ['{n} Mai {n}', 'May {n}, {n}'], ['{n} Jun {n}', 'Jun {n}, {n}'], ['{n} Jul {n}', 'Jul {n}, {n}'], ['{n} Ago {n}', 'Aug {n}, {n}'], ['{n} Set {n}', 'Sep {n}, {n}'], ['{n} Out {n}', 'Oct {n}, {n}'], ['{n} Nov {n}', 'Nov {n}, {n}'], ['{n} Dez {n}', 'Dec {n}, {n}'],
   ['{x} têm spots por aqui', '{x} have spots around here', true],
   ['{x} tem {n} spot por aqui', '{x} has {n} spot around here', true], ['{x} tem {n} spots por aqui', '{x} has {n} spots around here', true],
   ['{n} spot bem avaliado por aqui', '{n} well-rated spot around here'], ['{n} spots bem avaliados por aqui', '{n} well-rated spots around here'],
@@ -775,7 +781,7 @@ Object.assign(window.SPOT_EN, {
   'Apagar histórico': 'Clear history', 'Apagar histórico?': 'Clear history?',
   'Todas as suas conversas com o SpotAI saem da sua conta. Não dá pra desfazer.': "All your SpotAI conversations are removed from your account. This can't be undone.",
   'Não apagou': "Couldn't delete", 'Não carregou': "Didn't load",
-  'No seu mapa': 'On your map', 'Um lugar': 'A place', 'Onde já foi': "Where you've been", 'Pinta o mapa': 'Fills your map',
+  'Seus amigos foram': 'Your friends went', 'No seu mapa': 'On your map', 'Um lugar': 'A place', 'Onde já foi': "Where you've been", 'Pinta o mapa': 'Fills your map',
   'Onde você quer ir?': 'Where do you want to go?', 'Jantar até R$ 100 por pessoa': 'Dinner under R$ 100 per person',
   'Mais barato': 'Cheaper', 'Mais perto de mim': 'Closer to me', 'Carregando': 'Loading'
 });

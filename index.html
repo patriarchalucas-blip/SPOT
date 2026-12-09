@@ -1012,15 +1012,16 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .ad-topo h2{margin:0;font-size:34px;line-height:1;font-weight:700;font-stretch:68%;color:var(--ink)}
 .ad-fecha{width:40px;height:40px;border:0;border-radius:20px;padding:0;background:rgba(245,245,243,.08);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ad-fecha svg.ic{width:16px;height:16px}
-.ad-cards{display:flex;gap:10px;padding:26px 20px 0}
-.ad-card{flex:1 1 0;min-width:0;height:168px;box-sizing:border-box;padding:18px 16px;border:0;border-radius:24px;background:rgba(245,245,243,.08);box-shadow:inset 0 0 0 1px rgba(245,245,243,.08);
+.ad-folha{min-width:0;box-sizing:border-box}
+.ad-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:26px 20px 0}
+.ad-card{min-width:0;overflow:hidden;height:168px;box-sizing:border-box;padding:18px 16px;border:0;border-radius:24px;background:rgba(245,245,243,.08);box-shadow:inset 0 0 0 1px rgba(245,245,243,.08);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
 .ad-ic{flex:none;width:46px;height:46px;border-radius:23px;background:rgba(245,245,243,.12);color:var(--ink);display:grid;place-items:center}
 .ad-ic1{background:#F2EDE3;color:#0C1714}
 .ad-ic svg.ic{width:22px;height:22px}
-.ad-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad-txt{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
 .ad-txt b{font-size:19px;font-weight:700}
-.ad-txt span{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-txt span{display:block;max-width:100%;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes adCard{from{translate:0 18px;scale:.96;opacity:0}to{translate:0 0;scale:1;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
   #ov-adicionar.show .ad-card{animation:adCard .4s cubic-bezier(.2,.8,.2,1) both}
@@ -1040,6 +1041,76 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .cv-lista .l-meta{font-size:14px}
 .cv-lista .cv-fixa{cursor:default}
 .cv-lista .onb-check{border-radius:50%}
+/* CIDADES (08/12): a folha no desenho da tela de países. */
+#ov-cidades .sheet-fixa{overflow-y:auto;overscroll-behavior:contain}
+#ov-cidades .cv-lista{flex:none;overflow:visible;min-height:0;padding:0 20px 120px}
+#ov-cidades .qv-topo{flex:none;padding:0 20px 12px}
+#ov-cidades .qv-conta{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--ink2)}
+#ov-cidades .qv-conta b{font-size:34px;line-height:1;font-weight:700;font-stretch:68%;color:var(--ink)}
+#ov-cidades .cv-busca{position:sticky;top:0;z-index:2;background:#0A2A21}
+#ov-cidades .qv-pilulas{position:sticky;top:64px;z-index:2;background:#0A2A21;flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 20px 12px}
+#ov-cidades .qv-pilulas::-webkit-scrollbar{display:none}
+#ov-cidades .qv-pilulas button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#ov-cidades .qv-pilulas button[aria-pressed="true"]{background:#F2EDE3;color:#0C1714}
+#ov-cidades .qv-pilulas i{font-style:normal;margin-left:6px;opacity:.6}
+#ov-cidades .qv-cta{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#ov-cidades .qv-cta.some{transform:translateY(24px);opacity:0;pointer-events:none}
+.cv-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:2px}
+.cv-card{position:relative;height:136px;border:0;border-radius:20px;overflow:hidden;background:rgba(245,245,243,.06);color:var(--ink);font:inherit;text-align:left;padding:0;cursor:pointer;display:flex;align-items:flex-end;transition:background .2s ease}
+.cv-card:disabled{cursor:default}
+.cv-cfoto{position:absolute;inset:0;background:var(--photo-empty) center/cover no-repeat;transition:opacity .3s ease}
+.cv-cfoto.veio{animation:cvFoto .35s ease}
+@keyframes cvFoto{from{opacity:0}to{opacity:1}}
+/* 08/12, 3ª versão: cidades em linhas (o Lucas não gostou dos cards). */
+#ov-cidades .cv-grade{grid-template-columns:1fr;gap:0}
+#ov-cidades .cv-card{height:auto;min-height:72px;border-radius:0;background:none;overflow:visible;align-items:center;gap:14px;padding:8px 0;animation:none}
+#ov-cidades .cv-card::after{display:none}
+#ov-cidades .cv-cfoto{position:relative;inset:auto;flex:none;width:56px;height:56px;border-radius:16px}
+#ov-cidades .cv-ctx{flex:1;padding:0}
+#ov-cidades .cv-ctx b{font-size:17px;font-weight:600;-webkit-line-clamp:1}
+#ov-cidades .cv-ctx span,#ov-cidades .cv-card.com-foto .cv-ctx span{font-size:13px;color:var(--ink2)}
+#ov-cidades .cv-cmarca{position:static;flex:none;width:26px;height:26px;border-radius:13px;background:none;box-shadow:inset 0 0 0 1.5px rgba(245,245,243,.28);color:transparent}
+#ov-cidades .cv-card.on .cv-cmarca{background:rgba(245,245,243,.16);box-shadow:none;color:var(--ink)}
+#ov-cidades .cv-card.novo .cv-cmarca{background:#F2EDE3;box-shadow:none;color:#0C1714;animation:cvPula .32s cubic-bezier(.2,.8,.2,1)}
+#ov-cidades .cv-card.novo{background:none;box-shadow:none;color:var(--ink)}
+#ov-cidades .cv-card.novo .cv-ctx span{color:var(--ink2)}
+/* 08/12, versão mínima: etiquetas. */
+#ov-cidades .cv-chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+#ov-cidades .cv-pgrupo+.cv-pgrupo{margin-top:18px}
+#ov-cidades .cv-prot{display:flex;align-items:center;gap:8px;margin:4px 0 2px;font-size:13px;font-weight:600;color:var(--ink2)}
+#ov-cidades .cv-prot img{width:18px;height:auto;border-radius:3px}
+#ov-cidades .cv-mais2{color:var(--ink2)}
+#ov-cidades .cv-chips-tit{margin:26px 0 4px;font-size:14px;color:var(--ink2)}
+#ov-cidades .cv-chip2{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:0;border-radius:21px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
+#ov-cidades .cv-chip2:disabled{cursor:default}
+#ov-cidades .cv-chip2:not(.on){background:none;box-shadow:inset 0 0 0 1.5px rgba(245,245,243,.2);color:var(--ink2)}
+#ov-cidades .cv-chip2.novo{background:#F2EDE3;color:#0C1714;animation:cvPula .32s cubic-bezier(.2,.8,.2,1)}
+#ov-cidades .cv-chip-band{font-size:18px;line-height:1;display:inline-flex}
+#ov-cidades .cv-chip-band img{width:20px;height:auto;border-radius:3px}
+#ov-cidades .cv-chip-x{display:inline-flex;margin-right:-2px;opacity:.7}
+#ov-cidades .cv-chip-x svg.ic{width:14px;height:14px}
+#ov-cidades .cv-sec{padding-top:8px;scroll-margin-top:120px}
+#ov-cidades .cv-sec+.cv-sec{padding-top:22px}
+#ov-cidades .cv-sec-cab{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
+#ov-cidades .cv-sec-cab b{font-size:22px;font-weight:700;font-stretch:68%;color:var(--ink)}
+#ov-cidades .cv-sec-mais{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border:0;border-radius:16px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#ov-cidades .cv-sec-mais svg.ic{width:14px;height:14px}
+#ov-cidades .cv-outros{display:flex;flex-wrap:wrap;gap:8px}
+#ov-cidades .cv-outros button{height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(245,245,243,.06);color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
+.cv-card.com-foto::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),transparent 62%)}
+.cv-ctx{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;padding:12px 14px;min-width:0}
+.cv-ctx b{font-size:17px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cv-ctx span{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-card.com-foto .cv-ctx span{color:rgba(245,245,243,.82)}
+.cv-cmarca{position:absolute;z-index:1;top:10px;right:10px;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:#F2EDE3;color:#0C1714;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.cv-cmarca svg.ic{width:13px;height:13px}
+.cv-card.on:not(.com-foto){background:rgba(245,245,243,.12)}
+.cv-card.novo:not(.com-foto){background:#F2EDE3;color:#0C1714}
+.cv-card.novo:not(.com-foto) .cv-ctx span{color:#4B5A55}
+.cv-card.novo .cv-cmarca{background:#0C1714;color:#F2EDE3}
+.cv-card.novo.com-foto{box-shadow:inset 0 0 0 3px #F2EDE3}
+@keyframes cvPula{0%{scale:.92}55%{scale:1.05}100%{scale:1}}
+@media (prefers-reduced-motion:no-preference){.cv-card.novo{animation:cvPula .38s cubic-bezier(.2,.8,.2,1)}}
 .cv-grupo{display:flex;align-items:baseline;gap:6px;padding:20px 0 4px;font-size:15px}
 .cv-grupo b{font-weight:600;color:var(--ink)}
 .cv-grupo span{color:var(--ink3)}
@@ -2170,6 +2241,21 @@ body.tem-apple #convite .btn-apple{display:flex}
 .ss-gcab span{font-size:14px;color:var(--ink2)}
 .ss-gcab i{margin-left:auto;font-style:normal;font-size:14px;color:var(--ink3)}
 .ss-row{padding:7px 0}
+/* 08/12: o acabamento novo (pílulas, voltar redondo). */
+#seusspots .ss-topo{padding:18px 20px 0}
+#seusspots .at-voltar{width:44px;height:44px;border-radius:22px;background:rgba(245,245,243,.08);color:var(--ink);display:grid;place-items:center;padding:0}
+#seusspots .ss-tit{margin:14px 0 2px;font-size:40px;color:var(--ink)}
+#seusspots .ss-abas{display:none!important;gap:8px;margin:14px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none;box-shadow:none}
+#seusspots .ss-abas::-webkit-scrollbar{display:none}
+#seusspots .ss-abas button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap}
+#seusspots .ss-abas button.on{background:#F2EDE3;color:#0C1714;box-shadow:none}
+#seusspots .ss-abas button i{font-style:normal;margin-left:6px;opacity:.6}
+#seusspots .ss-linha{gap:8px;margin:12px 0 4px;justify-content:flex-start}
+#seusspots .ss-lugar,#seusspots .ss-ordem{height:32px;padding:0 12px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1.5px rgba(245,245,243,.16);font-size:13px;font-weight:600;color:var(--ink2)}
+#seusspots .ss-lugar.on{background:rgba(245,245,243,.12);box-shadow:none;color:var(--ink)}
+#seusspots .ss-gcab{margin:6px 0 10px}
+#seusspots .ss-gcab b{font-size:22px;font-stretch:68%}
+#seusspots .ss-grupo{margin-top:26px}
 .ss-vern{padding:8px 0 0 68px}
 .ss-st{flex:none;font-size:14px;color:var(--ink2)}
 .ss-st.fui{font-weight:600;color:var(--green)}
@@ -2401,6 +2487,14 @@ body.tem-apple #convite .btn-apple{display:flex}
 .cr-name{flex:1;font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink);min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cr-count{font-size:13px;color:var(--ink2);flex-shrink:0}
+.cr-home+.cr-count{margin-left:8px}
+.cr-seta{flex:none;width:16px;height:16px;margin-left:6px;color:var(--ink3);transition:transform .2s ease}
+.cr-seta.on{transform:rotate(90deg)}
+.cr-seta svg{width:16px;height:16px}
+.mp-cids{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px 40px}
+.mp-cid{height:32px;padding:0 12px;border:0;border-radius:16px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center}
+.mp-cid.sem{color:var(--ink2);cursor:default}
+.mp-cid.mp-tudo{background:none;box-shadow:inset 0 0 0 1.5px rgba(245,245,243,.18);color:var(--ink2)}
 /* "mora aqui" perde a pilula colorida e vira o proprio verde do sistema. */
 .cr-home{font-size:13px;font-weight:600;color:var(--green);flex-shrink:0}
 .country-vertodos{display:block;padding:14px 0 2px;font-size:14px;font-weight:600;color:var(--green);cursor:pointer}
@@ -3043,6 +3137,33 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .at-pils{display:flex;gap:8px;margin:24px 0 8px}
 .at-quando{display:block;margin-top:2px;font-size:13px;color:var(--ink3)}
 .at-foto{width:48px;height:48px;border-radius:12px}
+/* 08/12: a linha da Atividade com a foto do spot e o rosto no canto. */
+#atividade .at-voltar{width:44px;height:44px;border-radius:22px;background:rgba(245,245,243,.08);justify-content:center}
+#atividade .at-voltar svg{width:20px;height:20px}
+/* 09/12: Atividade no jeito do Instagram. */
+#atividade .at-pils{overflow-x:auto;scrollbar-width:none;margin:24px -20px 4px;padding:0 20px}
+#atividade .at-pils::-webkit-scrollbar{display:none}
+#atividade .at-pils .pil{flex:none}
+.ig-sec{margin:22px 0 6px;font-size:17px;font-weight:700;color:var(--ink)}
+.ig{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer}
+.ig[role=button]:active{opacity:.6}
+.ig-av{position:relative;flex:none;width:48px;height:48px}
+.ig-av .pln-av.g{width:48px!important;height:48px!important;font-size:17px!important;margin:0!important}
+.ig-av.dois .pln-av.g{position:absolute;width:36px!important;height:36px!important;font-size:13px!important}
+.ig-av.dois .pln-av.g:first-child{left:0;top:0}
+.ig-av.dois .pln-av.g:last-child{right:0;bottom:0;box-shadow:0 0 0 2px #0A2A21}
+.ig-txt{flex:1;min-width:0;font-size:15px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ig-txt b{font-weight:600}
+.ig-t{color:var(--ink3);white-space:nowrap}
+.ig-fr{color:var(--ink2)}
+.ig-sub{display:block;margin-top:2px;font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-foto{flex:none;width:48px;height:48px;border-radius:8px;background:var(--photo-empty) center/cover no-repeat}
+.ig-bt{flex:none;height:34px;padding:0 14px;border:0;border-radius:10px;background:rgba(245,245,243,.1);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ig-bts{flex:none;display:flex;gap:6px;align-items:center}
+.ig-bts .at-aceitar{height:34px;padding:0 14px;border-radius:10px;font-size:14px}
+.ig-ponto{flex:none;width:8px;height:8px;border-radius:4px;background:#F2EDE3}
+.ig-seta{flex:none;color:var(--ink3);display:grid;place-items:center}
+.ig-seta svg{width:18px;height:18px}
 .sheet-handle{background:none}.profile-body{background:none}
 /* Login (quadro "Login"): botões em pílula, o principal claro */
 #login .login-entrar{background:var(--green);color:var(--on-green);border-radius:27px;min-height:54px;font-weight:600}
@@ -6089,6 +6210,12 @@ function voltarDosSeusSpots(){
   if(SS.buscando){ssCancelarBusca();return}
   if(SS.volta==='conta'){abrirConta()}else if(SS.volta==='profile'){goTo('profile');loadProfile()}else{goTo('dashboard');loadDashboard()}
 }
+let SS_CONTA_CAT={};
+async function ssEscolherCat(){
+  const ops=['','food','hotel','experience'].filter(c=>c===''||SS_CONTA_CAT[c]).map(c=>({rotulo:(c?SS_CAT[c]:'Tudo')+' · '+(SS_CONTA_CAT[c]||0),valor:c}));
+  const v=await perguntar('Tipo','',ops);
+  if(v!==null&&v!==undefined)ssCat(v);
+}
 function renderSeusSpots(){
   const tela=document.getElementById('seusspots');if(!tela)return;
   tela.classList.toggle('ss-buscando',SS.buscando);
@@ -6113,7 +6240,8 @@ function renderSeusSpots(){
     '<button class="'+(SS.cat===c?'on':'')+'" onclick="ssCat(\''+c+'\')">'+(c?SS_CAT[c]:'Tudo')+(SS.cat===c?'<i>'+conta[c]+'</i>':'')+'</button>').join('');
   // lugar + ordem
   const o=ssOrdemAtual();
-  document.getElementById('ssLinha').innerHTML=(SS.lugar
+  SS_CONTA_CAT=conta;
+  document.getElementById('ssLinha').innerHTML='<button class="ss-lugar'+(SS.cat?' on':'')+'" onclick="ssEscolherCat()">'+(SS.cat?SS_CAT[SS.cat]:'Tudo')+' <i>▾</i></button>'+(SS.lugar
       ?'<span class="ss-lugar on">'+esc(SS.lugar.nome)+'<button onclick="ssLimparLugar()" aria-label="Tirar o filtro">✕</button></span>'
       :'<button class="ss-lugar" onclick="abrirPorOnde()">Todos os lugares <i>▾</i></button>')
     +'<button class="ss-ordem" onclick="abrirOrdemDosSpots()">'+({recentes:'Recentes',az:'A–Z',nota:'Nota'}[o])+' <i>▾</i></button>';
@@ -6995,7 +7123,30 @@ function detalheDoPedido(p){
   const n=Number(p.spots)||0;
   return [p.username?'@'+p.username:'',p.home_city?'Mora em '+p.home_city:'',n?n+(n===1?' spot':' spots'):''].filter(Boolean).join(' · ');
 }
-let ATIV_ABA='spots';
+let ATIV_ABA='tudo';
+// 09/12 (o Lucas: "vamos nos espelhar em fazer o activity como no insta"):
+// filtro em pílulas, faixas Hoje / Últimos 7 dias / Últimos 30 dias / Antes,
+// e cada linha é o rosto, a frase com o tempo curto no fim e, à direita, a
+// foto do spot ou "Ver perfil". Mesmo spot e mesmo tipo na mesma faixa viram
+// uma linha só, com dois rostos sobrepostos.
+function atTempoCurto(q){
+  const t=new Date(q||'').getTime();if(isNaN(t))return '';
+  const s=(Date.now()-t)/1000;
+  if(s<3600)return Math.max(1,Math.floor(s/60))+' min';
+  if(s<86400)return Math.floor(s/3600)+' h';
+  const d=Math.floor(s/86400);
+  if(d<7)return d+' d';
+  if(d<35)return Math.floor(d/7)+' sem';
+  const x=new Date(t),M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return x.getDate()+' '+M[x.getMonth()]+(x.getFullYear()!==new Date().getFullYear()?' '+x.getFullYear():'');
+}
+function atFaixa(q){
+  const t=new Date(q||'');if(isNaN(t))return 'Antes';
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  if(t>=hoje)return 'Hoje';
+  const d=(Date.now()-t)/864e5;
+  return d<7?'Últimos 7 dias':d<30?'Últimos 30 dias':'Antes';
+}
 function pintarAtividade(){
   const box=document.getElementById('atCorpo');if(!box)return;
   const d=FRIENDS_DATA||{};
@@ -7003,18 +7154,22 @@ function pintarAtividade(){
   const inc=(d.incoming||[]).filter(r=>!estaBloqueado(r.follower_id));
   const out=(d.outgoing||[]).filter(r=>!estaBloqueado(r.following_id));
   const av=(id)=>plnAvatar(id,'g');
+  const nomeB=id=>'<b data-perfil="'+esc(id)+'">'+esc(nomeNaAtividade(id))+'</b>';
+  const rosto=ids=>'<span class="ig-av'+(ids.length>1?' dois':'')+'">'+av(ids[0])+(ids.length>1?av(ids[1]):'')+'</span>';
   let h='';
-  // Redesenho 06/11 (quadro Atividade): pedidos em cartões que rolam pro lado,
-  // no topo; embaixo, pílulas Seus spots · Amigos (Listas entra quando as
-  // listas compartilhadas existirem).
+  // Pedidos no topo, como linhas (até 3); mais que isso, uma linha que abre.
   if(inc.length||out.length){
-    const arroba=p=>{const t=detalheDoPedido(p);return t?'<span class="atp-meta">'+esc(t)+'</span>':''};
-    h+='<div class="at-pedidos">'
-      +inc.map(r=>'<div class="atp">'+plnAvatar(r.follower_id,'g')+'<span class="atp-nome">'+esc(friendName(pmap[r.follower_id]))+'</span>'+arroba(pmap[r.follower_id])
-        +'<span class="atp-bt"><button class="at-aceitar" onclick="respondRequest(\''+esc(r.id)+'\',true)">Aceitar</button><button class="atp-x" onclick="respondRequest(\''+esc(r.id)+'\',false)" aria-label="Recusar">'+icon('close')+'</button></span></div>').join('')
-      +out.map(r=>'<div class="atp">'+plnAvatar(r.following_id,'g')+'<span class="atp-nome">'+esc(friendName(pmap[r.following_id]))+'</span><span class="atp-meta">Pedido enviado</span>'
-        +'<span class="atp-bt"><button class="at-recusar atp-cancelar" onclick="cancelRequest(\''+esc(r.id)+'\')">Cancelar</button></span></div>').join('')
-      +'</div>';
+    const linhasPed=inc.map(r=>{const p=pmap[r.follower_id],det=detalheDoPedido(p);
+        return '<div class="ig">'+rosto([r.follower_id])+'<span class="ig-txt">'+nomeB(r.follower_id)+' <span>quer adicionar você</span>'+(det?'<span class="ig-sub">'+esc(det)+'</span>':'')+'</span>'
+          +'<span class="ig-bts"><button class="at-aceitar" onclick="respondRequest(\''+esc(r.id)+'\',true)">Aceitar</button><button class="atp-x" onclick="respondRequest(\''+esc(r.id)+'\',false)" aria-label="Recusar">'+icon('close')+'</button></span></div>'})
+      .concat(out.map(r=>'<div class="ig">'+rosto([r.following_id])+'<span class="ig-txt">'+nomeB(r.following_id)+'<span class="ig-sub">Pedido enviado</span></span>'
+          +'<span class="ig-bts"><button class="at-recusar atp-cancelar ig-bt" onclick="cancelRequest(\''+esc(r.id)+'\')">Cancelar</button></span></div>'));
+    if(linhasPed.length>3&&!ATIV.pedAbertos){
+      const ids=inc.length?inc.map(r=>r.follower_id):out.map(r=>r.following_id);
+      h+='<div class="ig ig-ped" role="button" onclick="ATIV.pedAbertos=true;pintarAtividade()">'+rosto(ids.slice(0,2))
+        +'<span class="ig-txt"><b>'+(inc.length?'Pedidos de amizade':'Pedidos enviados')+'</b><span class="ig-sub">'+esc(nomeNaAtividade(ids[0]))+' + '+(linhasPed.length-1)+'</span></span>'
+        +(inc.length?'<span class="ig-ponto"></span>':'')+'<span class="ig-seta">'+icon('chevron')+'</span></div>';
+    }else h+=linhasPed.join('');
   }
   const itens=ATIV.itens;
   ATIV_TELA=itens||[];
@@ -7028,38 +7183,51 @@ function pintarAtividade(){
     box.innerHTML='<div class="at-vazio">Quando seus amigos salvarem um spot que você indicou, forem num spot seu ou comentarem, aparece aqui.</div>';
     return;
   }
-  const semana=Date.now()-7*864e5;
-  const linha=(it,i)=>{
-    const nome='<b data-perfil="'+esc(it.user_id)+'">'+esc(nomeNaAtividade(it.user_id))+'</b>';
-    if(it.tipo==='amizade')return '<button class="at-linha at-evento" onclick="abrirDaAtividade('+i+')">'+av(it.user_id)
-      +'<span class="at-txt">Você e '+nome+' agora são amigos</span></button>';
-    const spot='<b>'+esc(it.spot.name||'')+'</b>';
-    const trecho=it.frase?' "'+esc(String(it.frase).slice(0,80))+(String(it.frase).length>80?'…':'')+'"':'';
-    // 06/10: "em", não "no" — o gênero do spot é desconhecido ("no Livraria Lello").
-    const txt=it.tipo==='quer'?nome+' marcou Quero ir em '+spot+', que você indicou'
-      :it.tipo==='foi'?nome+' foi em '+spot+', que você indicou'+(trecho?', e disse:'+trecho:'')
-      :it.tipo==='tambem'?nome+' também foi em '+spot+(trecho?' e disse:'+trecho:'')
-      :nome+' comentou em '+spot+':'+trecho;
-    const foto=it.spot.photo_url?' style="background-image:'+cssUrl(fotoNaLargura(it.spot.photo_url,120))+'"':'';
-    return '<button class="at-linha at-evento" onclick="abrirDaAtividade('+i+')">'+av(it.user_id)+'<span class="at-txt">'+txt+'<span class="at-quando">'+esc(timeAgo(it.quando))+'</span></span><span class="at-foto"'+foto+'></span></button>';
-  };
-  // Uma lista por assunto, sem "Esta semana / Antes" (o Lucas: separação ruim).
-  const spots=[],amigos=[];
-  itens.forEach((it,i)=>{(it.tipo==='amizade'?amigos:spots).push(linha(it,i))});
-  const listas=atividadeDasListas().map(x=>{
-    const nome='<b data-perfil="'+esc(x.quem)+'">'+esc(nomeNaAtividade(x.quem))+'</b>',ln='<b>'+esc(x.lista.nome||'')+'</b>';
-    const txt=x.n?nome+' pôs '+(x.n===1?'1 spot':x.n+' spots')+' em '+ln:nome+' te chamou pra lista '+ln;
-    const foto=x.foto?' style="background-image:'+cssUrl(fotoNaLargura(x.foto,120))+'"':'';
-    const caixa=x.foto?'<span class="at-foto"'+foto+'></span>':'';
-    return '<button class="at-linha at-evento" onclick="window.irParaAba(\'listas\');lsVer(\''+esc(x.lista.id)+'\')">'+av(x.quem)
-      +'<span class="at-txt">'+txt+'<span class="at-quando">'+esc(timeAgo(x.quando))+'</span></span>'+caixa+'</button>';
+  // Tudo vira evento: spots (quer/foi/também/comentário), amizades e listas.
+  const evs=[];
+  itens.forEach((it,i)=>evs.push({tipo:it.tipo,quando:it.quando,ids:[it.user_id],spot:it.spot,frase:it.frase,i,cat:it.tipo==='amizade'?'amigos':'spots'}));
+  atividadeDasListas().forEach(x=>evs.push({tipo:'lista',quando:x.quando,ids:[x.quem],x,cat:'listas'}));
+  const filtro=ATIV_ABA==='tudo'?evs:evs.filter(e=>e.cat===ATIV_ABA);
+  filtro.sort((a,b)=>String(b.quando||'').localeCompare(String(a.quando||'')));
+  // Junta mesmo spot + mesmo tipo na mesma faixa (e, no Tudo, as amizades).
+  const grupos=[],porChave=new Map();
+  filtro.forEach(e=>{
+    const faixa=atFaixa(e.quando);
+    const k=e.tipo==='lista'?null:e.tipo==='amizade'?(ATIV_ABA==='tudo'?faixa+'|amz':null):faixa+'|'+e.tipo+'|'+(e.spot?normName(e.spot.name||'')+'|'+normName(cityOf(e.spot)||''):'');
+    // (o spot de cada amigo é uma linha dele: junta pelo nome + cidade, não pelo id)
+    const g=k&&porChave.get(k);
+    if(g){if(!g.ids.includes(e.ids[0]))g.ids.push(e.ids[0]);return}
+    const n=Object.assign({},e,{faixa,ids:e.ids.slice()});
+    grupos.push(n);if(k)porChave.set(k,n);
   });
-  if(ATIV_ABA==='amigos'&&!amigos.length&&spots.length)ATIV_ABA='spots';
-  const pil=(k,rot,n)=>'<button class="pil'+(ATIV_ABA===k?' on':'')+'" onclick="ATIV_ABA=\''+k+'\';pintarAtividade()">'+rot+'</button>';
-  h+='<div class="at-pils">'+pil('spots','Seus spots')+pil('listas','Listas')+pil('amigos','Amigos')+'</div>';
-  const lista=ATIV_ABA==='amigos'?amigos:ATIV_ABA==='listas'?listas:spots;
-  h+=lista.length?lista.join(''):'<div class="at-vazio">'+(ATIV_ABA==='amigos'?'Nada de amigos por aqui ainda.':ATIV_ABA==='listas'?'Quando alguém te chamar pra uma lista ou puser spots numa lista sua, aparece aqui.':'Nada nos seus spots ainda.')+'</div>';
-  void semana;
+  const quem=ids=>ids.length===1?nomeB(ids[0]):ids.length===2?nomeB(ids[0])+'<span> e </span>'+nomeB(ids[1])
+    :nomeB(ids[0])+', '+nomeB(ids[1])+'<span> e mais '+(ids.length-2)+'</span>';
+  const VERBO={quer:['quer ir em','querem ir em'],foi:['foi em','foram em'],tambem:['também foi em','também foram em'],coment:['comentou em','comentaram em']};
+  const thumb=u=>'<span class="ig-foto"'+(u?' style="background-image:'+cssUrl(fotoNaLargura(u,120))+'"':'')+'></span>';
+  const linha=g=>{
+    const pl=g.ids.length>1,t=' <span class="ig-t">'+esc(atTempoCurto(g.quando))+'</span>';
+    if(g.tipo==='amizade'){
+      if(pl)return '<div class="ig" role="button" onclick="ATIV_ABA=\'amigos\';pintarAtividade()">'+rosto(g.ids)+'<span class="ig-txt">'+quem(g.ids)+' <span>viraram seus amigos</span>'+t+'</span></div>';
+      return '<div class="ig" role="button" onclick="abrirDaAtividade('+g.i+')">'+rosto(g.ids)+'<span class="ig-txt"><span>Você e</span> '+nomeB(g.ids[0])+' <span>agora são amigos</span>'+t+'</span>'
+        +'<button class="ig-bt" onclick="event.stopPropagation();openFriend(\''+esc(g.ids[0])+'\')">Ver perfil</button></div>';
+    }
+    if(g.tipo==='lista'){
+      const x=g.x,ln='<b>'+esc(x.lista.nome||'')+'</b>';
+      const txt=x.n?nomeB(x.quem)+' pôs '+(x.n===1?'1 spot':x.n+' spots')+' em '+ln:nomeB(x.quem)+' te chamou pra lista '+ln;
+      return '<div class="ig" role="button" onclick="window.irParaAba(\'listas\');lsVer(\''+esc(x.lista.id)+'\')">'+rosto(g.ids)+'<span class="ig-txt">'+txt+t+'</span>'+(x.foto?thumb(x.foto):'')+'</div>';
+    }
+    const v=(VERBO[g.tipo]||VERBO.coment)[pl?1:0];
+    // 06/10: "em", não "no" — o gênero do spot é desconhecido ("no Livraria Lello").
+    const ind=g.tipo==='quer'||g.tipo==='foi'?'<span>, que você indicou</span>':'';
+    // A frase vem cortada aqui, não pela linha: o tempo no fim tem que caber.
+    const f=String(g.frase||''),fr=!pl&&f?'<span class="ig-fr">: “'+esc(f.length>42?f.slice(0,40).trim()+'…':f)+'”</span>':'';
+    return '<div class="ig" role="button" onclick="abrirDaAtividade('+g.i+')">'+rosto(g.ids)+'<span class="ig-txt">'+quem(g.ids)+' <span>'+v+'</span> <b>'+esc((g.spot&&g.spot.name)||'')+'</b>'+ind+fr+t+'</span>'+thumb(g.spot&&g.spot.photo_url)+'</div>';
+  };
+  const pil=(k,rot)=>'<button class="pil'+(ATIV_ABA===k?' on':'')+'" onclick="ATIV_ABA=\''+k+'\';pintarAtividade()">'+rot+'</button>';
+  h+='<div class="at-pils">'+pil('tudo','Tudo')+pil('spots','Seus spots')+pil('listas','Listas')+pil('amigos','Amigos')+'</div>';
+  let faixa='';
+  grupos.forEach(g=>{if(g.faixa!==faixa){faixa=g.faixa;h+='<div class="ig-sec">'+esc(faixa)+'</div>'}h+=linha(g)});
+  if(!grupos.length)h+='<div class="at-vazio">'+(ATIV_ABA==='amigos'?'Nada de amigos por aqui ainda.':ATIV_ABA==='listas'?'Quando alguém te chamar pra uma lista ou puser spots numa lista sua, aparece aqui.':'Nada nos seus spots ainda.')+'</div>';
   box.innerHTML=h;
   hydrateIcons(box);
 }
@@ -7757,7 +7925,8 @@ function nomeDeExibicao(){
   if(nome&&p.username&&nome===p.username)return nome;
   // Nome escrito pela pessoa (perfil) sai como ela escreveu — "DJ Lu", não
   // "Dj" (09/10). O formatado abaixo é só pro que veio do cadastro/e-mail.
-  if(nome&&p.display_name&&nome===p.display_name)return String(nome).trim().split(/s+/)[0];
+  // (08/12: era split(/s+/) — a letra s — e "Lucas" virava "Luca".)
+  if(nome&&p.display_name&&nome===p.display_name)return String(nome).trim().split(/\s+/)[0];
   if(!nome)nome=prefixoDoEmail().split('.')[0];
   nome=String(nome).trim().split(/\s+/)[0];
   return nome.charAt(0).toUpperCase()+nome.slice(1).toLowerCase();
@@ -10691,9 +10860,9 @@ function pareceDePedido(t){
 }
 function linhaDaIA(){
   const t=(SUG.texto||(document.getElementById('exploreCitySearch')||{}).value||'').trim();
-  // Pedido com condição, ou a busca normal não achou nada com 2+ palavras.
-  const semNada=SUG.modo==='nada'&&t.split(/\s+/).filter(Boolean).length>=2;
-  if(!BIA.ligado||!(pareceDePedido(t)||semNada))return '';
+  // 08/12: qualquer texto de 2+ palavras oferece o SpotAI (antes só pedido
+  // com condição ou busca vazia, e "Padaria em Montevidéu" não oferecia).
+  if(!BIA.ligado||t.split(/\s+/).filter(Boolean).length<2)return '';
   return '<button class="ex-sg bia-sg" onmousedown="event.preventDefault()" onclick="buscarComIA()">'
     +'<span class="ex-sg-foto ex-sg-ic bia-ic">'+icon('spark')+'</span>'
     +'<span class="ex-sg-txt"><b>Perguntar ao SpotAI</b><span>'+esc(t)+'</span></span></button>';
@@ -11129,7 +11298,7 @@ function pintarSugestoes(){
     // Pedido com condição: "Buscar com IA" no topo (19/11).
     const ia=SUG.modo==='recentes'?'':linhaDaIA();
     if(!SUG.modo&&!ia){box.style.display='none';box.innerHTML=''}
-    else{box.innerHTML=ia+(SUG.modo?exmPainelDeBusca():'');box.style.display='';hydrateIcons(box)}
+    else{const topo=pareceDePedido(SUG.texto||'');box.innerHTML=(topo?ia:'')+(SUG.modo?exmPainelDeBusca():'')+(topo?'':ia);box.style.display='';hydrateIcons(box)}
     darDadosDeExplorar();return;
   }
   if(box){
@@ -19028,7 +19197,9 @@ function visitedCityCount(){
 // O topo: a foto (toque troca), o nome, o @, a bio e os dois cartões.
 function pintarTopoDoPerfil(){
   const el=document.getElementById('pfEu');if(!el)return;
-  const p=S.profile||{},nome=nomeDeExibicao(),foto=safeUrl(p.avatar_url||''),n=Number(AMIGOS_TOTAL)||0;
+  // O nome inteiro como a pessoa escreveu ("Lucas Patriarcha"); sem ele, o de exibição.
+  const p=S.profile||{},foto=safeUrl(p.avatar_url||''),n=Number(AMIGOS_TOTAL)||0;
+  const nome=(p.display_name&&!nomeEhAutomatico(p.display_name)?String(p.display_name).trim():'')||nomeDeExibicao();
   el.innerHTML='<button class="aj-av pf-av" onclick="document.getElementById(\'avatarFileInput\').click()" aria-label="Trocar sua foto"'+(foto?' style="background-image:'+esc(cssUrl(foto))+'"':'')+'>'+(foto?'':esc((nome.charAt(0)||'').toUpperCase()))+'</button>'
     +'<b>'+esc(nome)+'</b>'+(p.username?'<small>@'+esc(p.username)+'</small>':'')
     +(p.bio?'<p class="pf-bio">'+esc(p.bio)+'</p>':'')
@@ -20185,7 +20356,33 @@ function abrirCidadeDaEstante(i){
   openList('spots');
   drillTo('city',c);
 }
+// As cidades de um país, embaixo da linha dele (09/12).
+let MP_PAISES=[],MP_CIDS=[];
+const MP_ABERTOS=new Set();
+function mpAbrirPais(pi){
+  const c=MP_PAISES[pi];if(!c)return;
+  MP_ABERTOS.has(c)?MP_ABERTOS.delete(c):MP_ABERTOS.add(c);
+  renderListaDePaises(visitedCountryNames(),'mapaPaises');
+}
+function mpCidadesHTML(pais,pi){
+  const vistos=new Set(),lista=[];
+  cvCidadesComSpot(pais).forEach(x=>{const k=normName(x.nome);if(!vistos.has(k)){vistos.add(k);lista.push({nome:x.nome,spot:true})}});
+  (S.cidadesMarcadas||[]).filter(m=>mesmoLugar(m.pais,pais)).forEach(m=>{const n=cityOf({city:m.nome})||m.nome,k=normName(n);if(!vistos.has(k)){vistos.add(k);lista.push({nome:n,spot:false})}});
+  lista.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  return '<div class="mp-cids">'+lista.map(x=>{
+    if(!x.spot)return '<span class="mp-cid sem">'+esc(x.nome)+'</span>';
+    MP_CIDS.push(x.nome);
+    return '<button class="mp-cid" onclick="mpAbrirCidade('+(MP_CIDS.length-1)+')">'+esc(x.nome)+'</button>';
+  }).join('')+'<button class="mp-cid mp-tudo" onclick="abrirPaisNaViagem(MP_PAISES['+pi+'])">Ver tudo</button></div>';
+}
+function mpAbrirCidade(i){
+  const c=MP_CIDS[i];if(!c)return;
+  const t=(S.trips||[]).find(v=>(v._spots||[]).some(x=>mesmoLugar(cityOf(x)||'',c)));
+  if(!t)return;
+  S.curTrip=t;S.addTrip=t;loadTrip(t).then(()=>openCityScreen(c));
+}
 function renderListaDePaises(visited,alvo){
+  if((alvo||'')==='mapaPaises')MP_CIDS=[];
   const box=document.getElementById(alvo||'countryChips');
   if(!box)return;
   if(!visited.length){
@@ -20206,19 +20403,23 @@ function renderListaDePaises(visited,alvo){
     (porPais[b]||0)-(porPais[a]||0)||a.localeCompare(b,'pt-BR'));
   // Sem corte: esta lista só é desenhada dentro do mapa, e lá ela é a tela.
   const mostrar=ordenado;
-  let h=mostrar.map(c=>{
-    const n=porPais[c]||0;
-    const direita=c===homeName
-      ?'<span class="cr-home">mora aqui</span>'
-      :'<span class="cr-count">'+(n?n+(n===1?' spot':' spots'):'—')+'</span>';
+  // 09/12: quantas cidades (não spots), e tocar abre as cidades ali embaixo.
+  MP_PAISES=mostrar;
+  let h=mostrar.map((c,pi)=>{
+    const nc=cvCidadesNoPais(c),aberto=MP_ABERTOS.has(c);
+    const direita=(c===homeName?'<span class="cr-home">mora aqui</span>':'')
+      +'<span class="cr-count">'+(nc?nc+(nc===1?' cidade':' cidades'):'—')+'</span>'
+      +(nc?'<span class="cr-seta'+(aberto?' on':'')+'">'+icon('chevron')+'</span>':'');
     const seguro=esc(String(c).replace(/[\\\\\']/g,''));
     // Botao so em pais que e apenas marcacao — ver paisSoMarcado.
     const tirar=paisSoMarcado(c)
       ?'<button class="cr-tirar" onclick="desmarcarPais(\''+seguro+'\',event)" aria-label="Tirar '+esc(c)+' do mapa">'+icon('close')+'</button>'
       :'';
-    return '<div class="country-row" onclick="abrirPaisNaViagem(\''+seguro+'\')">'
+    const toque=nc?'mpAbrirPais('+pi+')':'abrirPaisNaViagem(\''+seguro+'\')';
+    return '<div class="country-row" onclick="'+toque+'">'
       +'<span class="cr-flag">'+flagHTML(c)+'</span>'
-      +'<span class="cr-name">'+esc(c)+'</span>'+direita+tirar+'</div>';
+      +'<span class="cr-name">'+esc(c)+'</span>'+direita+tirar+'</div>'
+      +(aberto?mpCidadesHTML(c,pi):'');
   }).join('');
   box.innerHTML=h;
   hydrateIcons(box);
@@ -20675,10 +20876,12 @@ function abrirMarcarCidades(pais){
   const f=document.getElementById('cvFolha');if(!f)return;
   f.innerHTML='<button class="sheet-close" onclick="closeOv(\'ov-cidades\')" aria-label="Fechar">'+icon('close')+'</button>'
     +'<div class="sheet-handle"></div><div class="sheet-title">Onde você já foi?</div>'
+    +'<div class="qv-topo"><div class="qv-conta" id="cvConta"></div></div>'
     +'<div class="cv-busca">'+cvCampoHTML()+'</div>'
+    +'<nav class="qv-pilulas" id="cvPilulas"></nav>'
     +'<div class="cv-sel cv-sel-folha" id="cvSel"></div>'
     +'<div class="lista-rolante cv-lista" id="cvLista"></div>'
-    +'<button class="sheet-cta" id="cvSalvar" onclick="cvSalvar()"></button>';
+    +'<button class="sheet-cta qv-cta" id="cvSalvar" onclick="cvSalvar()"></button>';
   cvPintar();
   showOv('ov-cidades');
 }
@@ -20769,7 +20972,7 @@ function cvPintar(){cvPintarSel();cvPintarLista();cvPintarBotao()}
 function cvPintarSel(){
   const el=document.getElementById('cvSel');if(!el)return;
   el.innerHTML=CV.sel.map((c,i)=>'<button class="cv-chip" onmousedown="event.preventDefault()" onclick="cvTirarSel('+i+')" aria-label="Tirar '+esc(c.nome)+'">'+esc(c.nome)+'<span>✕</span></button>').join('');
-  el.style.display=CV.sel.length?'':'none';
+  el.style.display=CV.sel.length&&CV.modo!=='folha'?'':'none';
 }
 // Os países da lista sem texto: os sem cidade nenhuma primeiro (quem só
 // marcou o país), depois o resto pelos spots.
@@ -20809,8 +21012,126 @@ function cvSugestoesHTML(){
   });
   return h;
 }
+// ── A FOLHA em grade (08/12, o mesmo desenho da tela de países) ──
+// As cidades do país onde você tem Fui, com a foto do seu spot de lá.
+function cvCidadesComSpot(pais){
+  const m=new Map();
+  (S.trips||[]).forEach(t=>(t._spots||[]).forEach(sp=>{
+    if(sp.status==='want'&&!ehCasa(t))return;
+    if(!mesmoLugar(paisDoSpot(sp,t),pais))return;
+    const c=cityOf(sp);if(!c)return;
+    const k=normName(c),x=m.get(k);
+    if(!x)m.set(k,{nome:c,pais,foto:sp.photo_url||''});
+    else if(!x.foto&&sp.photo_url)x.foto=sp.photo_url;
+  }));
+  return [...m.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+}
+// A foto do card é a da CIDADE (a capa que as viagens já usam), pedida depois
+// de desenhar, card por card.
+function cvCard(c,meta){
+  const i=CV.linhas.push(c)-1;
+  const st=cvEstado(c);
+  const on=st==='marcada'||st==='sel'||st==='spot'||st==='casa';
+  const fixa=st==='casa'||st==='spot';
+  // escolhida agora: continua dizendo quem dos amigos foi
+  if(!meta){const a=cvDosAmigos(c.pais||'').find(x=>mesmoLugar(x.nome,c.nome));if(a)meta=plnNomesCurtos(a.quem)+(a.quem.length===1?' foi':' foram')}
+  const sub=st==='casa'?'Onde você mora':st==='spot'?'Tem spot aqui':(meta||'');
+  return '<button class="cv-card cv-linha com-foto'+(on?' on':'')+(fixa?' fixa':'')+(st==='sel'?' novo':'')+'" data-cid="'+esc(c.nome)+'" data-pais="'+esc(c.pais||'')+'" onmousedown="event.preventDefault()"'+(fixa?' disabled':' onclick="cvTocar('+i+')"')+'>'
+    +'<span class="cv-cfoto"></span>'
+    +'<span class="cv-ctx"><b>'+esc(c.nome)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'
+    +'<span class="cv-cmarca">'+icon('check')+'</span></button>';
+}
+const CV_FOTO={};
+function cvPoeFotos(el){
+  el.querySelectorAll('.cv-card[data-cid]').forEach(card=>{
+    const nome=card.getAttribute('data-cid'),pais=card.getAttribute('data-pais')||'';
+    const k=normName(nome)+'|'+normName(pais),f=card.querySelector('.cv-cfoto');
+    if(CV_FOTO[k]){f.style.backgroundImage=cssUrl(CV_FOTO[k]);return}
+    fetchCityPhoto(nome,pais).then(u=>{if(!u)return;CV_FOTO[k]=u;f.style.backgroundImage=cssUrl(u);f.classList.add('veio')}).catch(()=>{});
+  });
+}
+// A pílula leva até o país (a lista é uma rolagem só).
+function cvPais(i){
+  const p=CV.paisesLista[i];if(p===undefined)return;
+  const sec=document.querySelector('#cvLista [data-pais-sec="'+i+'"]');
+  const folha=document.querySelector('#ov-cidades .sheet');
+  if(sec&&folha){const pil=document.getElementById('cvPilulas');folha.scrollTo({top:sec.offsetTop-(pil?pil.offsetHeight+70:120),behavior:'smooth'})}
+  document.querySelectorAll('#cvPilulas button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+}
+function cvPintarConta(){
+  const el=document.getElementById('cvConta');if(!el)return;
+  const paises=visitedCountryNames();
+  let n=paises.reduce((s,p)=>s+cvCidadesNoPais(p),0)+CV.sel.length-CV.tirar.size;
+  if(n<0)n=0;
+  const comCidade=new Set(paises.filter(p=>cvCidadesNoPais(p)));CV.sel.forEach(c=>{if(c.pais)comCidade.add(c.pais)});
+  const m=comCidade.size;
+  el.innerHTML='<b>'+n+'</b><span>'+(n===1?'cidade':'cidades')+(m?' · em '+m+(m===1?' país':' países'):'')+'</span>';
+}
+// Cidades em etiquetas (08/12, versão mínima escolhida pelo Lucas).
+function cvChip(c,meta,semBand){
+  const i=CV.linhas.push(c)-1;
+  const st=cvEstado(c);
+  const on=st==='marcada'||st==='sel'||st==='spot'||st==='casa';
+  const fixa=st==='casa'||st==='spot';
+  const band=c.pais&&!semBand?flagHTML(c.pais):'';
+  return '<button class="cv-chip2 cv-linha'+(on?' on':'')+(fixa?' fixa':'')+(st==='sel'?' novo':'')+'" onmousedown="event.preventDefault()"'
+    +(fixa?' disabled':' onclick="cvTocar('+i+')"')+' title="'+esc(meta||'')+'">'
+    +(band?'<span class="cv-chip-band">'+band+'</span>':'')+'<span>'+esc(c.nome)+'</span>'
+    +(on&&!fixa?'<span class="cv-chip-x">'+icon(st==='sel'||st==='marcada'?'check':'close')+'</span>':!on?'<span class="cv-chip-x">'+icon('plus')+'</span>':'')
+    +'</button>';
+}
+function cvAbrirPais(i){const p=(CV.paisesLista||[])[i];if(p===undefined)return;if(!CV.abertos)CV.abertos=new Set();CV.abertos.add(p);cvPintarLista()}
+function cvPintarFolha(el){
+  cvPintarConta();
+  const pil=document.getElementById('cvPilulas');if(pil)pil.style.display='none';
+  const busca=CV.busca.trim().length>=3;
+  if(busca){
+    let h=CV.res.length?'<div class="cv-chips">'+CV.res.map(c=>cvChip(c,c.onde||c.pais)).join('')+'</div>':'';
+    if(CV.dica)h+='<div class="busca-dica">'+esc(CV.dica)+'</div>';
+    el.innerHTML=h;hydrateIcons(el);return;
+  }
+  let paises=CV.paisInicial?[CV.paisInicial]:(()=>{const s=CV.pais;CV.pais='';const l=cvPaisesDaFolha();CV.pais=s;return l})();
+  const nc={};paises.forEach(x=>{nc[x]=cvCidadesNoPais(x)});
+  if(!CV.paisInicial)paises=paises.slice().sort((a,b)=>nc[b]-nc[a]||String(a).localeCompare(String(b),'pt-BR'));
+  CV.paisesLista=paises;
+  const vistos=[],suas=[],sug=[];
+  const junta=(lista,c,meta,semBand)=>{c=cvCid(c);if(vistos.some(x=>cvMesma(x,c)))return false;vistos.push(c);lista.push(cvChip(c,meta,semBand));return true};
+  // Um grupo por país: rótulo pequeno, até 4 etiquetas e "+N" que abre o resto.
+  if(!CV.abertos)CV.abertos=new Set();
+  const LIM=4;
+  paises.forEach((p,pi)=>{
+    const doPais=[];
+    CV.sel.filter(c=>mesmoLugar(c.pais,p)).forEach(c=>junta(doPais,c,'',true));
+    cvCidadesComSpot(p).forEach(c=>junta(doPais,{nome:c.nome,pais:c.pais},'',true));
+    (S.cidadesMarcadas||[]).filter(m=>mesmoLugar(m.pais,p)&&!cidadeTemFui(m.nome,m.pais))
+      .forEach(m=>junta(doPais,{nome:m.nome,pais:m.pais,place_id:m.place_id,chave:m.chave},'',true));
+    if(!doPais.length)return;
+    const aberto=CV.abertos.has(p)||doPais.length<=LIM+1;
+    suas.push('<div class="cv-pgrupo"><div class="cv-prot">'+flagHTML(p)+'<span>'+esc(p)+'</span></div><div class="cv-chips">'
+      +(aberto?doPais:doPais.slice(0,LIM)).join('')
+      +(aberto?'':'<button class="cv-chip2 cv-mais2" onmousedown="event.preventDefault()" onclick="cvAbrirPais('+pi+')">+'+(doPais.length-LIM)+'</button>')
+      +'</div></div>');
+  });
+  // as escolhidas agora que não são de país marcado (vieram da busca)
+  {const fora=[];CV.sel.forEach(c=>junta(fora,c,''));if(fora.length)suas.push('<div class="cv-chips">'+fora.join('')+'</div>')}
+  paises.forEach(p=>{
+    let n=0;
+    cvDosAmigos(p).forEach(a=>{
+      if(n>=4)return;
+      const c={nome:a.nome,pais:a.pais};
+      if(ehDaCasa(c.nome,c.pais)||cidadeTemFui(c.nome,c.pais)||cvMarcadaDe(c))return;
+      n++;junta(sug,c,plnNomesCurtos(a.quem)+(a.quem.length===1?' foi':' foram'));
+    });
+  });
+  let h=CV.dica?'<div class="busca-dica">'+esc(CV.dica)+'</div>':'';
+  if(suas.length)h+=suas.join('');
+  if(sug.length)h+='<div class="cv-chips-tit">Seus amigos foram</div><div class="cv-chips">'+sug.join('')+'</div>';
+  if(!suas.length&&!sug.length)h+='<div class="busca-dica">Busque uma cidade pelo nome.</div>';
+  el.innerHTML=h;hydrateIcons(el);
+}
 function cvPintarLista(){
   const el=document.getElementById('cvLista');if(!el)return;
+  if(CV.modo==='folha'){CV.linhas=[];cvPintarFolha(el);return}
   CV.linhas=[];
   let h='';
   if(CV.busca.trim().length>=3){
@@ -20828,7 +21149,7 @@ function cvPintarBotao(){
   if(CV.modo==='onb'){b.textContent='Continuar'+(n?' · '+n+(n===1?' cidade':' cidades'):'');b.disabled=false;return}
   b.textContent=n&&r?'Salvar':n?'Marcar '+n+(n===1?' cidade':' cidades'):r?'Desmarcar '+r+(r===1?' cidade':' cidades'):'Marcar cidades';
   const ok=!!(n||r);
-  b.style.opacity=ok?'':'.4';b.style.pointerEvents=ok?'':'none';
+  b.classList.toggle('some',!ok);b.style.opacity='';b.style.pointerEvents='';
 }
 function cvBuscarNoPais(i){
   const p=CV.paisesLista[i];if(!p)return;

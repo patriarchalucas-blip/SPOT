@@ -185,9 +185,50 @@ no código, só no site (nada nativo):
   vão pro começo de "No seu mapa" na ordem do toque; a folha inteira rola com
   busca e pílulas presas; o botão só aparece com escolha. Busca diz só "Buscar
   país" ("é implícito"). Modo "onde moro" (`modo-casa`) sem mapa nem contador.
-- **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
-  "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
-  Esperando o Lucas escolher.
+- **Cidades "Onde você já foi?" (08/12, noite) — NO AR (folha; o primeiro
+  acesso, modo 'onb', não mudou).** Cinco rodadas: cards com foto do spot
+  ("as fotos" e "tela vazia"), cards com foto da cidade, linhas ("não ficou bom
+  em formatos de cards"), linhas sem "+ Cidade" ("muito botão") e "tá bem
+  ruim". Ele escolheu entre três caminhos a versão MÍNIMA: contador, busca e
+  as cidades como etiquetas (`cvChip`), AGRUPADAS por país (rótulo pequeno com
+  bandeira, até 4 e "+N" — `CV.abertos`, `cvAbrirPais`) depois de ver lado a
+  lado uma conta de 56 cidades sem grupo virando parede. Sugestões dos amigos
+  em etiquetas vazadas ("Seus amigos foram"). Remendos `_local/lote38`→`43`.
+- **Nome cortado no "s" (08/12) — CONSERTADO.** `nomeDeExibicao` fazia
+  `split(/s+/)` (a LETRA s) desde a auditoria de 09/10: "Lucas" virava "Luca",
+  "Isabella" viraria "I". O topo do Perfil agora mostra o `display_name`
+  inteiro como a pessoa escreveu.
+- **Seus spots (08/12)**: voltar redondo e os filtros numa fileira só de
+  pílulas (Tudo ▾ abre `perguntar` com os tipos — `ssEscolherCat` —, Todos os
+  lugares ▾, ordem ▾); as abas de categoria saíram da tela.
+- **Atividade no jeito do Instagram (09/12)** — o Lucas mandou o print da
+  atividade do Insta ("vamos nos espelhar"): pílulas Tudo · Seus spots ·
+  Listas · Amigos; faixas Hoje / Últimos 7 dias / Últimos 30 dias / Antes
+  (`atFaixa`; a regra antiga "sem Esta semana / Antes" caiu); linha = rosto,
+  frase com tempo curto (`atTempoCurto`) e foto do spot ou "Ver perfil"
+  (`.ig*`); mesmo spot (nome+cidade) e tipo na mesma faixa junta numa linha
+  com dois rostos; no Tudo as amizades da faixa se juntam. Pedidos no topo
+  como linhas; mais de 3 vira "Pedidos de amizade · Ana + N". Substituiu a
+  foto-com-rosto (08/12) e a linha do tempo dos amigos (09/12, escolhida e
+  trocada no mesmo dia).
+- **Ponte pro SpotAI no Explorar (08/12)**: "Padaria em Montevidéu" não
+  oferecia (só pedido com palavra de condição). Agora todo texto de 2+ palavras
+  oferece "Perguntar ao SpotAI" (`linhaDaIA`): no topo se `pareceDePedido`,
+  senão no fim das sugestões. Só a oferta; o Enter não mudou.
+- **Países do mapa-múndi (09/12)** — pedido de um amigo do Lucas: cada linha
+  diz quantas cidades (`cvCidadesNoPais`) e tocar abre as cidades embaixo
+  (`mpAbrirPais`, `mpCidadesHTML`; cidade com spot abre a tela dela, "Ver
+  tudo" leva pro país). País sem cidade abre direto, como antes.
+- **"+" estreito (09/12)**: num iPhone em inglês a folha passava da tela
+  ("Where you've been" sobre o card do lado). Cards em grade
+  `repeat(3,minmax(0,1fr))` e `.ad-folha{min-width:0}`.
+- **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
+  sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
+  estiver preparado), e antes de subir: montar os meus arquivos em cima do
+  `origin/main` e `git reset origin/main` (só o índice) — num commit meu foi
+  junto o trabalho dela, sem querer.
+- **Feed dos Amigos**: FICA COMO ESTÁ (o Lucas, 09/12, depois de rever as
+  opções A/B/C da página Proposta). Não reabrir sem pedido.
 - **Vídeo do app sem ffmpeg**: quadros do Chrome (screencast) tocados num
   canvas e gravados com MediaRecorder em mp4. Receita no scratchpad da sessão
   (`gravar.cjs`); vale copiar pra `ferramentas/` se for usar de novo.
