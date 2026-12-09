@@ -9,7 +9,7 @@
 //
 // A resposta certa NÃO vai no HTML: só chega depois do voto, pela API.
 
-import { perguntaAberta, semResposta } from '../api/quiz.js';
+import { perguntaAberta, perguntaDoTeste, semResposta } from '../api/quiz.js';
 import { PERGUNTAS } from '../api/_quiz-perguntas.js';
 import { esc } from '../api/_newsletter.js';
 
@@ -66,7 +66,7 @@ export function paginaDoQuiz(p, proxima) {
     + 'P.opcoes.forEach(function(o,i){var b=document.createElement("button");b.className="op";b.innerHTML="<span class=\\"l\\">"+String.fromCharCode(65+i)+"</span><span>"+e(o)+"</span>";b.onclick=function(){votar(i)};ops.appendChild(b)});'
     + 'var foi=false;'
     + 'function votar(i){if(foi)return;foi=true;[].forEach.call(ops.children,function(b){b.disabled=true});'
-    + 'fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:P.id,opcao:i,quem:quem()})}).then(function(r){return r.json()}).then(mostrar).catch(function(){foi=false;[].forEach.call(ops.children,function(b){b.disabled=false});res.innerHTML="<p class=\\"erro\\">Não deu pra registrar agora. Toca de novo.</p>"})}'
+    + 'fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:P.id,opcao:i,quem:quem(),teste:new URLSearchParams(location.search).get("teste")||undefined})}).then(function(r){return r.json()}).then(mostrar).catch(function(){foi=false;[].forEach.call(ops.children,function(b){b.disabled=false});res.innerHTML="<p class=\\"erro\\">Não deu pra registrar agora. Toca de novo.</p>"})}'
     + 'function mostrar(d){if(!d||d.certa==null){res.innerHTML="<p class=\\"erro\\">Esta pergunta ainda não abriu.</p>";return}'
     + 'ops.hidden=true;var ordem=P.opcoes.map(function(o,i){return i}).sort(function(a,b){return d.por[b]-d.por[a]});'
     + 'var h="<p class=\\"ver\\">"+(d.acertou?"Acertou.":"Quase.")+"</p><h2>"+e(d.titulo)+"</h2><p class=\\"txt\\">"+neg(d.texto)+"</p><div class=\\"bs\\">";'
@@ -87,8 +87,13 @@ export function paginaFechada() {
 
 export async function onRequestGet(context) {
   const id = String(context.params.id || '').slice(0, 10);
-  const p = perguntaAberta(id, Date.now());
+  let p = perguntaAberta(id, Date.now());
   const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' };
+  // Link do e-mail de teste do dono: abre antes da sexta, sem cache.
+  if (!p) {
+    const teste = new URL(context.request.url).searchParams.get('teste');
+    if (teste) { p = await perguntaDoTeste(context.env || {}, id, teste); h['Cache-Control'] = 'no-store' }
+  }
   if (!p) return new Response(paginaFechada(), { status: 404, headers: h });
   const proxima = PERGUNTAS.find((x) => x.id > p.id) || null;
   return new Response(paginaDoQuiz(p, proxima), { headers: h });

@@ -20,6 +20,7 @@
 
 import { lerKV, gravarKV } from './_kv.js';
 import { PERGUNTAS } from './_quiz-perguntas.js';
+import { escreverHistoria } from './_historia.js';
 
 const SITE = 'https://meuspot.app';
 const DE = 'Spot <hotspots@meuspot.app>';
@@ -65,7 +66,10 @@ const PRECO = ['', '$', '$$', '$$$', '$$$$'];
 
 // Monta a edição de UMA cidade. `lista` = { cidade, lugares } da vitrine (a
 // lista publicada, a mesma que o app mostra). Devolve null sem lugar.
-export function montarEdicao(lista, data, quiz) {
+// `teste`: a chave do envio de teste do dono, que abre a página do quiz antes
+// da sexta (quiz.js). Vazia no envio de verdade.
+export function montarEdicao(lista, data, quiz, teste) {
+  const linkQuiz = (i) => SITE + '/q/' + quiz.id + '?r=' + (i + 1) + (teste ? '&teste=' + teste : '');
   const lugares = (lista && lista.lugares || []).filter((x) => x && x.nome);
   if (!lugares.length) return null;
   const cidade = lista.cidade;
@@ -100,7 +104,7 @@ export function montarEdicao(lista, data, quiz) {
   const quizHtml = quiz ? '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B2A21;border-radius:20px"><tr><td style="padding:24px 20px">'
     + '<p style="' + fonte + 'margin:0;font-size:13px;font-weight:600;color:#9BA4A0">O quiz da sexta · ' + esc(quiz.formato) + '</p>'
     + '<p style="' + fonte + 'margin:6px 0 0;font-size:24px;line-height:1.1;font-weight:700;color:#F5F5F3">' + esc(quiz.pergunta) + '</p>'
-    + quiz.opcoes.map((o, i) => '<a href="' + esc(SITE + '/q/' + quiz.id + '?r=' + (i + 1)) + '" style="' + fonte + 'display:block;margin:10px 0 0;padding:14px 16px;border-radius:14px;background:#1A312A;color:#F5F5F3;font-size:15px;font-weight:600;text-decoration:none">'
+    + quiz.opcoes.map((o, i) => '<a href="' + esc(linkQuiz(i)) + '" style="' + fonte + 'display:block;margin:10px 0 0;padding:14px 16px;border-radius:14px;background:#1A312A;color:#F5F5F3;font-size:15px;font-weight:600;text-decoration:none">'
       + String.fromCharCode(65 + i) + '&nbsp;&nbsp;' + esc(o) + '</a>').join('')
     + '<p style="' + fonte + 'margin:12px 0 0;font-size:12px;color:#61716C">Toque numa resposta. A gente conta quantos acertaram.</p>'
     + '</td></tr></table></td></tr>' : '';
@@ -131,7 +135,7 @@ export function montarEdicao(lista, data, quiz) {
     .concat(lugares.map((x, i) => (i + 1) + '. ' + x.nome + (x.bairro ? ' · ' + x.bairro : '')
       + (x.historia && x.historia.historia ? '\n   ' + [x.historia.gancho, x.historia.historia].filter(Boolean).join(' ') : '')
       + (x.maps ? '\n   ' + x.maps : '')))
-    .concat(quiz ? ['', 'O quiz da sexta: ' + quiz.pergunta].concat(quiz.opcoes.map((o, i) => String.fromCharCode(65 + i) + ') ' + o + ' — ' + SITE + '/q/' + quiz.id + '?r=' + (i + 1))) : [])
+    .concat(quiz ? ['', 'O quiz da sexta: ' + quiz.pergunta].concat(quiz.opcoes.map((o, i) => String.fromCharCode(65 + i) + ') ' + o + ' — ' + linkQuiz(i))) : [])
     .concat(['', 'Os Hotspots saem toda sexta às 8h. Você recebe porque está testando a newsletter do Spot.']).join('\n');
 
   return { cidade, assunto, preheader, html, texto };
@@ -154,10 +158,29 @@ export async function enviarNewsletter(env, vitrine, agora, repetir) {
   const para = destinatarios(env);
   if (!para.length) return { ok: false, error: 'sem_destinatarios' };
   const data = dataBR(agora);
-  // No teste do dono no meio da semana, o quiz que vem (a página dele só abre
-  // na sexta, então o link mostra "ainda não saiu").
-  const quiz = quizDoDia(data) || (repetir ? PERGUNTAS.find((p) => p.id > data) || null : null);
-  const edicoes = ((vitrine && vitrine.listas) || []).map((l) => montarEdicao(l, data, quiz)).filter(Boolean);
+  let quiz = quizDoDia(data);
+  let teste = '';
+  if (repetir) {
+    // O TESTE DO DONO sai completo, como o de sexta (o Lucas, 08/12: "quero
+    // que venha tudo bonitinho, com história e tudo, quiz funcionando"):
+    // - o quiz é o próximo, e o link leva uma chave de teste que abre a
+    //   página antes da sexta. Os votos do teste ficam à parte (quiz.js) e não
+    //   entram na porcentagem de sexta;
+    // - a história de cada lugar é escrita agora, se ainda não houver (fica
+    //   guardada: a de sexta reaproveita).
+    quiz = quiz || PERGUNTAS.find((p) => p.id > data) || null;
+    teste = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await gravarKV(env, 'quiz_teste_chave', teste, 60 * 60 * 24 * 14);
+    const faltam = [];
+    for (const l of (vitrine && vitrine.listas) || []) for (const x of l.lugares || []) if (!x.historia) faltam.push([x, l.cidade]);
+    for (let i = 0; i < faltam.length; i += 5) {
+      await Promise.all(faltam.slice(i, i + 5).map(async ([x, cidade]) => {
+        const h = await escreverHistoria(env, x, cidade);
+        if (h) x.historia = { gancho: h.gancho, historia: h.historia, peca: h.peca };
+      }));
+    }
+  }
+  const edicoes = ((vitrine && vitrine.listas) || []).map((l) => montarEdicao(l, data, quiz, teste)).filter(Boolean);
   const feito = [];
   for (const e of edicoes) {
     for (const email of para) {
@@ -177,5 +200,6 @@ export async function enviarNewsletter(env, vitrine, agora, repetir) {
       feito.push([e.cidade, ok ? 'enviado' : 'falhou']);
     }
   }
-  return { ok: feito.every((f) => f[1] !== 'falhou'), data, quiz: quiz ? quiz.id : null, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas: feito.filter((f) => f[1] === 'falhou').length };
+  const historias = ((vitrine && vitrine.listas) || []).reduce((a, l) => a + (l.lugares || []).filter((x) => x.historia).length, 0);
+  return { ok: feito.every((f) => f[1] !== 'falhou'), data, quiz: quiz ? quiz.id : null, historias, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas: feito.filter((f) => f[1] === 'falhou').length };
 }

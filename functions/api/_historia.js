@@ -48,13 +48,16 @@ export function lerHistoria(texto) {
 
 // Uma chamada por lugar. Devolve null quando não deu (sem chave, sem fonte,
 // a IA recusou): o e-mail sai sem a história desse lugar.
+// `lugar` vem da lista da semana ({ nome, g: { id, nome, endereco, tipo } })
+// ou da vitrine publicada ({ id, nome, endereco, tipo }).
 export async function escreverHistoria(env, lugar, cidade) {
-  if (!env.ANTHROPIC_API_KEY || !lugar || !lugar.g || !lugar.g.id) return null;
-  const k = 'hs_hist_' + lugar.g.id;
+  const g = lugar && (lugar.g || (lugar.id ? lugar : null));
+  if (!env.ANTHROPIC_API_KEY || !g || !g.id) return null;
+  const k = 'hs_hist_' + g.id;
   const guardada = await lerKV(env, k);
   if (guardada) { try { return JSON.parse(guardada) } catch (e) {} }
-  const pedido = 'Lugar: ' + (lugar.g.nome || lugar.nome) + '\nEndereço: ' + (lugar.g.endereco || lugar.endereco || '') + '\nCidade: ' + cidade
-    + (lugar.g.tipo ? '\nTipo no Google: ' + lugar.g.tipo : '');
+  const pedido = 'Lugar: ' + (g.nome || lugar.nome) + '\nEndereço: ' + (g.endereco || lugar.endereco || '') + '\nCidade: ' + cidade
+    + (g.tipo ? '\nTipo no Google: ' + g.tipo : '');
   let r;
   try {
     r = await fetch('https://api.anthropic.com/v1/messages', {

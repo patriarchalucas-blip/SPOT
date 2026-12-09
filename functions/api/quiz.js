@@ -29,18 +29,28 @@ export function perguntaAberta(id, agora) {
   return id <= dataBR(agora - 8 * 3600 * 1000) ? p : null;
 }
 
+// O e-mail de TESTE do dono (_newsletter.js) leva &teste=<chave>: com a chave
+// certa, a pergunta abre antes da sexta e os votos vão pra outra gaveta
+// (quizteste_v_), fora da porcentagem de verdade. A chave vale 14 dias.
+export async function perguntaDoTeste(env, id, teste) {
+  if (!/^[a-f0-9]{24}$/.test(String(teste || ''))) return null;
+  const chave = await lerKV(env, 'quiz_teste_chave');
+  if (!chave || chave !== teste) return null;
+  return PERGUNTAS.find((x) => x.id === id) || null;
+}
+
 // Pra página: a pergunta SEM a resposta.
 export function semResposta(p) {
   return { id: p.id, formato: p.formato, pergunta: p.pergunta, opcoes: p.opcoes };
 }
 
-async function contar(env, id) {
+async function contar(env, prefixo) {
   const kv = env.SPOT_KV;
   const votos = {};
   let cursor;
   try {
     for (let i = 0; i < 50; i++) {
-      const r = await kv.list({ prefix: 'quiz_v_' + id + '_', cursor });
+      const r = await kv.list({ prefix: prefixo, cursor });
       for (const k of r.keys || []) votos[k.name] = k.metadata && k.metadata.o;
       if (r.list_complete || !r.cursor) break;
       cursor = r.cursor;
@@ -60,21 +70,24 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   let b;
   try { b = await request.json() } catch (e) { return json({ error: 'bad_request' }, 400) }
-  const p = perguntaAberta(String(b.id || ''), Date.now());
+  const id = String(b.id || '');
+  let p = perguntaAberta(id, Date.now());
+  let gaveta = 'quiz_v_';
+  if (!p && b.teste) { p = await perguntaDoTeste(env, id, b.teste); gaveta = 'quizteste_v_' }
   if (!p) return json({ error: 'fechada' }, 404);
   const opcao = Number(b.opcao);
   const quem = String(b.quem || '');
   if (!Number.isInteger(opcao) || opcao < 0 || opcao >= p.opcoes.length) return json({ error: 'opcao' }, 400);
   if (!/^[a-z0-9]{16,40}$/.test(quem)) return json({ error: 'quem' }, 400);
 
-  const chave = 'quiz_v_' + p.id + '_' + quem;
+  const chave = gaveta + p.id + '_' + quem;
   let minha = opcao;
   if (env.SPOT_KV) {
     const antes = await lerKV(env, chave);
     if (antes != null && antes !== '') minha = Number(antes);
     else { try { await env.SPOT_KV.put(chave, String(opcao), { expirationTtl: ANO, metadata: { o: opcao } }) } catch (e) {} }
   }
-  const votos = env.SPOT_KV ? await contar(env, p.id) : {};
+  const votos = env.SPOT_KV ? await contar(env, gaveta + p.id + '_') : {};
   // O KV demora um pouco pra listar o que acabou de ser gravado.
   if (!(chave in votos)) votos[chave] = minha;
   const { total, por } = porcentagens(votos, p.opcoes.length);

@@ -97,6 +97,34 @@ test('newsletter: edição por cidade, com o quiz do dia, escapada e sem nome de
   assert.deepStrictEqual(destinatarios({ NEWSLETTER_TESTE: 'A@x.com, b@y.com.br;lixo' }), ['a@x.com', 'b@y.com.br']);
 });
 
+test('e-mail de teste do dono: quiz abre com a chave, votos à parte, história escrita na hora', async () => {
+  const env = { SPOT_KV: kvFalso(), RESEND_API_KEY: 're_teste', NEWSLETTER_TESTE: 'a@x.com', ANTHROPIC_API_KEY: 'sk' };
+  const enviados = [];
+  const orig = globalThis.fetch, realNow = Date.now;
+  globalThis.fetch = async (u, init) => {
+    if (String(u).includes('anthropic')) return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"gancho":"Gancho","historia":"Abriu em 2019.","peca":"","fontes":["https://fonte.com"]}' }] }));
+    enviados.push(JSON.parse(init.body)); return new Response('{}', { status: 200 });
+  };
+  const vit = { listas: [{ cidade: 'São Paulo', lugares: [{ id: 'gA', nome: 'Bar A', maps: 'https://maps.google.com/?cid=1' }] }] };
+  try {
+    Date.now = () => Date.parse('2026-12-08T15:00:00Z'); // terça: nenhuma pergunta aberta
+    const r = await enviarNewsletter(env, vit, Date.now(), true);
+    assert.strictEqual(r.quiz, '2026-12-11', 'o teste usa o próximo quiz');
+    assert.strictEqual(r.historias, 1);
+    const teste = (enviados[0].html.match(/teste=([a-f0-9]{24})/) || [])[1];
+    assert.ok(teste, 'o link do quiz leva a chave');
+    assert.ok(enviados[0].html.includes('Abriu em 2019.'));
+    const id = '2026-12-11';
+    assert.strictEqual((await post(env, { id, opcao: 3, quem: 'aaaaaaaaaaaaaaaa1' })).status, 404, 'sem chave continua fechada');
+    assert.strictEqual((await post(env, { id, opcao: 3, quem: 'aaaaaaaaaaaaaaaa1', teste: 'f'.repeat(24) })).status, 404, 'chave errada também');
+    const v = await (await post(env, { id, opcao: 3, quem: 'aaaaaaaaaaaaaaaa1', teste })).json();
+    assert.strictEqual(v.acertou, true);
+    assert.ok([...env.SPOT_KV.m.keys()].some((k) => k.startsWith('quizteste_v_')) && ![...env.SPOT_KV.m.keys()].some((k) => k.startsWith('quiz_v_')), 'voto de teste fica à parte');
+    const pg = await paginaQ({ params: { id }, env, request: new Request('https://x/q/' + id + '?r=4&teste=' + teste) });
+    assert.strictEqual(pg.status, 200);
+  } finally { globalThis.fetch = orig; Date.now = realNow }
+});
+
 test('história do lugar: só sai com fonte, escapada no e-mail, sem lixo', () => {
   const ok = lerHistoria('Pesquisei e achei. {"gancho": "O neon pede: não apague o fogo", "historia": "Abriu em 2019 em homenagem ao pai do dono.", "peca": "Croquete de rabada", "fontes": ["https://exemplo.com/a", "javascript:alert(1)"]}');
   assert.deepStrictEqual(ok.fontes, ['https://exemplo.com/a']);

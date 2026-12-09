@@ -19138,11 +19138,12 @@ function pintarHotspots(){
 }
 async function hsNewsletterTeste(){
   if(HS.ocupado)return;HS.ocupado=true;
-  const b=document.getElementById('hsNewsTeste');if(b){b.disabled=true;b.textContent='Mandando...'}
-  const r=await hsPedir('POST',{op:'newsletter_teste'},60000);
+  const b=document.getElementById('hsNewsTeste');if(b){b.disabled=true;b.textContent='Escrevendo as histórias… leva uns minutos'}
+  // A IA pesquisa e escreve a história de cada lugar antes de mandar.
+  const r=await hsPedir('POST',{op:'newsletter_teste'},300000);
   HS.ocupado=false;
   if(b){b.disabled=false;b.textContent='Mandar e-mail de teste'}
-  if(r&&r.ok)toast('Mandado',(r.edicoes||[]).length+' cidade(s), '+(r.envios||0)+' e-mail(s). Confere a caixa (e o spam).','check');
+  if(r&&r.ok)toast('Mandado',(r.edicoes||[]).length+' cidade(s), '+(r.envios||0)+' e-mail(s), '+(r.historias||0)+' lugar(es) com história. Confere a caixa (e o spam).','check');
   else toast('Não mandou',r&&r.error==='sem_chave_resend'?'Falta a RESEND_API_KEY no Cloudflare.':r&&r.error==='sem_destinatarios'?'Falta a NEWSLETTER_TESTE no Cloudflare.':r&&r.falhas?'O Resend recusou '+r.falhas+' envio(s).':'Confere a conexão e tenta de novo.','alert');
 }
 function pintarFontesDosHotspots(){
