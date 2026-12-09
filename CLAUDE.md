@@ -148,8 +148,7 @@ no código, só no site (nada nativo):
   mais existir, a busca com AI é o SpotAI"). Saíram os exemplos
   (`exemplosDaIA`/`BIA_EXEMPLOS`) e o "ou peça algo" do campo; ficou só a ponte
   `linhaDaIA` (texto que é um pedido oferece "Perguntar ao SpotAI"), que ele
-  aprovou ("boa! pode aplicar"). Perfil do amigo com a foto no centro (só CSS,
-  `#friend .am-cab` com `order`) foi junto.
+  aprovou ("boa! pode aplicar"). Publicado sozinho (commit `6d44f90`).
 - **Perfil e Ajustes numa tela só (08/12, noite) — EM ANDAMENTO, fora do
   `index.html`** (cópia em `_local/index-com-perfil.html`, remendos
   `_local/lote30.py` + `lote31.py`). O Lucas: "a aba de perfil está ridícula";
@@ -158,7 +157,8 @@ no código, só no site (nada nativo):
   nome, @, cartões Amigos/Onde mora e grupos Seus spots · Conta · Ajuda ·
   Sobre + Sair/Excluir. Próximas viagens e Seus melhores ficam na tela
   `profile`, aberta por duas linhas (`abrirDoPerfil`, `data-so`). A folha
-  "Ajustes" vira só "Editar perfil".
+  "Ajustes" vira só "Editar perfil". Vai junto o perfil do AMIGO com a foto
+  no centro (só CSS, `_local/lote29.py`: `#friend .am-cab` com `order`).
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.
