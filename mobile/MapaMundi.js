@@ -96,11 +96,17 @@ function distancia(ts) {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
+// 09/12 (o Lucas: "quero mais presença do mapa", "vejo o mapa muito esmagado"):
+// o mapa da Você é enquadrado — corta 3% de cada lado e um pouco do Ártico — e
+// preenche uma área mais alta (PROPORCAO_VOCE) em "slice": os continentes ficam
+// maiores; somem só as pontas do Pacífico. Arrastar e dar zoom seguem iguais.
+const ALTURA_VIS = Math.round(ALTURA * 0.845);
+const QUADRO = { x: LARGURA * 0.03, y: ALTURA_VIS * 0.04, w: LARGURA * 0.94, h: ALTURA_VIS * 0.96 };
+const PROPORCAO_VOCE = 1.9;
 const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados, tocar }) {
   const marcados = React.useMemo(() => new Set(Array.isArray(visitados) ? visitados : []), [visitados]);
-  const alturaVis = Math.round(ALTURA * 0.845);
   return (
-    <Svg width="100%" height="100%" viewBox={`0 0 ${LARGURA} ${alturaVis}`} preserveAspectRatio="xMidYMid meet">
+    <Svg width="100%" height="100%" viewBox={`${QUADRO.x} ${QUADRO.y} ${QUADRO.w} ${QUADRO.h}`} preserveAspectRatio="xMidYMid slice">
       {PAISES.map((p) => (
         <Path key={p.n} d={p.d} fill={marcados.has(p.n) ? VISITADO : TERRA} onPress={() => tocar(p.n)} />
       ))}
@@ -109,7 +115,6 @@ const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados, tocar }) 
 }, (a, b) => (a.visitados || []).join('|') === (b.visitados || []).join('|'));
 
 export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
-  const alturaVis = Math.round(ALTURA * 0.845);
   const tam = React.useRef({ w: 0, h: 0 });
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
   const ini = React.useRef(null);
@@ -162,7 +167,7 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
 
   return (
     <View
-      style={{ width: '100%', aspectRatio: LARGURA / alturaVis, overflow: 'hidden' }}
+      style={{ width: '100%', aspectRatio: PROPORCAO_VOCE, overflow: 'hidden' }}
       onLayout={(ev) => { tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height } }}
       onTouchStart={() => cb.current.aoSegurar && cb.current.aoSegurar(true)}
       onTouchEnd={() => cb.current.aoSegurar && cb.current.aoSegurar(false)}

@@ -307,11 +307,11 @@ function Vidro({ id, w, h, cor, luz }) {
           </RadialGradient>
         ) : null}
       </Defs>
-      <Rect x={0} y={0} width={w} height={h} rx={24} fill={'url(#' + id + 'f)'} />
-      <Rect x={0} y={0} width={w} height={h} rx={24} fill={'url(#' + id + 'g)'} />
-      <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={23.5} fill="none" stroke={'url(#' + id + 'b)'} strokeWidth={1} />
+      <Rect x={0} y={0} width={w} height={h} rx={20} fill={'url(#' + id + 'f)'} />
+      <Rect x={0} y={0} width={w} height={h} rx={20} fill={'url(#' + id + 'g)'} />
+      <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={19.5} fill="none" stroke={'url(#' + id + 'b)'} strokeWidth={1} />
       {luz != null ? (
-        <Rect x={0.75} y={0.75} width={w - 1.5} height={h - 1.5} rx={23.25} fill="none" stroke={'url(#' + id + 'l)'} strokeWidth={1.5} />
+        <Rect x={0.75} y={0.75} width={w - 1.5} height={h - 1.5} rx={19.25} fill="none" stroke={'url(#' + id + 'l)'} strokeWidth={1.5} />
       ) : null}
     </Svg>
   );
@@ -388,11 +388,13 @@ function Ficha({ estilo, i, rodada, animar, children }) {
 // Três fotos empilhadas que abrem em leque.
 const GIRO = [-8, 4, -3];
 function Leque({ fotos, abre }) {
-  if (!fotos || !fotos.length) return null;
+  // 09/12 (placar compacto): duas fotos de 28.
+  const lista = (fotos || []).slice(0, 2);
+  if (!lista.length) return null;
   return (
-    <View style={{ width: 42 + (fotos.length - 1) * 22, height: 46 }}>
-      {fotos.map((u, i) => {
-        const x = abre.interpolate({ inputRange: [0, 1], outputRange: [i * 4, i * 22] });
+    <View style={{ width: 30 + (lista.length - 1) * 16, height: 32 }}>
+      {lista.map((u, i) => {
+        const x = abre.interpolate({ inputRange: [0, 1], outputRange: [i * 4, i * 16] });
         const r = abre.interpolate({ inputRange: [0, 1], outputRange: ['0deg', GIRO[i] + 'deg'] });
         return (
           <Animated.Image key={i} source={{ uri: u }}
@@ -432,7 +434,7 @@ function Placar({ d, acao, visivel }) {
   const volta = 2 * Math.PI * 24;
   const f = Math.min(1, (Number(d.paises) || 0) / PAISES_NO_MUNDO);
   const arco = (d.paises > 0 ? Math.max(f * volta, 3) : 0) * avanco;
-  const selo = (n) => (n > 0 ? <Text style={e.selo}>{'+' + n + ' ' + t('este mês')}</Text> : null);
+  const selo = (n) => (n > 0 ? <Text style={e.novo}>{' +' + n}</Text> : null);
   const band = c.bandeiras || [];
   return (
     <View style={e.cartoes}>
@@ -440,7 +442,7 @@ function Placar({ d, acao, visivel }) {
         falado={d.paises + ' ' + t('países')} estilo={null}>
         <View style={e.cartaoLargo}>
           <View style={e.anelP}>
-            <Svg width={64} height={64} viewBox="0 0 52 52" style={StyleSheet.absoluteFill}>
+            <Svg width={48} height={48} viewBox="0 0 52 52" style={StyleSheet.absoluteFill}>
               <Defs>
                 <LinearGradient id="anelP" x1="0" y1="0" x2="1" y2="1">
                   <Stop offset="0" stopColor="#7FD3A6" />
@@ -451,12 +453,13 @@ function Placar({ d, acao, visivel }) {
               <Circle cx={26} cy={26} r={24} fill="none" stroke="url(#anelP)" strokeWidth={3} strokeLinecap="round"
                 strokeDasharray={arco + ' ' + volta} transform="rotate(-90 26 26)" />
             </Svg>
-            <View style={e.icChip44}><Icone nome="globo" /></View>
+            <View style={e.icChip32}><Icone nome="globo" tam={15} /></View>
           </View>
           <View style={e.cartaoMeio}>
             <Text style={e.cartaoV}>{paises + ' ' + t('países')}</Text>
             <Text style={e.cartaoR}>{fracaoDoMundo(paises) + ' ' + t('do mundo')}</Text>
-            <View style={e.fichas}>
+          </View>
+          <View style={e.fichas}>
               {band.map((b, i) => (
                 <Ficha key={i} i={i} rodada={rodada} animar={animar} estilo={[e.ficha, i ? e.fichaJunta : null]}>
                   <Text style={e.fichaTx}>{b}</Text>
@@ -467,24 +470,23 @@ function Placar({ d, acao, visivel }) {
                   <Text style={e.fichaMais}>{'+' + c.maisPaises}</Text>
                 </Ficha>
               ) : null}
-            </View>
           </View>
         </View>
       </Cartao>
       <View style={e.cartoesLinha}>
         <Cartao id="cc" cor="#5AAAC8" entrada={ent[1]} brilho={brilho} onPress={() => acao('lista', 'cities')}
           falado={d.cidades + ' ' + t('cidades')} estilo={e.metade}>
-          <View style={e.cartaoTopo}><View style={e.icChip}><Icone nome="cidade" /></View>{selo(c.novasCidades)}</View>
           <View style={e.cartaoBase}>
-            <View><Text style={e.cartaoV}>{contado(d.cidades, avanco)}</Text><Text style={e.cartaoR}>{t('cidades')}</Text></View>
+            <View style={e.icChip32}><Icone nome="cidade" tam={15} /></View>
+            <View style={e.cartaoMeio}><Text style={e.cartaoV}>{contado(d.cidades, avanco)}</Text><Text style={e.cartaoR} numberOfLines={1}>{t('cidades')}{selo(c.novasCidades)}</Text></View>
             <Leque fotos={c.fotosCidades} abre={leque} />
           </View>
         </Cartao>
         <Cartao id="cs" cor="#F2EDE3" entrada={ent[2]} brilho={brilho} onPress={() => acao('lista', 'spots')}
           falado={d.spots + ' ' + t('spots')} estilo={e.metade}>
-          <View style={e.cartaoTopo}><View style={e.icChip}><Icone nome="pino" /></View>{selo(c.novosSpots)}</View>
           <View style={e.cartaoBase}>
-            <View><Text style={e.cartaoV}>{contado(d.spots, avanco)}</Text><Text style={e.cartaoR}>{t('spots')}</Text></View>
+            <View style={e.icChip32}><Icone nome="pino" tam={15} /></View>
+            <View style={e.cartaoMeio}><Text style={e.cartaoV}>{contado(d.spots, avanco)}</Text><Text style={e.cartaoR} numberOfLines={1}>{t('spots')}{selo(c.novosSpots)}</Text></View>
             <Leque fotos={c.fotosSpots} abre={leque} />
           </View>
         </Cartao>
@@ -768,27 +770,29 @@ const e = StyleSheet.create({
   // .placar-card
   // Redesenho 06/11: sem caixa e sem sombra; o anel ao lado dos números.
   placar: { flexDirection: 'row', alignItems: 'center', gap: 22, marginHorizontal: 20, marginTop: 24 },
-  cartoes: { marginHorizontal: 20, marginTop: 24, gap: 12 },
-  cartoesLinha: { flexDirection: 'row', gap: 12 },
+  cartoes: { marginHorizontal: 20, marginTop: 16, gap: 10 },
+  cartoesLinha: { flexDirection: 'row', gap: 10 },
   metade: { flex: 1 },
-  cartao: { borderRadius: 24, padding: 16, overflow: 'hidden' },
-  cartaoClip: { overflow: 'hidden', borderRadius: 24 },
-  cartaoLargo: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  cartao: { borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
+  cartaoClip: { overflow: 'hidden', borderRadius: 20 },
+  cartaoLargo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cartaoMeio: { flex: 1, minWidth: 0 },
-  anelP: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
+  anelP: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  icChip32: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(245,245,243,0.08)', alignItems: 'center', justifyContent: 'center' },
+  novo: { fontFamily: NEGRITO, color: '#9BE3BC' },
   icChip44: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(245,245,243,0.08)', alignItems: 'center', justifyContent: 'center' },
   icChip: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(245,245,243,0.08)', alignItems: 'center', justifyContent: 'center' },
-  cartaoV: { fontFamily: NEGRITO, fontSize: 24, color: INK, letterSpacing: -0.6 },
-  cartaoR: { fontFamily: CORPO, fontSize: 13, color: INK2, marginTop: 2 },
+  cartaoV: { fontFamily: NEGRITO, fontSize: 19, color: INK, letterSpacing: -0.4 },
+  cartaoR: { fontFamily: CORPO, fontSize: 12, color: INK2 },
   cartaoTopo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
-  cartaoBase: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
+  cartaoBase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   selo: { fontFamily: NEGRITO, fontSize: 11, color: '#9BE3BC', backgroundColor: 'rgba(127,211,166,0.12)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
-  fichas: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
-  ficha: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#0E2D24', borderWidth: 2, borderColor: '#10342A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fichas: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' },
+  ficha: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#0E2D24', borderWidth: 2, borderColor: '#10342A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   fichaJunta: { marginLeft: -6 },
-  fichaTx: { fontSize: 13, lineHeight: 16 },
+  fichaTx: { fontSize: 11, lineHeight: 14 },
   fichaMais: { fontFamily: CORPO, fontSize: 11, color: INK2, marginLeft: 8 },
-  leqFoto: { position: 'absolute', left: 0, top: 2, width: 42, height: 42, borderRadius: 12, borderWidth: 2, borderColor: '#0F2E25', backgroundColor: PHOTO_EMPTY },
+  leqFoto: { position: 'absolute', left: 0, top: 2, width: 28, height: 28, borderRadius: 9, borderWidth: 2, borderColor: '#0F2E25', backgroundColor: PHOTO_EMPTY },
   // 15a: a frase entre o mapa e o placar. 20 acima, 16 abaixo (marginTop do placar).
   frase: { marginTop: 20, marginHorizontal: 20 },
   frase1: { fontSize: 14, lineHeight: 18, color: INK2 },
@@ -885,8 +889,9 @@ const e = StyleSheet.create({
   anelRot: { fontFamily: CORPO, fontSize: 11, color: INK2, marginTop: 2 },
   cab: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 },
   cabMais: { fontFamily: NEGRITO, fontSize: 13, color: GREEN },
-  casa: { height: 190, borderRadius: 22, overflow: 'hidden', backgroundColor: PHOTO_EMPTY },
-  casaNome: { position: 'absolute', left: 18, right: 120, bottom: 14, fontFamily: DISPLAY, fontSize: 40, lineHeight: 42, color: '#F5F5F3' },
+  // 09/12 ("o card de são paulo está ganhando muito espaço"): faixa baixa.
+  casa: { height: 104, borderRadius: 18, overflow: 'hidden', backgroundColor: PHOTO_EMPTY },
+  casaNome: { position: 'absolute', left: 16, right: 120, bottom: 12, fontFamily: DISPLAY, fontSize: 28, lineHeight: 30, color: '#F5F5F3' },
   minis: { position: 'absolute', right: 14, bottom: 14, flexDirection: 'row' },
   mini: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: 'rgba(7,32,25,0.8)' },
   foraDaMargem: { marginHorizontal: -20 },

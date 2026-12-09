@@ -244,6 +244,17 @@ no código, só no site (nada nativo):
   `_local/design-pais/numeros.js` ('cards'). O que ele pediu de lição: "queria
   algo que me encantasse... fui eu quem trouxe 100% a ideia" — trazer o
   encanto (movimento, detalhe) sem esperar ele ditar.
+- **Você com mais mapa + abertura (09/12) — NATIVO, por EAS Update.** "quero
+  mais presença do mapa", "o card de são paulo está ganhando muito espaço",
+  "vejo o mapa muito esmagado". Mapa enquadrado (`QUADRO`/`PROPORCAO_VOCE` em
+  `MapaMundi.js`: corta 3% dos lados, slice 1,9), placar compacto (uma linha
+  por cartão, leque de 2 fotos, "+N" verde ao lado do rótulo) e Em casa com 104
+  de altura. ABERTURA (`mobile/Abertura.js`, prévia em
+  `_local/design-pais/abertura.html`): o logo Trilha se monta (pedras do S,
+  pilha caindo, brilho discreto, SPOT em Cinzel), só na 1ª carga, mínimo
+  2,3 s, sai quando a página está pronta. "menos brilho e mais apagado" —
+  pedras #DCDDD6, fundo quase sem luz. O splash fixo do iOS ainda é CLARO
+  (app.json `#F5F5F3`): trocar pede BUILD.
 - **Adicionar spot (09/12)**: "TELA DE ADD SPOT TA FEIA". `#ov-search` com o
   pontilhado do "+" (`.av-fundo`), a luz que roda na borda do campo (a do
   SpotAI), e o vazio com conteúdo (`addVazio`): "Perto de você" (pílula, ou a

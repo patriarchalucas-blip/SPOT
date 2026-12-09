@@ -46,6 +46,7 @@ import BarraDeAbas, { espacoDaBarra } from './BarraDeAbas';
 import TelaAmigos from './TelaAmigos';
 import TelaExplorar from './TelaExplorar';
 import TelaViagens from './TelaViagens';
+import Abertura from './Abertura';
 import { StatusBar } from 'expo-status-bar';
 import { WebView } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
@@ -352,6 +353,9 @@ function Conteudo() {
     return () => { vivo = false; sub.remove() };
   }, []);
   const [carregando, setCarregando] = useState(true);
+  // A abertura (09/12): o logo se montando, só na 1ª carga do app.
+  const [abrindo, setAbrindo] = useState(true);
+  const fimDaAbertura = useCallback(() => setAbrindo(false), []);
   const [semRede, setSemRede] = useState(false);
   const [podeVoltar, setPodeVoltar] = useState(false);
   // Guardado aqui porque o endereço costuma chegar ANTES de o site terminar
@@ -916,7 +920,9 @@ function Conteudo() {
             />
           ) : null}
         </View>
-        {carregando ? (
+        {abrindo ? (
+          <Abertura pronto={!carregando} aoTerminar={fimDaAbertura} />
+        ) : carregando ? (
           <View style={estilo.carregando} pointerEvents="none">
             <ActivityIndicator size="large" color={TERRA} />
           </View>
