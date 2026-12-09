@@ -22,6 +22,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Easing,
   Image,
   Pressable,
@@ -48,26 +49,40 @@ function fracaoDoMundo(n) {
   return Math.round(Math.min(100, ((Number(n) || 0) / PAISES_NO_MUNDO) * 100)) + '%';
 }
 
-// A CONTAGEM DO PLACAR (08/12). Os números sobem de 0 até o valor e o anel
-// enche junto, desacelerando no fim. Uma vez por abertura do app: a tela é
-// desmontada e montada de novo a cada volta pra aba, e contar toda vez viraria
-// espera. Por isso a marca mora no módulo, fora do componente — o módulo só
-// nasce de novo quando o app abre do zero (ou recarrega por atualização).
-const DURACAO_DA_CONTAGEM = 900;
+// A CONTAGEM DO PLACAR (08/12; 09/12 o Lucas: "ao abrir o app ele ir contando
+// de 0 a 9, e não uma foto de 9 países — vibe de app vivo"). Os números sobem
+// de 0 até o valor e o anel enche junto, desacelerando no fim.
+// Na 1ª versão ele quase não via: contava uma vez só, quando o app abria do
+// zero, em 0,9 s — e se o placar montava antes de os números chegarem, a
+// contagem acontecia no 0 e o valor de verdade aparecia pronto.
+// Agora conta: (1) ao abrir do zero e (2) toda vez que o app volta pra frente
+// (AppState 'active'), e só quando há número pra contar. Voltar pra aba sem
+// sair do app não conta de novo (seria espera). A marca mora no módulo porque
+// a tela é desmontada e montada a cada troca de aba.
+const DURACAO_DA_CONTAGEM = 1500;
 const desacelerar = Easing.out(Easing.cubic);
-let placarJaContou = false;
+let contagemPendente = true;
+const ouvintes = new Set();
+AppState.addEventListener('change', (s) => {
+  if (s !== 'active') return;
+  contagemPendente = true;
+  ouvintes.forEach((f) => f());
+});
 
-// Devolve o avanço da contagem, de 0 a 1. Quem não conta já nasce no 1, e o
-// placar é desenhado direto no valor final, como sempre foi.
-// `visivel`: na abertura os dados costumam chegar com o girador da casca
-// ainda por cima da tela; a contagem espera ele sair, senão acontece
-// escondida e a pessoa só vê o fim.
-function useContagemDoPlacar(visivel) {
-  const [contar] = React.useState(() => !placarJaContou);
-  const [avanco, setAvanco] = React.useState(contar ? 0 : 1);
+// Devolve o avanço da contagem, de 0 a 1. `pronto`: já chegaram os números.
+// `visivel`: na abertura o girador da casca cobre a tela; a contagem espera
+// ele sair, senão acontece escondida e a pessoa só vê o fim.
+function useContagemDoPlacar(visivel, pronto) {
+  const [avanco, setAvanco] = React.useState(contagemPendente ? 0 : 1);
+  const [vez, setVez] = React.useState(0);
   React.useEffect(() => {
-    if (!contar || !visivel) return undefined;
-    placarJaContou = true;
+    const f = () => { setAvanco(0); setVez((v) => v + 1); };
+    ouvintes.add(f);
+    return () => { ouvintes.delete(f); };
+  }, []);
+  React.useEffect(() => {
+    if (!contagemPendente || !visivel || !pronto) return undefined;
+    contagemPendente = false;
     const inicio = Date.now();
     let quadro = 0;
     const passo = () => {
@@ -76,8 +91,8 @@ function useContagemDoPlacar(visivel) {
       if (x < 1) quadro = requestAnimationFrame(passo);
     };
     quadro = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(quadro);
-  }, [contar, visivel]);
+    return () => { cancelAnimationFrame(quadro); setAvanco(1); };
+  }, [visivel, pronto, vez]);
   return avanco;
 }
 
@@ -286,7 +301,8 @@ function Anel({ paises, mostrados, avanco }) {
 // mapa-múndi seria redesenhado junto, ~50 vezes. Aqui só o anel e os três
 // números refazem. O desenho é o mesmo de antes.
 function Placar({ d, acao, visivel }) {
-  const avanco = useContagemDoPlacar(visivel);
+  const pronto = (Number(d.paises) || 0) + (Number(d.spots) || 0) + (Number(d.cidades) || 0) > 0;
+  const avanco = useContagemDoPlacar(visivel, pronto);
   const paises = contado(d.paises, avanco);
   return (
     <View style={e.placar}>
