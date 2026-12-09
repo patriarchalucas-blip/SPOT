@@ -4320,6 +4320,21 @@ button.lp-chip{cursor:pointer}
     const en=!/^pt/i.test(String((navigator&&navigator.language)||'pt'));
     const android=/Android/i.test(String((navigator&&navigator.userAgent)||''));
     const convite=/[?&]c=/.test(q),salvar=/[?&]salvar=/.test(q);
+    // Link da newsletter (?hs=, 09/12): o servidor anota a conexão e o app
+    // abre a lista dos Hotspots (ou o lugar) na 1ª entrada depois de instalar
+    // (functions/api/convite-conexao.js, tipo 'news').
+    const hs=(q.match(/[?&]hs=([A-Za-z0-9_-]{1,300})/)||[])[1];
+    if(hs&&!android){try{fetch('/api/convite-conexao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({destino:'/?hs='+hs})})}catch(e){}}
+    if(hs&&!android){
+      document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-itunes-app" content="app-id=6814856044"><title>Spot</title>'
+        +'<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F5F3;color:#111;font-family:"Archivo",system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box}'
+        +'img{width:88px;height:88px;border-radius:20px}h1{margin:20px 0 8px;font-size:26px;letter-spacing:-.03em}p{margin:0 0 24px;color:#6B6B67;font-size:16px;line-height:1.45}'
+        +'a{display:inline-block;padding:14px 22px;border-radius:10px;background:#0B3D2E;color:#F5F5F3;font-weight:600;text-decoration:none}</style></head>'
+        +'<body><div><img src="/icon-192.png" alt=""><h1>'+(en?'The Hotspots live in the Spot app':'Os Hotspots ficam no app do Spot')+'</h1><p>'
+        +(en?'Install Spot and sign in: the list opens right away.':'Instale o Spot e entre: a lista abre sozinha.')+'</p>'
+        +'<a href="https://apps.apple.com/app/id6814856044">'+(en?'Get it on the App Store':'Baixar na App Store')+'</a></div></body>';
+      throw new Error('__so_no_app__');
+    }
     const veioDeLink=convite?(en?'With the app installed, the link opens right in it and the invite works.':'Com o app instalado, o link abre direto nele e o convite vale.')
       :salvar?(en?'With the app installed, the link opens right in it.':'Com o app instalado, o link abre direto nele.'):'';
     const titulo=veioDeLink?(en?'Open it in the Spot app':'Abra no app do Spot'):(en?'Spot is an app':'O Spot é um app');
@@ -23587,6 +23602,12 @@ async function conviteDaConexao(){
     if(!r.ok)return;
     const d=await r.json();
     codigo=String(d.codigo||'');lista=String(d.lista||'');
+    // Link da newsletter aberto antes de instalar (09/12): o quiz da sexta ou
+    // a lista dos Hotspots. O servidor só devolve uma vez.
+    const news=String(d.news||'');
+    if(/^\/q\/\d{4}-\d{2}-\d{2}(\?r=[1-4])?$/.test(news)){location.href=news;return}
+    const hs=(news.match(/^\/\?hs=([A-Za-z0-9_-]{1,300})$/)||[])[1];
+    if(hs){HS_DO_LINK=hs;abrirHotspotDoLink()}
   }catch(e){return}
   let guardado=null;try{guardado=localStorage.getItem(CONVITE_GUARDADO)}catch(e){}
   let virouAmigo=false;

@@ -24,12 +24,20 @@ export const TTL_CONVITE_CONEXAO = 2 * 60 * 60;
 // tipo 'lista' (26/10): a LISTA PÚBLICA (/l/) usa o mesmo truque — quem
 // recebeu "os spots do Lucas em Chicago", instalou e entrou encontra a lista
 // no app. Chave separada: abrir uma lista não pode virar convite de amizade.
+// tipo 'news' (09/12): o link da NEWSLETTER (quiz da sexta, lista dos Hotspots)
+// aberto no navegador por quem ainda não tem o app.
 export async function chaveDaConexao(request, tipo) {
   const ip = request.headers.get('CF-Connecting-IP') || '';
   if (!ip) return null;
-  const lista = tipo === 'lista';
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((lista ? 'spot-lista|' : 'spot-convite|') + ip));
-  return (lista ? 'lista_con_' : 'convite_con_') + [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  const [sal, pre] = tipo === 'lista' ? ['spot-lista|', 'lista_con_'] : tipo === 'news' ? ['spot-news|', 'news_con_'] : ['spot-convite|', 'convite_con_'];
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ip));
+  return pre + [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+// O que pode ser guardado como link da newsletter: só estes dois formatos.
+export function destinoDaNewsletter(d) {
+  const s = String(d || '');
+  return /^\/q\/\d{4}-\d{2}-\d{2}(\?r=[1-4])?$/.test(s) || /^\/\?hs=[A-Za-z0-9_-]{1,300}$/.test(s) ? s : '';
 }
 
 // O robô do WhatsApp (e afins) também abre /c/ pra montar a prévia — do

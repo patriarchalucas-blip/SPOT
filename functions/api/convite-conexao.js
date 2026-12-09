@@ -5,8 +5,8 @@
 // confirmar) ou nada.
 import { quemEsta, SB_ANON } from './_auth.js';
 const SB_URL = 'https://hkbynilmpsfamsqochnk.supabase.co';
-import { lerKV } from './_kv.js';
-import { chaveDaConexao } from './_convite-conexao.js';
+import { lerKV, gravarKV } from './_kv.js';
+import { chaveDaConexao, destinoDaNewsletter, ehRobo, TTL_CONVITE_CONEXAO } from './_convite-conexao.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -22,8 +22,28 @@ export async function onRequestGet(context) {
   // A lista pública aberta por esta conexão (26/10), se houver.
   const chaveLista = await chaveDaConexao(request, 'lista');
   const lista = chaveLista ? await lerKV(env, chaveLista) : '';
+  // O link da newsletter (09/12), entregue UMA vez: abriu, apaga.
+  const chaveNews = await chaveDaConexao(request, 'news');
+  const news = chaveNews ? destinoDaNewsletter(await lerKV(env, chaveNews)) : '';
+  if (news) { try { await env.SPOT_KV.delete(chaveNews) } catch (e) {} }
   return json({ codigo: /^[A-Za-z0-9_-]{4,64}$/.test(codigo || '') ? codigo : '',
-    lista: /^[A-Za-z0-9]{8,24}$/.test(lista || '') ? lista : '' });
+    lista: /^[A-Za-z0-9]{8,24}$/.test(lista || '') ? lista : '', news });
+}
+
+// A página do quiz e o aviso de "o Spot é um app" anotam o link da newsletter
+// aberto no navegador (09/12, o Lucas: "faz o app lembrar depois de
+// instalar"). Sem login: quem chama é o navegador de quem ainda não tem o app.
+// Só os dois formatos de destinoDaNewsletter, por 2 horas, e robô não anota.
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  if (ehRobo(request)) return json({ ok: true });
+  let b;
+  try { b = await request.json() } catch (e) { return json({ error: 'bad_request' }, 400) }
+  const destino = destinoDaNewsletter(b && b.destino);
+  if (!destino) return json({ error: 'destino' }, 400);
+  const chave = await chaveDaConexao(request, 'news');
+  if (chave) await gravarKV(env, chave, destino, TTL_CONVITE_CONEXAO);
+  return json({ ok: true });
 }
 
 // A data de criação da conta, pelo próprio Supabase com o token de quem chama.

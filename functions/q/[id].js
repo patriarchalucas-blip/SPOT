@@ -71,6 +71,9 @@ export function paginaDoQuiz(p, proxima) {
     + 'var NOAPP=!!window.ReactNativeWebView||/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname);'
     + 'var qs=new URLSearchParams(location.search),tst=qs.get("teste")||"";'
     + 'if(NOAPP&&window.ReactNativeWebView){document.getElementById("voltar").hidden=false;document.getElementById("logo").hidden=true}'
+    // No navegador: anota a conexão, e o app abre este quiz na 1ª entrada
+    // depois de instalar (functions/api/convite-conexao.js, tipo 'news').
+    + 'if(!NOAPP){var rr=parseInt(qs.get("r")||"",10);try{fetch("/api/convite-conexao",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destino:"/q/"+P.id+(rr>=1&&rr<=4?"?r="+rr:"")})})}catch(x){}}'
     + 'function praApp(i){ops.hidden=true;var a="spot://q/"+P.id+"?r="+(i+1)+(tst?"&teste="+encodeURIComponent(tst):"");'
     + 'res.innerHTML="<p class=\\"ver\\">Responde no app.</p><h2>A resposta e quanta gente acertou estão no Spot.</h2>'
     + '<div class=\\"app\\"><a href=\\""+e(a)+"\\">Abrir no Spot</a> <a href=\\"' + LOJA + '\\" style=\\"background:transparent;color:var(--no-creme);box-shadow:inset 0 0 0 1.5px var(--no-creme)\\">Baixar o Spot</a></div>"}'

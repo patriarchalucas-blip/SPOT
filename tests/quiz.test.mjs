@@ -5,6 +5,8 @@ import { onRequestPost as votar, perguntaAberta, porcentagens } from '../functio
 import { onRequestGet as paginaQ } from '../functions/q/[id].js';
 import { montarEdicao, enviarNewsletter, dataBR, destinatarios } from '../functions/api/_newsletter.js';
 import { lerHistoria } from '../functions/api/_historia.js';
+import { onRequestPost as anotarLink } from '../functions/api/convite-conexao.js';
+import { chaveDaConexao, destinoDaNewsletter } from '../functions/api/_convite-conexao.js';
 
 // O quiz e a newsletter dos Hotspots (08/12/2026). Nada sai pra rede.
 
@@ -124,6 +126,24 @@ test('e-mail de teste do dono: quiz abre com a chave, votos à parte, história 
     const pg = await paginaQ({ params: { id }, env, request: new Request('https://x/q/' + id + '?r=4&teste=' + teste) });
     assert.strictEqual(pg.status, 200);
   } finally { globalThis.fetch = orig; Date.now = realNow }
+});
+
+test('link da newsletter aberto no navegador fica anotado pela conexão (só os dois formatos, robô não)', async () => {
+  const env = { SPOT_KV: kvFalso() };
+  const pedir = (corpo, ua) => anotarLink({ env, request: new Request('https://x/api/convite-conexao', { method: 'POST',
+    headers: { 'CF-Connecting-IP': '1.2.3.4', 'User-Agent': ua || 'Mozilla/5.0 (iPhone)' }, body: JSON.stringify(corpo) }) });
+  assert.strictEqual((await pedir({ destino: '/q/2026-12-11?r=2' })).status, 200);
+  const chave = await chaveDaConexao(new Request('https://x', { headers: { 'CF-Connecting-IP': '1.2.3.4' } }), 'news');
+  assert.ok(chave.startsWith('news_con_'));
+  assert.strictEqual(await env.SPOT_KV.get(chave), '/q/2026-12-11?r=2');
+  await pedir({ destino: '/?hs=ChIJabc' });
+  assert.strictEqual(await env.SPOT_KV.get(chave), '/?hs=ChIJabc', 'vale o último link aberto');
+  assert.strictEqual((await pedir({ destino: 'https://evil.com' })).status, 400);
+  assert.strictEqual((await pedir({ destino: '/q/2026-12-11?r=2&x=<script>' })).status, 400);
+  await pedir({ destino: '/?hs=robo' }, 'WhatsApp/2.0');
+  assert.strictEqual(await env.SPOT_KV.get(chave), '/?hs=ChIJabc', 'robô não anota');
+  assert.strictEqual(destinoDaNewsletter('/q/2026-12-11'), '/q/2026-12-11');
+  assert.strictEqual(destinoDaNewsletter('/?c=abc'), '');
 });
 
 test('história do lugar: só sai com fonte, escapada no e-mail, sem lixo', () => {
