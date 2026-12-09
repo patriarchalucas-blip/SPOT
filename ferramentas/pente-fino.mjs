@@ -206,7 +206,7 @@ await passoDe('v5: ver em ordem', `(()=>{goTo('profile');renderTop();abrirTopEmO
 await passoDe('v5: mandar (7e)', `(()=>{goTo('profile');renderTop();abrirMandarTop()})()`);
 console.log('  texto:', JSON.stringify(await pg.evaluate(() => textoDoTop())));
 await passoDe('v5: fechar mandar', `closeOv('ov-mandartop')`);
-await passoDe('v5: rodapé com Colar uma lista', `(async()=>{IMP.ligado=true;goTo('profile');renderPerfil();document.querySelector('#profile .pf-rodape').scrollIntoView({block:'center'})})()`);
+await passoDe('v5: rodapé com Colar uma lista', `(async()=>{IMP.ligado=true;abrirConta();document.querySelector('#conta .pf-rodape').scrollIntoView({block:'center'})})()`);
 console.log('  importar visível:', await pg.evaluate(() => getComputedStyle(document.getElementById('pfImportar')).display));
 await passoDe('v5: abrir importar do perfil', `document.getElementById('pfImportar').click()`);
 await passoDe('v5: voltar do importar', `(()=>{goTo('profile')})()`);
@@ -228,7 +228,7 @@ await passoDe('perfil: quero ir', `mlTrocarStatus('want')`);
 await passoDe('perfil: cidades em Quero ir', `(()=>{mlTrocarStatus('want');abrirFolhaDeCidades()})()`);
 console.log('  cidades:', await pg.evaluate(() => [...document.querySelectorAll('#mlCidadeLista .prof-linha .pl-txt')].map(e => e.innerText.replace(/\n/g,' ')).join(' / ')));
 await passoDe('perfil: fechar cidades', `closeOv('ov-mlcidade')`);
-await passoDe('perfil: rodapé', `document.querySelector('#profile .pf-rodape').scrollIntoView()`);
+await passoDe('perfil: rodapé', `(()=>{abrirConta();document.querySelector('#conta .pf-rodape').scrollIntoView()})()`);
 await passoDe('próxima viagem: tela', `openTrip('tj')`, 1500);
 await passoDe('próxima viagem: Kyoto', `pvCidade(1)`);
 await passoDe('próxima viagem: amigos veem', `trocarQuemVe(false)`, 1200);

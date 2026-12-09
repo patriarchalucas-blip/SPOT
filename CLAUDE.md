@@ -149,16 +149,25 @@ no código, só no site (nada nativo):
   (`exemplosDaIA`/`BIA_EXEMPLOS`) e o "ou peça algo" do campo; ficou só a ponte
   `linhaDaIA` (texto que é um pedido oferece "Perguntar ao SpotAI"), que ele
   aprovou ("boa! pode aplicar"). Publicado sozinho (commit `6d44f90`).
-- **Perfil e Ajustes numa tela só (08/12, noite) — EM ANDAMENTO, fora do
-  `index.html`** (cópia em `_local/index-com-perfil.html`, remendos
-  `_local/lote30.py` + `lote31.py`). O Lucas: "a aba de perfil está ridícula";
-  recusou a 1ª tentativa (topo novo em cima do perfil antigo) e escolheu o
-  quadro "Perfil" da Proposta (`FPerfil.png`): tela nova `conta` com foto,
-  nome, @, cartões Amigos/Onde mora e grupos Seus spots · Conta · Ajuda ·
-  Sobre + Sair/Excluir. Próximas viagens e Seus melhores ficam na tela
-  `profile`, aberta por duas linhas (`abrirDoPerfil`, `data-so`). A folha
-  "Ajustes" vira só "Editar perfil". Vai junto o perfil do AMIGO com a foto
-  no centro (só CSS, `_local/lote29.py`: `#friend .am-cab` com `order`).
+- **Perfil e Ajustes numa tela só + Próximas viagens em Listas (08/12, noite)
+  — NO AR.** O Lucas: "a aba de perfil está ridícula"; recusou a 1ª tentativa
+  (topo novo em cima do perfil antigo) e escolheu o quadro "Perfil" da
+  Proposta (`FPerfil.png`). Tela nova `conta` (`abrirConta`, topo em
+  `pintarTopoDoPerfil`): foto (toque troca), nome, @, bio, cartões Amigos e
+  Onde mora; grupos Seus spots (Todos os seus spots, Países que visitei, Colar
+  uma lista) · Conta (Editar perfil, Idioma, Pessoas bloqueadas) · Ajuda ·
+  Sobre; Sair e Excluir conta. O avatar da Você, a engrenagem da aba nativa e
+  tocar na própria foto abrem a `conta`. A folha "Ajustes" virou só "Editar
+  perfil". **"Seus melhores" saiu** ("não gosto da ideia"): sem entrada; o
+  código do ranking ficou (`#pfBlocoMelhores` escondido). **Próximas viagens
+  foram pra Listas** ("pode levar pra listas"): `lsProximas`/`lsItemPx` põem as
+  viagens `proxima` (sem Fui) em Listas → Suas, na prateleira e no filtro
+  "Viagens" e na busca; abrir volta pra Listas (`VIAGEM_VOLTA`,
+  `voltarDaViagem`). O DADO NÃO MUDOU: continua sendo viagem em `trips`, não
+  `listas` — por isso não tem data nem roteiro como uma lista de viagem
+  (juntar os dois modelos ficou pra depois). A tela `profile` segue existindo
+  (testes e voltas apontam pra ela), sem entrada no app. Perfil do AMIGO com a
+  foto no centro (só CSS, `#friend .am-cab` com `order`).
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.

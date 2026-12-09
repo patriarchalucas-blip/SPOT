@@ -1186,6 +1186,28 @@ body.rolou.tem-spotai .bn-curta{opacity:1;pointer-events:auto;transform:none}
 .aj-atalhos button{min-width:0;border:0;border-radius:22px;background:var(--surface);padding:14px 16px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .aj-atalhos b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aj-atalhos small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+/* PERFIL (tela `conta`, 08/12): a pessoa no centro e a conta em grupos de linhas. */
+.pf-eu{padding:0 20px 4px}
+.pf-eu .pf-av{width:104px;height:104px;border-radius:52px;border:0;padding:0;font:inherit;font-size:40px;font-weight:700;cursor:pointer}
+.pf-eu>b{font-size:34px}
+.pf-bio{margin:10px 12px 0;font-size:15px;line-height:1.4;color:var(--ink2);text-align:center;overflow-wrap:anywhere}
+.pf-eu .aj-atalhos{margin-top:22px}
+.pf-eu .aj-atalhos button{padding:16px}
+.pf-eu .aj-atalhos svg.ic{display:block;width:22px;height:22px;margin-bottom:12px;color:var(--ink)}
+.pf-eu .aj-amigos-av{display:flex;height:32px;margin-bottom:10px}
+.pf-eu .aj-amigos-av i{width:32px;height:32px;border-radius:16px;margin-right:-8px;background:var(--photo-empty) center/cover no-repeat;box-shadow:0 0 0 2px var(--surface);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:var(--ink)}
+.ct-corpo{padding:0 20px calc(48px + env(safe-area-inset-bottom,0px))}
+#conta .aj-tit{margin:30px 4px 10px;font-size:14px;color:var(--ink2)}
+#conta .aj-grupo{margin:0;background:var(--surface);border-radius:22px;overflow:hidden}
+#conta .aj-grupo .prof-linha{min-height:54px;box-sizing:border-box;padding:15px 18px;text-decoration:none;color:inherit}
+#conta .aj-grupo .pl-txt{font-size:16px;font-weight:600}
+#conta .aj-grupo .pl-valor{font-size:16px}
+#conta .aj-fim{display:flex;flex-direction:column;align-items:center;gap:18px;padding:34px 0 8px}
+#conta .aj-palavra{border:0;background:none;padding:0;font:inherit;font-size:15px;color:var(--ink3);cursor:pointer}
+#conta .aj-sair{font-size:16px;font-weight:600;color:var(--ink)}
+/* A tela `profile` é só "Próximas viagens". "Seus melhores" saiu do app
+   (o Lucas, 08/12: "não gosto da ideia"); o código do ranking ficou, sem entrada. */
+#pfBlocoMelhores{display:none}
 /* Pop-up de localização (08/12): a pessoa pulsando num mapa sem nome de lugar. */
 .lc-mapa{position:relative;height:200px;margin:8px 20px 0;border-radius:24px;background:#12382E;overflow:hidden}
 .lc-mapa i{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:var(--green);opacity:.14;animation:lcOnda 2.4s ease-out infinite}
@@ -2934,9 +2956,15 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .conv-btn{background:var(--green);color:var(--on-green);border-radius:22px}
 /* Perfil do amigo (quadro "Perfil do amigo"): rosto ao lado do nome, mapa
    de borda a borda, Planejar juntos em pílula clara */
-#friend .am-cab{display:grid;grid-template-columns:76px 1fr;column-gap:16px;align-items:center;padding:8px 20px 0}
-#friend .am-av{grid-row:1/4;width:76px;height:76px;font-size:30px}
-#friend .am-nome{font-size:40px}
+/* 08/12: o mesmo desenho do seu Perfil — a pessoa no centro. A ordem na tela
+   (foto, nome, @ e números, onde mora) é dada aqui; o HTML não mudou. */
+#friend .am-barra{padding:18px 20px 4px}
+#friend .am-barra button{border-radius:22px;background:var(--surface)}
+#friend .am-cab{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+#friend .am-av{order:0;width:104px;height:104px;border-radius:52px;font-size:40px;margin-bottom:14px}
+#friend .am-nome{order:1;font-size:34px;line-height:1.05}
+#friend .am-linha{order:2;margin-top:6px;font-size:14px}
+#friend .am-de{order:3;margin:8px 0 0;font-size:14px;font-weight:400;color:var(--ink2)}
 #friend .am-mapa{margin:20px 0 0;border-radius:0;background:transparent}
 #friend .pln-entrada{padding:0 20px}
 #friend .pln-btn{background:var(--green);color:var(--on-green);border-radius:22px;height:44px;margin-top:16px}
@@ -3507,7 +3535,7 @@ button.lp-chip{cursor:pointer}
         <!-- 07/10: o Adicionar ficava no FIM da tela, depois de todas as viagens. -->
         <button class="dash-mais" onclick="abrirAmigos()" data-ic="users" aria-label="Amigos"></button>
         <button class="dash-mais" onclick="abrirAtividade()" data-ic="bell" aria-label="Atividade"></button>
-        <div class="avatar" id="dashAvatar" onclick="goTo('profile');loadProfile()" role="button" tabindex="0" aria-label="Abrir seu perfil">?</div>
+        <div class="avatar" id="dashAvatar" onclick="abrirConta()" role="button" tabindex="0" aria-label="Abrir seu perfil">?</div>
       </div>
     </div>
   </div>
@@ -3555,7 +3583,7 @@ button.lp-chip{cursor:pointer}
 </div>
 
 <div class="screen" id="trip">
-  <div class="trip-hero"><div class="trip-hero-img" id="tripHeroImg"></div><div class="foto-credito" id="tripFotoCredito"></div><div class="trip-float" id="tripFloat"></div><div class="trip-hero-content"><button class="back-btn" onclick="goTo('dashboard');loadDashboard()" data-ic="back" aria-label="Voltar"></button><button class="hero-share" id="tripShareBtn" onclick="compartilharPais()" data-ic="share" aria-label="Compartilhar meus spots deste país"></button><div><div class="trip-hero-label" id="tripLabel"></div><div class="trip-hero-name" id="tripName"></div><div class="trip-hero-meta" id="tripMeta"></div></div></div></div>
+  <div class="trip-hero"><div class="trip-hero-img" id="tripHeroImg"></div><div class="foto-credito" id="tripFotoCredito"></div><div class="trip-float" id="tripFloat"></div><div class="trip-hero-content"><button class="back-btn" onclick="voltarDaViagem()" data-ic="back" aria-label="Voltar"></button><button class="hero-share" id="tripShareBtn" onclick="compartilharPais()" data-ic="share" aria-label="Compartilhar meus spots deste país"></button><div><div class="trip-hero-label" id="tripLabel"></div><div class="trip-hero-name" id="tripName"></div><div class="trip-hero-meta" id="tripMeta"></div></div></div></div>
   <div class="pln-entrada" id="tripPlanejar"></div>
   <div class="trip-body" id="tripBody"></div>
   <button class="btn-primario btn-largo btn-solto" onclick="addSpotToCurrentTrip()">Adicionar spot</button>
@@ -3592,35 +3620,75 @@ button.lp-chip{cursor:pointer}
   <div class="bottom-nav"><div class="nav-item" onclick="goTo('dashboard');loadDashboard()"><div class="nav-icon" data-ic="map"></div><div class="nav-label">Viagens</div></div><div class="nav-item active" onclick="goTo('explore');loadExplore()"><div class="nav-icon" data-ic="search"></div><div class="nav-label" style="color:var(--ink);font-weight:600">Explorar</div></div><div class="nav-item" onclick="goTo('friends');loadFriends(true)"><div class="nav-icon" data-ic="users"></div><div class="nav-label">Amigos</div></div><div class="nav-item" onclick="goTo('profile');loadProfile()"><div class="nav-icon" data-ic="user"></div><div class="nav-label">Perfil</div></div></div>
 </div>
 
+<!-- PERFIL (08/12, quadro "Perfil" da Proposta; o Lucas: "quero como nessa
+     imagem"): a pessoa e a conta numa tela só. O topo é desenhado por
+     pintarTopoDoPerfil; as linhas são as que estavam na folha de Ajustes e no
+     rodapé do perfil antigo, com os mesmos ids. -->
+<div class="screen" id="conta">
+  <div class="pv5-topo">
+    <button class="pv5-ic pv5-volta" onclick="voltarDaConta()" data-ic="back" aria-label="Voltar"></button>
+    <span></span>
+  </div>
+  <div class="aj-eu pf-eu" id="pfEu"></div>
+  <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarFileChosen(this)">
+  <div class="ct-corpo">
+    <div class="aj-tit">Seus spots</div>
+    <div class="aj-grupo pf-rodape">
+      <div class="prof-linha" onclick="abrirTodosOsSpots()"><span class="pl-txt">Todos os seus spots</span><span class="pl-valor" id="pfTodos"></span><span class="pl-seta">›</span></div>
+      <div class="prof-linha" onclick="openVisitedCountryPicker()"><span class="pl-txt">Países que visitei</span><span class="pl-valor" id="pfPaises"></span><span class="pl-seta">›</span></div>
+      <!-- Importar à mão depois do primeiro acesso (o Lucas, 05/10). Aparece com a IA ligada no servidor. -->
+      <div class="prof-linha" id="pfImportar" onclick="impAbrir('')" style="display:none"><span class="pl-txt">Colar uma lista de lugares</span><span class="pl-seta">›</span></div>
+    </div>
+    <div class="aj-tit">Conta</div>
+    <div class="aj-grupo">
+      <div class="prof-linha" onclick="abrirConfig()"><span class="pl-txt">Editar perfil</span><span class="pl-seta">›</span></div>
+      <span id="cfgCidade" hidden></span>
+      <div class="prof-linha" onclick="trocarIdioma()"><span class="pl-txt">Idioma</span><span class="pl-valor" id="cfgIdioma" data-sem-traduzir></span><span class="pl-seta">›</span></div>
+      <div class="prof-linha" onclick="abrirBloqueados()"><span class="pl-txt">Pessoas bloqueadas</span><span class="pl-seta">›</span></div>
+    </div>
+    <div class="aj-tit">Ajuda</div>
+    <div class="aj-grupo">
+      <div class="prof-linha" onclick="abrirComoFunciona()"><span class="pl-txt">Como o Spot funciona</span><span class="pl-seta">›</span></div>
+      <a class="prof-linha" href="/suporte" target="_blank" rel="noopener"><span class="pl-txt">Ajuda e suporte</span><span class="pl-seta">›</span></a>
+    </div>
+    <div class="aj-tit">Sobre</div>
+    <div class="aj-grupo">
+      <!-- Termos e privacidade acessiveis DE DENTRO do app: a diretriz 1.2 da Apple
+           pede termos publicados, e o revisor procura por eles aqui. -->
+      <a class="prof-linha" href="/privacidade" target="_blank" rel="noopener"><span class="pl-txt">Política de privacidade</span><span class="pl-seta">›</span></a>
+      <a class="prof-linha" href="/termos" target="_blank" rel="noopener"><span class="pl-txt">Termos de uso</span><span class="pl-seta">›</span></a>
+      <div class="prof-linha" id="cfgHotspots" style="display:none" onclick="abrirHotspots()" data-sem-traduzir><span class="pl-txt">Hotspots da semana</span><span class="pl-seta">›</span></div>
+    </div>
+    <div class="aj-fim">
+      <button class="aj-palavra aj-sair" onclick="signOut()">Sair</button>
+      <button class="aj-palavra" onclick="abrirExcluirConta()">Excluir conta</button>
+    </div>
+  </div>
+</div>
+
 <div class="screen" id="profile">
   <!-- PERFIL v5 (05/10): o que vem (Próximas viagens) e o que você já sabe
        (Seus melhores). O nome não é título: avatar + primeiro nome numa linha. -->
   <div class="pv5-topo">
-    <!-- 19/11 (ronda): o Perfil não tinha volta, e o Ajustes era um texto cinza que ninguém achava. -->
-    <button class="pv5-ic pv5-volta" onclick="goTo('dashboard');loadDashboard()" data-ic="back" aria-label="Voltar"></button>
-    <button class="pv5-eu" onclick="document.getElementById('avatarFileInput').click()" aria-label="Trocar sua foto"><span class="profile-avatar pv5-av" id="profAvatar">?</span><span class="pv5-nome" id="profName">—</span></button>
-    <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarFileChosen(this)">
-    <span class="pv5-acoes"><button class="pv5-ic" onclick="abrirConfig()" data-ic="gear" aria-label="Ajustes"></button></span>
+    <!-- 08/12: esta tela agora é aberta pelo Perfil (tela `conta`), e volta pra lá. -->
+    <button class="pv5-ic pv5-volta" onclick="abrirConta()" data-ic="back" aria-label="Voltar"></button>
+    <span></span>
   </div>
-  <!-- ainda preenchidos por loadProfile; o desenho v5 não mostra -->
-  <div style="display:none"><span id="profUser"></span><span id="profAmigos"></span><div id="profBio"></div></div>
+  <!-- ainda preenchidos por loadProfile e por quem troca nome e foto; ninguém vê -->
+  <div style="display:none"><span class="profile-avatar pv5-av" id="profAvatar">?</span><span class="pv5-nome" id="profName">—</span><span id="profUser"></span><span id="profAmigos"></span><div id="profBio"></div><span id="pfCasa"></span></div>
 
   <div class="profile-body">
+    <div id="pfBlocoViagens">
     <h2 class="pv5-tit">Próximas viagens</h2>
     <div id="pxLista"></div>
+    </div>
 
+    <div id="pfBlocoMelhores">
     <div class="pv5-cab"><h2 class="pv5-tit">Seus melhores</h2><button class="pv5-mandar" id="smMandar" onclick="abrirMandarTop()"><span data-ic="share"></span>Mandar</button></div>
     <button class="pv5-cidade" onclick="abrirCidadesDoTop()"><span id="smCidade">—</span><i>▾</i></button>
     <nav class="pv5-abas" id="smAbas"></nav>
     <div id="smLista"></div>
 
-    <div class="pf-rodape">
-      <button class="pf-linha" onclick="abrirTodosOsSpots()"><span>Todos os seus spots</span><span class="pf-val" id="pfTodos"></span></button>
-      <!-- Importar à mão depois do primeiro acesso (o Lucas, 05/10): não só no
-           onboarding e na conta vazia. Aparece com a IA ligada no servidor. -->
-      <button class="pf-linha" id="pfImportar" onclick="impAbrir('')" style="display:none"><span>Colar uma lista de lugares</span><span class="pf-val"></span></button>
-      <button class="pf-linha" onclick="openVisitedCountryPicker()"><span>Países que visitei</span><span class="pf-val" id="pfPaises"></span></button>
-      <button class="pf-linha" onclick="abrirCidadeDeCasa()"><span>Onde moro</span><span class="pf-val" id="pfCasa"></span></button>
     </div>
     <div style="height:110px"></div>
   </div>
@@ -3964,14 +4032,11 @@ button.lp-chip{cursor:pointer}
 <div class="tour-acoes"><span class="tour-n" id="tourN"></span><button class="tour-pular" id="tourPular" onclick="fecharTutorial()">Pular</button><button class="tour-prox" id="tourProx" onclick="tourAvancar()">Próximo</button></div></div>
 </div>
 
-<div class="overlay" id="ov-editperfil" onclick="closeOut(event,'ov-editperfil')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-editperfil')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Ajustes</div>
-<!-- 08/12 (o Lucas gostou do perfil do Pierre): foto no centro, nome, @ e dois atalhos, antes dos grupos. -->
-<div class="aj-eu" id="ajEu"></div>
+<div class="overlay" id="ov-editperfil" onclick="closeOut(event,'ov-editperfil')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-editperfil')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Editar perfil</div>
 <!-- 19/11 (ronda + V3): em grupos. Antes era uma pilha só, misturando editar o
      nome com sair da conta e termos, com linhas desalinhadas. Os ids são os
      mesmos de antes: quem preenche e quem lê não mudou. -->
-<div class="aj-tit">Perfil</div>
-<div class="aj-grupo">
+<div class="aj-grupo" style="margin-top:8px">
 <div class="prof-linha" onclick="document.getElementById('avatarFileInput').click()"><span class="pl-ic" data-ic="user"></span><span class="pl-txt">Foto de perfil</span><span class="pl-seta">›</span></div>
 <div class="aj-campos">
 <div class="nt-label">Seu nome</div>
@@ -3985,30 +4050,7 @@ button.lp-chip{cursor:pointer}
 <button class="sheet-cta" id="btnSalvarPerfil" onclick="salvarPerfil()">Salvar</button>
 </div>
 </div>
-<div class="aj-tit">Preferências</div>
-<div class="aj-grupo">
-<!-- Onde moro e Países ficam só no Perfil (19/11, ronda: o mesmo botão em dois lugares). -->
-<span id="cfgCidade" hidden></span>
-<div class="prof-linha" onclick="trocarIdioma()"><span class="pl-ic" data-ic="chat"></span><span class="pl-txt">Idioma<span class="pl-valor" id="cfgIdioma" data-sem-traduzir></span></span><span class="pl-seta">›</span></div>
-</div>
-<div class="aj-tit">Privacidade</div>
-<div class="aj-grupo">
-<div class="prof-linha" onclick="abrirBloqueados()"><span class="pl-ic" data-ic="lock"></span><span class="pl-txt">Pessoas bloqueadas</span><span class="pl-seta">›</span></div>
-<a class="prof-linha" href="/privacidade" target="_blank" rel="noopener"><span class="pl-ic" data-ic="shield"></span><span class="pl-txt">Política de privacidade</span><span class="pl-seta">›</span></a>
-</div>
-<div class="aj-tit">Sobre</div>
-<div class="aj-grupo">
-<div class="prof-linha" onclick="closeOv('ov-editperfil');setTimeout(abrirComoFunciona,250)"><span class="pl-ic" data-ic="spark"></span><span class="pl-txt">Como o Spot funciona</span><span class="pl-seta">›</span></div>
-<!-- Termos e privacidade acessiveis DE DENTRO do app: a diretriz 1.2 da Apple
-     pede termos publicados, e o revisor procura por eles aqui. -->
-<a class="prof-linha" href="/suporte" target="_blank" rel="noopener"><span class="pl-ic" data-ic="help"></span><span class="pl-txt">Ajuda e suporte</span><span class="pl-seta">›</span></a>
-<a class="prof-linha" href="/termos" target="_blank" rel="noopener"><span class="pl-ic" data-ic="doc"></span><span class="pl-txt">Termos de uso</span><span class="pl-seta">›</span></a>
-<div class="prof-linha" id="cfgHotspots" style="display:none" onclick="closeOv('ov-editperfil');abrirHotspots()" data-sem-traduzir><span class="pl-ic" data-ic="fire"></span><span class="pl-txt">Hotspots da semana</span><span class="pl-seta">›</span></div>
-</div>
-<div class="aj-fim">
-<button class="aj-palavra" onclick="signOut()">Sair da conta</button>
-<button class="aj-palavra" onclick="abrirExcluirConta()">Excluir minha conta</button>
-</div></div></div>
+<div style="height:24px"></div></div></div>
 
 <!-- HOTSPOTS DA SEMANA (26/10/2026): só o dono vê. O robô (functions/api/
      hotspots.js) monta a lista na quinta à noite; aqui o Lucas tira o que não
@@ -4388,6 +4430,7 @@ async function refreshAvatars(name){
   nomeDoArrobaSePreciso(novo);
   if((novo.avatar_url||'')!==antes){
     applyAvatar('dashAvatar',name,novo.avatar_url);applyAvatar('profAvatar',name,novo.avatar_url);
+    try{pintarTopoDoPerfil()}catch(e){}
     try{guardarDadosLocais();darDadosDePerfil();darDadosDeViagens()}catch(e){}
   }
 }
@@ -5116,7 +5159,7 @@ async function plnSeguirSemAmigos(){
   if(btn){btn.disabled=false;btn.textContent='Seguir sem amigos'}
   if(error||!data){toast('Não criou','Confere a conexão e tenta de novo.','alert');return}
   data._spots=[];data._spotsLoaded=true;S.trips.unshift(data);
-  toast('Em Próximas viagens','"'+data.name+'"','suitcase');
+  toast('Em Listas','"'+data.name+'"','suitcase');
   S.curTrip=data;S.addTrip=data;goTo('trip');await loadTrip(data);
 }
 function plnMarcar(i){const id=PLN.vistos[i];if(!id)return;PLN.amigos.has(id)?PLN.amigos.delete(id):PLN.amigos.add(id);plnPintarEscolha()}
@@ -5800,7 +5843,7 @@ if(tit)tit.textContent=NOVA_PROXIMA?'Nova viagem':'Adicionar viagem';
   if(lab)lab.style.display='none';
   if(NOVA_PROXIMA)setTimeout(pintarDestinosEscolhidos,0);
   const rod=document.getElementById('ntRodape');
-  if(rod)rod.textContent=NOVA_PROXIMA?'Escolha quantos destinos quiser: países e cidades. Entra em Próximas viagens.':'Entra como viagem feita e pinta o mapa. Os spots você adiciona depois.';
+  if(rod)rod.textContent=NOVA_PROXIMA?'Escolha quantos destinos quiser: países e cidades. Entra em Listas, nas Viagens.':'Entra como viagem feita e pinta o mapa. Os spots você adiciona depois.';
   const campo=document.getElementById('countrySearch');if(campo)campo.placeholder=NOVA_PROXIMA?'Buscar cidade ou país...':'Buscar cidade...';
   if(qv)qv.innerHTML=NOVA_PROXIMA?'<div class="pv-bloco pv-bloco-folha"><div class="pv-rotulo">Quem vê</div>'+segmentadoQuemVe(NOVA_PRIVADA,'novaQuemVe')+'</div>':'';
 }
@@ -5928,7 +5971,7 @@ function mostrarViagemQueVirou(t){
   if(foto)foto.style.backgroundImage=fui&&fui.photo_url?cssUrl(fotoNaLargura(fui.photo_url,200)):destGradient(pais);
   document.getElementById('virouSub').textContent=fui?fui.name+' · Fui':'';
   document.getElementById('virouTit').textContent=t.name+' agora é uma viagem';
-  document.getElementById('virouTxt').textContent='Ela sai de Próximas viagens e vai pra aba Viagens. '+t.name
+  document.getElementById('virouTxt').textContent='Ela sai de Listas e vai pra aba Você. '+t.name
     +' ganha cor no seu mapa, e seus amigos passam a ver o que você marcou como Fui.';
   showOv('ov-virou');
   return true;
@@ -5981,7 +6024,7 @@ function abrirSeusSpots(volta){
 }
 function voltarDosSeusSpots(){
   if(SS.buscando){ssCancelarBusca();return}
-  if(SS.volta==='profile'){goTo('profile');loadProfile()}else{goTo('dashboard');loadDashboard()}
+  if(SS.volta==='conta'){abrirConta()}else if(SS.volta==='profile'){goTo('profile');loadProfile()}else{goTo('dashboard');loadDashboard()}
 }
 function renderSeusSpots(){
   const tela=document.getElementById('seusspots');if(!tela)return;
@@ -6980,7 +7023,7 @@ function mostrarFaixaSalvo(status,spot){
   const cidade=cityOf(meu)||meu.city||'';
   const proxima=t&&viagemPlanejada(t);
   const n=t?(t._spots||[]).filter(x=>!cidade||cityOf(x)===cidade).length:0;
-  const sub=proxima?'Em Próximas viagens · '+t.name:(cidade?'Em '+cidade+(n?' · '+n+(n===1?' spot':' spots'):''):(t?'Em '+t.name:''));
+  const sub=proxima?'Em Listas · '+t.name:(cidade?'Em '+cidade+(n?' · '+n+(n===1?' spot':' spots'):''):(t?'Em '+t.name:''));
   if(!FAIXA.el){
     const el=document.createElement('div');
     el.className='faixa-salvo';el.id='faixaSalvo';
@@ -7889,7 +7932,7 @@ const TOPO_CURTO={
 // já tem, então nenhuma tela ganhou caminho novo de saída.
 const TOPO_DENTRO={trip:'#tripName',city:'#cityName',friend:'#friendName',friendTrip:'#ftName',friendCity:'#fcName',
   place:'#placeName',seusspots:'#ssTit',lista:'#lista h1',list:'#listTitle',atividade:'#atividade h1',
-  amigos:'#amigos .am2-tit',topordem:'#toTitulo'};
+  amigos:'#amigos .am2-tit',topordem:'#toTitulo',conta:'#pfEu>b'};
 let ROLOU_DENTRO=false;
 function botaoDaTela(ic){
   const t=document.querySelector('.screen.active');if(!t)return null;
@@ -8832,7 +8875,7 @@ window.acaoDeViagens=function(acao,valor){
   if(acao==='amigos'){abrirAmigos();return}
   if(acao==='abrir'){openTrip(valor);return}
   if(acao==='lista'){openList(valor);return}
-  if(acao==='perfil'){goTo('profile');loadProfile();return}
+  if(acao==='perfil'){abrirConta();return}
   // ov-trip e o SELETOR ("Em qual viagem?"). Quem toca em "Criar viagem" na
   // tela sem nenhuma viagem quer o criador, que e o ov-newtrip.
   if(acao==='nova'){showOv('ov-newtrip');return}
@@ -15796,7 +15839,7 @@ const TOUR=[
   {alvo:'#dashPlacar',forma:'card',chave:'Seu placar.',txt:'Países, cidades e spots. Toque num número pra ver a lista.'},
   {alvo:'#dashboard .bottom-nav .nav-item:nth-child(2)',forma:'aba',chave:'Explorar.',txt:'Spots perto de você e o que seus amigos salvaram.'},
   {alvo:'#dashboard .bottom-nav .nav-item:nth-child(3)',forma:'aba',chave:'Amigos.',txt:'O que eles salvaram, pedidos de amizade e o convite pelo WhatsApp.'},
-  {alvo:'#dashboard .bottom-nav .nav-item:nth-child(4)',forma:'aba',chave:'Perfil.',txt:'Seus melhores spots, as próximas viagens e as configurações.'}
+  {alvo:'#dashboard .bottom-nav .nav-item:nth-child(4)',forma:'aba',chave:'Perfil.',txt:'Suas próximas viagens, seus spots e as configurações.'}
 ];
 const DICA_STATUS={alvo:'#place .fi-status',forma:'dica',chave:'Fui ou Quero ir.',txt:'Marque se você já foi ou se quer ir. Onde você foi pinta o seu mapa.'};
 let TUT_PEDIR_PUSH=false,TOUR_PASSOS=[],TOUR_I=0,TOUR_MODO='tour',TOUR_BURACO=null,TOUR_TO=null;
@@ -17066,8 +17109,8 @@ async function lsCarregar(){
 // selo e a data. Viagens e Recentes deslizam pro lado. Em Listas só entra
 // viagem em planejamento: a que já teve Fui (feita_em) sai daqui.
 function lsFotoCss(u,w){return u?' style="background-image:'+esc(cssUrl(fotoNaLargura(u,w)))+'"':''}
-function lsPilha(l){
-  const f=(LS2.spots[l.id]||[]).map(x=>x.foto).filter(Boolean).slice(0,3);
+function lsPilha(l,fotos){
+  const f=(fotos||(LS2.spots[l.id]||[]).map(x=>x.foto)).filter(Boolean).slice(0,3);
   let h=0;for(const ch of String(l.id))h=(h*31+ch.charCodeAt(0))>>>0;
   const g=LS_GIROS[h%LS_GIROS.length];
   // a da frente (reta) é a mais nova; as duas de trás saem tortas
@@ -17080,6 +17123,27 @@ function lsItem(l,sub){
   return '<button class="lp-item" onclick="lsVer(\''+esc(l.id)+'\')">'+lsPilha(l)
     +'<span><span class="lp-nome">'+esc(l.nome)+'</span>'+(s?'<span class="lp-sub">'+esc(s)+'</span>':'')+'</span></button>';
 }
+// PRÓXIMAS VIAGENS EM LISTAS (08/12). As viagens criadas como próxima
+// (trips.proxima, ainda sem Fui) aparecem junto das listas de viagem, com a
+// mesma pilha e o selo. Só em "Suas": são suas. Tocar abre a viagem.
+function lsProximas(){
+  if(LS2.aba!=='suas')return [];
+  try{return proximasViagens().slice().sort((a,b)=>ultimaMexida(b).localeCompare(ultimaMexida(a)))}catch(e){return []}
+}
+function lsItemPx(t,sub){
+  const sp=t._spots||[];
+  const fotos=sp.map(x=>x.photo_url).filter(Boolean);
+  const s=sub!==undefined?sub:sp.length+(sp.length===1?' spot':' spots');
+  return '<button class="lp-item" onclick="lsAbrirProxima(\''+esc(t.id)+'\')">'+lsPilha({id:t.id,tipo:'viagem'},fotos)
+    +'<span><span class="lp-nome">'+esc(t.name)+'</span>'+(s?'<span class="lp-sub">'+esc(s)+'</span>':'')+'</span></button>';
+}
+let VIAGEM_VOLTA='';
+function lsAbrirProxima(id){VIAGEM_VOLTA='listas';openTrip(id)}
+// O voltar da tela de viagem: pra Listas quando veio de lá; senão, a Você.
+function voltarDaViagem(){
+  if(VIAGEM_VOLTA==='listas'){VIAGEM_VOLTA='';lsAbrir();return}
+  goTo('dashboard');loadDashboard();
+}
 function lsAba(a){LS2.aba=a;LS2.todas=false;lsPintar();const t=document.getElementById('listas');if(t)t.scrollTop=0}
 function lsFiltro(f){LS2.filtro=f;LS2.todas=false;lsPintar()}
 function lsLimpar(){LS2.q='';const i=document.getElementById('lsQ');if(i){i.value='';i.focus()}lsPintar()}
@@ -17087,7 +17151,8 @@ function lsPintar(){
   const c=document.getElementById('lsCorpo');if(!c)return;
   const cab=document.getElementById('lsCab');
   if(LS2.erro){if(cab)cab.style.display='none';c.innerHTML='<div class="at-vazio">Não carregou. Confere a conexão.<br><button class="btn-primario" style="margin-top:16px" onclick="lsAbrir()">Tentar de novo</button></div>';return}
-  if(!LS2.listas.length){
+  const px=lsProximas();
+  if(!LS2.listas.length&&!px.length){
     // O vazio aprovado (quadro "Listas · vazia"): a única frase explicativa
     // permitida na aba.
     if(cab)cab.style.display='none';
@@ -17106,8 +17171,10 @@ function lsPintar(){
   const base=LS2.listas.filter(l=>LS2.aba==='suas'?l.dono_id===eu:l.dono_id!==eu);
   const ativas=base.filter(l=>!l.feita_em);
   const porFiltro=ls=>LS2.filtro==='viagens'?ls.filter(viagem):LS2.filtro==='listas'?ls.filter(l=>!viagem(l)):ls;
-  const grade=ls=>'<div class="lp-grade">'+ls.map(l=>lsItem(l)).join('')+'</div>';
-  const prat=ls=>'<div class="lp-prat">'+ls.map(l=>lsItem(l)).join('')+'</div>';
+  // As próximas viagens entram como itens a mais, na frente (são o que vem).
+  const pxs=(com)=>com?px.map(t=>lsItemPx(t)).join(''):'';
+  const grade=(ls,com)=>'<div class="lp-grade">'+pxs(com)+ls.map(l=>lsItem(l)).join('')+'</div>';
+  const prat=(ls,com)=>'<div class="lp-prat">'+pxs(com)+ls.map(l=>lsItem(l)).join('')+'</div>';
   const nada=t=>'<p class="lp-nada">'+t+'</p>';
   const q=normName(LS2.q);
   let h='';
@@ -17116,7 +17183,10 @@ function lsPintar(){
     const achou=porFiltro(base).map(l=>{
       const sp=(LS2.spots[l.id]||[]).filter(x=>normName(x.nome).includes(q));
       return (normName(l.nome).includes(q)||sp.length)?{l,sp}:null}).filter(Boolean);
-    h=achou.length?'<div class="lp-grade">'+achou.map(a=>lsItem(a.l,a.sp.length?'tem '+a.sp[0].nome:undefined)).join('')+'</div>'
+    const achouPx=LS2.filtro==='listas'?[]:px.map(t=>{
+      const sp=(t._spots||[]).filter(x=>normName(x.name).includes(q));
+      return (normName(t.name).includes(q)||sp.length)?{t,sp}:null}).filter(Boolean);
+    h=achou.length||achouPx.length?'<div class="lp-grade">'+achouPx.map(a=>lsItemPx(a.t,a.sp.length?'tem '+a.sp[0].name:undefined)).join('')+achou.map(a=>lsItem(a.l,a.sp.length?'tem '+a.sp[0].nome:undefined)).join('')+'</div>'
       :nada('Nenhuma lista nem spot com “'+esc(LS2.q)+'”.');
   }else if(LS2.aba==='amigos'){
     // uma prateleira por amigo
@@ -17124,15 +17194,15 @@ function lsPintar(){
     h=donos.map(d=>'<section class="lp-sec"><h2 class="lp-h2">'+plnAvatar(d,'p')+esc(plnPrimeiro(d)||'Amigo')+'</h2>'+prat(ls.filter(l=>l.dono_id===d))+'</section>').join('')
       ||nada(LS2.filtro==='tudo'?'Quando um amigo chamar você pra uma lista, ela aparece aqui.':'Nenhuma lista de amigo assim.');
   }else if(LS2.filtro!=='tudo'){
-    const ls=porFiltro(ativas);
-    h=ls.length?grade(ls):nada(LS2.filtro==='viagens'?'Nenhuma viagem em planejamento.':'Nenhuma lista ainda.');
+    const ls=porFiltro(ativas),comPx=LS2.filtro==='viagens'&&px.length>0;
+    h=ls.length||comPx?grade(ls,comPx):nada(LS2.filtro==='viagens'?'Nenhuma viagem em planejamento.':'Nenhuma lista ainda.');
   }else if(LS2.todas){
-    h='<button class="lp-voltar" onclick="LS2.todas=false;lsPintar()">'+icon('back')+'Todas as listas</button>'+grade(base);
+    h='<button class="lp-voltar" onclick="LS2.todas=false;lsPintar()">'+icon('back')+'Todas as listas</button>'+grade(base,true);
   }else{
     const vs=ativas.filter(viagem),ts=ativas.filter(l=>!viagem(l));
-    if(vs.length)h+='<section class="lp-sec"><h2 class="lp-h2">Viagens</h2>'+prat(vs)+'</section>';
+    if(vs.length||px.length)h+='<section class="lp-sec"><h2 class="lp-h2">Viagens</h2>'+prat(vs,true)+'</section>';
     if(ts.length)h+='<section class="lp-sec"><h2 class="lp-h2">Recentes</h2>'+prat(ts.slice(0,8))+'</section>';
-    if(!vs.length&&!ts.length)h+=nada(base.length?'Nenhuma lista em aberto.':'Você ainda não criou uma lista.');
+    if(!vs.length&&!ts.length&&!px.length)h+=nada(base.length?'Nenhuma lista em aberto.':'Você ainda não criou uma lista.');
     // só aparece quando a tela não mostra tudo: muita lista, ou viagem já feita
     if(ts.length>8||base.length>ativas.length)h+='<button class="lp-todas" onclick="LS2.todas=true;lsPintar();document.getElementById(\'listas\').scrollTop=0">Todas as listas<span>'+base.length+'</span></button>';
   }
@@ -18842,23 +18912,43 @@ function visitedCityCount(){
   S.trips.forEach(t=>(t._spots||[]).forEach(s=>{const c=cityOf(s);if(c)set.add(c)}));
   return set.size;
 }
-function pintarTopoDosAjustes(p){
-  const el=document.getElementById('ajEu');if(!el)return;
-  const nome=nomeDeExibicao(),foto=safeUrl(p.avatar_url||''),n=Number(AMIGOS_TOTAL)||0;
-  el.innerHTML='<span class="aj-av"'+(foto?' style="background-image:'+esc(cssUrl(foto))+'"':'')+'>'+(foto?'':esc((nome.charAt(0)||'').toUpperCase()))+'</span>'
+// ═══ PERFIL (tela `conta`, 08/12) ═══
+// O topo: a foto (toque troca), o nome, o @, a bio e os dois cartões.
+function pintarTopoDoPerfil(){
+  const el=document.getElementById('pfEu');if(!el)return;
+  const p=S.profile||{},nome=nomeDeExibicao(),foto=safeUrl(p.avatar_url||''),n=Number(AMIGOS_TOTAL)||0;
+  el.innerHTML='<button class="aj-av pf-av" onclick="document.getElementById(\'avatarFileInput\').click()" aria-label="Trocar sua foto"'+(foto?' style="background-image:'+esc(cssUrl(foto))+'"':'')+'>'+(foto?'':esc((nome.charAt(0)||'').toUpperCase()))+'</button>'
     +'<b>'+esc(nome)+'</b>'+(p.username?'<small>@'+esc(p.username)+'</small>':'')
-    +'<div class="aj-atalhos"><button onclick="closeOv(\'ov-editperfil\');abrirAmigos()"><b>'+(n?n+(n===1?' amigo':' amigos'):'Amigos')+'</b><small>Ver e convidar</small></button>'
-    +'<button onclick="closeOv(\'ov-editperfil\');abrirCidadeDeCasa()"><b>'+esc(p.home_city||'Onde você mora')+'</b><small>'+(p.home_city?'Onde você mora':'Escolher a cidade')+'</small></button></div>';
+    +(p.bio?'<p class="pf-bio">'+esc(p.bio)+'</p>':'')
+    +'<div class="aj-atalhos"><button onclick="abrirAmigos()">'+icon('users')+'<b>'+(n?n+(n===1?' amigo':' amigos'):'Amigos')+'</b><small>Ver e convidar</small></button>'
+    +'<button onclick="abrirCidadeDeCasa()">'+icon('pin')+'<b>'+esc(p.home_city||'Onde você mora')+'</b><small>'+(p.home_city?'Onde você mora':'Escolher a cidade')+'</small></button></div>';
 }
+// Abre o Perfil. É o destino do avatar, da engrenagem da aba nativa e de tocar
+// na própria foto em qualquer lugar. loadProfile preenche o resto (amigos,
+// contagens) e repinta o topo quando chega.
+function abrirConta(){
+  goTo('conta');
+  pintarTopoDoPerfil();pintarRodapeDoPerfil();
+  {const v=document.getElementById('cfgIdioma');if(v)v.textContent=nomeDoIdioma()}
+  mostrarHotspotsSeDono();
+  loadProfile();
+}
+function voltarDaConta(){goTo('dashboard');loadDashboard()}
+// "Próximas viagens" e "Seus melhores" moram na tela `profile`; cada linha do
+// Perfil abre essa tela mostrando só o seu pedaço.
+function abrirDoPerfil(qual){
+  document.getElementById('profile').dataset.so=qual;
+  goTo('profile');loadProfile();
+}
+// A folha "Editar perfil" (era "Ajustes"): só o formulário. O resto da conta
+// mora na tela `conta`.
 function abrirConfig(){
   const p=S.profile||{};
-  pintarTopoDosAjustes(p);
   preencherNomeDaConfig(p);
   document.getElementById('usernameInput').value=p.username||'';
   document.getElementById('bioInput').value=p.bio||'';
   document.getElementById('usernameStatus').textContent='';
   showOv('ov-editperfil');
-  mostrarHotspotsSeDono();
 }
 
 // ═══ HOTSPOTS DA SEMANA (26/10/2026) — só o dono ═══
@@ -19024,6 +19114,7 @@ async function loadProfile(){
   // Amizade no Spot é MÚTUA (a 008 só aceita vínculo dos dois lados), então é
   // um número só — "12 amigos" — e não seguidores/seguindo.
   try{AMIGOS_TOTAL=(await idsDosAmigos()).length}catch(e){}
+  pintarTopoDoPerfil();
   const am=document.getElementById('profAmigos');
   if(am){
     am.textContent=AMIGOS_TOTAL+(AMIGOS_TOTAL===1?' amigo':' amigos');
@@ -19247,11 +19338,11 @@ function mlLinha(s){
 function renderPerfil(){
   const nome=String(nomeDeExibicao()||'').trim().split(/\s+/)[0]||'';
   const el=document.getElementById('profName');if(el)el.textContent=nome;
-  renderProximas();renderTop();pintarRodapeDoPerfil();
+  pintarTopoDoPerfil();renderProximas();renderTop();pintarRodapeDoPerfil();
 }
 // Pra onde o voltar da lista leva: a tela de onde ela foi aberta.
 let MS_VOLTA='profile';
-function abrirTodosOsSpots(){abrirSeusSpots('profile')}
+function abrirTodosOsSpots(){abrirSeusSpots('conta')}
 
 function pintarRodapeDoPerfil(){
   const p=S.profile||{};
@@ -19941,7 +20032,7 @@ window.acaoDePerfil=function(acao,valor){
   if(acao==='lista'&&valor==='amigos'){abrirAmigos();return}
   if(acao==='lista'){openList(valor);return}
   if(acao==='lugar'){openPlace(valor,'profile');return}
-  if(acao==='config'){abrirConfig();return}
+  if(acao==='config'){abrirConta();return}
   if(acao==='visitado'){openVisitedCountryPicker();return}
   if(acao==='moro'){openHomeCountryPicker();return}
   if(acao==='foto'){const i=document.getElementById('avatarFileInput');if(i)i.click();return}
@@ -22081,7 +22172,7 @@ document.addEventListener('click',e=>{
   const uid=el.getAttribute('data-perfil');
   if(!/^[0-9a-f-]{36}$/i.test(uid||''))return;
   const eu=S.user&&S.user.id;
-  if(uid===eu){e.stopPropagation();e.preventDefault();document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));goTo('profile');loadProfile();return}
+  if(uid===eu){e.stopPropagation();e.preventDefault();document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));abrirConta();return}
   if(!ehAmigoAceito(uid))return;
   const at=document.querySelector('.screen.active');
   if(at&&at.id==='friend'&&FRIEND.id===uid)return;
@@ -23374,6 +23465,7 @@ function onAvatarFileChosen(input){
     S.profile=S.profile||{};S.profile.avatar_url=url;
     const name=document.getElementById('profName').textContent;
     applyAvatar('profAvatar',name,url);applyAvatar('dashAvatar',name,url);
+    try{pintarTopoDoPerfil()}catch(e){}
     // As telas nativas nao leem o DOM: sem estes dois avisos o app continuava
     // mostrando a foto antiga (ou a inicial) depois de dizer que deu certo.
     darDadosDePerfil();darDadosDeViagens();
@@ -23419,7 +23511,7 @@ async function trocarIdioma(){
   try{localStorage.setItem('spot_idioma',r)}catch(e){}
   location.reload();
 }
-{const v=document.getElementById('cfgIdioma');if(v)v.textContent=' · '+nomeDoIdioma()}
+{const v=document.getElementById('cfgIdioma');if(v)v.textContent=nomeDoIdioma()}
 // A casca desenha as abas nativas na mesma língua (mobile/idioma.js). Casca
 // antiga ignora a mensagem e fica em português.
 try{falarComACasca({tipo:'idioma',lang:window.IDIOMA==='en'?'en':'pt'})}catch(e){}
