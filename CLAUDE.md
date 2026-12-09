@@ -143,6 +143,22 @@ no código, só no site (nada nativo):
   Privacidade atualizada (SpotAI → Anthropic já devia estar escrito desde
   19/11; conversas guardadas). Jornadas conferem: guarda, mesma conversa,
   outra conta não lê, reabre.
+- **IA fora do Explorar (08/12, noite) — NO AR.** O Lucas, com print do
+  iPhone: o campo do Explorar ainda mostrava "Peça do seu jeito" ("não deveria
+  mais existir, a busca com AI é o SpotAI"). Saíram os exemplos
+  (`exemplosDaIA`/`BIA_EXEMPLOS`) e o "ou peça algo" do campo; ficou só a ponte
+  `linhaDaIA` (texto que é um pedido oferece "Perguntar ao SpotAI"), que ele
+  aprovou ("boa! pode aplicar"). Perfil do amigo com a foto no centro (só CSS,
+  `#friend .am-cab` com `order`) foi junto.
+- **Perfil e Ajustes numa tela só (08/12, noite) — EM ANDAMENTO, fora do
+  `index.html`** (cópia em `_local/index-com-perfil.html`, remendos
+  `_local/lote30.py` + `lote31.py`). O Lucas: "a aba de perfil está ridícula";
+  recusou a 1ª tentativa (topo novo em cima do perfil antigo) e escolheu o
+  quadro "Perfil" da Proposta (`FPerfil.png`): tela nova `conta` com foto,
+  nome, @, cartões Amigos/Onde mora e grupos Seus spots · Conta · Ajuda ·
+  Sobre + Sair/Excluir. Próximas viagens e Seus melhores ficam na tela
+  `profile`, aberta por duas linhas (`abrirDoPerfil`, `data-so`). A folha
+  "Ajustes" vira só "Editar perfil".
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.

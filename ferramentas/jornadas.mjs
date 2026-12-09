@@ -1451,7 +1451,7 @@ const bia = await pb.evaluate(() => ['Japão','Barbacoa','Vila Madalena','restau
 confere(bia.slice(0, 4).every(x => !x[1]) && bia.slice(4).every(x => x[1]), 'só pedido com condição chama a IA (Japão e Barbacoa não)', bia);
 // Campo vazio mostra os exemplos de pedido; nome sem resultado oferece a IA.
 await ir(pb, "(async()=>{goTo('explore');const c=document.getElementById('exploreCitySearch');c.focus();c.value='';sugerirLugar('');await new Promise(r=>setTimeout(r,400));pintarSugestoes()})()", 800);
-confere(/Peça do seu jeito/.test(await texto(pb, '#exploreSugestoes') || ''), 'campo vazio mostra Peça do seu jeito com exemplos', await texto(pb, '#exploreSugestoes'));
+confere(!/Peça do seu jeito|por pessoa|pra date/.test(await texto(pb, '#exploreSugestoes') || '') && await pb.evaluate(() => document.getElementById('exploreCitySearch').placeholder) === 'Spot, bairro ou cidade', 'o campo do Explorar não oferece mais exemplos de IA: pedir é no SpotAI', await texto(pb, '#exploreSugestoes'));
 await ir(pb, "(async()=>{const c=document.getElementById('exploreCitySearch');c.blur()})()", 300);
 await ir(pb, "(async()=>{await buscarComIA('japonês em Lisboa até 100')})()", 2500);
 const bia10 = await texto(pb, '#biaCorpo') || '';

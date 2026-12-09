@@ -10592,13 +10592,8 @@ function linhaDaIA(){
     +'<span class="ex-sg-foto ex-sg-ic bia-ic">'+icon('spark')+'</span>'
     +'<span class="ex-sg-txt"><b>Perguntar ao SpotAI</b><span>'+esc(t)+'</span></span></button>';
 }
-// Campo vazio (tocou na busca): exemplos de pedido, cada um vira a busca com IA.
-const BIA_EXEMPLOS=['Japonês até R$ 100 por pessoa','Bar bom pra date','Café tranquilo pra trabalhar','O que fazer num domingo de sol'];
-function exemplosDaIA(){
-  if(!BIA.ligado)return '';
-  return '<div class="ex-sg-grupo">Peça do seu jeito</div>'+BIA_EXEMPLOS.map((e,i)=>'<button class="ex-sg bia-sg" onmousedown="event.preventDefault()" onclick="buscarComIA(BIA_EXEMPLOS['+i+'])">'
-    +'<span class="ex-sg-foto ex-sg-ic bia-ic">'+icon('spark')+'</span><span class="ex-sg-txt"><b>'+esc(e)+'</b></span></button>').join('');
-}
+// (08/12: os exemplos "Peça do seu jeito" saíram do campo do Explorar. Pedir é
+// no SpotAI, que tem as próprias sugestões na abertura — biaSugestoes.)
 function aoEnterNoExplorar(){
   const t=((document.getElementById('exploreCitySearch')||{}).value||'').trim();
   if(BIA.ligado&&pareceDePedido(t)){buscarComIA();return}
@@ -11027,18 +11022,14 @@ function pintarSugestoes(){
     EXM.locais=SUG.modo&&SUG.modo!=='recentes'?exmSpotsLocais(SUG.texto||''):[];
     // Pedido com condição: "Buscar com IA" no topo (19/11).
     const ia=SUG.modo==='recentes'?'':linhaDaIA();
-    const vazio=!String(SUG.texto||'').trim()&&document.activeElement===document.getElementById('exploreCitySearch');
-    const ex=(SUG.modo==='recentes'||(!SUG.modo&&vazio))?exemplosDaIA():'';
-    if(!SUG.modo&&!ia&&!ex){box.style.display='none';box.innerHTML=''}
-    else{box.innerHTML=ia+ex+(SUG.modo?exmPainelDeBusca():'');box.style.display='';hydrateIcons(box)}
+    if(!SUG.modo&&!ia){box.style.display='none';box.innerHTML=''}
+    else{box.innerHTML=ia+(SUG.modo?exmPainelDeBusca():'');box.style.display='';hydrateIcons(box)}
     darDadosDeExplorar();return;
   }
   if(box){
     const ia=SUG.modo==='recentes'?'':linhaDaIA();
-    const vazio=!String(SUG.texto||'').trim()&&document.activeElement===document.getElementById('exploreCitySearch');
-    const ex=!SUG.modo&&vazio?exemplosDaIA():'';
-    if(!SUG.modo&&!ia&&!ex){box.style.display='none';box.innerHTML=''}
-    else if(!SUG.modo){box.innerHTML=ia+ex;box.style.display='';hydrateIcons(box)}
+    if(!SUG.modo&&!ia){box.style.display='none';box.innerHTML=''}
+    else if(!SUG.modo){box.innerHTML=ia;box.style.display='';hydrateIcons(box)}
     else{
       if(SUG.modo==='nada')box.innerHTML=ia+(ia?'':'<div class="ex-sg-nada">Nada com esse nome</div>');
       else if(SUG.modo==='sugestoes'){
@@ -12314,8 +12305,6 @@ function exmMontar(){
   document.body.classList.add('exm');
   const tela=document.getElementById('explore');
   const campo=document.getElementById('exploreCitySearch');
-  // 24/11 (o Lucas: "deixa a busca com IA mais visível"): o campo diz que dá pra pedir.
-  if(campo)campo.placeholder='Busque um lugar ou peça algo';
   // O campo do topo é o MESMO input de antes (as sugestões, o Enter e o
   // pacote da casca continuam ligados nele); só muda de lugar e de roupa.
   const fld=document.querySelector('#explore .search-field');
