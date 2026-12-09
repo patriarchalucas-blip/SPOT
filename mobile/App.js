@@ -255,6 +255,11 @@ const FONTES = {
 // (`searchParams.get` lança "not implemented" em várias versões), e o erro
 // caía no catch — o link de convite abriria o app sem abrir o convite.
 export function conviteDoLink(url) {
+  // Newsletter dos Hotspots (09/12): o quiz da sexta (/q/<data>?r=<n>) e a
+  // aba Hotspots ou um lugar dela (/?hs=1 | /?hs=<id do Google>) abrem DENTRO
+  // do app — pelo link universal ou pelo esquema (spot://q/..., spot://hs/...).
+  const doSpot = hotspotDoLink(url);
+  if (doSpot) return doSpot;
   // Esquema próprio (06/10): link do mesmo domínio tocado DENTRO do Safari
   // não abre o app (regra da Apple). spot://c/<código> e
   // spot://salvar/<código>.<id> abrem — as páginas /c/ e /l/ passam a usar
@@ -276,6 +281,22 @@ export function conviteDoLink(url) {
   // site guarda o pedido e salva depois do login — só repassar o link.
   const salvar = ((m[2] || '').match(/(?:^|&)salvar=([A-Za-z0-9]{8,24}(?:\.|%2E)[0-9a-fA-F-]{36})(?:&|$)/) || [])[1];
   return salvar ? SITE + '/?salvar=' + salvar.replace('%2E', '.') : '';
+}
+
+// Só o que a página do quiz usa passa adiante (r = alternativa, teste = chave
+// do e-mail de teste do dono); o resto do endereço é descartado.
+export function hotspotDoLink(url) {
+  const u = String(url || '');
+  const q = u.match(/^(?:https:\/\/(?:www\.)?meuspot\.app\/q\/|spot:\/\/q\/)(\d{4}-\d{2}-\d{2})\/?(?:\?([^#]*))?/i);
+  if (q) {
+    const r = ((q[2] || '').match(/(?:^|&)r=([1-4])(?:&|$)/) || [])[1];
+    const teste = ((q[2] || '').match(/(?:^|&)teste=([a-f0-9]{24})(?:&|$)/) || [])[1];
+    return SITE + '/q/' + q[1] + (r || teste ? '?' + [r && 'r=' + r, teste && 'teste=' + teste].filter(Boolean).join('&') : '');
+  }
+  const esq = u.match(/^spot:\/\/hs\/([A-Za-z0-9_-]{1,300})\/?$/i);
+  if (esq) return SITE + '/?hs=' + esq[1];
+  const web = u.match(/^https:\/\/(?:www\.)?meuspot\.app\/?\?(?:[^#]*&)?hs=([A-Za-z0-9_-]{1,300})(?:[&#]|$)/i);
+  return web ? SITE + '/?hs=' + web[1] : '';
 }
 
 export default function App() {

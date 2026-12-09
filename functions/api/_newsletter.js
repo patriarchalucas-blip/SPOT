@@ -90,7 +90,8 @@ export function montarEdicao(lista, data, quiz, teste) {
   const blocos = lugares.map((x, i) => {
     const foto = x.foto ? (/^(https?|data):/.test(x.foto) ? x.foto : SITE + x.foto) : '';
     const meta = [x.bairro || '', PRECO[x.preco] || ''].filter(Boolean).join(' · ');
-    const botoes = [x.maps && linkBtn(x.maps, 'Como chegar', true), x.site && linkBtn(x.site, 'Site', false)].filter(Boolean).join('&nbsp;&nbsp;');
+    // "Ver no Spot" abre o lugar dentro do app (/?hs=<id>, a casca repassa).
+    const botoes = [x.id && linkBtn(SITE + '/?hs=' + encodeURIComponent(x.id), 'Ver no Spot', true), x.maps && linkBtn(x.maps, 'Como chegar', false)].filter(Boolean).join('&nbsp;&nbsp;');
     return '<tr><td style="padding:36px 0 0">'
       + (foto ? '<img src="' + esc(foto) + '" width="560" alt="' + esc(x.nome) + '" style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;border:0">' : '')
       + gm('<p style="' + fonte + 'margin:14px 0 0;font-size:13px;color:#9BA4A0">' + (i + 1) + (meta ? ' · ' + esc(meta) : '') + (x.novo ? ' · novo' : '') + '</p>'
@@ -129,7 +130,7 @@ export function montarEdicao(lista, data, quiz, teste) {
     + '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="' + fundo('#F2EDE3') + 'border-radius:20px"><tr><td style="padding:24px 22px">'
     + '<p style="' + fonte + 'margin:0;font-size:24px;line-height:1.05;font-weight:700;color:#0C1714">Tudo isso já está no Spot.</p>'
     + '<p style="' + fonte + 'margin:8px 0 0;font-size:15px;line-height:1.5;color:#33413C">Na aba Hotspots, com foto e mapa. Salva o que gostou e manda pros amigos de lá.</p>'
-    + '<p style="margin:16px 0 0"><a href="' + LOJA + '" style="' + fonte + 'display:inline-block;padding:12px 20px;border-radius:99px;background:#0C1714;color:#F2EDE3;font-size:15px;font-weight:700;text-decoration:none">Abrir o Spot</a></p>'
+    + '<p style="margin:16px 0 0"><a href="' + SITE + '/?hs=1" style="' + fonte + 'display:inline-block;padding:12px 20px;border-radius:99px;background:#0C1714;color:#F2EDE3;font-size:15px;font-weight:700;text-decoration:none">Abrir o Spot</a></p>'
     + '</td></tr></table></td></tr>'
     + '<tr><td style="padding:28px 0 0"><p style="' + fonte + 'margin:0;font-size:12px;line-height:1.6;color:#61716C;text-align:center">Os Hotspots saem toda sexta às 8h. Ninguém pagou pra estar aqui.<br>Você recebe porque está testando a newsletter do Spot.</p>' + '</td></tr>'
     + '</table></td></tr></table></body></html>';

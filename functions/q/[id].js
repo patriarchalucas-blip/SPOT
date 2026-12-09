@@ -52,12 +52,11 @@ export function paginaDoQuiz(p, proxima) {
     + '.app a{margin-top:14px;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:99px;background:var(--no-creme);color:var(--creme);font-size:15px;font-weight:700;text-decoration:none}'
     + '.erro{margin-top:16px;font-size:14px;color:var(--ink2)}'
     + '</style></head><body><div class="f">'
-    + '<div class="topo"><img src="/icon-180.png" alt="Spot"><span>Quiz da sexta</span></div>'
+    + '<div class="topo"><a id="voltar" href="/" hidden style="color:var(--ink2);text-decoration:none;font-size:15px;font-weight:600">← Spot</a><img id="logo" src="/icon-180.png" alt="Spot"><span>Quiz da sexta</span></div>'
     + '<p class="rot">' + esc(p.formato) + '</p><h1>' + esc(p.pergunta) + '</h1>'
     + '<div class="ops" id="ops"></div><div id="res"></div>'
     // 09/12, o Lucas: "veio muito poluído a resposta". Depois de responder
     // fica só o resultado; fonte vira um link pequeno e o resto sai.
-    + '<p class="prox" id="baixar" hidden><a href="' + LOJA + '" style="color:var(--ink2)">Baixar o Spot</a></p>'
     + '</div><script>(function(){'
     + 'var P=' + dados + ';'
     + 'function e(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}'
@@ -66,14 +65,23 @@ export function paginaDoQuiz(p, proxima) {
     + 'var ops=document.getElementById("ops"),res=document.getElementById("res");'
     + 'P.opcoes.forEach(function(o,i){var b=document.createElement("button");b.className="op";b.innerHTML="<span class=\\"l\\">"+String.fromCharCode(65+i)+"</span><span>"+e(o)+"</span>";b.onclick=function(){votar(i)};ops.appendChild(b)});'
     + 'var foi=false;'
-    + 'function votar(i){if(foi)return;foi=true;[].forEach.call(ops.children,function(b){b.disabled=true});'
+    // Responder é NO APP (o Lucas, 09/12: "pra pessoa responder, ela precisa
+    // baixar o app"). Dentro da casca vota; no navegador, o toque leva pro app
+    // (spot://q/...) ou pra loja. Em localhost vota, pros testes.
+    + 'var NOAPP=!!window.ReactNativeWebView||/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname);'
+    + 'var qs=new URLSearchParams(location.search),tst=qs.get("teste")||"";'
+    + 'if(NOAPP&&window.ReactNativeWebView){document.getElementById("voltar").hidden=false;document.getElementById("logo").hidden=true}'
+    + 'function praApp(i){ops.hidden=true;var a="spot://q/"+P.id+"?r="+(i+1)+(tst?"&teste="+encodeURIComponent(tst):"");'
+    + 'res.innerHTML="<p class=\\"ver\\">Responde no app.</p><h2>A resposta e quanta gente acertou estão no Spot.</h2>'
+    + '<div class=\\"app\\"><a href=\\""+e(a)+"\\">Abrir no Spot</a> <a href=\\"' + LOJA + '\\" style=\\"background:transparent;color:var(--no-creme);box-shadow:inset 0 0 0 1.5px var(--no-creme)\\">Baixar o Spot</a></div>"}'
+    + 'function votar(i){if(!NOAPP){praApp(i);return}if(foi)return;foi=true;[].forEach.call(ops.children,function(b){b.disabled=true});'
     + 'fetch("/api/quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:P.id,opcao:i,quem:quem(),teste:new URLSearchParams(location.search).get("teste")||undefined})}).then(function(r){return r.json()}).then(mostrar).catch(function(){foi=false;[].forEach.call(ops.children,function(b){b.disabled=false});res.innerHTML="<p class=\\"erro\\">Não deu pra registrar agora. Toca de novo.</p>"})}'
     + 'function mostrar(d){if(!d||d.certa==null){res.innerHTML="<p class=\\"erro\\">Esta pergunta ainda não abriu.</p>";return}'
     + 'ops.hidden=true;var ordem=P.opcoes.map(function(o,i){return i}).sort(function(a,b){return d.por[b]-d.por[a]});'
     + 'var h="<p class=\\"ver\\">"+(d.acertou?"Acertou.":"Quase.")+"</p><h2>"+e(d.titulo)+"</h2><p class=\\"txt\\">"+neg(d.texto)+"</p><div class=\\"bs\\">";'
     + 'ordem.forEach(function(i){h+="<div class=\\"b"+(i===d.certa?" c":"")+"\\"><div class=\\"ln\\"><span>"+e(P.opcoes[i].split(" · ")[0])+"</span><span>"+d.por[i]+"%</span></div><div class=\\"tr\\"><i style=\\"width:0\\" data-w=\\""+d.por[i]+"\\"></i></div></div>"});'
     + 'h+="</div><p class=\\"tot\\">"+(d.total<=1?"Você foi a primeira pessoa a responder.":d.total+" pessoas responderam")+(d.fontes&&d.fontes[0]?" · <a href=\\""+e(d.fontes[0][1])+"\\" rel=\\"noopener\\" target=\\"_blank\\" style=\\"color:inherit\\">fonte</a>":"")+"</p>";'
-    + 'res.innerHTML=h;if(!window.ReactNativeWebView){var bx=document.getElementById("baixar");if(bx)bx.hidden=false}'
+    + 'res.innerHTML=h;'
     + 'setTimeout(function(){[].forEach.call(res.querySelectorAll("[data-w]"),function(x){x.style.width=x.getAttribute("data-w")+"%"})},50)}'
     + 'var r=parseInt(new URLSearchParams(location.search).get("r")||"",10);if(r>=1&&r<=P.opcoes.length)votar(r-1);'
     + '})()</script></body></html>';

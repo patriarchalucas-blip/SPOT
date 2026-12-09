@@ -23,6 +23,17 @@
               "salvar": "?*"
             },
             "comment": "Salvar no meu Spot, da lista publica (a 1.0.1 sabe abrir; ligado em 05/10 depois da aprovacao)"
+          },
+          {
+            "/": "/q/*",
+            "comment": "quiz da sexta da newsletter (09/12; a casca abre desde o EAS Update de 09/12)"
+          },
+          {
+            "/": "/",
+            "?": {
+              "hs": "?*"
+            },
+            "comment": "aba Hotspots ou um lugar dela, da newsletter (09/12)"
           }
         ]
       }

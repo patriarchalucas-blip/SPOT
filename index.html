@@ -7298,6 +7298,7 @@ function avisarSeLinkVenceu(){
 async function init(){
   capturarConviteDaURL();
   capturarSalvarDaURL();
+  capturarHotspotDaURL();
   avisarSeLinkVenceu();
   // Quem chegou por link vê a PÁGINA do convite no lugar da tela de entrada.
   // Ela é montada em paralelo e só entra se conseguir: sem rede, sem a 022 ou
@@ -7351,6 +7352,7 @@ async function init(){
         // cidade, mesmo sem a pessoa abrir o Explorar — e essa cota é a mesma
         // da busca de spots de todo mundo.)
         try{await salvarSpotPendente()}catch(e){console.error('salvar da lista:',e)}
+        abrirHotspotDoLink();
         // Daqui pra baixo SEM segurar o login (08/10): o Supabase espera este
         // ouvinte terminar antes de dar o login por concluído, e a pergunta do
         // convite espera o toque da pessoa — o login ficava pendurado nela.
@@ -23364,6 +23366,32 @@ function capturarConviteDaURL(){
     // tira da barra de endereço pra não ficar sendo recompartilhado sem querer
     history.replaceState(null,'',location.pathname);
   }catch(e){}
+}
+// ── Link da newsletter dos Hotspots (09/12) ──
+// /?hs=1 abre a aba Hotspots; /?hs=<id do Google> abre aquele lugar da lista
+// publicada. Chega pelo app (link universal ou spot://hs/<x>, a casca repassa).
+let HS_DO_LINK='';
+function capturarHotspotDaURL(){
+  try{
+    const v=new URLSearchParams(location.search).get('hs')||'';
+    if(!/^[A-Za-z0-9_-]{1,300}$/.test(v))return;
+    HS_DO_LINK=v;
+    history.replaceState(null,'',location.pathname);
+  }catch(e){}
+}
+async function abrirHotspotDoLink(){
+  const v=HS_DO_LINK;if(!v)return;HS_DO_LINK='';
+  try{
+    await hsAbrir();
+    if(v==='1')return;
+    for(const l of (HSV.dados&&HSV.dados.listas)||[]){
+      if(!(l.lugares||[]).some(x=>x.id===v))continue;
+      HSV.aba='voce';HSV.cidade=l.cidade;HSV.cat='';hsPintar();
+      const i=hsLugares().findIndex(x=>x.id===v);
+      if(i>=0)hsAbrirLugar(i);
+      return;
+    }
+  }catch(e){console.error('hotspot do link:',e)}
 }
 // ── "Salvar no meu Spot", vindo da lista pública (/l/<código>) ──
 // Mesma ideia do convite: o pedido vai pro localStorage porque o login com
