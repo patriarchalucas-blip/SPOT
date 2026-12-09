@@ -2556,6 +2556,47 @@ body.na-casca.tour-rodando .bottom-nav{display:flex}
 .dest-check svg{width:14px;height:14px}
 .dest-result.on .dest-check{background:var(--terra);border-color:var(--terra);color:var(--on-green)}
 .dest-result.ja{opacity:.45;pointer-events:none}
+/* Países (08/12): contador e mapa no alto; o que já está no mapa vem primeiro. */
+#ov-quickvisit .qv-topo{flex:none;padding:0 20px 10px}
+#ov-quickvisit .qv-conta{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--ink2)}
+#ov-quickvisit .qv-conta b{font-size:34px;line-height:1;font-weight:700;font-stretch:68%;color:var(--ink)}
+#ov-quickvisit .qv-mapa{height:150px;margin-top:8px}
+#ov-quickvisit .qv-mapa svg{width:100%;height:100%;display:block}
+#ov-quickvisit .qv-mapa .wm-country.visited{fill:var(--green);opacity:.75}
+#ov-quickvisit .qv-mapa .wm-country.novo{fill:#F2EDE3;opacity:1;filter:drop-shadow(0 0 3px rgba(242,237,227,.55));animation:qvAcende .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes qvAcende{0%{opacity:.15;filter:none}30%{opacity:1;filter:drop-shadow(0 0 10px rgba(242,237,227,.95)) brightness(1.35)}100%{opacity:1;filter:drop-shadow(0 0 3px rgba(242,237,227,.55))}}
+@media (prefers-reduced-motion:reduce){#ov-quickvisit .qv-mapa .wm-country.novo{animation:none}}
+#ov-quickvisit.modo-casa .qv-topo{display:none}
+#ov-quickvisit .dest-result.ja{opacity:1;pointer-events:none}
+#ov-quickvisit .dest-result.ja .dest-name{color:var(--ink2)}
+#ov-quickvisit .dest-check.qv-ja{background:rgba(245,245,243,.14);border-color:transparent;color:var(--ink)}
+/* A folha inteira rola: o mapa sobe e sai, a busca e as pílulas grudam no alto. */
+#ov-quickvisit .sheet-fixa{overflow-y:auto;overscroll-behavior:contain}
+#ov-quickvisit .lista-rolante{flex:none;overflow:visible;min-height:0}
+#ov-quickvisit .dest-search-wrap{position:sticky;top:0;z-index:2;background:#0A2A21}
+#ov-quickvisit .qv-pilulas{position:sticky;top:60px;z-index:2;background:#0A2A21}
+#ov-quickvisit .qv-cta{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3}
+#ov-quickvisit .qv-mapa{height:200px;margin:4px -8px 0}
+#ov-quickvisit .qv-mapa .wm-country{cursor:pointer}
+#ov-quickvisit .qv-pilulas{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 20px 12px}
+#ov-quickvisit .qv-pilulas::-webkit-scrollbar{display:none}
+#ov-quickvisit .qv-pilulas button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#ov-quickvisit .qv-pilulas button[aria-pressed="true"]{background:#F2EDE3;color:#0C1714}
+#ov-quickvisit .qv-pilulas i{font-style:normal;margin-left:6px;opacity:.6}
+#ov-quickvisit .qv-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:2px 20px 120px}
+#ov-quickvisit .qv-card{position:relative;height:104px;border:0;border-radius:20px;background:rgba(245,245,243,.06);color:var(--ink);font:inherit;padding:14px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s ease,color .2s ease}
+#ov-quickvisit .qv-band{font-size:34px;line-height:1}
+#ov-quickvisit .qv-band img,#ov-quickvisit .qv-band svg{width:40px;height:auto;border-radius:4px}
+#ov-quickvisit .qv-nome{font-size:13px;font-weight:600;text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#ov-quickvisit .qv-marca{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:rgba(245,245,243,.16)}
+#ov-quickvisit .qv-marca svg.ic{width:12px;height:12px}
+#ov-quickvisit .qv-card.on{background:#F2EDE3;color:#0C1714}
+#ov-quickvisit .qv-card.on .qv-marca{background:#0C1714;color:#F2EDE3}
+@keyframes qvPula{0%{scale:.9}55%{scale:1.06}100%{scale:1}}
+@media (prefers-reduced-motion:no-preference){#ov-quickvisit .qv-card.agora{animation:qvPula .38s cubic-bezier(.2,.8,.2,1)}}
+#ov-quickvisit .qv-card.ja{background:rgba(245,245,243,.12);cursor:default}
+#ov-quickvisit .qv-cta{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#ov-quickvisit .qv-cta.some{transform:translateY(24px);opacity:0;pointer-events:none}
 .dest-ja-tag{margin-left:auto;font-family:'Archivo',sans-serif;font-size:10px;color:var(--ink3)}
 .sheet::-webkit-scrollbar{display:none}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -3995,7 +4036,7 @@ button.lp-chip{cursor:pointer}
 <div class="overlay" id="ov-topcidade" onclick="closeOut(event,'ov-topcidade')"><div class="sheet sheet-fixa"><div class="sheet-handle"></div><div class="sheet-title">Seus melhores em</div><div class="lista-rolante tc-lista" id="tcLista"></div></div></div>
 <div class="overlay" id="ov-mandartop" onclick="closeOut(event,'ov-mandartop')"><div class="sheet"><div class="sheet-handle"></div><div class="mt-corpo"><h2 class="mt-tit">Alguém pediu dica?</h2><p class="mt-sub" id="mtSub"></p><div class="pv-rotulo">Quantos</div><div class="pf-seg" id="mtSeg"></div><pre class="mt-previa" id="mtPrevia"></pre><button class="pf-bt pf-largo" onclick="mandarTopNoWhatsApp()">Mandar pelo WhatsApp…</button><button class="pf-bt pf-bt2 pf-largo mt-copiar" onclick="copiarTop()">Copiar texto</button></div></div></div>
 <div class="overlay" id="ov-virou" onclick="closeOut(event,'ov-virou')"><div class="sheet"><div class="sheet-handle"></div><div class="pv-virou"><div class="pv-virou-topo"><span class="pv-virou-foto" id="virouFoto"></span><div><div class="pv-virou-sub" id="virouSub"></div><h2 id="virouTit"></h2></div></div><p id="virouTxt"></p><button class="pf-bt pf-largo" onclick="closeOv('ov-virou');goTo('dashboard');loadDashboard()">Ver em Viagens</button><button class="pf-bt pf-bt2 pf-largo" onclick="closeOv('ov-virou')">Continuar aqui</button></div></div></div>
-<div class="overlay" id="ov-quickvisit" onclick="closeOut(event,'ov-quickvisit')"><div class="sheet sheet-fixa"><button class="sheet-close" onclick="closeOv('ov-quickvisit')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title" id="quickVisitTitle">Quais países você já visitou?</div><div class="dest-search-wrap"><span class="dsi" data-ic="search"></span><input class="nt-input" autocomplete="off" autocorrect="off" spellcheck="false" style="padding-left:44px" id="countrySearch2" placeholder="Buscar país..." oninput="filterCountries2(this.value)"></div><div class="lista-rolante" id="countryList2"></div><button class="sheet-cta" id="createVisitBtn" onclick="markVisited()" style="opacity:.4;pointer-events:none">Selecione um país</button></div></div>
+<div class="overlay" id="ov-quickvisit" onclick="closeOut(event,'ov-quickvisit')"><div class="sheet sheet-fixa"><button class="sheet-close" onclick="closeOv('ov-quickvisit')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title" id="quickVisitTitle">Quais países você já visitou?</div><div class="qv-topo" id="qvTopo"><div class="qv-conta" id="qvConta"></div><div class="qv-mapa" id="qvMapa" aria-hidden="true"></div></div><div class="dest-search-wrap"><span class="dsi" data-ic="search"></span><input class="nt-input" autocomplete="off" autocorrect="off" spellcheck="false" style="padding-left:44px" id="countrySearch2" placeholder="Buscar país..." oninput="filterCountries2(this.value)"></div><nav class="qv-pilulas" id="qvPilulas"></nav><div class="lista-rolante" id="countryList2"></div><button class="sheet-cta qv-cta" id="createVisitBtn" onclick="markVisited()">Marcar</button></div></div>
 <!-- CIDADES VISITADAS (06/10, ver o bloco no JS). 10a "Adicionar"; 9b a folha
      "Onde você já foi?" (o miolo é montado ao abrir: o passo do primeiro acesso
      usa os mesmos ids); 9e a cidade sem spot; 10c a pergunta depois do spot. -->
@@ -16081,36 +16122,47 @@ function agrupadoPorContinente(lista){
   grupos.forEach(l=>l.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')));
   return [...grupos.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(r=>[r,grupos.get(r)]);
 }
+// PAÍSES (08/12, 2ª versão): grade de bandeiras grandes, filtrada por pílulas
+// de continente ("No seu mapa" primeiro). Com busca, procura no mundo todo.
+let QV_REG='',QV_AGORA='';
+function qvRegiao(r){QV_REG=r;renderCountryList2(document.getElementById('countrySearch2').value);const l=document.getElementById('countryList2');if(l)l.scrollTop=0}
 function renderCountryList2(filter){
   const list=document.getElementById('countryList2');
-  const f=(filter||'').toLowerCase();
-  // Comparacao sem acento: quem digita "servia" tem que achar "Sérvia".
   const semAcento=x=>String(x||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-  const alvo=semAcento(f);
-  const matches=COUNTRIES.filter(c=>!alvo||semAcento(c.name).includes(alvo));
-  if(!matches.length){list.innerHTML='<div class="search-loading">Nenhum país encontrado</div>';return}
+  const alvo=semAcento(filter||'');
   const jaTem=new Set(visitedCountryNames());
   const multi=ehMultiplo();
-  list.innerHTML=agrupadoPorContinente(matches).map(([regiao,paises])=>
-    '<div class="lista-grupo">'+esc(regiao)+'</div>'+paises.map(c=>{
-      // Pais ja marcado aparece marcado, em vez de deixar escolher e so
-      // depois avisar "ja existe" — o aviso chegava tarde demais pra servir.
-      const ja=multi&&jaTem.has(c.name);
-      const on=paisesSelecionados.has(c.name);
-      // Indice, nao o nome: nome dentro de atributo onclick depende de o pais
-      // nao ter aspas nem apostrofo, e isso e sorte, nao garantia.
-      const dir=ja?'':` onclick="toggleCountry2(${COUNTRIES.indexOf(c)})"`;
-      const marca=ja?'<span class="dest-ja-tag">no mapa</span>'
-        :multi?'<span class="dest-check">'+icon('check')+'</span>':'';
-      return `<div class="dest-result${ja?' ja':''}${on?' on':''}"${dir}><span class="dest-flag">${flagHTML(c.name)}</span><div><div class="dest-name">${esc(c.name)}</div></div>${marca}</div>`;
-    }).join('')
-  ).join('');
+  const regioes=agrupadoPorContinente(COUNTRIES).map(g=>g[0]);
+  if(!QV_REG)QV_REG=multi&&jaTem.size?'*':regioes[0];
+  // pílulas: No seu mapa + cada continente (some com a busca)
+  const pil=document.getElementById('qvPilulas');
+  if(pil){
+    pil.style.display=alvo?'none':'';
+    const op=(multi&&jaTem.size?[['*','No seu mapa',jaTem.size]]:[]).concat(regioes.map(r=>[r,r,COUNTRIES.filter(c=>(c.region||'Outros')===r&&jaTem.has(c.name)).length]));
+    pil.innerHTML=op.map(([k,rot,n])=>'<button aria-pressed="'+(QV_REG===k)+'" onclick="qvRegiao(\''+esc(k).replace(/'/g,'')+'\')">'+esc(rot)+(n?'<i>'+n+'</i>':'')+'</button>').join('');
+  }
+  let lista;
+  if(alvo)lista=COUNTRIES.filter(c=>semAcento(c.name).includes(alvo));
+  else if(QV_REG==='*')lista=COUNTRIES.filter(c=>jaTem.has(c.name)||paisesSelecionados.has(c.name));
+  else lista=COUNTRIES.filter(c=>(c.region||'Outros')===QV_REG);
+  lista=lista.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  if(QV_REG==='*'&&!alvo){const sel=[...paisesSelecionados].filter(n=>!jaTem.has(n));lista=sel.map(n=>COUNTRIES.find(c=>c.name===n)).filter(Boolean).concat(lista.filter(c=>!sel.includes(c.name)))}
+  if(!lista.length){list.innerHTML='<div class="search-loading">Nenhum país encontrado</div>';return}
+  list.innerHTML='<div class="qv-grade">'+lista.map(c=>{
+    const ja=multi&&jaTem.has(c.name),on=paisesSelecionados.has(c.name);
+    // Índice, não o nome, no onclick: nome com apóstrofo quebraria o atributo.
+    return '<button class="qv-card'+(ja?' ja':'')+(on?' on':'')+(c.name===QV_AGORA?' agora':'')+'"'+(ja?' disabled':' onclick="toggleCountry2('+COUNTRIES.indexOf(c)+')"')+'>'
+      +'<span class="qv-band">'+flagHTML(c.name)+'</span><span class="qv-nome">'+esc(c.name)+'</span>'
+      +(ja||on?'<span class="qv-marca">'+icon('check')+'</span>':'')+'</button>';
+  }).join('')+'</div>';
   hydrateIcons(list);
+  QV_AGORA='';
 }
 function filterCountries2(v){renderCountryList2(v)}
 function toggleCountry2(i){
   const c=COUNTRIES[i];if(!c)return;
   const nome=c.name;
+  QV_AGORA=nome;
   if(!ehMultiplo()){
     // Modo moradia: escolher um troca o anterior.
     paisesSelecionados.clear();paisesSelecionados.add(nome);
@@ -16119,14 +16171,50 @@ function toggleCountry2(i){
   }
   renderCountryList2(document.getElementById('countrySearch2').value);
   atualizarBotaoVisita();
+  qvPintarMapa();
 }
 function atualizarBotaoVisita(){
   const btn=document.getElementById('createVisitBtn');if(!btn)return;
   const n=paisesSelecionados.size;
-  if(!n){btn.textContent='Selecione um país';btn.style.opacity='.4';btn.style.pointerEvents='none';return}
-  btn.style.opacity='1';btn.style.pointerEvents='auto';
+  // Sem nada escolhido o botão some (antes ficava cinza, "Selecione um país").
+  btn.classList.toggle('some',!n);btn.style.opacity='';btn.style.pointerEvents='';
+  if(!n)return;
   btn.textContent=!ehMultiplo()?'Marcar como moradia'
     :n===1?'Marcar 1 país':'Marcar '+n+' países';
+}
+// O contador: os que já estão no mapa mais os que você acabou de tocar.
+function qvPintarConta(){
+  const el=document.getElementById('qvConta');if(!el)return;
+  const ja=new Set(visitedCountryNames());
+  const n=ja.size+[...paisesSelecionados].filter(x=>!ja.has(x)).length;
+  el.innerHTML='<b>'+n+'</b><span>'+(n===1?'país':'países')+' · '+esc(percentualDoMundo(n)||'0%')+' do mundo</span>';
+}
+// O mapa: desenhado uma vez ao abrir; tocar num país só troca a classe dele.
+async function qvDesenharMapa(){
+  const wrap=document.getElementById('qvMapa');if(!wrap||!ehMultiplo())return;
+  wrap.innerHTML='';
+  if(!await carregarGeoMundo())return;
+  try{await carregarD3Geo()}catch(e){}
+  const visitedGeo=new Set(visitedCountryNames().map(c=>geoFor(c)).filter(Boolean));
+  const{paths,vb}=gerarPathsMundo(visitedGeo);
+  wrap.innerHTML='<svg viewBox="'+vb.x+' '+vb.y+' '+vb.w+' '+Math.round(vb.h*0.845)+'" preserveAspectRatio="xMidYMid meet">'+paths+'</svg>';
+  // Tocar no país do mapa marca (ou desmarca) igual ao card.
+  wrap.onclick=e=>{
+    const p=e.target.closest&&e.target.closest('.wm-country');if(!p)return;
+    const i=COUNTRIES.findIndex(c=>c.geo===p.getAttribute('data-geo'));
+    if(i<0||new Set(visitedCountryNames()).has(COUNTRIES[i].name))return;
+    toggleCountry2(i);
+  };
+  qvPintarMapa();
+}
+function qvPintarMapa(){
+  qvPintarConta();
+  const wrap=document.getElementById('qvMapa');if(!wrap)return;
+  const novos=new Set([...paisesSelecionados].map(geoFor).filter(Boolean));
+  wrap.querySelectorAll('.wm-country').forEach(p=>{
+    const on=novos.has(p.getAttribute('data-geo'));
+    if(on!==p.classList.contains('novo'))p.classList.toggle('novo',on);
+  });
 }
 function prepQuickVisit(){
   paisesSelecionados.clear();
@@ -16134,9 +16222,11 @@ function prepQuickVisit(){
   atualizarBotaoVisita();
   document.getElementById('quickVisitTitle').textContent=quickVisitMode==='home'?'Qual país você mora?':'Quais países você já visitou?';
   const busca=document.getElementById('countrySearch2');
-  if(busca)busca.placeholder=quickVisitMode==='home'?'Buscar país...':'Buscar país (dá pra marcar vários)';
+  if(busca)busca.placeholder='Buscar país';
   const lista=document.getElementById('countryList2');if(lista)lista.scrollTop=0;
-  renderCountryList2('');
+  QV_REG='';renderCountryList2('');
+  {const ov=document.getElementById('ov-quickvisit');if(ov)ov.classList.toggle('modo-casa',!ehMultiplo())}
+  qvPintarConta();qvDesenharMapa().catch(()=>{});
 }
 async function markVisited(){
   // 06/10: com a carga falha, S.trips vazio duplicaria viagem que já existe.

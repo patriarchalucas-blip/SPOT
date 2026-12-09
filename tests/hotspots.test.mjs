@@ -60,6 +60,9 @@ function mundo(opts) {
       return new Response(feed([{ id: 'v4aaaaaaaaa', titulo: 'Bar em SP', desc: 'sp' }]));
     }
     if (u.includes('api.anthropic.com')) {
+      // A história do lugar (_historia.js) pesquisa na web: conta à parte e
+      // não acha nada, então o lugar sai sem história.
+      if (JSON.parse(corpo).tools) { chamadas.historia = (chamadas.historia || 0) + 1; return resp({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Não achei fato concreto.' }] }) }
       chamadas.ia++;
       const titulo = (JSON.parse(corpo).messages[0].content.match(/Título: (.*)/) || [])[1];
       return resp({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(LEITURA[titulo] || { publi: false, lugares: [] }) }] });
@@ -181,7 +184,7 @@ test('hotspots: GET e tirar são só do dono', async () => {
   assert.strictEqual(t.status, 403);
 });
 
-test('hotspots: publicar fora de sexta 17h não faz nada; o dono publica e o tirado não entra', async () => {
+test('hotspots: publicar fora de sexta 8h não faz nada; o dono publica e o tirado não entra', async () => {
   const w = mundo({ logado: DONO, trip: true, spotsAtuais: [{ id: '11111111-1111-1111-1111-111111111111', name: 'Velho', maps_url: 'https://maps.google.com/?cid=9' }] });
   await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
   const semana = JSON.parse(w.env.SPOT_KV.m.get('hs_semana'));
@@ -214,8 +217,8 @@ test('hotspots: peças', () => {
   assert.strictEqual(cidadeDaLista('Lisboa'), '');
   assert.ok(ehPubliPeloTexto('valeu @marca #publidomoha'));
   assert.ok(!ehPubliPeloTexto('publicamos toda semana'));
-  assert.strictEqual(ehHoraDePublicar(new Date('2026-10-30T20:05:00Z')), true);
-  assert.strictEqual(ehHoraDePublicar(new Date('2026-10-30T19:59:00Z')), false);
+  assert.strictEqual(ehHoraDePublicar(new Date('2026-10-30T11:05:00Z')), true);
+  assert.strictEqual(ehHoraDePublicar(new Date('2026-10-30T10:59:00Z')), false);
   assert.strictEqual(ehHoraDePublicar(new Date('2026-10-29T21:00:00Z')), false);
   // 06/11: o GitHub chamou com 4h de atraso (sábado 00h UTC) e a lista não saiu.
   assert.strictEqual(ehHoraDePublicar(new Date('2026-11-07T00:01:50Z')), true);

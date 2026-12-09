@@ -1,22 +1,25 @@
 # O agendador dos Hotspots (26/10/2026). As Functions do Cloudflare Pages não
 # têm horário marcado, então o GitHub chama as duas operações do robô
 # (functions/api/hotspots.js) na hora certa. Não precisa de segredo: as duas se
-# protegem sozinhas — "rodar" não roda de novo antes de 6 dias e "publicar" só
-# faz algo sexta depois das 17h, uma vez por semana.
+# protegem sozinhas — "rodar" roda uma vez por semana e "publicar" só faz algo
+# sexta depois das 8h, uma vez por semana. Publicar também manda a newsletter
+# (functions/api/_newsletter.js), que não repete pra quem já recebeu.
 #
-#   quinta 23h (Brasília) = sexta 02h UTC  -> rodar (e avisa o Lucas no celular)
-#   sexta 17h  (Brasília) = sexta 20h UTC  -> publicar
-# O GitHub às vezes atrasa o agendamento em alguns minutos; por isso a
-# publicação tem uma 2ª chamada às 20h30 UTC (a 1ª que chegar publica).
+#   quarta 23h (Brasília) = quinta 02h UTC -> rodar (e avisa o Lucas no celular)
+#   sexta 8h   (Brasília) = sexta 11h UTC  -> publicar + newsletter
+# Era quinta 23h / sexta 17h até 08/12/2026: o Lucas quis a newsletter de
+# manhã, e a rodada passou pra quarta pra ele ter a quinta pra aprovar a lista.
+# O GitHub às vezes atrasa o agendamento; por isso a publicação tem mais
+# chamadas depois (a 1ª que chegar publica).
 
 name: Hotspots
 
 on:
   schedule:
-    - cron: '0 2 * * 5'
-    - cron: '5 20 * * 5'
-    - cron: '35 20 * * 5'
-    - cron: '35 23 * * 5'
+    - cron: '0 2 * * 4'
+    - cron: '5 11 * * 5'
+    - cron: '35 11 * * 5'
+    - cron: '35 14 * * 5'
   workflow_dispatch:
 
 jobs:
@@ -26,9 +29,9 @@ jobs:
       - name: Rodar ou publicar
         run: |
           # A operação sai de QUAL horário disparou, não do relógio: em 06/11 o
-          # GitHub atrasou a publicação das 17h pra depois da meia-noite UTC, o
+          # GitHub atrasou a publicação (então das 17h) pra depois da meia-noite UTC, o
           # relógio dizia "madrugada" e saiu "rodar" no lugar de "publicar".
-          if [ "${{ github.event.schedule }}" = "0 2 * * 5" ]; then OP=rodar; else OP=publicar; fi
+          if [ "${{ github.event.schedule }}" = "0 2 * * 4" ]; then OP=rodar; else OP=publicar; fi
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && OP=rodar
           echo "op: $OP"
           curl -sS --max-time 600 -X POST https://meuspot.app/api/hotspots \

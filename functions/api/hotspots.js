@@ -2,6 +2,8 @@ import { quemEsta } from './_auth.js';
 import { acharDono, avisarDono } from './_aviso-dono.js';
 import { lerKV, gravarKV } from './_kv.js';
 import { idDaFoto } from './place-photo.js';
+import { enviarNewsletter } from './_newsletter.js';
+import { escreverHistoria } from './_historia.js';
 
 // Cloudflare Pages Function — O ROBÔ DOS HOTSPOTS: /api/hotspots (26/10/2026).
 //
@@ -9,7 +11,7 @@ import { idDaFoto } from './place-photo.js';
 // últimas semanas. Uma voz sozinha não vira Hotspot: seria copiar a lista de
 // alguém. O sinal é o cruzamento.
 //
-// A RODADA (toda semana, quinta à noite — .github/workflows/hotspots.yml):
+// A RODADA (toda semana, quarta à noite — .github/workflows/hotspots.yml):
 //   1. lê as fontes: canais do YouTube (o vídeo novo e a descrição, onde
 //      esse tipo de criador põe nome e endereço) e páginas de guia;
 //   2. a IA (Haiku, como o importar.js) separa os lugares de cada vídeo ou
@@ -20,7 +22,8 @@ import { idDaFoto } from './place-photo.js';
 //   4. conta as vozes por lugar, com peso pro recente, e monta a lista da
 //      semana de cada cidade;
 //   5. avisa o dono no celular. Ele abre o app (Ajustes → Hotspots da semana),
-//      tira o que não quiser e, se não mexer, sai sozinho sexta às 17h.
+//      tira o que não quiser e, se não mexer, sai sozinho sexta às 8h, junto
+//      com a newsletter (_newsletter.js).
 //
 // PUBLICAR = gravar a lista como spots da conta-fonte (`oqms_previa`), numa
 // viagem "Hotspots em <cidade>". Ninguém vê de onde vem; o nome de quem
@@ -31,7 +34,7 @@ import { idDaFoto } from './place-photo.js';
 //
 // QUEM CHAMA: o dono (moderadores), logado, pode tudo. Sem login, só as duas
 // operações do agendador, e elas se protegem sozinhas: "rodar" não roda de
-// novo antes de 6 dias, "publicar" só faz algo sexta depois das 17h e uma vez
+// novo na mesma semana, "publicar" só faz algo sexta depois das 8h e uma vez
 // por semana. Chamar à toa não gasta nada a mais.
 
 const SB_URL = 'https://hkbynilmpsfamsqochnk.supabase.co';
@@ -169,20 +172,32 @@ export async function onRequestPost(context) {
     if (!dono && r.ok) await gravarKV(env, 'hs_rodada_auto', semanaDe(Date.now()), ANO);
     if (dono || !r.ok) return json(r);
     const n = (r.listas || []).reduce((a, l) => a + l.lugares.length, 0);
-    await avisarDono(env, 'Hotspots da semana prontos', n + ' lugares pra olhar. Se não mexer, sai sexta às 17h.', 'hotspots');
+    await avisarDono(env, 'Hotspots da semana prontos', n + ' lugares pra olhar. Se não mexer, sai sexta às 8h.', 'hotspots');
     // Pra quem não é o dono, só números: a lista (e quem indicou) não sai daqui.
     return json({ ok: true, lugares: n, porCidade: r.listas.map((l) => [l.cidade, l.lugares.length]), novosVideos: r.novosVideos, buscas: r.buscas,
       log: r.log.length, porFonte: r.porFonte, citacoes: r.citacoes, validas: r.validas });
   }
   if (op === 'previa') return json(await previa(env));
   // A aba Hotspots do app: só a lista JÁ PUBLICADA (a da semana em curso o
-  // dono ainda pode mexer até sexta 17h). Aberta sem login, como a prévia.
+  // dono ainda pode mexer até sexta 8h). Aberta sem login, como a prévia.
   if (op === 'vitrine') return json(await vitrine(env));
   if (op === 'publicar') {
     if (!dono && !ehHoraDePublicar(new Date())) return json({ ok: true, pulou: 'fora_da_hora' });
-    return json(await publicar(env, !!dono));
+    const r = await publicar(env, !!dono);
+    // A newsletter sai com a publicação do agendador (não com o "Publicar
+    // agora" do dono no meio da semana). Chamar de novo não repete o envio.
+    if (!dono && r.ok) {
+      const n = await enviarNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now(), false);
+      r.newsletter = { ok: n.ok, error: n.error, envios: n.envios, falhas: n.falhas, quiz: n.quiz };
+    }
+    return json(r);
   }
   if (!dono) return json({ error: 'so_o_dono' }, 403);
+
+  // O dono manda a edição de agora pra lista de teste, quando quiser.
+  if (op === 'newsletter_teste') {
+    return json(await enviarNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now(), true));
+  }
 
   if (op === 'tirar' || op === 'voltar') {
     const semana = await lerJSON(env, 'hs_semana');
@@ -218,14 +233,14 @@ async function ehDono(request, env) {
   return !!(dono && dono.id === quem.uid);
 }
 
-// Sexta, 17h em Brasília (UTC-3, sem horário de verão desde 2019) = 20h UTC.
-// A janela vai até sábado 9h (12h UTC): o agendador do GitHub atrasa HORAS —
-// em 06/11 a chamada das 17h chegou às 21h (sábado 00h UTC), caiu fora da
-// janela e a lista da semana não saiu. Publicar duas vezes não acontece
+// Sexta, 8h em Brasília (UTC-3, sem horário de verão desde 2019) = 11h UTC.
+// Era 17h até 08/12/2026: o Lucas mudou pra newsletter chegar de manhã. A
+// janela vai até sábado 9h (12h UTC): o agendador do GitHub atrasa HORAS (em
+// 06/11 a chamada chegou 4 h depois). Publicar duas vezes não acontece
 // ("ja_publicada").
 export function ehHoraDePublicar(agora) {
   const d = agora.getUTCDay(), h = agora.getUTCHours();
-  return (d === 5 && h >= 20) || (d === 6 && h < 12);
+  return (d === 5 && h >= 11) || (d === 6 && h < 12);
 }
 
 // A semana do robô começa na sexta (UTC), o dia da rodada: devolve a data
@@ -326,6 +341,12 @@ async function rodar(env) {
   const anterior = await lerJSON(env, 'hs_semana');
   const jaSaiu = await lerJaSaiu(env);
   const listas = CIDADES.map((cidade) => ({ cidade, lugares: montarLista(validas, cidade, Date.now(), jaSaiu) }));
+  // A história de cada lugar pra newsletter (_historia.js): a IA pesquisa e
+  // rascunha; o dono lê na página de aprovar. Sem história, o lugar sai sem.
+  await emLotes(listas.flatMap((l) => l.lugares.map((x) => [x, l.cidade])), 5, async ([x, cidade]) => {
+    const h = await escreverHistoria(env, x, cidade);
+    if (h) x.historia = h;
+  });
   const semana = { criada: Date.now(), listas, tirados: [], log };
   // Lugar tirado na semana passada continua tirado se voltar (o Lucas já disse não).
   if (anterior && anterior.tirados) {
@@ -661,7 +682,9 @@ async function previa(env) {
         precoDe: (x.det && x.det.precoDe) || null, precoAte: (x.det && x.det.precoAte) || null, novo: !!x.novo,
         // Quantos perfis indicaram (a ficha mostra "Indicado por 6 perfis").
         // Só a conta: QUEM indicou continua sem sair daqui.
-        n: x.n || 0
+        n: x.n || 0,
+        // O rascunho da IA pra newsletter (_historia.js), sem nome de ninguém.
+        historia: x.historia ? { gancho: x.historia.gancho, historia: x.historia.historia, peca: x.historia.peca } : null
       }))
     });
   }

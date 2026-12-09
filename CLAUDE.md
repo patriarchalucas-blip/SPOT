@@ -176,11 +176,15 @@ no código, só no site (nada nativo):
   pontilhado com brilho do SpotAI, entrando em fila (`#ov-adicionar`,
   `.ad-folha`, `.ad-card`). Mesmo `adEscolher`; o "+" da barra, do topo e da
   casca abrem a mesma folha.
-- **Países que visitei (08/12, noite) — EM ANDAMENTO, fora do `index.html`**
-  (`_local/lote35.py` + `lote36.py`, aplicados nessa ordem). 1ª versão (contador
-  + mapa + "No seu mapa" primeiro) o Lucas achou pouca mudança; a 2ª tem mapa
-  grande tocável, pílulas de continente e grade de bandeiras, a folha inteira
-  rolando com busca e pílulas presas. Mostrada, esperando o OK.
+- **Países que visitei (08/12, noite) — NO AR.** A 1ª versão (contador + mapa
+  + "No seu mapa" primeiro) o Lucas achou "pouca mudança"; a que foi ao ar tem
+  o mapa grande em que dá pra TOCAR pra marcar (`qvDesenharMapa`, clique em
+  `.wm-country`), pílulas de continente (`QV_REG`, "No seu mapa" primeiro) e
+  grade de bandeiras (`.qv-card`) no lugar da lista; o país marcado acende com
+  brilho no mapa e o card dá um pulo (`qvAcende`, `QV_AGORA`); recém-escolhidos
+  vão pro começo de "No seu mapa" na ordem do toque; a folha inteira rola com
+  busca e pílulas presas; o botão só aparece com escolha. Busca diz só "Buscar
+  país" ("é implícito"). Modo "onde moro" (`modo-casa`) sem mapa nem contador.
 - **Feed dos Amigos**: só DESENHADO (Claude Design, página Proposta, fileira
   "Feed dos Amigos · opções": A frase na foto, B por lugar, C por pessoa).
   Esperando o Lucas escolher.

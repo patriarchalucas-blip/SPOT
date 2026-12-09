@@ -1,0 +1,179 @@
+// A NEWSLETTER DOS HOTSPOTS (08/12/2026): toda sexta às 8h, logo depois de a
+// lista da semana ser publicada (hotspots.js, op "publicar"), um e-mail por
+// cidade com os lugares e o quiz da sexta (_quiz-perguntas.js, /q/<data>).
+//
+// QUEM RECEBE, por enquanto: só os sócios, testando. A lista NÃO fica no
+// código (o repositório é público): vem da variável NEWSLETTER_TESTE do
+// Cloudflare, e-mails separados por vírgula. Quem está nela recebe TODAS as
+// cidades, pra revisar cada edição. Inscrição de verdade (pop-up no app,
+// Ajustes, página pública, sair da lista) é a fase seguinte.
+//
+// COMO ENVIA: API do Resend (o mesmo serviço do e-mail de login), plano
+// grátis — 100 por dia, divididos com o login. Chave em RESEND_API_KEY.
+// Não repete: cada (edição, cidade, e-mail) enviado fica marcado no KV, e o
+// agendador chamar "publicar" três vezes na sexta não manda três e-mails.
+//
+// O E-MAIL: tabela e estilo em linha (é o que Gmail e Outlook respeitam),
+// fonte do sistema como reserva da Archivo, fundo escuro com bgcolor. Fotos
+// pelo nosso /api/place-photo com endereço completo (o leitor de e-mail não
+// manda Referer, então a foto abre). Nunca aparece quem indicou.
+
+import { lerKV, gravarKV } from './_kv.js';
+import { PERGUNTAS } from './_quiz-perguntas.js';
+
+const SITE = 'https://meuspot.app';
+const DE = 'Spot <hotspots@meuspot.app>';
+const LOJA = 'https://apps.apple.com/app/id6814856044';
+const ANO = 60 * 60 * 24 * 365;
+
+export function esc(t) {
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// A data de hoje em Brasília (UTC-3), AAAA-MM-DD: é o id da edição e do quiz.
+export function dataBR(ms) {
+  return new Date(ms - 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+export function quizDoDia(data) {
+  return PERGUNTAS.find((p) => p.id === data) || null;
+}
+
+// A abertura muda toda semana (pela data), pra não virar texto de robô.
+const ABERTURAS = [
+  'O grupo já perguntou “onde a gente vai?” e ninguém respondeu. Pode deixar: separamos {n} lugares que a cena andou indicando. Você só escolhe um e finge que a ideia foi sua.',
+  'Sexta de manhã, café na mão, fim de semana sem plano. Resolvido: {n} lugares que gente da cena andou indicando nas últimas semanas.',
+  'Ninguém aqui recebeu jabá. São {n} lugares que gente da cena indicou nas últimas semanas, e só.',
+  'Se alguém perguntar onde você descobriu, pode dizer que foi intuição. São {n} lugares pro fim de semana.'
+];
+const ASSUNTOS = [
+  '{n} lugares pro fim de semana {em}',
+  'Pro grupo parar de perguntar: {n} lugares {em}',
+  '{curta}, sexta de manhã: {n} lugares e um quiz',
+  'Hotspots {de}: o que a cena anda indicando'
+];
+// "no Rio", "do Rio", mas "em São Paulo", "de São Paulo".
+const NOME = { 'Rio de Janeiro': { em: 'no Rio', de: 'do Rio', curta: 'Rio' } };
+export function nomesDaCidade(c) {
+  return NOME[c] || { em: 'em ' + c, de: 'de ' + c, curta: c };
+}
+function daSemana(lista, data) {
+  const semanas = Math.floor(Date.parse(data + 'T12:00:00Z') / (7 * 86400000));
+  return lista[((semanas % lista.length) + lista.length) % lista.length];
+}
+const PRECO = ['', '$', '$$', '$$$', '$$$$'];
+
+// Monta a edição de UMA cidade. `lista` = { cidade, lugares } da vitrine (a
+// lista publicada, a mesma que o app mostra). Devolve null sem lugar.
+export function montarEdicao(lista, data, quiz) {
+  const lugares = (lista && lista.lugares || []).filter((x) => x && x.nome);
+  if (!lugares.length) return null;
+  const cidade = lista.cidade;
+  const n = lugares.length;
+  const nc = nomesDaCidade(cidade);
+  const troca = (t) => t.replace(/\{n\}/g, String(n)).replace(/\{em\}/g, nc.em).replace(/\{de\}/g, nc.de).replace(/\{curta\}/g, nc.curta).replace(/\{cidade\}/g, cidade);
+  const assunto = troca(daSemana(ASSUNTOS, data));
+  const abertura = troca(daSemana(ABERTURAS, data));
+  const preheader = quiz ? '+ o quiz da sexta: ' + quiz.pergunta.replace(/[“”"]/g, '') : 'Os lugares que a cena anda indicando, toda sexta.';
+  const fonte = "font-family:'Archivo',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;";
+  const linkBtn = (url, texto, cheio) => '<a href="' + esc(url) + '" style="' + fonte + 'display:inline-block;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:700;text-decoration:none;'
+    + (cheio ? 'background:#F2EDE3;color:#0C1714;' : 'background:#1A312A;color:#F5F5F3;') + '">' + esc(texto) + '</a>';
+
+  const blocos = lugares.map((x, i) => {
+    const foto = x.foto ? (/^(https?|data):/.test(x.foto) ? x.foto : SITE + x.foto) : '';
+    const meta = [x.bairro || '', PRECO[x.preco] || ''].filter(Boolean).join(' · ');
+    const vozes = x.n >= 2 ? 'Indicado por ' + x.n + ' perfis' : '';
+    const botoes = [x.maps && linkBtn(x.maps, 'Como chegar', true), x.site && linkBtn(x.site, 'Site', false)].filter(Boolean).join('&nbsp;&nbsp;');
+    return '<tr><td style="padding:36px 0 0">'
+      + (foto ? '<img src="' + esc(foto) + '" width="560" alt="' + esc(x.nome) + '" style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;border:0">' : '')
+      + '<p style="' + fonte + 'margin:14px 0 0;font-size:13px;color:#9BA4A0">' + (i + 1) + (meta ? ' · ' + esc(meta) : '') + (x.novo ? ' · novo' : '') + '</p>'
+      + '<p style="' + fonte + 'margin:4px 0 0;font-size:28px;line-height:1.05;font-weight:700;color:#F5F5F3">' + esc(x.nome) + '</p>'
+      + (x.historia && x.historia.gancho ? '<p style="' + fonte + 'margin:8px 0 0;font-size:17px;line-height:1.3;font-weight:600;color:#F2EDE3">' + esc(x.historia.gancho) + '</p>' : '')
+      + (x.historia && x.historia.historia ? '<p style="' + fonte + 'margin:8px 0 0;font-size:16px;line-height:1.6;color:#D9DEDB">' + esc(x.historia.historia) + '</p>' : '')
+      + (x.historia && x.historia.peca ? '<p style="' + fonte + 'margin:10px 0 0;font-size:14px;line-height:1.45;color:#F5F5F3"><span style="color:#9BA4A0">Peça&nbsp;&nbsp;</span>' + esc(x.historia.peca) + '</p>' : '')
+      + (vozes ? '<p style="' + fonte + 'margin:8px 0 0;font-size:13px;font-weight:600;color:#9BA4A0">' + esc(vozes) + '</p>' : '')
+      + (x.endereco ? '<p style="' + fonte + 'margin:8px 0 0;font-size:14px;line-height:1.45;color:#9BA4A0">' + esc(x.endereco) + '</p>' : '')
+      + (botoes ? '<p style="margin:14px 0 0">' + botoes + '</p>' : '')
+      + '</td></tr>';
+  }).join('');
+
+  const quizHtml = quiz ? '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B2A21;border-radius:20px"><tr><td style="padding:24px 20px">'
+    + '<p style="' + fonte + 'margin:0;font-size:13px;font-weight:600;color:#9BA4A0">O quiz da sexta · ' + esc(quiz.formato) + '</p>'
+    + '<p style="' + fonte + 'margin:6px 0 0;font-size:24px;line-height:1.1;font-weight:700;color:#F5F5F3">' + esc(quiz.pergunta) + '</p>'
+    + quiz.opcoes.map((o, i) => '<a href="' + esc(SITE + '/q/' + quiz.id + '?r=' + (i + 1)) + '" style="' + fonte + 'display:block;margin:10px 0 0;padding:14px 16px;border-radius:14px;background:#1A312A;color:#F5F5F3;font-size:15px;font-weight:600;text-decoration:none">'
+      + String.fromCharCode(65 + i) + '&nbsp;&nbsp;' + esc(o) + '</a>').join('')
+    + '<p style="' + fonte + 'margin:12px 0 0;font-size:12px;color:#61716C">Toque numa resposta. A gente conta quantos acertaram.</p>'
+    + '</td></tr></table></td></tr>' : '';
+
+  const html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">'
+    + '<title>' + esc(assunto) + '</title>'
+    + '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></head>'
+    + '<body style="margin:0;padding:0;background:#072019" bgcolor="#072019">'
+    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(preheader) + '</div>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#072019" style="background:#072019"><tr><td align="center" style="padding:24px 16px 40px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
+    + '<tr><td><img src="' + SITE + '/icon-180.png" width="36" height="36" alt="Spot" style="display:block;border-radius:9px;border:0"></td></tr>'
+    + '<tr><td style="padding:36px 0 0"><p style="' + fonte + 'margin:0;font-size:13px;color:#9BA4A0">A lista da semana · ' + esc(data.split('-').reverse().slice(0, 2).join('/')) + '</p>'
+    + '<p style="' + fonte + 'margin:6px 0 0;font-size:48px;line-height:.95;font-weight:700;color:#F5F5F3">Hotspots<br><span style="color:#F2EDE3">' + esc(nc.de) + '</span></p>'
+    + '<p style="' + fonte + 'margin:18px 0 0;font-size:17px;line-height:1.5;color:#D9DEDB">' + esc(abertura) + '</p>'
+    + '<p style="' + fonte + 'margin:10px 0 0;font-size:13px;color:#9BA4A0">' + n + ' lugares · zero publi · nome de quem indicou nunca aparece</p></td></tr>'
+    + blocos + quizHtml
+    + '<tr><td style="padding:44px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2EDE3;border-radius:20px"><tr><td style="padding:24px 22px">'
+    + '<p style="' + fonte + 'margin:0;font-size:24px;line-height:1.05;font-weight:700;color:#0C1714">Agora responde o grupo.</p>'
+    + '<p style="' + fonte + 'margin:8px 0 0;font-size:15px;line-height:1.5;color:#33413C">A lista inteira está na aba Hotspots do Spot, com foto e mapa. Dá pra salvar e mandar pros amigos de lá.</p>'
+    + '<p style="margin:16px 0 0"><a href="' + LOJA + '" style="' + fonte + 'display:inline-block;padding:12px 20px;border-radius:99px;background:#0C1714;color:#F2EDE3;font-size:15px;font-weight:700;text-decoration:none">Abrir o Spot</a></p>'
+    + '</td></tr></table></td></tr>'
+    + '<tr><td style="padding:28px 0 0"><p style="' + fonte + 'margin:0;font-size:12px;line-height:1.6;color:#61716C;text-align:center">Os Hotspots saem toda sexta às 8h. Ninguém pagou pra estar aqui.<br>Você recebe porque está testando a newsletter do Spot.</p></td></tr>'
+    + '</table></td></tr></table></body></html>';
+
+  const texto = [assunto, '', abertura, '']
+    .concat(lugares.map((x, i) => (i + 1) + '. ' + x.nome + (x.bairro ? ' · ' + x.bairro : '')
+      + (x.historia && x.historia.historia ? '\n   ' + [x.historia.gancho, x.historia.historia].filter(Boolean).join(' ') : '')
+      + (x.maps ? '\n   ' + x.maps : '')))
+    .concat(quiz ? ['', 'O quiz da sexta: ' + quiz.pergunta].concat(quiz.opcoes.map((o, i) => String.fromCharCode(65 + i) + ') ' + o + ' — ' + SITE + '/q/' + quiz.id + '?r=' + (i + 1))) : [])
+    .concat(['', 'Os Hotspots saem toda sexta às 8h. Você recebe porque está testando a newsletter do Spot.']).join('\n');
+
+  return { cidade, assunto, preheader, html, texto };
+}
+
+export function destinatarios(env) {
+  return String((env && env.NEWSLETTER_TESTE) || '').split(/[,;\s]+/).map((e) => e.trim().toLowerCase())
+    .filter((e) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e)).slice(0, 20);
+}
+
+async function resumo(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24);
+}
+
+// Manda a edição de cada cidade da vitrine pra quem está na lista.
+// `repetir`: o dono pedindo um envio de teste (ignora a marca de já enviado).
+export async function enviarNewsletter(env, vitrine, agora, repetir) {
+  if (!env.RESEND_API_KEY) return { ok: false, error: 'sem_chave_resend' };
+  const para = destinatarios(env);
+  if (!para.length) return { ok: false, error: 'sem_destinatarios' };
+  const data = dataBR(agora);
+  const quiz = quizDoDia(data);
+  const edicoes = ((vitrine && vitrine.listas) || []).map((l) => montarEdicao(l, data, quiz)).filter(Boolean);
+  const feito = [];
+  for (const e of edicoes) {
+    for (const email of para) {
+      const marca = 'news_env_' + data + '_' + await resumo(e.cidade + '|' + email);
+      if (!repetir && await lerKV(env, marca)) { feito.push([e.cidade, 'ja']); continue }
+      let ok = false;
+      try {
+        const r = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json',
+            ...(repetir ? {} : { 'Idempotency-Key': marca }) },
+          body: JSON.stringify({ from: DE, to: [email], subject: e.assunto, html: e.html, text: e.texto })
+        });
+        ok = r.ok;
+      } catch (err) {}
+      if (ok && !repetir) await gravarKV(env, marca, '1', ANO);
+      feito.push([e.cidade, ok ? 'enviado' : 'falhou']);
+    }
+  }
+  return { ok: feito.every((f) => f[1] !== 'falhou'), data, quiz: quiz ? quiz.id : null, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas: feito.filter((f) => f[1] === 'falhou').length };
+}
