@@ -222,6 +222,20 @@ no código, só no site (nada nativo):
 - **"+" estreito (09/12)**: num iPhone em inglês a folha passava da tela
   ("Where you've been" sobre o card do lado). Cards em grade
   `repeat(3,minmax(0,1fr))` e `.ad-folha{min-width:0}`.
+- **Números da Você em cartões vivos (09/12) — NATIVO, vai por EAS Update.**
+  O Lucas: "o que me incomoda não é o mapa, mas os números" (o MAPA FICA como
+  está; globo 3D, pontos, rotas, vidro em volta do mapa, luz atrás, pílulas de
+  continente e gráfico de linha foram todos recusados nesse dia). Ficou: três
+  cartões de vidro (`Placar` em `mobile/TelaViagens.js`): Países (globo dentro
+  do anel "% do mundo" + bandeiras), Cidades e Spots (fotos em leque, selo
+  "+N este mês"). Vida: entram em fila, contam do zero (de novo a cada volta
+  do app pra frente, `AppState`), bandeiras caem quicando, fotos abrem em
+  leque, um brilho atravessa uma vez, luz correndo na borda do Países.
+  Inclinar com o dedo foi RECUSADO. O site manda os dados em
+  `dadosDosCartoes()` (campo `cartoes` do pacote `viagens`). Prévia/vídeo:
+  `_local/design-pais/numeros.js` ('cards'). O que ele pediu de lição: "queria
+  algo que me encantasse... fui eu quem trouxe 100% a ideia" — trazer o
+  encanto (movimento, detalhe) sem esperar ele ditar.
 - **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
   sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
   estiver preparado), e antes de subir: montar os meus arquivos em cima do

@@ -22,6 +22,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Animated,
   AppState,
   Easing,
   Image,
@@ -33,7 +34,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { MapaNavegavel } from './MapaMundi';
 import { BASE, SURFACE, INK, INK2, INK3, GREEN, ON_GREEN, PHOTO_EMPTY, DISPLAY, CORPO, NEGRITO } from './cores';
 import { folgaDeRolagem } from './BarraDeAbas';
@@ -75,6 +76,7 @@ AppState.addEventListener('change', (s) => {
 function useContagemDoPlacar(visivel, pronto) {
   const [avanco, setAvanco] = React.useState(contagemPendente ? 0 : 1);
   const [vez, setVez] = React.useState(0);
+  const [rodada, setRodada] = React.useState(0);
   React.useEffect(() => {
     const f = () => { setAvanco(0); setVez((v) => v + 1); };
     ouvintes.add(f);
@@ -84,8 +86,10 @@ function useContagemDoPlacar(visivel, pronto) {
     if (!contagemPendente || !visivel || !pronto) return undefined;
     contagemPendente = false;
     const inicio = Date.now();
-    let quadro = 0;
+    let quadro = 0, primeiro = true;
     const passo = () => {
+      // a rodada (que dispara a entrada dos cartões) nasce no 1º quadro da contagem
+      if (primeiro) { primeiro = false; setRodada((n) => n + 1); }
       const x = Math.min(1, (Date.now() - inicio) / DURACAO_DA_CONTAGEM);
       setAvanco(desacelerar(x));
       if (x < 1) quadro = requestAnimationFrame(passo);
@@ -93,7 +97,7 @@ function useContagemDoPlacar(visivel, pronto) {
     quadro = requestAnimationFrame(passo);
     return () => { cancelAnimationFrame(quadro); setAvanco(1); };
   }, [visivel, pronto, vez]);
-  return avanco;
+  return { avanco, rodada };
 }
 
 // O número na altura `avanco` da contagem. No fim devolve o valor ORIGINAL,
@@ -108,31 +112,6 @@ function contado(valor, avanco) {
 // não leva a seta.
 // `n` é o que aparece; `total` é o valor de verdade, pro leitor de tela não
 // ler um número do meio da contagem.
-function LinhaDoPlacar({ n, total, rotulo, onPress }) {
-  const falado = (total === undefined ? n : total) + ' ' + rotulo;
-  if (!onPress) {
-    return (
-      <View style={e.pcItem} accessibilityLabel={falado}>
-        <Text style={e.pcN}>{n}</Text>
-        <Text style={e.pcR}>{rotulo}</Text>
-      </View>
-    );
-  }
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [e.pcItem, pressed && { opacity: 0.6 }]}
-      accessibilityRole="button"
-      accessibilityLabel={falado}
-    >
-      <Text style={e.pcN}>{n}</Text>
-      <Text style={e.pcR}>
-        {rotulo} <Text style={e.pcSeta}>›</Text>
-      </Text>
-    </Pressable>
-  );
-}
-
 // "Você está no X?" — a faixa que aparece quando o aparelho reconhece um
 // lugar por perto. No site ela virou um bloco verde inteiro, e o ícone saiu:
 // dentro de um bloco verde ele só repetia que ali tem algo acontecendo.
@@ -273,44 +252,242 @@ function Mosaico({ viagens, acao }) {
   );
 }
 
-// O anel "% do mundo" (redesenho 06/11). Mesmo desenho do site (.vc-anel):
-// raio 46 num quadro de 104, traço 7, começa às 12h. País tem mínimo visível.
-// `avanco` (0 a 1) é a contagem do placar: o arco cresce até o tamanho final
-// e o número de dentro acompanha os países já contados (`mostrados`).
-function Anel({ paises, mostrados, avanco }) {
-  const volta = 2 * Math.PI * 46;
-  const f = Math.min(1, (Number(paises) || 0) / PAISES_NO_MUNDO);
-  const arco = (paises > 0 ? Math.max(f * volta, 6) : 0) * avanco;
+// OS CARTÕES VIVOS (09/12, aprovado pelo Lucas: "Pode levar"). Os números
+// saíram do tamanho gigante e foram pra três cartões de vidro: Países (o globo
+// dentro do anel "% do mundo" e as bandeiras), Cidades e Spots (fotos em leque
+// e "+N este mês"). O que dá vida, tudo junto com a contagem: os cartões entram
+// em fila, números e anel contam do zero, as bandeiras caem quicando, as fotos
+// abrem em leque, um brilho atravessa uma vez e a borda do cartão Países tem
+// uma luz que dá a volta, como a da barra do SpotAI. Inclinar com o dedo foi
+// testado e recusado ("não gostei"). Mesmo desenho da prévia do site
+// (_local/design-pais/numeros.js, 'cards').
+const ICONE = {
+  globo: ['M3 12h18', 'M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'],
+  cidade: ['M3 21V9l6-2.5v14.5', 'M9 21V11l8-3v13', 'M17 21V13l4 1.5V21', 'M3 21h18'],
+  pino: ['M12 21c4-4.4 6-7.7 6-10.5a6 6 0 1 0-12 0C6 13.3 8 16.6 12 21Z'],
+};
+function Icone({ nome, tam = 18 }) {
   return (
-    <View style={e.anel}>
-      <Svg width={100} height={100} viewBox="0 0 104 104">
-        <Circle cx={52} cy={52} r={46} fill="none" stroke="rgba(245,245,243,0.14)" strokeWidth={7} />
-        <Circle cx={52} cy={52} r={46} fill="none" stroke={GREEN} strokeWidth={7} strokeLinecap="round"
-          strokeDasharray={arco + ' ' + volta} transform="rotate(-90 52 52)" />
+    <Svg width={tam} height={tam} viewBox="0 0 24 24">
+      {nome === 'globo' ? <Circle cx={12} cy={12} r={9} stroke={INK} strokeWidth={1.7} fill="none" /> : null}
+      {nome === 'pino' ? <Circle cx={12} cy={10.5} r={2.2} stroke={INK} strokeWidth={1.7} fill="none" /> : null}
+      {ICONE[nome].map((d, i) => (
+        <Path key={i} d={d} stroke={INK} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      ))}
+    </Svg>
+  );
+}
+
+// O vidro: degradê de fundo, brilho de cor no canto de cima e borda de 1px que
+// acende em cima. `luz` (0 a 1, opcional) é a posição da luz que corre na borda.
+function Vidro({ id, w, h, cor, luz }) {
+  if (!w || !h) return null;
+  const a = (luz || 0) * 2 * Math.PI;
+  const lx = w / 2 + (w / 2) * Math.cos(a), ly = h / 2 + (h / 2) * Math.sin(a);
+  return (
+    <Svg style={StyleSheet.absoluteFill} width={w} height={h} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id + 'f'} x1="0" y1="0" x2="0.35" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.075} />
+          <Stop offset="0.65" stopColor="#FFFFFF" stopOpacity={0.02} />
+        </LinearGradient>
+        <LinearGradient id={id + 'b'} x1="0" y1="0" x2="0.6" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} />
+          <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0.04} />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0.02} />
+        </LinearGradient>
+        <RadialGradient id={id + 'g'} cx={w} cy={0} r={110} gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor={cor} stopOpacity={0.2} />
+          <Stop offset="1" stopColor={cor} stopOpacity={0} />
+        </RadialGradient>
+        {luz != null ? (
+          <RadialGradient id={id + 'l'} cx={lx} cy={ly} r={Math.max(w, h) * 0.42} gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor="#B9E8C9" stopOpacity={0.95} />
+            <Stop offset="1" stopColor="#B9E8C9" stopOpacity={0} />
+          </RadialGradient>
+        ) : null}
+      </Defs>
+      <Rect x={0} y={0} width={w} height={h} rx={24} fill={'url(#' + id + 'f)'} />
+      <Rect x={0} y={0} width={w} height={h} rx={24} fill={'url(#' + id + 'g)'} />
+      <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={23.5} fill="none" stroke={'url(#' + id + 'b)'} strokeWidth={1} />
+      {luz != null ? (
+        <Rect x={0.75} y={0.75} width={w - 1.5} height={h - 1.5} rx={23.25} fill="none" stroke={'url(#' + id + 'l)'} strokeWidth={1.5} />
+      ) : null}
+    </Svg>
+  );
+}
+
+// A luz que dá a volta na borda: uma volta a cada 6 s, ~30 quadros por segundo
+// (só redesenha o Svg do vidro de um cartão).
+function useLuzQueRoda() {
+  const [luz, setLuz] = React.useState(0);
+  React.useEffect(() => {
+    const t0 = Date.now();
+    const id = setInterval(() => setLuz(((Date.now() - t0) / 6000) % 1), 33);
+    return () => clearInterval(id);
+  }, []);
+  return luz;
+}
+
+// O brilho que atravessa o cartão uma vez, quando a contagem termina.
+function Brilho({ id, w, h, passo }) {
+  if (!w || !h) return null;
+  const larg = w * 0.4;
+  const x = passo.interpolate({ inputRange: [0, 1], outputRange: [-larg * 1.6, w * 1.3] });
+  return (
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -h * 0.2, width: larg, height: h * 1.4, transform: [{ translateX: x }, { skewX: '-18deg' }] }}>
+      <Svg width={larg} height={h * 1.4}>
+        <Defs>
+          <LinearGradient id={id + 'br'} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0} />
+            <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0.1} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={larg} height={h * 1.4} fill={'url(#' + id + 'br)'} />
       </Svg>
-      <View style={e.anelTx} pointerEvents="none">
-        <Text style={e.anelPct}>{fracaoDoMundo(mostrados)}</Text>
-        <Text style={e.anelRot}>{t('do mundo')}</Text>
-      </View>
+    </Animated.View>
+  );
+}
+
+function Cartao({ id, cor, luz, entrada, brilho, onPress, falado, estilo, children }) {
+  const [tam, setTam] = React.useState({ w: 0, h: 0 });
+  const y = entrada.interpolate({ inputRange: [0, 1], outputRange: [18, 0] });
+  const s = entrada.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] });
+  return (
+    <Animated.View style={[estilo, { opacity: entrada, transform: [{ translateY: y }, { scale: s }] }]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={falado}
+        onLayout={(ev) => { const l = ev.nativeEvent.layout; setTam({ w: l.width, h: l.height }); }}
+        style={({ pressed }) => [e.cartao, pressed && { opacity: 0.7 }]}
+      >
+        <Vidro id={id} w={tam.w} h={tam.h} cor={cor} luz={luz} />
+        <View style={[StyleSheet.absoluteFill, e.cartaoClip]} pointerEvents="none">
+          <Brilho id={id} w={tam.w} h={tam.h} passo={brilho} />
+        </View>
+        {children}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+// Bandeira que cai quicando, como ficha na mesa.
+function Ficha({ estilo, i, rodada, animar, children }) {
+  const [v] = React.useState(() => new Animated.Value(animar ? 0 : 1));
+  React.useEffect(() => {
+    if (!rodada) return;
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 500, delay: 550 + i * 90, easing: Easing.out(Easing.back(2.2)), useNativeDriver: true }).start();
+  }, [rodada, i, v]);
+  const y = v.interpolate({ inputRange: [0, 1], outputRange: [-14, 0] });
+  return <Animated.View style={[estilo, { opacity: v, transform: [{ translateY: y }] }]}>{children}</Animated.View>;
+}
+
+// Três fotos empilhadas que abrem em leque.
+const GIRO = [-8, 4, -3];
+function Leque({ fotos, abre }) {
+  if (!fotos || !fotos.length) return null;
+  return (
+    <View style={{ width: 42 + (fotos.length - 1) * 22, height: 46 }}>
+      {fotos.map((u, i) => {
+        const x = abre.interpolate({ inputRange: [0, 1], outputRange: [i * 4, i * 22] });
+        const r = abre.interpolate({ inputRange: [0, 1], outputRange: ['0deg', GIRO[i] + 'deg'] });
+        return (
+          <Animated.Image key={i} source={{ uri: u }}
+            style={[e.leqFoto, { zIndex: i, transform: [{ translateX: x }, { rotate: r }] }]} />
+        );
+      })}
     </View>
   );
 }
 
-// O placar inteiro num componente só por causa da contagem: ela redesenha a
-// cada quadro por quase um segundo, e se o estado morasse na tela o
-// mapa-múndi seria redesenhado junto, ~50 vezes. Aqui só o anel e os três
-// números refazem. O desenho é o mesmo de antes.
 function Placar({ d, acao, visivel }) {
   const pronto = (Number(d.paises) || 0) + (Number(d.spots) || 0) + (Number(d.cidades) || 0) > 0;
-  const avanco = useContagemDoPlacar(visivel, pronto);
+  const { avanco, rodada } = useContagemDoPlacar(visivel, pronto);
+  const c = d.cartoes || {};
+  const animar = avanco < 1;
+  // entrada em fila, leque e brilho: valores que a contagem dispara juntos
+  const [ent] = React.useState(() => [0, 1, 2].map(() => new Animated.Value(animar ? 0 : 1)));
+  const [leque] = React.useState(() => new Animated.Value(animar ? 0 : 1));
+  const [brilho] = React.useState(() => new Animated.Value(0));
+  React.useEffect(() => {
+    if (!rodada) return;
+    ent.forEach((v) => v.setValue(0)); leque.setValue(0); brilho.setValue(0);
+    Animated.stagger(90, ent.map((v) => Animated.timing(v, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: true }))).start();
+    Animated.sequence([
+      Animated.delay(250 + DURACAO_DA_CONTAGEM),
+      Animated.spring(leque, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
+      Animated.timing(brilho, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    ]).start();
+  }, [rodada, ent, leque, brilho]);
+  // Rede: se a contagem foi interrompida antes do 1º quadro (o avanço pula pro
+  // fim sem rodada), os cartões não podem ficar invisíveis.
+  React.useEffect(() => {
+    if (avanco >= 1 && !rodada) { ent.forEach((v) => v.setValue(1)); leque.setValue(1); }
+  }, [avanco, rodada, ent, leque]);
+  const luz = useLuzQueRoda();
   const paises = contado(d.paises, avanco);
+  const volta = 2 * Math.PI * 24;
+  const f = Math.min(1, (Number(d.paises) || 0) / PAISES_NO_MUNDO);
+  const arco = (d.paises > 0 ? Math.max(f * volta, 3) : 0) * avanco;
+  const selo = (n) => (n > 0 ? <Text style={e.selo}>{'+' + n + ' ' + t('este mês')}</Text> : null);
+  const band = c.bandeiras || [];
   return (
-    <View style={e.placar}>
-      <Anel paises={d.paises} mostrados={paises} avanco={avanco} />
-      <View style={e.placarCol}>
-        <LinhaDoPlacar n={paises} total={d.paises} rotulo={t("países")} onPress={() => acao('mapa')} />
-        <LinhaDoPlacar n={contado(d.cidades, avanco)} total={d.cidades} rotulo={t("cidades")} onPress={() => acao('lista', 'cities')} />
-        <LinhaDoPlacar n={contado(d.spots, avanco)} total={d.spots} rotulo={t("spots")} onPress={() => acao('lista', 'spots')} />
+    <View style={e.cartoes}>
+      <Cartao id="cp" cor="#7FD3A6" luz={luz} entrada={ent[0]} brilho={brilho} onPress={() => acao('mapa')}
+        falado={d.paises + ' ' + t('países')} estilo={null}>
+        <View style={e.cartaoLargo}>
+          <View style={e.anelP}>
+            <Svg width={64} height={64} viewBox="0 0 52 52" style={StyleSheet.absoluteFill}>
+              <Defs>
+                <LinearGradient id="anelP" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor="#7FD3A6" />
+                  <Stop offset="1" stopColor="#F2EDE3" />
+                </LinearGradient>
+              </Defs>
+              <Circle cx={26} cy={26} r={24} fill="none" stroke="rgba(245,245,243,0.09)" strokeWidth={3} />
+              <Circle cx={26} cy={26} r={24} fill="none" stroke="url(#anelP)" strokeWidth={3} strokeLinecap="round"
+                strokeDasharray={arco + ' ' + volta} transform="rotate(-90 26 26)" />
+            </Svg>
+            <View style={e.icChip44}><Icone nome="globo" /></View>
+          </View>
+          <View style={e.cartaoMeio}>
+            <Text style={e.cartaoV}>{paises + ' ' + t('países')}</Text>
+            <Text style={e.cartaoR}>{fracaoDoMundo(paises) + ' ' + t('do mundo')}</Text>
+            <View style={e.fichas}>
+              {band.map((b, i) => (
+                <Ficha key={i} i={i} rodada={rodada} animar={animar} estilo={[e.ficha, i ? e.fichaJunta : null]}>
+                  <Text style={e.fichaTx}>{b}</Text>
+                </Ficha>
+              ))}
+              {c.maisPaises > 0 ? (
+                <Ficha i={band.length} rodada={rodada} animar={animar} estilo={null}>
+                  <Text style={e.fichaMais}>{'+' + c.maisPaises}</Text>
+                </Ficha>
+              ) : null}
+            </View>
+          </View>
+        </View>
+      </Cartao>
+      <View style={e.cartoesLinha}>
+        <Cartao id="cc" cor="#5AAAC8" entrada={ent[1]} brilho={brilho} onPress={() => acao('lista', 'cities')}
+          falado={d.cidades + ' ' + t('cidades')} estilo={e.metade}>
+          <View style={e.cartaoTopo}><View style={e.icChip}><Icone nome="cidade" /></View>{selo(c.novasCidades)}</View>
+          <View style={e.cartaoBase}>
+            <View><Text style={e.cartaoV}>{contado(d.cidades, avanco)}</Text><Text style={e.cartaoR}>{t('cidades')}</Text></View>
+            <Leque fotos={c.fotosCidades} abre={leque} />
+          </View>
+        </Cartao>
+        <Cartao id="cs" cor="#F2EDE3" entrada={ent[2]} brilho={brilho} onPress={() => acao('lista', 'spots')}
+          falado={d.spots + ' ' + t('spots')} estilo={e.metade}>
+          <View style={e.cartaoTopo}><View style={e.icChip}><Icone nome="pino" /></View>{selo(c.novosSpots)}</View>
+          <View style={e.cartaoBase}>
+            <View><Text style={e.cartaoV}>{contado(d.spots, avanco)}</Text><Text style={e.cartaoR}>{t('spots')}</Text></View>
+            <Leque fotos={c.fotosSpots} abre={leque} />
+          </View>
+        </Cartao>
       </View>
     </View>
   );
@@ -591,6 +768,27 @@ const e = StyleSheet.create({
   // .placar-card
   // Redesenho 06/11: sem caixa e sem sombra; o anel ao lado dos números.
   placar: { flexDirection: 'row', alignItems: 'center', gap: 22, marginHorizontal: 20, marginTop: 24 },
+  cartoes: { marginHorizontal: 20, marginTop: 24, gap: 12 },
+  cartoesLinha: { flexDirection: 'row', gap: 12 },
+  metade: { flex: 1 },
+  cartao: { borderRadius: 24, padding: 16, overflow: 'hidden' },
+  cartaoClip: { overflow: 'hidden', borderRadius: 24 },
+  cartaoLargo: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  cartaoMeio: { flex: 1, minWidth: 0 },
+  anelP: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
+  icChip44: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(245,245,243,0.08)', alignItems: 'center', justifyContent: 'center' },
+  icChip: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(245,245,243,0.08)', alignItems: 'center', justifyContent: 'center' },
+  cartaoV: { fontFamily: NEGRITO, fontSize: 24, color: INK, letterSpacing: -0.6 },
+  cartaoR: { fontFamily: CORPO, fontSize: 13, color: INK2, marginTop: 2 },
+  cartaoTopo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
+  cartaoBase: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
+  selo: { fontFamily: NEGRITO, fontSize: 11, color: '#9BE3BC', backgroundColor: 'rgba(127,211,166,0.12)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
+  fichas: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
+  ficha: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#0E2D24', borderWidth: 2, borderColor: '#10342A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  fichaJunta: { marginLeft: -6 },
+  fichaTx: { fontSize: 13, lineHeight: 16 },
+  fichaMais: { fontFamily: CORPO, fontSize: 11, color: INK2, marginLeft: 8 },
+  leqFoto: { position: 'absolute', left: 0, top: 2, width: 42, height: 42, borderRadius: 12, borderWidth: 2, borderColor: '#0F2E25', backgroundColor: PHOTO_EMPTY },
   // 15a: a frase entre o mapa e o placar. 20 acima, 16 abaixo (marginTop do placar).
   frase: { marginTop: 20, marginHorizontal: 20 },
   frase1: { fontSize: 14, lineHeight: 18, color: INK2 },

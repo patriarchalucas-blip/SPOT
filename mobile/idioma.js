@@ -34,7 +34,7 @@ const EN = {
   'Chamar um amigo': 'Invite a friend', 'e vejam os spots um do outro': "and see each other's spots",
   'Oi, ': 'Hi, ', 'Seu mapa está em branco.': 'Your map is blank.',
   'Comece pelos países onde você já esteve. Leva um minuto.': "Start with the countries you've been to. It takes a minute.",
-  'Você conheceu': "You've visited", ' do mundo': ' of the world', 'países': 'countries', cidades: 'cities', spots: 'spots',
+  'Você conheceu': "You've visited", ' do mundo': ' of the world', 'do mundo': 'of the world', 'este mês': 'this month', 'países': 'countries', cidades: 'cities', spots: 'spots',
   continentes: 'continents', 'Crie uma viagem para pintar o primeiro país.': 'Create a trip to fill in your first country.',
   'Onde você mora': 'Where you live', 'Seu primeiro spot': 'Your first spot',
   'Salve um lugar que você indicaria pra qualquer amigo.': "Save a place you'd recommend to any friend.",

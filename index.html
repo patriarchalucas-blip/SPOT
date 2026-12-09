@@ -9031,6 +9031,30 @@ function renderTrips(){
 // Windows não tem glifo de bandeira — problema que no iPhone não existe. O
 // nativo recebe o emoji cru e desenha direto, sem carregar imagem de um CDN
 // pra resolver um problema que ele não tem.
+// Os cartões vivos da Você (09/12): bandeiras (até 6 e "+N"), três fotos de
+// cidades diferentes, as três fotos dos spots mais recentes e o que é novo no
+// mês (spots, e cidades que não tinham spot antes deste mês).
+function dadosDosCartoes(){
+  try{
+    const vis=visitedCountryNames();
+    const todos=allSpotsFlat();
+    const quando=s=>new Date(s.fui_em||s.created_at||0);
+    const ini=new Date();ini.setDate(1);ini.setHours(0,0,0,0);
+    const comFoto=todos.filter(s=>s.photo_url).sort((a,b)=>quando(b)-quando(a));
+    const foto=s=>fotoPraCasca(safeUrl(fotoNaLargura(s.photo_url,120)));
+    const porCid=new Map();comFoto.forEach(s=>{const c=cityOf(s);if(c&&!porCid.has(normName(c)))porCid.set(normName(c),s)});
+    const antes=new Set(todos.filter(s=>quando(s)<ini).map(s=>normName(cityOf(s)||'')).filter(Boolean));
+    const novasCid=new Set(todos.filter(s=>quando(s)>=ini).map(s=>normName(cityOf(s)||'')).filter(c=>c&&!antes.has(c)));
+    return{
+      bandeiras:vis.slice(0,6).map(c=>flagFor(c)),
+      maisPaises:Math.max(0,vis.length-6),
+      fotosCidades:[...porCid.values()].slice(0,3).map(foto),
+      fotosSpots:comFoto.slice(0,3).map(foto),
+      novosSpots:todos.filter(s=>quando(s)>=ini).length,
+      novasCidades:novasCid.size
+    };
+  }catch(e){return null}
+}
 function darDadosDeViagens(){
   // 06/10: carga falhou sem dados: "carregando", não o vazio de conta nova.
   if(!S.user||!DADOS_DA_CONTA||(CARGA_FALHOU_SEM_DADOS&&!S.trips.length)){falarComACasca({tipo:'viagens',pronto:false});return}
@@ -9058,6 +9082,7 @@ function darDadosDeViagens(){
     paises:PLACAR.paises,
     spots:PLACAR.spots,
     cidades:PLACAR.cidades,
+    cartoes:dadosDosCartoes(),
     continentes:PLACAR.continentes||0,
     viagens:PLACAR.viagens,
     inicial:(nomeDeExibicao().charAt(0)||'?').toUpperCase(),
