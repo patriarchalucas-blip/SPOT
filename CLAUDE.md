@@ -198,6 +198,13 @@ no código, só no site (nada nativo):
   `split(/s+/)` (a LETRA s) desde a auditoria de 09/10: "Lucas" virava "Luca",
   "Isabella" viraria "I". O topo do Perfil agora mostra o `display_name`
   inteiro como a pessoa escreveu.
+- **Seus spots em prateleiras (09/12)**: "bem ruim", "confusa e bagunçada".
+  Topo curto ("Seus spots" + "N spots · X cidades · Y países"), UMA fileira:
+  Fui | Quero ir + ícones buscar e filtrar (`ssFiltrar` → Tipo · Lugar ·
+  Ordem; filtro ligado vira etiqueta com ✕ em `#ssLinha`), cada cidade uma
+  prateleira de pôsteres (`ssPosterHTML`, até 12, `<img loading="lazy">` —
+  ele perguntou do custo: foto repetida sai da memória do servidor) e uma
+  cidade aberta em grade de três. Substitui o de 08/12 abaixo.
 - **Seus spots (08/12)**: voltar redondo e os filtros numa fileira só de
   pílulas (Tudo ▾ abre `perguntar` com os tipos — `ssEscolherCat` —, Todos os
   lugares ▾, ordem ▾); as abas de categoria saíram da tela.

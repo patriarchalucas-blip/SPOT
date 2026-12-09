@@ -1004,6 +1004,45 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
+/* 09/12: Seus spots em prateleiras de pôsteres. */
+#seusspots .at-voltar svg,#seusspots .at-voltar svg.ic{width:20px!important;height:20px!important}
+#seusspots .ss-tit{margin:10px 0 0!important;font-size:30px!important;font-weight:700;letter-spacing:-.02em}
+#seusspots .ss-sub{margin-top:4px;font-size:13px;color:var(--ink2)}
+#seusspots:not(.ss-buscando) .ss-busca{display:none}
+#seusspots #ssAbas{display:none!important}
+.sv-ctl{display:flex;align-items:center;gap:8px;margin:18px 0 6px}
+#seusspots #ssSeg.pf-seg{display:flex;flex:none;width:auto;margin:0;background:rgba(245,245,243,.07);border-radius:20px;padding:3px;box-shadow:none}
+#seusspots #ssSeg .pf-op{flex:none;height:34px;padding:0 16px;border:0;border-radius:17px;background:none;color:var(--ink2);font-size:14px;font-weight:600;box-shadow:none}
+#seusspots #ssSeg .pf-op.on{background:#F2EDE3;color:#0C1714}
+#seusspots #ssSeg .pf-op i{font-style:normal;opacity:.55;margin-left:5px;font-weight:500}
+.sv-ic{margin-left:auto;display:flex;gap:8px}
+.sv-ic button{width:40px;height:40px;border:0;border-radius:20px;background:rgba(245,245,243,.07);color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative}
+.sv-ic button:active{opacity:.6}
+.sv-ic svg{width:18px;height:18px}
+.sv-ic button.on::after{content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:4px;background:#9BE3BC}
+#seusspots #ssLinha:empty{display:none}
+#seusspots #ssLinha{margin:6px 0 0}
+.sv-cid{margin-top:26px}
+.sv-cid-cab{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;width:100%;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.sv-cid-cab b{font-size:18px;font-weight:700;color:var(--ink)}
+.sv-cid-cab span{font-size:13px;color:var(--ink3)}
+.sv-cid-cab em{margin-left:auto;font-style:normal;font-size:13px;color:var(--ink2)}
+.sv-prat{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
+.sv-prat::-webkit-scrollbar{display:none}
+.sv-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin-top:22px}
+.sv-p{flex:none;width:118px;display:block;border:0;background:none;padding:0;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.sv-grade .sv-p{width:auto}
+.sv-p:active{opacity:.7}
+.sv-foto{position:relative;display:block;height:150px;border-radius:14px;overflow:hidden;background:var(--photo-empty)}
+.sv-grade .sv-foto{height:auto;aspect-ratio:4/5}
+.sv-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.sv-nota{position:absolute;top:7px;right:7px;padding:3px 7px;border-radius:10px;background:rgba(10,30,24,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F2EDE3;font-size:11.5px;font-weight:700}
+.sv-n{display:-webkit-box;margin-top:8px;font-size:13px;font-weight:600;color:var(--ink);line-height:1.25;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sv-m{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){
+  .sv-p{opacity:0;translate:0 10px;animation:svEntra .5s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes svEntra{to{opacity:1;translate:0 0}}
+}
 /* 09/12: Adicionar spot na linguagem do "+" e do SpotAI. */
 @property --av-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
 #ov-search .sheet{background:#0B2A21;overflow:hidden}
@@ -3919,7 +3958,7 @@ button.lp-chip{cursor:pointer}
     <div id="ssCab"><h1 class="ss-tit" id="ssTit"></h1><div class="ss-sub" id="ssSub"></div></div>
     <div class="ss-busca"><label class="am-cid-busca"><span class="am-cid-lupa" data-ic="search"></span><input id="ssBusca" type="text" placeholder="Nome, bairro ou cidade" autocomplete="off" autocorrect="off" spellcheck="false" onfocus="ssFocarBusca()" oninput="ssBuscar(this.value)"></label><button class="ss-cancelar" id="ssCancelar" onclick="ssCancelarBusca()">Cancelar</button></div>
     <div id="ssFiltros">
-      <div class="pf-seg" id="ssSeg"></div>
+      <div class="sv-ctl"><div class="pf-seg" id="ssSeg"></div><div class="sv-ic"><button onclick="ssFocarBusca()" data-ic="search" aria-label="Buscar"></button><button id="ssFiltrar" onclick="ssFiltrar()" data-ic="menu" aria-label="Filtrar"></button></div></div>
       <nav class="pv5-abas ss-abas" id="ssAbas"></nav>
       <div class="ss-linha" id="ssLinha"></div>
     </div>
@@ -6254,6 +6293,25 @@ function ssLinhaHTML(x,marcar){
     :(x.status==='been'&&Number(x.my_rating)>0?'<span class="pf-row-val">'+esc(fmtRating(x.my_rating))+'★</span>':'');
   return '<button class="pf-row ss-row" onclick="openPlace(\''+esc(x.id)+'\',\'seusspots\')"><span class="pf-row-foto"'+foto+'></span><span class="pf-row-txt"><b>'+nome+'</b><span>'+esc(sub)+'</span></span>'+dir+'</button>';
 }
+// 09/12: o pôster (foto alta, nota no canto, nome e bairro). <img loading="lazy">
+// pra prateleira não baixar as fotos de trás antes de a pessoa rolar.
+function ssPosterHTML(x,i){
+  const nota=x.status==='been'&&Number(x.my_rating)>0?'<span class="sv-nota">'+esc(fmtRating(x.my_rating))+'★</span>':'';
+  const img=x.photo_url?'<img src="'+escUrl(fotoNaLargura(x.photo_url,300))+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'';
+  const meta=bairroDoEndereco(x.address)||SS_CAT1[x.category]||'';
+  return '<button class="sv-p ss-row" style="animation-delay:'+(Math.min(i,12)*0.04).toFixed(2)+'s" onclick="openPlace(\''+esc(x.id)+'\',\'seusspots\')"><span class="sv-foto">'+img+nota+'</span>'
+    +'<span class="sv-n">'+esc(x.name||'')+'</span><span class="sv-m">'+esc(meta)+'</span></button>';
+}
+async function ssFiltrar(){
+  const o=ssOrdemAtual();
+  const v=await perguntar('Filtrar','',[
+    {rotulo:'Tipo · '+(SS.cat?SS_CAT[SS.cat]:'Tudo'),valor:'cat'},
+    {rotulo:'Lugar · '+(SS.lugar?SS.lugar.nome:'Todos'),valor:'lugar'},
+    {rotulo:'Ordem · '+({recentes:'Recentes',az:'A–Z',nota:'Nota'}[o]),valor:'ordem'}]);
+  if(v==='cat')ssEscolherCat();
+  else if(v==='lugar')abrirPorOnde();
+  else if(v==='ordem')abrirOrdemDosSpots();
+}
 function abrirSeusSpots(volta){
   SS.volta=volta||'dashboard';SS.lugar=null;SS.cat='';SS.ordem='';SS.lotes=10;SS.busca='';SS.buscando=false;
   const b=document.getElementById('ssBusca');if(b)b.value='';
@@ -6278,8 +6336,8 @@ function renderSeusSpots(){
   // Cidades e países pela regra do placar (06/10): contar os de Quero ir junto
   // dava um número que o placar não mostra.
   const nCid=cidadesVisitadas().size,nPai=visitedCountryNames().length;
-  document.getElementById('ssTit').textContent=todos.length+(todos.length===1?' spot':' spots');
-  document.getElementById('ssSub').textContent=nCid+(nCid===1?' cidade':' cidades')+' e '+nPai+(nPai===1?' país':' países')+' onde você foi';
+  document.getElementById('ssTit').textContent='Seus spots';
+  document.getElementById('ssSub').textContent=todos.length+(todos.length===1?' spot':' spots')+' · '+nCid+(nCid===1?' cidade':' cidades')+' · '+nPai+(nPai===1?' país':' países');
   // segmentado (contagens dentro do lugar escolhido)
   const noLugar=todos.filter(ssNoLugar);
   const nf=noLugar.filter(ssFoi).length,nq=noLugar.length-nf;
@@ -6294,10 +6352,11 @@ function renderSeusSpots(){
   // lugar + ordem
   const o=ssOrdemAtual();
   SS_CONTA_CAT=conta;
-  document.getElementById('ssLinha').innerHTML='<button class="ss-lugar'+(SS.cat?' on':'')+'" onclick="ssEscolherCat()">'+(SS.cat?SS_CAT[SS.cat]:'Tudo')+' <i>▾</i></button>'+(SS.lugar
-      ?'<span class="ss-lugar on">'+esc(SS.lugar.nome)+'<button onclick="ssLimparLugar()" aria-label="Tirar o filtro">✕</button></span>'
-      :'<button class="ss-lugar" onclick="abrirPorOnde()">Todos os lugares <i>▾</i></button>')
-    +'<button class="ss-ordem" onclick="abrirOrdemDosSpots()">'+({recentes:'Recentes',az:'A–Z',nota:'Nota'}[o])+' <i>▾</i></button>';
+  // 09/12: os filtros moram no ícone (ssFiltrar); aqui só aparece o que está ligado.
+  void o;
+  document.getElementById('ssLinha').innerHTML=(SS.cat?'<span class="ss-lugar on">'+esc(SS_CAT[SS.cat])+'<button onclick="ssCat(\'\')" aria-label="Tirar o filtro">✕</button></span>':'')
+    +(SS.lugar?'<span class="ss-lugar on">'+esc(SS.lugar.nome)+'<button onclick="ssLimparLugar()" aria-label="Tirar o filtro">✕</button></span>':'');
+  const bf=document.getElementById('ssFiltrar');if(bf)bf.classList.toggle('on',!!(SS.cat||SS.lugar));
   const lista=ssBase();
   const box=document.getElementById('ssLista'),mais=document.getElementById('ssMais');
   if(!lista.length){
@@ -6308,7 +6367,7 @@ function renderSeusSpots(){
     else box.innerHTML='<div class="ss-vazio"><b>Você ainda não salvou nenhum spot</b><button class="btn-primario" style="margin-top:12px" onclick="comecarSpotSemViagem()">Adicionar spot</button></div>';
     return;
   }
-  if(SS.lugar){box.innerHTML=ssOrdenar(lista).map(x=>ssLinhaHTML(x)).join('');mais.innerHTML='';return}
+  if(SS.lugar){box.innerHTML='<div class="sv-grade">'+ssOrdenar(lista).map((x,i)=>ssPosterHTML(x,i)).join('')+'</div>';mais.innerHTML='';return}
   // agrupado por cidade: a cidade onde mora primeiro, depois por quantidade
   const casa=(S.profile&&S.profile.home_city)||'';
   const g={};lista.forEach(x=>{const k=x._cid||'Outros';(g[k]=g[k]||[]).push(x)});
@@ -6316,9 +6375,8 @@ function renderSeusSpots(){
   SS.grupos=ordem;
   const vis=ordem.slice(0,SS.lotes);
   box.innerHTML=vis.map((c,ci)=>{const l=ssOrdenar(g[c]);const pais=l[0]._pais||'';
-    return '<div class="ss-grupo"><div class="ss-gcab"><b>'+esc(c)+'</b><span>'+esc(pais)+'</span><i>'+l.length+'</i></div>'
-      +l.slice(0,3).map(x=>ssLinhaHTML(x)).join('')
-      +(l.length>3?'<button class="pf-ver ss-vern" onclick="ssVerCidade('+ci+')">Ver os '+l.length+' de '+esc(c)+'</button>':'')+'</div>'}).join('');
+    return '<div class="sv-cid"><button class="sv-cid-cab" onclick="ssVerCidade('+ci+')"><b>'+esc(c)+'</b><span>'+esc(pais)+'</span><em>'+l.length+' ›</em></button>'
+      +'<div class="sv-prat">'+l.slice(0,12).map((x,i)=>ssPosterHTML(x,ci*3+i)).join('')+'</div></div>'}).join('');
   // os próximos 10 grupos entram quando o fim aparece
   mais.innerHTML=ordem.length>SS.lotes?'<div class="search-loading" id="ssMaisAlvo"></div>':'';
   const alvo=document.getElementById('ssMaisAlvo');
@@ -9078,11 +9136,15 @@ function dadosDosCartoes(){
     const todos=allSpotsFlat();
     const quando=s=>new Date(s.fui_em||s.created_at||0);
     const ini=new Date();ini.setDate(1);ini.setHours(0,0,0,0);
+    // 09/12: Cidades conta só onde você FOI (a regra do placar). Quero ir não
+    // entra nem na foto nem no "+N este mês" do cartão de cidades.
+    const foi=todos.filter(s=>s.status!=='want');
     const comFoto=todos.filter(s=>s.photo_url).sort((a,b)=>quando(b)-quando(a));
+    const comFotoFoi=comFoto.filter(s=>s.status!=='want');
     const foto=s=>fotoPraCasca(safeUrl(fotoNaLargura(s.photo_url,120)));
-    const porCid=new Map();comFoto.forEach(s=>{const c=cityOf(s);if(c&&!porCid.has(normName(c)))porCid.set(normName(c),s)});
-    const antes=new Set(todos.filter(s=>quando(s)<ini).map(s=>normName(cityOf(s)||'')).filter(Boolean));
-    const novasCid=new Set(todos.filter(s=>quando(s)>=ini).map(s=>normName(cityOf(s)||'')).filter(c=>c&&!antes.has(c)));
+    const porCid=new Map();comFotoFoi.forEach(s=>{const c=cityOf(s);if(c&&!porCid.has(normName(c)))porCid.set(normName(c),s)});
+    const antes=new Set(foi.filter(s=>quando(s)<ini).map(s=>normName(cityOf(s)||'')).filter(Boolean));
+    const novasCid=new Set(foi.filter(s=>quando(s)>=ini).map(s=>normName(cityOf(s)||'')).filter(c=>c&&!antes.has(c)));
     return{
       bandeiras:vis.slice(0,6).map(c=>flagFor(c)),
       maisPaises:Math.max(0,vis.length-6),
@@ -13966,17 +14028,20 @@ async function addPintarAmigos(){
   box.innerHTML='<div class="av-sec">Dos seus amigos<span>que você ainda não salvou</span></div><div class="av-carr">'
     +AV_AMIGOS.map((s,i)=>'<div class="av-card" onclick="avAbrir('+i+')"><div class="av-foto" style="background-image:'+cssUrl(fotoNaLargura(s.photo_url,240))+'">'
       +'<span class="av-rosto">'+plnAvatar(s.user_id,'p')+'</span>'
-      +'<button class="av-mais" onclick="event.stopPropagation();avSalvar('+i+',this)" aria-label="Salvar em Quero ir">'+icon('plus')+'</button></div>'
+      +'<button class="av-mais" onclick="event.stopPropagation();avSalvar('+i+',this)" aria-label="Salvar">'+icon('plus')+'</button></div>'
       +'<div class="av-n">'+esc(s.name||'')+'</div><div class="av-m">'+esc(cityOf(s)||'')+'</div></div>').join('')+'</div>';
   hydrateIcons(box);
 }
 function avAbrir(i){const s=AV_AMIGOS[i];if(!s)return;closeOv('ov-search');setTimeout(()=>abrirFichaDoSpotDeAmigo(s),220)}
 async function avSalvar(i,btn){
   const s=AV_AMIGOS[i];if(!s)return;
+  // 09/12: pergunta (antes ia direto pra Quero ir, e quem já foi ficava errado)
+  const st=await perguntar(s.name||'','',[{rotulo:'Quero ir',valor:'want'},{rotulo:'Já fui',valor:'been'}]);
+  if(st!=='want'&&st!=='been')return;
   if(btn){btn.disabled=true;btn.style.opacity='.5'}
-  const data=await salvarSpotDireto(plnLugarDoGrupo({base:s,foram:[s],querem:[]}),s.category||'food','want','');
+  const data=await salvarSpotDireto(plnLugarDoGrupo({base:s,foram:[s],querem:[]}),s.category||'food',st,'');
   if(!data||data==='sem_pais'){if(btn){btn.disabled=false;btn.style.opacity=''}toast('Não salvou',textoDaFalhaAoSalvar(data),'alert');return}
-  toast('Salvo em Quero ir',s.name,'check');
+  toast(st==='been'?'Salvo em Fui':'Salvo em Quero ir',s.name,'check');
   const card=btn&&btn.closest('.av-card');if(card)card.remove();
 }
 function showNearbySuggestions(){
