@@ -1004,6 +1004,44 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
+/* 09/12: Adicionar spot na linguagem do "+" e do SpotAI. */
+@property --av-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+#ov-search .sheet{background:#0B2A21;overflow:hidden}
+#ov-search .step-dots{display:none}
+#ov-search .sheet>*:not(.av-fundo):not(.sheet-close){position:relative}
+.av-fundo{position:absolute;left:0;top:0;width:100%;height:300px;pointer-events:none;
+  background:radial-gradient(60% 70% at 25% 0%,rgba(64,156,110,.38),transparent 70%);
+  -webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+.av-fundo::before{content:'';position:absolute;inset:0;opacity:.22;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='5' height='5' fill='%23409C6E'/%3E%3C/svg%3E");
+  -webkit-mask:radial-gradient(70% 90% at 30% 0%,#000,transparent 75%);mask:radial-gradient(70% 90% at 30% 0%,#000,transparent 75%)}
+#ov-search .search-field{border-radius:18px}
+#ov-search .search-field::before{content:'';position:absolute;inset:-1.5px;border-radius:19.5px;z-index:0;pointer-events:none;padding:1.5px;
+  background:conic-gradient(from var(--av-giro),rgba(255,255,255,.06),rgba(185,232,201,.9) 45deg,rgba(255,255,255,.06) 100deg,rgba(255,255,255,.06));
+  animation:avGira 5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes avGira{to{--av-giro:360deg}}
+@media (prefers-reduced-motion:reduce){#ov-search .search-field::before{animation:none}}
+#ov-search .search-input{position:relative;z-index:1;height:54px;border-radius:18px;background:rgba(245,245,243,.07)!important;font-size:17px}
+#ov-search .search-field .si{z-index:2;top:17px}
+#ov-search .search-powered{position:absolute!important;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));justify-content:center;font-size:11px;opacity:.7;pointer-events:none}
+#ov-search .lista-rolante{padding-bottom:40px}
+.av-perto{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;margin:4px 20px 0;border:0;border-radius:18px;background:rgba(245,245,243,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.av-perto svg{width:16px;height:16px}
+.av-sec{margin:22px 20px 10px;font-size:15px;font-weight:700;color:var(--ink)}
+.av-sec span{font-weight:500;color:var(--ink3);font-size:13px;margin-left:6px}
+.av-carr{display:flex;gap:8px;overflow-x:auto;padding:0 20px 6px;scrollbar-width:none}
+.av-carr::-webkit-scrollbar{display:none}
+.av-card{flex:none;width:100px;cursor:pointer}
+.av-card:active{opacity:.7}
+.av-foto{position:relative;height:100px;border-radius:16px;background:var(--photo-empty) center/cover no-repeat}
+.av-foto::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top,rgba(0,0,0,.5),transparent 55%)}
+.av-mais{position:absolute;right:6px;bottom:6px;z-index:1;width:24px;height:24px;border:0;padding:0;border-radius:12px;background:#F2EDE3;color:#0C1714;display:grid;place-items:center;cursor:pointer}
+.av-mais svg{width:14px;height:14px}
+.av-rosto{position:absolute;left:6px;bottom:6px;z-index:1}
+.av-rosto .pln-av{width:22px!important;height:22px!important;font-size:10px!important;box-shadow:0 0 0 2px rgba(0,0,0,.3)}
+.av-n{margin-top:7px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-m{font-size:11.5px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ov-search .search-nearby-label{margin:18px 20px 4px;font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
 /* O "+" (08/12): três cards de vidro sobre o pontilhado com brilho. */
 .ad-folha{position:relative;overflow:hidden;background:#0B2A21;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .ad-fundo{position:absolute;left:0;top:0;width:100%;height:372px;pointer-events:none}
@@ -4142,7 +4180,7 @@ button.lp-chip{cursor:pointer}
 <button class="ocp-parar" id="ocpParar">Parar de compartilhar</button></div></div></div>
 <div class="overlay" id="ov-cat" onclick="closeOut(event,'ov-cat')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-cat')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Qual categoria?</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div><div class="cat-options"><div class="cat-option" id="co-food" onclick="pickCat('food')"><div class="co-icon" data-ic="food"></div><div class="co-name">Gastronomia</div></div><div class="cat-option" id="co-hotel" onclick="pickCat('hotel')"><div class="co-icon" data-ic="hotel"></div><div class="co-name">Onde Ficar</div></div><div class="cat-option" id="co-experience" onclick="pickCat('experience')"><div class="co-icon" data-ic="compass"></div><div class="co-name">Experiências</div></div></div></div></div>
 
-<div class="overlay" id="ov-search" onclick="closeOut(event,'ov-search')"><div class="sheet sheet-fixa"><button class="sheet-close" onclick="closeOv('ov-search')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Buscar lugar</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div></div><div class="search-wrap"><div class="search-field"><span class="si" data-ic="search"></span><input class="search-input" autocomplete="off" autocorrect="off" spellcheck="false" id="placeSearch" placeholder="Nome do lugar..." oninput="searchPlaces(this.value)"></div></div><button class="imp-entrada" id="impEntrada" style="display:none" onclick="impAbrir('')"><span class="imp-entrada-ic" data-ic="menu"></span><span class="imp-t"><b>Colar uma lista</b><span>Notas ou conversa com vários lugares</span></span><span class="imp-seta">›</span></button><div class="search-powered"><span>Resultados via</span><strong>Google Places</strong></div><div class="lista-rolante" id="searchResults"><div class="search-loading">Digite para buscar...</div></div></div></div>
+<div class="overlay" id="ov-search" onclick="closeOut(event,'ov-search')"><div class="sheet sheet-fixa"><div class="av-fundo" aria-hidden="true"></div><button class="sheet-close" onclick="closeOv('ov-search')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Buscar lugar</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div></div><div class="search-wrap"><div class="search-field"><span class="si" data-ic="search"></span><input class="search-input" autocomplete="off" autocorrect="off" spellcheck="false" id="placeSearch" placeholder="Nome do lugar..." oninput="searchPlaces(this.value)"></div></div><button class="imp-entrada" id="impEntrada" style="display:none" onclick="impAbrir('')"><span class="imp-entrada-ic" data-ic="menu"></span><span class="imp-t"><b>Colar uma lista</b><span>Notas ou conversa com vários lugares</span></span><span class="imp-seta">›</span></button><div class="search-powered"><span>Resultados via</span><strong>Google Places</strong></div><div class="lista-rolante" id="searchResults"><div class="search-loading">Digite para buscar...</div></div></div></div>
 
 <div class="overlay" id="ov-note" onclick="closeOut(event,'ov-note')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-note')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Adicionar spot</div><div class="note-place-row"><div class="note-place-icon" id="selIcon" data-ic="food"></div><div><div class="note-place-name" id="selName"></div><div class="note-place-meta" id="selMeta"></div></div></div><button class="nota-foto" id="noteFotoBtn" onclick="document.getElementById('noteFotoInput').click()">Adicionar sua foto</button><input type="file" id="noteFotoInput" accept="image/*" style="display:none" onchange="onNoteFotoChosen(this)">
 <div class="status-choice"><button class="status-opt active" id="stWant" onclick="setSpotStatus('want')"><div class="so-emoji" data-ic="bookmark"></div><div class="so-label">Quero ir</div></button><button class="status-opt" id="stBeen" onclick="setSpotStatus('been')"><div class="so-emoji" data-ic="check"></div><div class="so-label">Fui</div></button></div>
@@ -13900,9 +13938,50 @@ async function usarLocalNaBusca(){
   if(aq)showNearbySuggestions();
   else if(r)r.innerHTML='<div class="search-loading">Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.</div>';
 }
+// ── Adicionar spot: o vazio (09/12) ──
+// "Perto de você" (a lista já buscada, ou a pílula) + "Dos seus amigos". Nunca
+// faz busca paga: a do "perto" só acontece em showNearbySuggestions.
+let AV_AMIGOS=[],AV_PERTO_HTML='';
+function addVazio(){
+  const r=document.getElementById('searchResults');if(!r)return;
+  const si=document.getElementById('placeSearch');if(si&&si.value.trim())return;
+  const pilula=!AV_PERTO_HTML&&podePedirLocal()
+    ?'<button class="av-perto" onclick="usarLocalNaBusca()">'+icon('pin')+'Perto de você</button>':'';
+  r.innerHTML=(AV_PERTO_HTML||pilula)+'<div id="avAmigos"></div>';
+  hydrateIcons(r);
+  addPintarAmigos();
+}
+async function addPintarAmigos(){
+  let deles=[];
+  try{deles=(await plnSpotsDeles())||[]}catch(e){deles=[]}
+  const box=document.getElementById('avAmigos');if(!box)return;
+  const vistos=new Set();
+  AV_AMIGOS=deles.filter(s=>{
+    if(!s||!s.photo_url||s.user_id===(S.user&&S.user.id))return false;
+    const k=normName(s.name||'')+'|'+normName(cityOf(s)||'');
+    if(vistos.has(k))return false;vistos.add(k);
+    return !statusNaMinhaLista({name:s.name,city:cityOf(s)});
+  }).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,10);
+  if(!AV_AMIGOS.length){box.innerHTML='';return}
+  box.innerHTML='<div class="av-sec">Dos seus amigos<span>que você ainda não salvou</span></div><div class="av-carr">'
+    +AV_AMIGOS.map((s,i)=>'<div class="av-card" onclick="avAbrir('+i+')"><div class="av-foto" style="background-image:'+cssUrl(fotoNaLargura(s.photo_url,240))+'">'
+      +'<span class="av-rosto">'+plnAvatar(s.user_id,'p')+'</span>'
+      +'<button class="av-mais" onclick="event.stopPropagation();avSalvar('+i+',this)" aria-label="Salvar em Quero ir">'+icon('plus')+'</button></div>'
+      +'<div class="av-n">'+esc(s.name||'')+'</div><div class="av-m">'+esc(cityOf(s)||'')+'</div></div>').join('')+'</div>';
+  hydrateIcons(box);
+}
+function avAbrir(i){const s=AV_AMIGOS[i];if(!s)return;closeOv('ov-search');setTimeout(()=>abrirFichaDoSpotDeAmigo(s),220)}
+async function avSalvar(i,btn){
+  const s=AV_AMIGOS[i];if(!s)return;
+  if(btn){btn.disabled=true;btn.style.opacity='.5'}
+  const data=await salvarSpotDireto(plnLugarDoGrupo({base:s,foram:[s],querem:[]}),s.category||'food','want','');
+  if(!data||data==='sem_pais'){if(btn){btn.disabled=false;btn.style.opacity=''}toast('Não salvou',textoDaFalhaAoSalvar(data),'alert');return}
+  toast('Salvo em Quero ir',s.name,'check');
+  const card=btn&&btn.closest('.av-card');if(card)card.remove();
+}
 function showNearbySuggestions(){
   const r=document.getElementById('searchResults');
-  r.innerHTML='<div class="search-loading">Digite para buscar...</div>';
+  AV_PERTO_HTML='';addVazio();
   // Sem API de localização, sem permissão, sem HTTPS (não deve ocorrer em
   // produção) — qualquer um desses casos só mantém o texto padrão. Nunca
   // impede a busca manual normal.
@@ -13911,9 +13990,7 @@ function showNearbySuggestions(){
     // que faltava a permissão (no app ela nunca era pedida).
     if(!aq){
       const si0=document.getElementById('placeSearch');
-      if(podePedirLocal()&&!(si0&&si0.value.trim()))
-        r.innerHTML='<div class="search-loading">Digite para buscar...</div>'
-          +'<div class="search-loading" style="padding-top:0"><button class="onb-link" onclick="usarLocalNaBusca()">Usar minha localização</button></div>';
+      void si0; // a pílula "Perto de você" já está no vazio (addVazio)
       return;
     }
     const pos={coords:{latitude:aq.lat,longitude:aq.lng}};
@@ -13940,10 +14017,11 @@ function showNearbySuggestions(){
         const fotos=placePhotoUrls(p);
         return{name:p.displayName?.text||'',icon:catIcon(S.addCat||categoriaDoLugar(p.types)),types:p.types||[],city,country,address:addr,subcat:guessSubcat(p.types),phone:p.nationalPhoneNumber||'',photo_url:fotos.full,photo_thumb:fotos.thumb,photo_author:autorDaFoto(p),rating_google:p.rating?String(p.rating):'',website_url:p.websiteUri||'',maps_url:p.googleMapsUri||''};
       });
-      r.innerHTML='<div class="search-nearby-label">Perto de você</div>'+S_nearbyResults.map((p,i)=>{
+      AV_PERTO_HTML='<div class="search-nearby-label">Perto de você</div>'+S_nearbyResults.map((p,i)=>{
         const thumb=p.photo_thumb?'<div class="sr-icon"><img src="'+escUrl(p.photo_thumb)+'" alt="" onerror="this.remove()" loading="eager" style="width:100%;height:100%;object-fit:cover;border-radius:12px"></div>':'<div class="sr-icon">'+p.icon+'</div>';
         return '<div class="search-result" onclick="pickNearbyResult('+i+')">'+thumb+'<div><div class="sr-name">'+esc(p.name)+'</div><div class="sr-meta">'+esc(p.address.substring(0,50)+(p.rating_google?' · '+p.rating_google:''))+'</div></div></div>';
       }).join('');
+      addVazio();
     }catch(e){console.error('showNearbySuggestions',e)}
   }).catch(function(){/* sem posição: fica no texto padrão */});
 }
@@ -14193,7 +14271,7 @@ function searchPlaces(v){
   clearTimeout(searchTO);const r=document.getElementById('searchResults');
   const termo=String(v||'').trim();
   S.termoDigitado=termo;
-  if(!termo){r.innerHTML='<div class="search-loading">Digite para buscar...</div>';return}
+  if(!termo){addVazio();return}
   if(termo.length<3){r.innerHTML='<div class="search-loading">Digite pelo menos 3 letras...</div>';return}
   // Várias coisas separadas por vírgula: é uma lista, não um nome. Buscar a
   // frase inteira no Google gastaria uma busca pra achar nada.

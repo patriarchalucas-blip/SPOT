@@ -222,7 +222,8 @@ no código, só no site (nada nativo):
 - **"+" estreito (09/12)**: num iPhone em inglês a folha passava da tela
   ("Where you've been" sobre o card do lado). Cards em grade
   `repeat(3,minmax(0,1fr))` e `.ad-folha{min-width:0}`.
-- **Números da Você em cartões vivos (09/12) — NATIVO, vai por EAS Update.**
+- **Números da Você em cartões vivos (09/12) — NO AR: EAS Update (production,
+  runtime 1.0.4, grupo `b294c2e1-2032-42f7-ab91-b78f3bff6377`) + site `fc5feb0`.**
   O Lucas: "o que me incomoda não é o mapa, mas os números" (o MAPA FICA como
   está; globo 3D, pontos, rotas, vidro em volta do mapa, luz atrás, pílulas de
   continente e gráfico de linha foram todos recusados nesse dia). Ficou: três
@@ -236,6 +237,13 @@ no código, só no site (nada nativo):
   `_local/design-pais/numeros.js` ('cards'). O que ele pediu de lição: "queria
   algo que me encantasse... fui eu quem trouxe 100% a ideia" — trazer o
   encanto (movimento, detalhe) sem esperar ele ditar.
+- **Adicionar spot (09/12)**: "TELA DE ADD SPOT TA FEIA". `#ov-search` com o
+  pontilhado do "+" (`.av-fundo`), a luz que roda na borda do campo (a do
+  SpotAI), e o vazio com conteúdo (`addVazio`): "Perto de você" (pílula, ou a
+  lista já buscada em `AV_PERTO_HTML`) + "Dos seus amigos · que você ainda não
+  salvou" (`addPintarAmigos`, cartões de 100 — "cards mt grande" na 1ª prévia;
+  + salva em Quero ir com `from_user_id`). Apagar o texto NÃO refaz a busca
+  paga do perto. Google Places no rodapé.
 - **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
   sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
   estiver preparado), e antes de subir: montar os meus arquivos em cima do

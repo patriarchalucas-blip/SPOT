@@ -378,6 +378,8 @@ window.SPOT_EN = {
   'Adicionar amigo': 'Add friend', 'Quem você quer chamar ainda não está no Spot?': "The person you want isn't on Spot yet?", 'Compartilhar convite': 'Share invite',
   'Mora em': 'Lives in', 'Pedidos': 'Requests', 'quer adicionar você': 'wants to add you', 'Pedido enviado pra': 'Request sent to',
   'Quando seus amigos salvarem um spot que você indicou, forem num spot seu ou comentarem, aparece aqui.': 'When your friends save a spot you recommended, go to one of your spots or comment, it shows up here.',
+  // Adicionar spot (09/12).
+  'Dos seus amigos': 'From your friends', 'que você ainda não salvou': "that you haven't saved yet",
   // Atividade estilo Instagram (09/12).
   'Hoje': 'Today', 'Últimos 7 dias': 'Last 7 days', 'Últimos 30 dias': 'Last 30 days', 'Pedidos de amizade': 'Friend requests', 'Pedidos enviados': 'Sent requests',
   'Ver tudo': 'See all', 'Ver perfil': 'View profile', 'viraram seus amigos': 'became your friends', 'quer ir em': 'wants to go to', 'querem ir em': 'want to go to', 'foram em': 'went to',
