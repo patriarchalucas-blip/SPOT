@@ -31,7 +31,7 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { BASE, INK, INK2, INK3, GREEN, ON_GREEN, NEGRITO } from './cores';
 import { t } from './idioma';
 
@@ -91,6 +91,19 @@ function Icone({ nome, cor, tamanho = 24 }) {
           <Path d="M19 3.2v3.6M17.2 5h3.6" {...comum} />
         </>
       )}
+    </Svg>
+  );
+}
+
+// A marca do SpotAI (10/12): a pilha de pedras com o brilho, a mesma do site
+// (BIA_PILHA e BIA_BRILHO no index.html). Substitui a faísca na pílula.
+function MarcaDoSpotAI() {
+  return (
+    <Svg width={24} height={19} viewBox="0 0 132 104">
+      <Ellipse cx="60" cy="84" rx="50" ry="17" fill={INK2} />
+      <Ellipse cx="60" cy="50" rx="35" ry="14" fill={INK2} />
+      <Ellipse cx="62" cy="21" rx="20" ry="11" fill={INK2} />
+      <Path d="M110 2c1.6 8.4 4.6 11.4 13 13-8.4 1.6-11.4 4.6-13 13-1.6-8.4-4.6-11.4-13-13 8.4-1.6 11.4-4.6 13-13Z" fill={INK} />
     </Svg>
   );
 }
@@ -300,7 +313,7 @@ function BarraFlutuante({ ativa, aoTocar, folga, pontos, curta, aoAbrirSpotAI })
               accessibilityRole="button"
               accessibilityLabel={t(TEXTO_DO_SPOTAI)}
             >
-              <Icone nome="brilho" cor={GREEN} tamanho={FLU_ICONE} />
+              <MarcaDoSpotAI />
               <Text style={estilo.fluSpotAITxt} numberOfLines={1}>{t(TEXTO_DO_SPOTAI)}</Text>
             </Pressable>
           </Animated.View>

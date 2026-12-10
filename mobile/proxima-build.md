@@ -12,6 +12,19 @@ pra "Já compilado".
 
 ## Na fila
 
+- **Tela de abertura do iPhone escura** (10/12, pedido do Lucas): era branca
+  porque no Expo 57 o `splash` do app.json não faz nada sozinho — quem gera a
+  tela é o pacote `expo-splash-screen` (instalado agora) e ele SÓ lê o que vai
+  como opção do plugin em `plugins` (sem opção, cai no `#ffffff`). Agora:
+  `#072019` (o fundo da `Abertura.js`, pra a passagem não piscar) e
+  `assets/splash.png` da mesma cor (sem desenho: quem desenha é a Abertura).
+  Conferido no `prebuild` do Android (o do iPhone não roda no Windows):
+  `splashscreen_background #072019`. **Pede BUILD** (biblioteca nativa nova),
+  com versão nova (1.0.5) pra App Store — e aí o runtime vira 1.0.5: EAS
+  Update depois disso tem que ir pros dois runtimes enquanto houver gente na
+  1.0.4. O pacote JS não importa o módulo, então EAS Update pra 1.0.4 segue
+  seguro.
+
 > **13/10/2026: foi por EAS Update** (canal production, runtime 1.0.4, update group `a7b3d614-9fcf-4b74-9afc-b6bac8ec3cf0`) tudo que era só JS desta lista: abas em inglês (idioma.js), "% do mundo" inteiro, ProtecaoDaAba, tirarAviso, toque na notificação com o pacote, aviso nativo no sistema F e o "Adicionar spot" a menos em Viagens. Quem está na 1.0.4 recebe na próxima abertura (ou na seguinte). A próxima BUILD ainda precisa levar isso tudo junto (já está no código).
 
 - **Casca pede a permissão de localização** (23/10, Explorar v3): o estado "sem localização e sem cidade" tem um botão "Permitir", mas a casca de hoje só LÊ a posição (`pedir-local`, nunca pergunta). Falta em `App.js` ouvir `{tipo:'pedir-permissao-local'}` → `Location.requestForegroundPermissionsAsync()` e responder como o `pedir-local`, e anunciar `window.cascaPedeLocal=true` no `injectedJavaScriptBeforeContentLoaded`. Aí o site liga o botão dentro do app (`exmPodePedirLocal`). Só JS: pode ir por EAS Update. Quem já recusou não é perguntado de novo (o iOS também não deixa).

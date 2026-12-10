@@ -7,11 +7,11 @@
     "icon": "./assets/icon.png",
     "scheme": "spot",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F5F5F3",
+    "backgroundColor": "#072019",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5F5F3"
+      "backgroundColor": "#072019"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -94,7 +94,16 @@
       ],
       "expo-web-browser",
       "expo-font",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#072019",
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ]
     ],
     "extra": {
       "eas": {

@@ -120,7 +120,7 @@ no código, só no site (nada nativo):
   pontos); sem o brilho e pequena (`biaPilha`) assina cada resposta. **Fundo
   pontilhado com brilho** num canvas (`biaFundo`, semente fixa, refeito só
   quando o tamanho muda). A barra de baixo ("Pergunte ao SpotAI", site e
-  casca) ainda usa o ícone antigo de faísca.
+  casca) ganhou a pilha em 10/12.
 - **SpotAI: UMA conversa só + histórico (08/12, noite) — NO AR (commit
   `328485e`); migração 042 RODADA em 08/12/2026 com o OK do Lucas ("Rodar e
   publicar"), 5/5 true, e conferido por fora que sem login dá 401.** Rodada
@@ -254,7 +254,8 @@ no código, só no site (nada nativo):
   pilha caindo, brilho discreto, SPOT em Cinzel), só na 1ª carga, mínimo
   2,3 s, sai quando a página está pronta. "menos brilho e mais apagado" —
   pedras #DCDDD6, fundo quase sem luz. O splash fixo do iOS ainda é CLARO
-  (app.json `#F5F5F3`): trocar pede BUILD.
+  na build no ar; o escuro (`expo-splash-screen` com #072019, 10/12) espera
+  a próxima BUILD.
 - **Adicionar spot (09/12)**: "TELA DE ADD SPOT TA FEIA". `#ov-search` com o
   pontilhado do "+" (`.av-fundo`), a luz que roda na borda do campo (a do
   SpotAI), e o vazio com conteúdo (`addVazio`): "Perto de você" (pílula, ou a
@@ -304,9 +305,15 @@ no código, só no site (nada nativo):
   (margem) e Adicionar amigo (X), bio "Uma frase sobre você", botão Enviar
   dos comentários (era branco sobre creme), e a 3ª volta em inglês (en.js no
   fim: "Ana's been", "Added by", "Your rating" = estrelas x "Your note" =
-  texto, "Comments"). Inglês pendente: datas em dois formatos ("15–17 Jan
-  2027" x "Fri Jan 15"), categoria no singular no item ("Stays"), linha
-  da Atividade cortada.
+  texto, "Comments"). Resto do inglês (10/12, `_local/lote66.py`): datas
+  no jeito americano escritas já em inglês (`MES_EN`: "Jan 15–17, 2027",
+  "Fri, Jan 15", "Apr 6, 2025"); categoria de UM spot no singular
+  (`catUm`: "Stay"; `catLabel` não muda porque vai pro banco em
+  place_type); citação da Atividade cortada pelo espaço que sobra (a data
+  no fim não some); "Adicionar sua foto" virou pílula com câmera. Marca do
+  SpotAI (pilha + brilho) na barra "Pergunte ao SpotAI" e no campo, no
+  site e na casca (`MarcaDoSpotAI` em BarraDeAbas.js). Splash escuro na
+  fila da build (`mobile/proxima-build.md`).
 - **Fase 2 do design, 1ª leva (10/12, `_local/lote60.py`)**: voltar redondo
   (44) no mapa-múndi e na lista aberta; MAPA-MÚNDI com topo "Países" + "18 de
   195 · 9% do mundo", sem a dica sobre o mapa, linhas sem "—"/"×" (país só

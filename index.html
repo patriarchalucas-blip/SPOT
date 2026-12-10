@@ -928,7 +928,11 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .imp-alt .imp-t span{white-space:normal}
 .ocp-parar{display:block;margin:18px auto 0;min-height:44px;padding:0 12px;border:none;background:none;font:inherit;font-size:15px;color:var(--ink3);cursor:pointer}
 .nota-cat .coz-atual{font-size:17px}
-.nota-foto{display:block;margin:4px 20px 0;min-height:44px;padding:0;background:none;border:none;font:inherit;font-size:15px;font-weight:600;color:var(--green);cursor:pointer}
+.nota-foto{display:inline-flex;align-items:center;gap:8px;margin:-6px 20px 8px;min-height:36px;padding:0 14px 0 12px;border-radius:18px;
+  background:var(--surface);border:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer}
+.nota-foto::before{content:'';width:17px;height:17px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat}
 .note-place-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
 /* ═══ Folha de escolha (Todos / Quero ir / Fui) ═══ */
@@ -1393,6 +1397,9 @@ body.rolou.tem-spotai .bn-curta{opacity:1;pointer-events:auto;transform:none}
 /* svg.ic{width:1em} vem depois no arquivo com a mesma força: por isso o .ic aqui. */
 .bn-mais svg.ic,.bn-eu svg.ic{width:22px;height:22px}
 .bn-ai svg.ic{width:18px;height:18px;flex:none;color:var(--green)}
+/* 10/12: a pilha de pedras com o brilho (a marca do SpotAI), no lugar da faísca. */
+.bn-ai-marca,.bia-campo-marca{width:24px;height:19px;flex:none;fill:var(--ink2);overflow:visible}
+.bn-ai-marca path,.bia-campo-marca path{fill:var(--ink)}
 /* Ajustes (08/12): o topo com a foto, o nome e dois atalhos. */
 .aj-eu{display:flex;flex-direction:column;align-items:center;padding:4px 20px 6px}
 .aj-av{width:96px;height:96px;border-radius:48px;background:var(--photo-empty) center/cover no-repeat;display:grid;place-items:center;font-size:36px;font-weight:700;color:var(--ink)}
@@ -4313,7 +4320,7 @@ button.lp-chip{cursor:pointer}
 
 <!-- O ⋯ da ficha. O lápis flutuante e a engrenagem viraram este menu: tudo que
      é raro mora aqui, e a tela fica com o que se usa todo dia. -->
-<div class="overlay" id="ov-buscaia"><div class="sheet sheet-fixa bia-folha"><button class="sheet-close" onclick="closeOv('ov-buscaia')" data-ic="close" aria-label="Fechar"></button><button class="bia-hist" onclick="biaAbrirHistorico()" data-ic="clock" aria-label="Conversas"></button><div id="biaCorpo" class="lista-rolante"></div><form class="bia-campo" onsubmit="event.preventDefault();biaEnviar()"><span class="bia-campo-ic" data-ic="spark"></span><input id="biaCampo" type="text" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button class="bia-manda" data-ic="sobe" aria-label="Enviar"></button></form></div></div>
+<div class="overlay" id="ov-buscaia"><div class="sheet sheet-fixa bia-folha"><button class="sheet-close" onclick="closeOv('ov-buscaia')" data-ic="close" aria-label="Fechar"></button><button class="bia-hist" onclick="biaAbrirHistorico()" data-ic="clock" aria-label="Conversas"></button><div id="biaCorpo" class="lista-rolante"></div><form class="bia-campo" onsubmit="event.preventDefault();biaEnviar()"><span class="bia-campo-ic"><svg class="bia-campo-marca" viewBox="0 0 132 104" aria-hidden="true"><ellipse cx="60" cy="84" rx="50" ry="17"/><ellipse cx="60" cy="50" rx="35" ry="14"/><ellipse cx="62" cy="21" rx="20" ry="11"/><path d="M110 2c1.6 8.4 4.6 11.4 13 13-8.4 1.6-11.4 4.6-13 13-1.6-8.4-4.6-11.4-13-13 8.4-1.6 11.4-4.6 13-13Z"/></svg></span><input id="biaCampo" type="text" placeholder="Pergunte ao SpotAI" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button class="bia-manda" data-ic="sobe" aria-label="Enviar"></button></form></div></div>
 <div class="overlay" id="ov-biahist" onclick="closeOut(event,'ov-biahist')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-biahist')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Conversas</div><div id="biaHistCorpo"></div></div></div>
 <div class="overlay" id="ov-pais" onclick="closeOut(event,'ov-pais')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-pais')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div id="paisCorpo"></div></div></div>
 <div class="overlay" id="ov-menulugar" onclick="closeOut(event,'ov-menulugar')"><div class="sheet"><div class="sheet-handle"></div><div class="fi-menunome" id="fiMenuNome"></div>
@@ -5757,7 +5764,7 @@ function plnAbrirFicha(i){
   const g=(PLN.vis||[])[i];if(!g)return;
   PLN.ficha=g;
   const s=g.base,f=safeUrl(fotoNaLargura(s.photo_url||'',800));
-  const meta=[plnTipo(s)||({food:'Gastronomia',hotel:'Hospedagem',experience:'Experiências'}[s.category]||''),cityOf(s),String(s.address||'').split(',')[0]].filter(Boolean);
+  const meta=[plnTipo(s)||catUm(s.category&&['food','hotel','experience'].includes(s.category)?s.category:''),cityOf(s),String(s.address||'').split(',')[0]].filter(Boolean);
   const meu=statusNaMinhaLista({name:s.name,city:cityOf(s)});
   const pessoas=g.foram.map(x=>'<div class="pln-pessoa">'+plnAvatar(x.user_id,'m')+'<div><b>'+esc(plnPrimeiro(x.user_id)+' foi'+(Number(x.my_rating)>0?' '+fmtRating(x.my_rating)+'★':''))+'</b>'
       +(String(x.my_review||'').trim()?'<p>'+esc(String(x.my_review).trim())+'</p>':'')+'</div></div>').join('')
@@ -5994,7 +6001,7 @@ function impPintarRevisar(){
     h+='<h2 class="imp-cidade">'+esc(g.nome)+'<small>'+g.itens.length+'</small></h2>';
     g.itens.forEach(i=>{
       const it=IMP.itens[i],p=it.p;
-      const meta=it.dup?'Já está nos seus spots':[String(p.address||'').split(',')[0],({food:'Gastronomia',hotel:'Hospedagem',experience:'Experiências'})[p._cat]].filter(Boolean).join(' · ');
+      const meta=it.dup?'Já está nos seus spots':[String(p.address||'').split(',')[0],['food','hotel','experience'].includes(p._cat)?catUm(p._cat):''].filter(Boolean).join(' · ');
       h+='<div class="imp-linha'+(it.on?'':' off')+'"><button class="pln-check'+(it.on?' on':'')+'" onclick="impMarcar('+i+')" aria-label="'+(it.on?'Desmarcar':'Marcar')+'">'+(it.on?icon('check'):'')+'</button>'
         +'<span class="imp-foto">'+(p.photo_thumb?'<img src="'+escUrl(p.photo_thumb)+'" alt="" loading="lazy" onerror="this.remove()">':catIcon(p._cat))+'</span>'
         +'<button class="imp-t" onclick="impAbrirTroca('+i+')"><b>'+esc(p.name)+'</b><span>'+esc(meta)+'</span></button>'
@@ -6315,7 +6322,7 @@ function mostrarViagemQueVirou(t){
 const SS={volta:'dashboard',status:'been',cat:'',lugar:null,ordem:'',busca:'',buscando:false,lotes:10,aberto:'',ondeBusca:'',timer:null,itens:[]};
 try{SS.status=localStorage.getItem('spot_ss_status')==='want'?'want':'been'}catch(e){}
 const SS_CAT={food:'Gastronomia',hotel:'Hospedagem',experience:'Experiências'};
-const SS_CAT1={food:'Gastronomia',hotel:'Hospedagem',experience:'Experiência'};
+const SS_CAT1={get food(){return catUm('food')},get hotel(){return catUm('hotel')},get experience(){return catUm('experience')}};
 // Status nulo (spot antigo) conta como Fui, igual viagemConta e o RLS (06/10).
 function ssFoi(x){return x.status!=='want'}
 function ssTodos(){
@@ -7307,8 +7314,9 @@ function atTempoCurto(q){
   const d=Math.floor(s/86400);
   if(d<7)return d+' d';
   if(d<35)return Math.floor(d/7)+' sem';
-  const x=new Date(t),M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-  return x.getDate()+' '+M[x.getMonth()]+(x.getFullYear()!==new Date().getFullYear()?' '+x.getFullYear():'');
+  const x=new Date(t),M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],outroAno=x.getFullYear()!==new Date().getFullYear();
+  if(window.IDIOMA==='en')return MES_EN[x.getMonth()]+' '+x.getDate()+(outroAno?', '+x.getFullYear():'');
+  return x.getDate()+' '+M[x.getMonth()]+(outroAno?' '+x.getFullYear():'');
 }
 function atFaixa(q){
   const t=new Date(q||'');if(isNaN(t))return 'Antes';
@@ -7390,7 +7398,12 @@ function pintarAtividade(){
     // 06/10: "em", não "no" — o gênero do spot é desconhecido ("no Livraria Lello").
     const ind=g.tipo==='quer'||g.tipo==='foi'?'<span>, que você indicou</span>':'';
     // A frase vem cortada aqui, não pela linha: o tempo no fim tem que caber.
-    const f=String(g.frase||''),fr=!pl&&f?'<span class="ig-fr">: “'+esc(f.length>42?f.slice(0,40).trim()+'…':f)+'”</span>':'';
+    // 10/12: o corte depende do que vem antes (nome e lugar compridos, ou o
+    // inglês, empurravam a data pra fora das 3 linhas). Sobrou pouco: sem citação.
+    const antes=String(nomeNaAtividade(g.ids[0])||'').length+v.length+String((g.spot&&g.spot.name)||'').length+(ind?18:0);
+    const cabe=Math.min(40,70-antes);
+    const f=String(g.frase||''),fc=f.length>cabe?f.slice(0,cabe-1).replace(/\s+\S*$/,'').trim().replace(/[.,;:!?]+$/,'')+'…':f;
+    const fr=!pl&&f&&cabe>=14?'<span class="ig-fr">: “'+esc(fc)+'”</span>':'';
     return '<div class="ig" role="button" onclick="abrirDaAtividade('+g.i+')">'+rosto(g.ids)+'<span class="ig-txt">'+quem(g.ids)+' <span>'+v+'</span> <b>'+esc((g.spot&&g.spot.name)||'')+'</b>'+ind+fr+t+'</span>'+thumb(g.spot&&g.spot.photo_url)+'</div>';
   };
   const pil=(k,rot)=>'<button class="pil'+(ATIV_ABA===k?' on':'')+'" onclick="ATIV_ABA=\''+k+'\';pintarAtividade()">'+rot+'</button>';
@@ -10315,7 +10328,7 @@ function desenharFichaDoLugar(s){
   // categoria, então ganha dela quando existe.
   const quem=nomeDeQuemIndicou(s);
   document.getElementById('placeType').textContent=
-    [subcatLabel(s.subcategory)||catLabel(s.category),cityOf(s),
+    [subcatLabel(s.subcategory)||catUm(s.category),cityOf(s),
      quem?('dica de '+quem):''].filter(Boolean).join(' · ');
   // O nome pode não estar em mãos ainda: busca e redesenha só esta linha.
   if(s.from_user_id&&!quem)garantirPerfilDaOrigem(s,function(){
@@ -11491,7 +11504,7 @@ function exmAmigosEm(titulo){
 function exmLinhaSpotLocal(x,i){
   const s=x.s,foto=s.photo_url||s._fotoVista;
   const st=x.meu?(s.status==='want'?'Quero ir':'Você foi'):String(friendName(plnPerfil(s.user_id)||{})||'').split(' ')[0]+(s.status==='want'?' quer ir':' foi');
-  const tipo=s.tipo?rotuloDoTipo({tipo:s.tipo}):catLabel(s.category);
+  const tipo=s.tipo?rotuloDoTipo({tipo:s.tipo}):catUm(s.category);
   return '<button class="ex-sg" onmousedown="event.preventDefault()" onclick="exmEscolherSpotLocal('+i+')">'
     +'<span class="ex-sg-foto'+(foto?'':' ex-sg-ic')+'"'+(foto?' style="background-image:'+cssUrl(safeUrl(fotoNaLargura(semChaveDoPlaces(foto),120)))+'"':'')+'>'+(foto?'':icon(s.category==='hotel'?'hotel':s.category==='food'?'food':'compass'))+'</span>'
     +'<span class="ex-sg-txt"><b>'+esc(s.name)+'</b><span>'+esc([tipo,cityOf(s)].filter(Boolean).join(' · '))+'</span></span>'
@@ -16870,6 +16883,9 @@ function guessSubcat(types){
 // as listas de "nome genérico" (TAGS_REDUNDANTES, plnTipo, GENERICOS da lista
 // pública) reconhecem os dois.
 function catLabel(c){return{food:'Gastronomia',hotel:'Hospedagem',experience:'Experiência'}[c]||c}
+// Categoria de UM spot, pra mostrar (catLabel também vai pro banco). Em inglês
+// "Hospedagem" é "Stays" nas abas, mas um hotel só é "Stay".
+function catUm(c){const x=catLabel(c)||'';return x==='Hospedagem'&&window.IDIOMA==='en'?'Stay':x}
 function flagFor(n){const c=COUNTRIES.find(x=>x.name===n);return c?c.flag:'🌍'}
 
 // ═══ BANDEIRA ONDE NÃO EXISTE GLIFO DE BANDEIRA ═══
@@ -17458,7 +17474,7 @@ function barraNova(){
       +it('explorar','search','Explorar',"goTo('explore');loadExplore()")
       +it('listas','grade','Listas','lsAbrir()')+'</div>'+mais+'</div>'
       +'<div class="bn-curta"><button class="bn-eu" aria-label="Você" onclick="goTo(\'dashboard\');loadDashboard()" data-ic="user"></button>'
-      +'<button class="bn-ai" onclick="abrirSpotAI()"><span data-ic="spark"></span>Pergunte ao SpotAI</button>'+mais+'</div>';
+      +'<button class="bn-ai" onclick="abrirSpotAI()"><svg class="bn-ai-marca" viewBox="0 0 132 104" aria-hidden="true">'+biaElipses(BIA_PILHA)+'<path d="'+BIA_BRILHO+'"/></svg>Pergunte ao SpotAI</button>'+mais+'</div>';
     hydrateIcons(nav);
   });
 }
@@ -17656,6 +17672,7 @@ const LS2={listas:[],membros:{},spots:{},atual:null,carregou:false,nova:null,fil
   aba:'suas',filtro:'tudo',q:'',todas:false,poeDepois:null,novo:null,renota:null,arrastou:0,vista:'roteiro',vaga:null};
 const LS_GIROS=[[-9,7],[8,-6],[-7,9],[6,-8],[-8,6],[9,-7]];
 const LS_MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MES_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const LS_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const LS_AVIAO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Viagem"><path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4c.8-.8 2.2-.8 3 0s.8 2.2 0 3l-4 4 .5 8L14.5 22 12 14.5l-3 3V20l-1.5 1.5-1-3.5-3.5-1L4.5 15.5H7l3.5-2z"/></svg>';
 const LS_EST='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.700 3.100 1.200-6.400-4.700-4.400 6.400-.800z"/></svg>';
@@ -17666,6 +17683,13 @@ function lsIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'
 function lsQuando(l){
   const a=lsData(l.data_ini);if(!a)return l.quando||'';
   const b=lsData(l.data_fim)||a,ano=' '+b.getFullYear();
+  // 10/12: em inglês sai pronto, no jeito americano ("Jan 15–17, 2027").
+  if(window.IDIOMA==='en'){
+    const M=MES_EN,ya=a.getFullYear(),yb=b.getFullYear();
+    if(+a===+b)return M[a.getMonth()]+' '+a.getDate()+', '+yb;
+    if(a.getMonth()===b.getMonth()&&ya===yb)return M[a.getMonth()]+' '+a.getDate()+'–'+b.getDate()+', '+yb;
+    return M[a.getMonth()]+' '+a.getDate()+(ya!==yb?', '+ya:'')+' – '+M[b.getMonth()]+' '+b.getDate()+', '+yb;
+  }
   if(+a===+b)return a.getDate()+' '+LS_MES3[a.getMonth()]+ano;
   if(a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear())return a.getDate()+'–'+b.getDate()+' '+LS_MES3[b.getMonth()]+ano;
   return a.getDate()+' '+LS_MES3[a.getMonth()]+(a.getFullYear()!==b.getFullYear()?' '+a.getFullYear():'')+' – '+b.getDate()+' '+LS_MES3[b.getMonth()]+ano;
@@ -18003,7 +18027,7 @@ function lsDiaData(l,d){
   const a=lsData(l.data_ini);if(!a)return'';
   a.setDate(a.getDate()+d-1);
   // 09/12: em inglês, "Fri Jan 15" (era "Fri 15/01", ao lado de "15–17 Jan").
-  if(window.IDIOMA==='en')return ' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][a.getDay()]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a.getMonth()]+' '+a.getDate();
+  if(window.IDIOMA==='en')return ' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][a.getDay()]+', '+MES_EN[a.getMonth()]+' '+a.getDate();
   return ' · '+LS_DSEM[a.getDay()]+' '+a.getDate()+'/'+String(a.getMonth()+1).padStart(2,'0');
 }
 function lsNoRoteiro(l,x){return !!(x.dia&&x.dia<=l.roteiro_dias)}
@@ -19999,7 +20023,7 @@ function mlFiltrar(spots,comStatus,comCidade,comCat){
 // Quantas linhas o Perfil mostra antes do "Ver os N" (desenho p1b).
 const ML_NO_PERFIL=8;
 let ML_TUDO=false;
-function mlNomeDaCategoria(c){return{food:'Gastronomia',hotel:'Hospedagem',experience:'Experiência'}[c]||''}
+function mlNomeDaCategoria(c){return['food','hotel','experience'].includes(c)?catUm(c):''}
 // O bairro, quando o endereço diz (formato brasileiro "Rua X, 12 - Jardins,
 // São Paulo - SP"). Endereço de fora não tem um padrão confiável: fica vazio.
 function bairroDoEndereco(a){
@@ -22528,7 +22552,7 @@ function darDadosDeAmigos(){
     return Object.assign(base,{
       tipo:'visita',
       lugar:sp.name||'',
-      rotulo:[sp.place_type||catLabel(sp.category),cidade].filter(Boolean).join(' · '),
+      rotulo:[catUm(sp.place_type||sp.category),cidade].filter(Boolean).join(' · '),
       foto:fotoPraCasca(safeUrl(fotoNaLargura(semChaveDoPlaces(sp.photo_url||fotoVistaDoFeed(sp)),larguraNaTela(window.innerWidth-40)))),
       cores:coresDoGradiente(sp.name||cidade),
       // O feed só tem "Fui": o texto de quem foi mora em my_review (my_note é
@@ -22651,7 +22675,7 @@ function fotoDoFeedFalhou(img,i){
 function cardDeVisita(it,i,nome){
   const sp=it.spot;
   const cidade=cityOf(sp)||sp.city||'';
-  const rotulo=[sp.place_type||catLabel(sp.category),cidade].filter(Boolean).join(' · ');
+  const rotulo=[catUm(sp.place_type||sp.category),cidade].filter(Boolean).join(' · ');
   // O degradê da categoria fica SEMPRE no fundo, e a foto entra por cima como
   // <img>. Duas razões pra não usar background-image, que foi meu primeiro
   // desenho e estava errado:
