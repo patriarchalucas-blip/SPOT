@@ -810,3 +810,29 @@ window.SPOT_EN_MODELOS.push(
 // 09/12: "Téo, Bia e mais 2 viraram seus amigos" saía "and 2": uma regra genérica
 // pegava antes. Esta vai na FRENTE da fila.
 window.SPOT_EN_MODELOS.unshift(['e mais {n}', 'and {n} others']);
+
+// 2ª rodada dos agentes (10/12): frases com nome no meio. Na FRENTE, pra não
+// cair num modelo genérico antes.
+window.SPOT_EN_MODELOS.unshift(
+  ['"{x}" e todos os spots dela somem. Não tem como desfazer.', '"{x}" and all its spots will be gone. This can\'t be undone.'],
+  ['Nenhum spot de {x} em {x}.', 'No {x} spots in {x}.', true],
+  ['Nenhum spot em {x}.', 'No spots in {x}.', true],
+  ['Nenhum spot de {x}.', 'No {x} spots.', true],
+  ['Nenhum spot em {x} ainda.', 'No spots in {x} yet.', true],
+  ['tem {x}', 'has {x}', true],
+  ['Bloquear {x}?', 'Block {x}?', true],
+  ['Você já tem {x} nas suas viagens', 'You already have {x} in your trips', true],
+  ['{x} já está nas suas próximas viagens', '{x} is already in your upcoming trips', true],
+  ['{x} não recebe avisos do Spot', "{x} doesn't get Spot notifications", true],
+  ['Manda uma mensagem pra {x} abrir o app e aceitar.', 'Send {x} a message to open the app and accept.', true]
+);
+window.SPOT_EN['Jantar bom e barato'] = 'Good, cheap dinner';
+window.SPOT_EN['Nenhum país no seu mapa ainda.'] = 'No countries on your map yet.';
+window.SPOT_EN['Marcar países'] = window.SPOT_EN['Marcar países'] || 'Mark countries';
+window.SPOT_EN['Vida noturna'] = 'Nightlife';
+window.SPOT_EN['Bem-estar'] = 'Wellness';
+window.SPOT_EN['Renomear'] = window.SPOT_EN['Renomear'] || 'Rename';
+window.SPOT_EN['Nome da lista'] = window.SPOT_EN['Nome da lista'] || 'List name';
+window.SPOT_EN['Escreve seu nome'] = 'Write your name';
+window.SPOT_EN['Não recomendo'] = window.SPOT_EN['Não recomendo'] || "Don't recommend";
+window.SPOT_EN_MODELOS.unshift(['Tirar {x} da lista?', 'Remove {x} from the list?', true]);

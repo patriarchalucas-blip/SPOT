@@ -280,6 +280,26 @@ no código, só no site (nada nativo):
   FASE 3 (juntar próximas viagens e listas de viagem: duplicata "Brasil"/"Rio",
   data x roteiro, "Lisboa e Porto" vazia, Compartilhadas) — o Lucas concordou,
   esperam prévia/decisão.
+- **2ª rodada de agentes (10/12, `_local/lote62`/`63`)**: social, descobridor
+  (SpotAI/Explorar/Hotspots), estresse (arrumar/apagar), designer 2ª volta e
+  inglês 2ª volta. Consertado: linha de baixo dos AVISOS invisível (creme sobre
+  creme, em todo aviso); spot salvo pelo SpotAI SEM CIDADE (`cityOf` só lê
+  `.city`; agora `cidadeDoEndereco`); "Você foi/quer ir" no SpotAI e Hotspots;
+  "Ver" da faixa abre no lado/categoria do spot e volta pra origem; "Perto de
+  você" sem permissão não apaga os amigos; campo do SpotAI não some ao fechar;
+  toque duplo na estrela não zera a nota; "Tirar do mapa" atualiza o mapa-múndi;
+  spot excluído sai das listas (`spot_id` nulo some); Fui N/Quero ir N da
+  cidade acompanham; arrastar pra tirar da lista pergunta; nome vazio no perfil
+  avisa; Não recomendo marcado em Seus spots; Vida noturna/Bem-estar; RENOMEAR
+  lista (`lsRenomear`, `pedirTexto` = `perguntar` com `acoes.campo`); nos
+  menus a ação destrutiva é palavra cinza no fim; mapa vazio "Marcar países";
+  bloqueado some das listas compartilhadas; letra certa no avatar de quem pede;
+  pedidos recebidos x enviados; lista aberta pela Atividade volta pra ela;
+  inglês (calendário S M T W, países na ordem e na busca em inglês, frases com
+  nome). FICOU (decidir/desenhar): cabeçalho de folha em 6 jeitos, nota em 5
+  grafias, Quero ir|Fui em 4 desenhos, "Adicionar spot" (folha de nota), ficha
+  do spot, folha Nova lista sem margem, Adicionar amigo, cidade do amigo no
+  desenho antigo, "Alguém" depois de desfazer amizade, feed repetindo spot.
 - **Fase 2 do design, 1ª leva (10/12, `_local/lote60.py`)**: voltar redondo
   (44) no mapa-múndi e na lista aberta; MAPA-MÚNDI com topo "Países" + "18 de
   195 · 9% do mundo", sem a dica sobre o mapa, linhas sem "—"/"×" (país só

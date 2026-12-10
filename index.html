@@ -1004,6 +1004,13 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
+/* 10/12 — 2ª rodada dos agentes. */
+.mp-vazio{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:8px 0}
+.mp-vazio span{color:var(--ink2);font-size:15px}
+#perguntaAcoes .sheet-cta[data-tom="perigo"]:not(:first-child){background:none;color:var(--ink3);font-weight:500}
+#perguntaCampo{display:block;width:calc(100% - 48px);margin:4px 24px 14px;height:50px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);padding:0 16px;font:inherit;font-size:16px;box-sizing:border-box;outline:0}
+.bia-am em{font-style:inherit}
+.mp-vazio button{height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--green);color:var(--on-green);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 /* 10/12 — Fase 2, 2ª leva: Listas e a folha Filtrar. */
 #listas .lp-h2{padding:0!important}
 #listas .lp-prat{margin:0 -20px;padding:22px 20px 8px 30px}
@@ -2937,7 +2944,7 @@ body.na-casca.tour-rodando .bottom-nav{display:flex}
 .toast-icon{width:20px;height:20px;flex-shrink:0;color:var(--base);margin-top:1px;opacity:.7}
 .toast-body{flex:1;min-width:0}
 .toast-title{font-size:15px;font-weight:600;margin-bottom:2px;color:var(--base)}
-.toast-msg{font-family:'Archivo',sans-serif;font-size:14px;color:rgba(245,245,243,.72);line-height:1.4}
+.toast-msg{font-family:'Archivo',sans-serif;font-size:14px;color:var(--base);opacity:.72;line-height:1.4}
 .toast-msg:empty{display:none}
 
 /* ═══ RECORTE DE FOTO (avatar quadrado, spot 3:2) — arrasta antes de subir,
@@ -4164,7 +4171,7 @@ button.lp-chip{cursor:pointer}
   <div class="bottom-nav"></div>
 </div>
 <div class="screen" id="lista">
-  <div class="am-barra"><button onclick="goTo('listas');lsAbrir()" data-ic="back" aria-label="Voltar"></button><span></span></div>
+  <div class="am-barra"><button onclick="lsVoltar()" data-ic="back" aria-label="Voltar"></button><span></span></div>
   <div id="lsDetalhe"></div>
   <div style="height:120px"></div>
   <div class="bottom-nav"></div>
@@ -4258,7 +4265,7 @@ button.lp-chip{cursor:pointer}
 <div class="ocp-link" id="ocpLink"></div>
 <div class="ocp-botoes"><button class="exm-btn" id="ocpMandar">Compartilhar</button><button class="exm-btn exm-btn2" id="ocpCopiar">Copiar link</button></div>
 <button class="ocp-parar" id="ocpParar">Parar de compartilhar</button></div></div></div>
-<div class="overlay" id="ov-cat" onclick="closeOut(event,'ov-cat')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-cat')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Qual categoria?</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div><div class="cat-options"><div class="cat-option" id="co-food" onclick="pickCat('food')"><div class="co-icon" data-ic="food"></div><div class="co-name">Gastronomia</div></div><div class="cat-option" id="co-hotel" onclick="pickCat('hotel')"><div class="co-icon" data-ic="hotel"></div><div class="co-name">Onde Ficar</div></div><div class="cat-option" id="co-experience" onclick="pickCat('experience')"><div class="co-icon" data-ic="compass"></div><div class="co-name">Experiências</div></div></div></div></div>
+<div class="overlay" id="ov-cat" onclick="closeOut(event,'ov-cat')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-cat')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Qual categoria?</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div><div class="cat-options"><div class="cat-option" id="co-food" onclick="pickCat('food')"><div class="co-icon" data-ic="food"></div><div class="co-name">Gastronomia</div></div><div class="cat-option" id="co-hotel" onclick="pickCat('hotel')"><div class="co-icon" data-ic="hotel"></div><div class="co-name">Hospedagem</div></div><div class="cat-option" id="co-experience" onclick="pickCat('experience')"><div class="co-icon" data-ic="compass"></div><div class="co-name">Experiências</div></div></div></div></div>
 
 <div class="overlay" id="ov-search" onclick="closeOut(event,'ov-search')"><div class="sheet sheet-fixa"><div class="av-fundo" aria-hidden="true"></div><button class="sheet-close" onclick="closeOv('ov-search')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Buscar lugar</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div></div><div class="search-wrap"><div class="search-field"><span class="si" data-ic="search"></span><input class="search-input" autocomplete="off" autocorrect="off" spellcheck="false" id="placeSearch" placeholder="Nome do lugar..." oninput="searchPlaces(this.value)"></div></div><button class="imp-entrada" id="impEntrada" style="display:none" onclick="impAbrir('')"><span class="imp-entrada-ic" data-ic="menu"></span><span class="imp-t"><b>Colar uma lista</b><span>Notas ou conversa com vários lugares</span></span><span class="imp-seta">›</span></button><div class="search-powered"><span>Resultados via</span><strong>Google Places</strong></div><div class="lista-rolante" id="searchResults"><div class="search-loading">Digite para buscar...</div></div></div></div>
 
@@ -5232,7 +5239,8 @@ function plnPrimeiro(id){
   return n.startsWith('@')?n.slice(1):n.split(/\s+/)[0];
 }
 function plnAvatar(id,classe){
-  const p=Object.assign({},plnPerfil(id)||{});
+  let fd=null;try{fd=FRIENDS_DATA&&FRIENDS_DATA.pmap&&FRIENDS_DATA.pmap[id]}catch(e){}
+  const p=Object.assign({},plnPerfil(id)||fd||{});
   if(!p.avatar_url)p.avatar_url=fotoDaPessoa(id);
   const nome=S.user&&id===S.user.id?((S.profile&&S.profile.display_name)||nomeDeExibicao()||'?'):friendName(p);
   const foto=p.avatar_url?';background-image:'+cssUrl(p.avatar_url):'';
@@ -6337,7 +6345,7 @@ function ssLinhaHTML(x,marcar){
 // 09/12: o pôster (foto alta, nota no canto, nome e bairro). <img loading="lazy">
 // pra prateleira não baixar as fotos de trás antes de a pessoa rolar.
 function ssPosterHTML(x,i){
-  const nota=x.status==='been'&&Number(x.my_rating)>0?'<span class="sv-nota">'+esc(fmtRating(x.my_rating))+'★</span>':'';
+  const nota=x.status==='skip'?'<span class="sv-nota">Não recomendo</span>':x.status==='been'&&Number(x.my_rating)>0?'<span class="sv-nota">'+esc(fmtRating(x.my_rating))+'★</span>':'';
   const img=x.photo_url?'<img src="'+escUrl(fotoNaLargura(x.photo_url,300))+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'';
   const meta=bairroDoEndereco(x.address)||SS_CAT1[x.category]||'';
   return '<button class="sv-p ss-row" style="animation-delay:'+(Math.min(i,12)*0.04).toFixed(2)+'s" onclick="openPlace(\''+esc(x.id)+'\',\'seusspots\')"><span class="sv-foto">'+img+nota+'</span>'
@@ -7323,7 +7331,7 @@ function pintarAtividade(){
     if(linhasPed.length>3&&!ATIV.pedAbertos){
       const ids=inc.length?inc.map(r=>r.follower_id):out.map(r=>r.following_id);
       h+='<div class="ig ig-ped" role="button" onclick="ATIV.pedAbertos=true;pintarAtividade()">'+rosto(ids.slice(0,2))
-        +'<span class="ig-txt"><b>'+(inc.length?'Pedidos de amizade':'Pedidos enviados')+'</b><span class="ig-sub">'+esc(nomeNaAtividade(ids[0]))+' + '+(linhasPed.length-1)+'</span></span>'
+        +'<span class="ig-txt"><b>'+(inc.length?'Pedidos de amizade':'Pedidos enviados')+'</b><span class="ig-sub">'+esc(nomeNaAtividade(ids[0])+(ids.length>1?' + '+(ids.length-1):'')+(inc.length&&out.length?' · '+out.length+(out.length===1?' enviado':' enviados'):''))+'</span></span>'
         +(inc.length?'<span class="ig-ponto"></span>':'')+'<span class="ig-seta">'+icon('chevron')+'</span></div>';
     }else h+=linhasPed.join('');
   }
@@ -7370,7 +7378,7 @@ function pintarAtividade(){
     if(g.tipo==='lista'){
       const x=g.x,ln='<b>'+esc(x.lista.nome||'')+'</b>';
       const txt=x.n?nomeB(x.quem)+' pôs '+(x.n===1?'1 spot':x.n+' spots')+' em '+ln:nomeB(x.quem)+' te chamou pra lista '+ln;
-      return '<div class="ig" role="button" onclick="window.irParaAba(\'listas\');lsVer(\''+esc(x.lista.id)+'\')">'+rosto(g.ids)+'<span class="ig-txt">'+txt+t+'</span>'+(x.foto?thumb(x.foto):'')+'</div>';
+      return '<div class="ig" role="button" onclick="window.irParaAba(\'listas\');lsVer(\''+esc(x.lista.id)+'\');LS2.volta=\'atividade\'">'+rosto(g.ids)+'<span class="ig-txt">'+txt+t+'</span>'+(x.foto?thumb(x.foto):'')+'</div>';
     }
     const v=(VERBO[g.tipo]||VERBO.coment)[pl?1:0];
     // 06/10: "em", não "no" — o gênero do spot é desconhecido ("no Livraria Lello").
@@ -7432,8 +7440,16 @@ function verOndeFoiSalvo(sp){
   const t=(S.trips||[]).find(x=>x.id===sp.trip_id);if(!t)return;
   S.curTrip=t;S.addTrip=t;
   if(viagemPlanejada(t)){openTrip(t.id);return}
-  const c=cityOf(sp);
-  loadTrip(t).then(()=>{if(c)openCityScreen(c);else goTo('trip')});
+  const c=cityOf(sp),origem=FAIXA.tela||'';
+  if(c)STATUS_POR_CIDADE[t.id+'|'+c]=sp.status==='want'?'want':'been';
+  loadTrip(t).then(()=>{
+    if(!c){goTo('trip');return}
+    openCityScreen(c);
+    if(origem&&origem!=='trip'&&origem!=='city'&&document.getElementById(origem))CIDADE_VOLTA=origem;
+    const cat=catSegura(sp.category);
+    const tab=[...document.querySelectorAll('#city .cat-tab')].find(e=>(e.getAttribute('onclick')||'').includes("'"+cat+"'"));
+    if(cat!=='food'&&tab)switchCityCat(cat,tab);
+  });
 }
 
 // ═══ INIT ═══
@@ -8751,7 +8767,7 @@ async function loadDashboard(){
   // o marcador __quickvisit__ (só pode ter vindo de lá: status done + sem datas)
   // Só linha antiga (06/10): o '+ Adicionar' agora cria viagem 'done' sem data
   // de propósito, e sem o corte ela virava marcador e sumia da lista.
-  const legacy=S.trips.filter(t=>t.status==='done'&&t.dates===''&&String(t.created_at||'')<'2026-10-06');
+  const legacy=S.trips.filter(t=>t.status==='done'&&t.dates===''&&String(t.created_at||'')<'2026-10-06'&&!(t._spots||[]).length);
   for(const t of legacy){
     dbUpdate('trips',t.id,{dates:'__quickvisit__'});
     t.dates='__quickvisit__';
@@ -9583,6 +9599,7 @@ async function deleteSpot(){
   const{error}=await dbDelete('spots',id);
   if(!error){
     (S.trips||[]).forEach(t=>{if(t._spots)t._spots=t._spots.filter(s=>s.id!==id)});
+    try{Object.keys(LS2.spots||{}).forEach(k=>{LS2.spots[k]=LS2.spots[k].filter(x=>x.spot_id!==id)})}catch(e){}
     atualizarPlacar();
     // Volta pra onde a pessoa estava. Antes ia sempre pra tela da viagem — e
     // spot da cidade onde mora caía na linha escondida da casa, numa tela com
@@ -9822,6 +9839,7 @@ let CIDADE_VOLTA='trip';
 function voltarDaMinhaCidade(){
   const v=CIDADE_VOLTA;CIDADE_VOLTA='trip';
   if(v==='dashboard'){goTo('dashboard');loadDashboard();return}
+  if(v&&v!=='trip'&&document.getElementById(v)){goTo(v);return}
   goTo('trip');
 }
 function openCityScreen(city){
@@ -10098,6 +10116,7 @@ function buscarFotosDaCidade(spots){
 function renderCityBody(){
   const b=document.getElementById('cityBody');
   const t=S.curTrip;if(!t||!S.curCity)return;
+  renderCityStatusFilter();
   let spots=spotsDaCidade();
   if(curCityStatus==='want')spots=spots.filter(sp=>!foiNoSpot(sp));
   else if(curCityStatus==='been')spots=spots.filter(foiNoSpot);
@@ -10650,6 +10669,9 @@ async function rateStar(base,ev){
   const s=S.curPlace;if(!s)return;
   const v=notaDoToque(base,ev);
   const anterior=notaDaFicha;
+  // Tocar de novo na mesma estrela tira a nota, mas não num toque duplo.
+  if(notaDaFicha===v&&Date.now()-(window.ULTIMA_ESTRELA||0)<700)return;
+  window.ULTIMA_ESTRELA=Date.now();
   notaDaFicha=(notaDaFicha===v?0:v);
   // A nota DESTE toque, guardada antes da ida ao banco (09/10): abrir outro
   // spot no meio da espera trocava notaDaFicha, e a nota errada ia pra memória.
@@ -11112,7 +11134,6 @@ function biaAtual(){return BIA.turnos[BIA.turnos.length-1]||null}
 function abrirSpotAI(){
   biaConferir();
   BIA.tela=telaAtual();
-  {const c=document.getElementById('biaCampo');if(c)c.value=''}
   showOv('ov-buscaia');
   // Com conversa em andamento, volta pra ela, no fim.
   BIA.vaiPro=BIA.turnos.length?'fim':'';
@@ -11228,10 +11249,10 @@ function biaTurnoHTML(t,k,ultimo){
     const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
     const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
     const preco=[biaPreco(x),x.nota?'★ '+fmtRating(x.nota):''].filter(Boolean).join(' · ');
-    const am=biaAmigos(x);
+    const am=biaAmigos(x),meu=meuSpotIgual(x.nome,cidadeDoEndereco(x.endereco||'')),eu=meu?(meu.status==='want'?'Você quer ir':'Você foi'):'';
     return '<button class="bia-linha" onclick="biaAbrir('+k+','+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
       +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+(preco?'<span class="bia-preco">'+esc(preco)+'</span>':'')
-      +(am?'<i class="bia-am">'+esc(am)+'</i>':'')+'</span></button>';
+      +(am||eu?'<i class="bia-am">'+[eu,am].filter(Boolean).map(s=>'<em>'+esc(s)+'</em>').join(' · ')+'</i>':'')+'</span></button>';
   }).join('');
   if(!inteiro)h+='<button class="bia-vermais" onclick="biaVerTodos('+k+')">Ver os '+t.lista.length+'</button>';
   if(ultimo&&t.lista.length){
@@ -11341,7 +11362,7 @@ async function biaApagarHistorico(){
 function biaSugestoes(){
   let dest='';
   try{const p=(S.trips||[]).find(t=>viagemPlanejada(t));dest=p?((p.destinations||[])[0]||p.name||''):''}catch(e){}
-  return ['Jantar até R$ 100 por pessoa',dest?dest+': o que fazer':'O que fazer num domingo de sol','Bar bom pra date'];
+  return [window.IDIOMA==='en'?'Jantar bom e barato':'Jantar até R$ 100 por pessoa',dest?dest+': o que fazer':'O que fazer num domingo de sol','Bar bom pra date'];
 }
 // A MARCA DO SPOTAI (08/12, escolhida pelo Lucas entre três): a pilha de pedras
 // em que a trilha do logo do Spot termina, com um brilho. A trilha leva até o
@@ -11392,7 +11413,7 @@ function biaAbrir(k,i){
   const x=((BIA.turnos[k]||{}).lista||[])[i];if(!x)return;
   {const b=document.getElementById('biaCorpo');BIA.yVolta=b?b.scrollTop:0}
   closeOv('ov-buscaia');
-  const cid=cityOf({address:x.endereco})||'';
+  const cid=cidadeDoEndereco(x.endereco||'')||'';
   const meu=meuSpotIgual(x.nome,cid);
   if(meu){openPlace(meu.id,'buscaia');return}
   EXPLORE.avulso={name:x.nome,address:x.endereco||'',city:cid,country:paisDoEndereco(x.endereco||'')||'',subcat:'',phone:'',
@@ -14070,13 +14091,13 @@ function resetSearchSheet(){
 let S_nearbyResults=[];
 async function usarLocalNaBusca(){
   const r=document.getElementById('searchResults');
-  if(r)r.innerHTML='<div class="search-loading">Procurando...</div>';
+  if(r){AV_PERTO_HTML='<div class="search-loading">Procurando...</div>';addVazio()}
   const aq=await pedirLocalComToque();
   if(aq){window.__spotAqui=aq;try{localStorage.removeItem(AQUI_GUARDADO)}catch(e){}}
   const si=document.getElementById('placeSearch');
   if(si&&si.value.trim())return;
   if(aq)showNearbySuggestions();
-  else if(r)r.innerHTML='<div class="search-loading">Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.</div>';
+  else if(r){AV_PERTO_HTML='<div class="search-loading">Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.</div>';addVazio()}
 }
 // ── Adicionar spot: o vazio (09/12) ──
 // "Perto de você" (a lista já buscada, ou a pílula) + "Dos seus amigos". Nunca
@@ -15418,6 +15439,10 @@ function pintarFraseDoMundo(paises){
 //
 // Com 1 pais o arredondamento ja da 1% (0,51 arredonda pra cima), entao
 // ninguem que ja viajou ve "0%".
+function subtituloDoMapa(n){
+  const p=percentualDoMundo(n);
+  return n+' de '+PAISES_NO_MUNDO+(p?' · '+p+' do mundo':'');
+}
 function percentualDoMundo(n){
   const p=Math.min(100,(Number(n)||0)/PAISES_NO_MUNDO*100);
   if(!p)return '';
@@ -16064,7 +16089,9 @@ function onbListarPaises(filtro){
   const semAcento=x=>String(x||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   const alvo=semAcento(filtro);
   const casa=ONB.cidade&&ONB.cidade.pais;
-  const lista=COUNTRIES.filter(c=>!alvo||semAcento(c.name).includes(alvo));
+  const EN=window.IDIOMA==='en',visto=c=>EN?(nomeComumEmIngles(c.name)||c.name):c.name;
+  const lista=COUNTRIES.filter(c=>!alvo||semAcento(c.name).includes(alvo)||(EN&&semAcento(visto(c)).includes(alvo)));
+  if(EN)lista.sort((a,b)=>visto(a).localeCompare(visto(b),'en'));
   if(!lista.length){cx.innerHTML='<div class="busca-dica">Nenhum país encontrado</div>';return}
   const linha=c=>{
     const on=ONB.paises.has(c.name);
@@ -16582,10 +16609,11 @@ function renderCountryList2(filter){
     pil.innerHTML=op.map(([k,rot,n])=>'<button aria-pressed="'+(QV_REG===k)+'" onclick="qvRegiao(\''+esc(k).replace(/'/g,'')+'\')">'+esc(rot)+(n?'<i>'+n+'</i>':'')+'</button>').join('');
   }
   let lista;
-  if(alvo)lista=COUNTRIES.filter(c=>semAcento(c.name).includes(alvo));
+  const EN=window.IDIOMA==='en',visto=c=>EN?(nomeComumEmIngles(c.name)||c.name):c.name;
+  if(alvo)lista=COUNTRIES.filter(c=>semAcento(c.name).includes(alvo)||(EN&&semAcento(visto(c)).includes(alvo)));
   else if(QV_REG==='*')lista=COUNTRIES.filter(c=>jaTem.has(c.name)||paisesSelecionados.has(c.name));
   else lista=COUNTRIES.filter(c=>(c.region||'Outros')===QV_REG);
-  lista=lista.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  lista=lista.slice().sort((a,b)=>visto(a).localeCompare(visto(b),EN?'en':'pt-BR'));
   if(QV_REG==='*'&&!alvo){const sel=[...paisesSelecionados].filter(n=>!jaTem.has(n));lista=sel.map(n=>COUNTRIES.find(c=>c.name===n)).filter(Boolean).concat(lista.filter(c=>!sel.includes(c.name)))}
   if(!lista.length){list.innerHTML='<div class="search-loading">Nenhum país encontrado</div>';return}
   list.innerHTML='<div class="qv-grade">'+lista.map(c=>{
@@ -16778,8 +16806,8 @@ function catIcon(c){return icon(catIconName(c))}
 // uma — é o que permite vir pré-marcada, com a pessoa só confirmando.
 const EXP_SUBCATS=[
   {key:'natureza',label:'Natureza',ic:'globe',types:['park','national_park','beach','hiking_area','campground','garden','botanical_garden','state_park','wildlife_park','zoo','marina']},
-  {key:'nightlife',label:'Nightlife',ic:'food',types:['night_club','bar','pub','casino','comedy_club','karaoke','wine_bar']},
-  {key:'wellness',label:'Wellness',ic:'check',types:['gym','spa','fitness_center','yoga_studio','massage','sauna','wellness_center','beauty_salon','public_bath']},
+  {key:'nightlife',label:'Vida noturna',ic:'food',types:['night_club','bar','pub','casino','comedy_club','karaoke','wine_bar']},
+  {key:'wellness',label:'Bem-estar',ic:'check',types:['gym','spa','fitness_center','yoga_studio','massage','sauna','wellness_center','beauty_salon','public_bath']},
   {key:'cultura',label:'Cultura',ic:'menu',types:['museum','art_gallery','historical_landmark','church','monument','performing_arts_theater','opera_house','library','cultural_center','historical_place','tourist_attraction']},
   {key:'passeio',label:'Passeio',ic:'compass',types:['tourist_attraction','travel_agency','boat_tour_agency','sightseeing_tour_agency','amusement_park','water_park','observation_deck','ferry_terminal','cable_car']},
   {key:'compras',label:'Compras',ic:'suitcase',types:['shopping_mall','department_store','clothing_store','market','book_store','jewelry_store','gift_shop','shoe_store','home_goods_store','furniture_store','plaza']}
@@ -17509,7 +17537,8 @@ function hsQuantos(x){
   const la=(HSV.deles||[]).filter(s=>!estaBloqueado(s.user_id)&&mesmoLugar(s.name,x.nome)&&(!cityOf(s)||normName(cityOf(s))===cid));
   const foram=[...new Set(la.filter(s=>s.status!=='want').map(s=>s.user_id))];
   const querem=[...new Set(la.filter(s=>s.status==='want').map(s=>s.user_id))].filter(u=>!foram.includes(u));
-  const p=[];
+  const p=[],meu=meuSpotIgual(x.nome,HSV.cidade);
+  if(meu)p.push(meu.status==='want'?'Você quer ir':'Você foi');
   if(foram.length)p.push(foram.length===1?plnPrimeiro(foram[0])+' foi':foram.length+' amigos foram');
   if(querem.length)p.push(querem.length===1?plnPrimeiro(querem[0])+' quer ir':querem.length+(foram.length?' querem ir':' amigos querem ir'));
   // Cada parte no seu <em>: a tradução casa o texto inteiro de cada pedaço.
@@ -17653,8 +17682,9 @@ async function lsCarregar(){
   const [ms,ss]=await Promise.all([
     dbGet('lista_membros','select=lista_id,user_id,papel,created_at&lista_id=in.('+ids.join(',')+')'),
     dbGet('lista_spots','select=*&lista_id=in.('+ids.join(',')+')&order=created_at.desc')]);
-  (Array.isArray(ms)?ms:[]).forEach(m=>{(LS2.membros[m.lista_id]=LS2.membros[m.lista_id]||[]).push(m)});
-  (Array.isArray(ss)?ss:[]).forEach(x=>{(LS2.spots[x.lista_id]=LS2.spots[x.lista_id]||[]).push(x)});
+  (Array.isArray(ms)?ms:[]).filter(m=>!estaBloqueado(m.user_id)).forEach(m=>{(LS2.membros[m.lista_id]=LS2.membros[m.lista_id]||[]).push(m)});
+  // spot_id vazio = o spot foi excluído (038: on delete set null): não mostra.
+  (Array.isArray(ss)?ss:[]).filter(x=>x.spot_id&&!estaBloqueado(x.posto_por)).forEach(x=>{(LS2.spots[x.lista_id]=LS2.spots[x.lista_id]||[]).push(x)});
   // nomes de quem está nas listas (amigos já vêm do Planejar)
   try{await plnCarregarAmigos()}catch(e){}
   // 09/12: viagem com data que já acabou e teve Fui do dono fecha sozinha (o 1º
@@ -17778,8 +17808,12 @@ function lsPintar(){
   c.innerHTML=h;hydrateIcons(c);
 }
 // ── A lista aberta ──
+function lsVoltar(){
+  if(LS2.volta==='atividade'){LS2.volta='';abrirAtividade();return}
+  goTo('listas');lsAbrir();
+}
 async function lsVer(id){
-  LS2.atual=id;LS2.novo=null;LS2.renota=null;LS2.vista='roteiro';goTo('lista');lsPintarDetalhe();
+  LS2.volta='';LS2.atual=id;LS2.novo=null;LS2.renota=null;LS2.vista='roteiro';goTo('lista');lsPintarDetalhe();
   const sp=LS2.spots[id]||[];
   await carregarCurtidasDeSpot(sp.map(x=>x.spot_id).filter(Boolean));
   if(LS2.atual===id)lsPintarDetalhe();
@@ -18098,15 +18132,27 @@ async function lsEscolherVaga(id){
 // turno vago preenchido com um spot que ainda não está na viagem
 function lsVagaNovo(){closeOv('ov-lsrot');lsAbrirPor({d:LSR.d,k:LSR.k})}
 // O "•••" da lista aberta (09/12): o que antes eram botões espalhados.
+async function lsRenomear(){
+  const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l||l.dono_id!==S.user.id)return;
+  const n=await pedirTexto('Nome da lista',l.nome||'','Salvar');if(n==null)return;
+  const nome=n.replace(/\s+/g,' ').trim().slice(0,80);
+  if(!nome||nome===l.nome)return;
+  if(textoBarrado(nome)){avisarConteudoBarrado();return}
+  const{error}=await dbUpdate('listas',l.id,{nome});
+  if(error){toast('Não salvou','Tenta de novo em alguns segundos.','alert');return}
+  l.nome=nome;lsPintarDetalhe();
+}
 async function lsMais(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   const dono=l.dono_id===S.user.id,rot=l.tipo==='viagem'&&Number(l.roteiro_dias)>0,ops=[];
+  if(dono)ops.push({rotulo:'Renomear',valor:'nome'});
   if(rot&&dono&&l.roteiro_dias<30)ops.push({rotulo:'Adicionar dia',valor:'mais'});
   if(rot&&dono&&l.roteiro_dias>1)ops.push({rotulo:'Tirar um dia',valor:'tirar'});
   if(rot&&dono)ops.push({rotulo:'Apagar roteiro',valor:'roteiro',tom:'perigo'});
   ops.push(dono?{rotulo:'Apagar lista',valor:'apagar',tom:'perigo'}:{rotulo:'Sair da lista',valor:'sair',tom:'perigo'});
   const v=await perguntar(l.nome||'','',ops);
   if(v==='mais')lsDiaMais();
+  else if(v==='nome')lsRenomear();
   else if(v==='roteiro')lsApagarRoteiro();
   else if(v==='apagar')lsApagar();
   else if(v==='sair')lsSair();
@@ -18166,7 +18212,7 @@ function lsPintarQuando(){
   box.innerHTML='<div class="sheet-title">Quando</div><div class="lp-cal">'
     +'<div class="lp-pils">'+anos.map(a=>'<button onclick="lsAno('+a+')" aria-pressed="'+(a===y)+'">'+a+'</button>').join('')+'</div>'
     +'<div class="lp-cal-top"><button onclick="lsMes(-1)" aria-label="Mês anterior">'+seta('M15 5l-7 7 7 7')+'</button><b>'+LS_MESES[m]+' '+y+'</b><button onclick="lsMes(1)" aria-label="Próximo mês">'+seta('M9 5l7 7-7 7')+'</button></div>'
-    +'<div class="lp-cal-sem">'+['D','S','T','Q','Q','S','S'].map(s=>'<span>'+s+'</span>').join('')+'</div><div class="lp-cal-g">'+g+'</div>'
+    +'<div class="lp-cal-sem">'+(window.IDIOMA==='en'?['S','M','T','W','T','F','S']:['D','S','T','Q','Q','S','S']).map(s=>'<span>'+s+'</span>').join('')+'</div><div class="lp-cal-g">'+g+'</div>'
     +'<p class="lp-cal-res">'+esc(res)+'</p></div>'
     +'<button class="sheet-cta" id="lsQuandoBt" onclick="lsSalvarQuando()"'+(LSQ.ini?'':' disabled')+'>Salvar</button>'
     +(l.data_ini?'<button class="ls-apagar lp-semdata" onclick="lsSalvarQuando(true)">Tirar a data</button>':'');
@@ -18298,6 +18344,8 @@ async function lsPor(spotId){
   toast(s.name,l?'Entrou em '+l.nome:'','check');
 }
 async function lsTirar(id){
+  const x=(LS2.spots[LS2.atual]||[]).find(y=>y.id===id);
+  if(!await confirmar('Tirar '+((x&&x.nome)||'o spot')+' da lista?','','Tirar')){lsPintarDetalhe();return}
   const{error}=await dbDelete('lista_spots',id);
   if(error){lsPintarDetalhe();toast('Não tirou','Tenta de novo em alguns segundos.','alert');return}
   await lsCarregar();lsPintarDetalhe();
@@ -19796,6 +19844,11 @@ async function desmarcarPais(c,ev){
   }
   await limparCidadesDePaisQueSaiu([c]);
   renderTrips();populateTripOpts();loadProfile();atualizarPlacar();
+  if(telaAtual()==='mapaMundi'){
+    const v=visitedCountryNames();
+    document.getElementById('mapaTitulo').textContent=subtituloDoMapa(v.length);
+    renderWorldMap(v);renderListaDePaises(v,'mapaPaises');
+  }
   toast(c+' saiu do mapa','','trash');
 }
 // ═══ A ESTANTE ═══
@@ -20717,7 +20770,7 @@ function renderListaDePaises(visited,alvo){
   const box=document.getElementById(alvo||'countryChips');
   if(!box)return;
   if(!visited.length){
-    box.innerHTML='<div class="country-chips-empty">Crie viagens para pintar o mundo</div>';
+    box.innerHTML='<div class="mp-vazio"><span>Nenhum país no seu mapa ainda.</span><button onclick="openVisitedCountryPicker()">Marcar países</button></div>';
     return;
   }
   const homeName=homeCountryName();
@@ -20871,7 +20924,7 @@ function abrirMapaMundi(origem){
   voltarDoMapa=origem||'dashboard';
   const visited=visitedCountryNames();
   document.getElementById('mapaTitulo').textContent=
-    visited.length+' de '+PAISES_NO_MUNDO+' · '+percentualDoMundo(visited.length)+' do mundo';
+    subtituloDoMapa(visited.length);
   goTo('mapaMundi');
   renderWorldMap(visited);
   renderListaDePaises(visited,'mapaPaises');
@@ -21064,7 +21117,7 @@ async function marcarPaisVisitado(nome){
   // O mapa tem que ficar verde na hora: é o retorno do toque.
   const visitados=visitedCountryNames();
   document.getElementById('mapaTitulo').textContent=
-    visitados.length+' de '+PAISES_NO_MUNDO+' · '+percentualDoMundo(visitados.length)+' do mundo';
+    subtituloDoMapa(visitados.length);
   await renderWorldMap(visitados);
   renderListaDePaises(visitados,'mapaPaises');
   carregarGeoMundo().catch(()=>false).then(()=>renderMiniMapa());
@@ -21879,12 +21932,14 @@ function perguntar(titulo,texto,acoes){
     // posição; o valor sai daqui.
     // 10/12: com acoes.linhas, cada opção é uma linha "Rótulo · valor ›".
     document.getElementById('perguntaAcoes').classList.toggle('pg-linhas',!!acoes.linhas);
-    document.getElementById('perguntaAcoes').innerHTML=acoes.map(function(a,i){
+    document.getElementById('perguntaAcoes').innerHTML=(acoes.campo!=null?'<input id="perguntaCampo" maxlength="80" autocomplete="off">':'')+acoes.map(function(a,i){
       const perigo=a.tom==='perigo'?' data-tom="perigo"':'';
       if(acoes.linhas){const p=String(a.rotulo).split(' · ');return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')"><span>'+esc(p[0])+'</span>'+(p[1]?'<b>'+esc(p[1])+'</b>':'')+'<i>›</i></button>'}
       return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')">'+esc(a.rotulo)+'</button>';
     }).join('')+'<button class="secondary-link" onclick="responderPergunta(-1)">'+esc(acoes.cancelar||'Cancelar')+'</button>';
+    {const c=document.getElementById('perguntaCampo');if(c){c.value=acoes.campo;setTimeout(()=>{try{c.focus()}catch(e){}},80)}}
     respostaDaPergunta=function(i){
+      {const c=document.getElementById('perguntaCampo');window.PG_CAMPO=c?c.value:''}
       respostaDaPergunta=null;
       closeOv('ov-pergunta');
       resolve(i<0?null:acoes[i].valor);
@@ -21894,6 +21949,11 @@ function perguntar(titulo,texto,acoes){
 }
 window.responderPergunta=function(i){if(respostaDaPergunta)respostaDaPergunta(i)};
 
+// Pergunta com um campo de texto (renomear). Devolve o texto ou null.
+async function pedirTexto(titulo,atual,rotulo){
+  const acoes=[{rotulo:rotulo||'Salvar',valor:'ok'}];acoes.campo=atual||'';
+  return await perguntar(titulo,'',acoes)==='ok'?String(window.PG_CAMPO||''):null;
+}
 // Caso mais comum: confirmar uma ação que não dá pra desfazer.
 async function confirmar(titulo,texto,rotulo){
   return await perguntar(titulo,texto,[{rotulo:rotulo||'Confirmar',valor:true,tom:'perigo'}])===true;
@@ -24217,6 +24277,7 @@ async function salvarPerfil(){
   // O nome (08/10) é o que os amigos veem e o que a busca acha. Vazio = não mexe.
   const nomeEl=document.getElementById('displayNameStatus');
   const nome=document.getElementById('displayNameInput').value.replace(/\s+/g,' ').trim();
+  if(!nome&&(S.profile||{}).display_name){nomeEl.style.color=var_red();nomeEl.textContent='Escreve seu nome';return}
   if(nome){
     if(textoBarrado(nome)){nomeEl.style.color=var_red();nomeEl.textContent='Esse nome não é permitido';return}
     if(nome.length<2){nomeEl.style.color=var_red();nomeEl.textContent='Escreve pelo menos 2 letras';return}
