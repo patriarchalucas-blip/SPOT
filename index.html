@@ -1004,6 +1004,12 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
+/* 10/12 — folhas que destoavam. */
+#lsNova .ls-tipos,#lsNova .ls-com{margin-left:20px;margin-right:20px}
+#lsNova .nt-input{display:block;width:calc(100% - 40px);margin:0 20px 18px;box-sizing:border-box}
+#ov-addfriend .af-titulo{font-stretch:68%;font-size:24px;letter-spacing:0;line-height:1.1}
+#ov-addfriend .af-topo{padding-right:68px}
+textarea{resize:none}
 /* 10/12 — 2ª rodada dos agentes. */
 .mp-vazio{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:8px 0}
 .mp-vazio span{color:var(--ink2);font-size:15px}
@@ -4355,7 +4361,7 @@ button.lp-chip{cursor:pointer}
 <input class="nt-input" autocomplete="off" autocorrect="off" spellcheck="false" id="usernameInput" placeholder="seu_username" autocapitalize="none" oninput="document.getElementById('usernameStatus').textContent=''">
 <div class="feed-time" id="usernameStatus"></div>
 <div class="nt-label">Bio</div>
-<textarea class="note-input" id="bioInput" rows="2" maxlength="300" placeholder="Uma frase sobre como você viaja"></textarea>
+<textarea class="note-input" id="bioInput" rows="2" maxlength="300" placeholder="Uma frase sobre você"></textarea>
 <button class="sheet-cta" id="btnSalvarPerfil" onclick="salvarPerfil()">Salvar</button>
 </div>
 </div>
@@ -4377,7 +4383,7 @@ button.lp-chip{cursor:pointer}
      mais gente erra, e aqui a folha tem uma ação só. O divisor "ou" saiu — era
      uma linha de 1px, que a direção não usa em lugar nenhum. -->
 <div class="overlay" id="ov-addfriend" onclick="closeOut(event,'ov-addfriend')"><div class="sheet"><div class="sheet-handle"></div>
-<div class="af-topo"><span class="af-titulo">Adicionar amigo</span><button class="af-fechar" onclick="closeOv('ov-addfriend')">Fechar</button></div>
+<button class="sheet-close" onclick="closeOv('ov-addfriend')" data-ic="close" aria-label="Fechar"></button><div class="af-topo"><span class="af-titulo">Adicionar amigo</span></div>
 <div class="nt-wrap"><div class="af-campo"><span class="af-lupa" data-ic="search"></span><input class="af-input" id="friendUsernameInput" type="text" placeholder="Buscar pelo nome ou @" autocapitalize="none" autocomplete="off" oninput="buscarPessoas(this.value)"></div><div class="auth-error" id="friendAddErr"></div><div class="busca-res" id="buscaPessoasRes"></div></div>
 <div class="af-rodape"><div class="af-rodape-txt">Quem você quer chamar ainda não está no Spot?</div><button class="af-convite" id="convidarBtn" onclick="compartilharConvite()">Compartilhar convite</button></div></div></div>
 

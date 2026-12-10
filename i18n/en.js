@@ -836,3 +836,4 @@ window.SPOT_EN['Nome da lista'] = window.SPOT_EN['Nome da lista'] || 'List name'
 window.SPOT_EN['Escreve seu nome'] = 'Write your name';
 window.SPOT_EN['Não recomendo'] = window.SPOT_EN['Não recomendo'] || "Don't recommend";
 window.SPOT_EN_MODELOS.unshift(['Tirar {x} da lista?', 'Remove {x} from the list?', true]);
+window.SPOT_EN['Uma frase sobre você'] = 'A line about you';
