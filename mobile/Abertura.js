@@ -101,7 +101,7 @@ export default function Abertura({ pronto, aoTerminar }) {
 }
 
 const est = StyleSheet.create({
-  tela: { ...StyleSheet.absoluteFillObject, backgroundColor: '#072019', alignItems: 'center', justifyContent: 'center' },
+  tela: { ...StyleSheet.absoluteFill, backgroundColor: '#072019', alignItems: 'center', justifyContent: 'center' },
   marca: { marginTop: 26, fontFamily: 'Cinzel', fontSize: 30, letterSpacing: 8, color: '#C9CCC4' },
 });
 

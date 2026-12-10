@@ -993,7 +993,7 @@ const estilo = StyleSheet.create({
   pilha: { flex: 1 },
   web: { flex: 1, backgroundColor: TINTA },
   carregando: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: TINTA,
