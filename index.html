@@ -1004,6 +1004,33 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
+/* 09/12 — Fase 2: voltar num padrão só e as telas que destoavam. */
+.mapa-topo .back-btn,#lista .am-barra>button:first-child{width:44px!important;height:44px!important;border-radius:22px!important;background:rgba(245,245,243,.08)!important;color:var(--ink)!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important}
+.mapa-topo .back-btn svg,#lista .am-barra>button:first-child svg{width:20px!important;height:20px!important}
+#lista .am-barra{padding:14px 20px 0!important}
+/* mapa-múndi */
+#mapaMundi .mapa-topo{padding:18px 20px 0!important;display:block!important;background:none!important}
+#mapaMundi .mapa-titulo{display:none!important}
+.mapa-cab{padding:14px 20px 6px}
+.mapa-cab h1{margin:0;font-stretch:68%;font-size:34px;font-weight:700;line-height:1;color:var(--ink)}
+.mapa-cab div{margin-top:4px;font-size:13px;color:var(--ink2)}
+#mapaMundi .map-zoom-hint{display:none!important}
+#mapaPaises .cr-count{color:var(--ink3)}
+#mapaPaises .cr-home{font-weight:500;color:var(--ink3);margin-right:8px}
+/* lista aberta */
+.lp-titlinha{display:flex;align-items:flex-start;gap:10px}
+.lp-titlinha .lp-nomeh{flex:1;min-width:0;font-size:34px!important;line-height:1.02!important;margin:0!important}
+.lp-acoes{flex:none;display:flex;gap:8px;margin-top:2px}
+.lp-ic{width:40px;height:40px;border:0;border-radius:20px;background:rgba(245,245,243,.08);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;font:inherit;font-size:15px;font-weight:700;letter-spacing:1px}
+.lp-ic svg{width:18px;height:18px}
+.lp-ic.creme{background:#F2EDE3;color:#0C1714}
+/* viagem: cidade com foto */
+#tripBody .city-card{display:flex!important;align-items:center;gap:14px}
+.city-card-foto{flex:none;width:64px;height:64px;border-radius:14px;background:var(--photo-empty) center/cover no-repeat}
+#tripBody .city-card-top{flex:1;min-width:0}
+#tripBody .city-card-item{display:none!important}
+#trip .btn-solto,#trip #tripDeleteBtn{display:none!important}
+.hero-mais{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:70px;width:40px;height:40px;border:0;border-radius:20px;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:15px;font-weight:700;letter-spacing:1px;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:3}
 /* 09/12: Seus spots em prateleiras de pôsteres. */
 #seusspots .at-voltar svg,#seusspots .at-voltar svg.ic{width:20px!important;height:20px!important}
 #seusspots .ss-tit{margin:10px 0 0!important;font-size:30px!important;font-weight:700;letter-spacing:-.02em}
@@ -3837,7 +3864,7 @@ button.lp-chip{cursor:pointer}
 </div>
 
 <div class="screen" id="trip">
-  <div class="trip-hero"><div class="trip-hero-img" id="tripHeroImg"></div><div class="foto-credito" id="tripFotoCredito"></div><div class="trip-float" id="tripFloat"></div><div class="trip-hero-content"><button class="back-btn" onclick="voltarDaViagem()" data-ic="back" aria-label="Voltar"></button><button class="hero-share" id="tripShareBtn" onclick="compartilharPais()" data-ic="share" aria-label="Compartilhar meus spots deste país"></button><div><div class="trip-hero-label" id="tripLabel"></div><div class="trip-hero-name" id="tripName"></div><div class="trip-hero-meta" id="tripMeta"></div></div></div></div>
+  <div class="trip-hero"><div class="trip-hero-img" id="tripHeroImg"></div><div class="foto-credito" id="tripFotoCredito"></div><div class="trip-float" id="tripFloat"></div><div class="trip-hero-content"><button class="back-btn" onclick="voltarDaViagem()" data-ic="back" aria-label="Voltar"></button><button class="hero-share" id="tripShareBtn" onclick="compartilharPais()" data-ic="share" aria-label="Compartilhar meus spots deste país"></button><button class="hero-mais" onclick="viagemMais()" aria-label="Mais">•••</button><div><div class="trip-hero-label" id="tripLabel"></div><div class="trip-hero-name" id="tripName"></div><div class="trip-hero-meta" id="tripMeta"></div></div></div></div>
   <div class="pln-entrada" id="tripPlanejar"></div>
   <div class="trip-body" id="tripBody"></div>
   <button class="btn-primario btn-largo btn-solto" onclick="addSpotToCurrentTrip()">Adicionar spot</button>
@@ -4095,8 +4122,9 @@ button.lp-chip{cursor:pointer}
 <div class="screen" id="mapaMundi">
   <div class="mapa-topo">
     <button class="back-btn" onclick="fecharMapaMundi()" data-ic="back" aria-label="Voltar"></button>
-    <div class="mapa-titulo" id="mapaTitulo">—</div>
+    <div class="mapa-titulo">—</div>
   </div>
+  <div class="mapa-cab"><h1>Países</h1><div id="mapaTitulo"></div></div>
   <!-- .world-map-wrap é position:absolute/inset:0 e DEPENDE deste bloco pai:
        é ele que dá o tamanho (aspect-ratio) e o ponto de referência. Sem o
        pai, o mapa se estica sobre a tela toda, cobre a lista e — por causa do
@@ -9644,7 +9672,12 @@ function cityCardsHTML(byCity,country,month,handler,prefixoId){
       :'';
     // onclick recebe o ÍNDICE, nunca o nome da cidade (vem do Places/do
     // usuário e pode ter aspas ou HTML)
-    h+=`<div class="city-card" onclick="${handler}(${ci})"><div class="city-card-top"><div class="city-card-name">${esc(city)}</div><div class="city-card-meta"><span class="city-card-climate" id="${cityIdSafe}"></span>`;
+    // 09/12: a foto de um spot da cidade na frente (no lugar dos ícones de categoria).
+    const fotoSp=spots.find(s=>s.photo_url);
+    // (o Lucas, 10/12: a foto do spot confundia — Lisboa com os camarões de um
+    // restaurante). Nasce com a do spot e troca pela CAPA da cidade quando chega.
+    const fotoC=`<span class="city-card-foto" id="${cityIdSafe}-foto"${fotoSp?` style="background-image:${esc(cssUrl(fotoNaLargura(fotoSp.photo_url,160)))}"`:''}></span>`;
+    h+=`<div class="city-card" onclick="${handler}(${ci})">${fotoC}<div class="city-card-top"><div class="city-card-name">${esc(city)}</div><div class="city-card-meta"><span class="city-card-climate" id="${cityIdSafe}"></span>`;
     h+=[['food','pra comer'],['hotel','pra ficar'],['experience','experiências']].filter(([c])=>counts[c]>0).map(([c,label])=>
       `<span class="city-card-item" title="${counts[c]} ${label}" aria-label="${counts[c]} ${label}">${icon(c==='food'?'food':c==='hotel'?'hotel':'compass')} ${counts[c]}</span>`
     ).join('');
@@ -9662,6 +9695,19 @@ function pendurarClima(byCity,country,month,prefixoId){
     });
   });
 }
+// O "•••" da viagem (09/12): Adicionar spot, Marcar cidade e Excluir viagem
+// saíram da tela (eram um botão largo e dois textos soltos).
+async function viagemMais(){
+  const t=S.curTrip;if(!t)return;
+  const ops=[{rotulo:'Adicionar spot',valor:'spot'}];
+  if(CV_LIGADO&&!ehCasa(t)&&!viagemPlanejada(t))ops.push({rotulo:'Marcar cidade',valor:'cidade'});
+  const del=document.getElementById('tripDeleteBtn');
+  if(del&&del.style.display!=='none')ops.push({rotulo:'Excluir viagem',valor:'excluir',tom:'perigo'});
+  const v=await perguntar(t.name||'','',ops);
+  if(v==='spot')addSpotToCurrentTrip();
+  else if(v==='cidade')cvMarcarNaViagem();
+  else if(v==='excluir')deleteTrip();
+}
 function renderTripBody(){
   const t=S.curTrip,b=document.getElementById('tripBody');
   if(!t)return;
@@ -9670,7 +9716,7 @@ function renderTripBody(){
   // 9d (06/10): "Cidades" + "+ Marcar cidade", e as marcadas sem spot como
   // card depois das outras. Na cidade onde mora não: ela não é um país.
   const comCidades=CV_LIGADO&&!ehCasa(t);
-  const cab=comCidades?'<div class="pf-cab cv-cab"><h2 class="pf-tit">Cidades</h2><button class="pf-nova" onclick="cvMarcarNaViagem()">+ Marcar cidade</button></div>':'';
+  const cab=comCidades?'<div class="pf-cab cv-cab"><h2 class="pf-tit">Cidades</h2></div>':'';
   const byCity0=hasSpots||t.initial_city?agruparPorCidade(spotsDaViagem(t),t.initial_city):{};
   const nomes=new Set(Object.keys(byCity0).map(normName));
   CV_CARDS=comCidades?cidadesSemSpotDaViagem(t).filter(m=>{const k=normName(cityOf({city:m.nome})||m.nome);if(nomes.has(k))return false;nomes.add(k);return true}):[];
@@ -9688,6 +9734,17 @@ function renderTripBody(){
   // Planejar com amigos só no Perfil e no perfil do amigo (13/10, o Lucas: botão demais).
   {const pe=document.getElementById('tripPlanejar');if(pe)pe.innerHTML=''}
   pendurarClima(byCity,country,month,'clima-');
+  pendurarCapaDasCidades(byCity,country,'clima-');
+}
+// A capa de cada cidade (a mesma do topo da tela da cidade): guardada no servidor
+// por 6 meses, então só cidade inédita gasta.
+function pendurarCapaDasCidades(byCity,country,prefixoId){
+  Object.keys(byCity).forEach(city=>{
+    const id=prefixoId+String(city).replace(/[^a-zA-Z0-9]/g,'_')+'-foto';
+    Promise.resolve(fetchCityPhoto(city,country)).then(u=>{
+      if(!u)return;const el=document.getElementById(id);if(el)el.style.backgroundImage=cssUrl(u);
+    }).catch(()=>{});
+  });
 }
 // ═══ TELA DA CIDADE (dedicada, aberta ao tocar num card acima) ═══
 let curCityCat='food';
@@ -17754,9 +17811,10 @@ function lsPintarDetalhe(){
   if(outros.length)chips+='<span class="lp-gente">'+outros.map(m=>plnAvatar(m.user_id,'p')).join('')+'</span>';
   if(viagem&&dono&&!l.feita_em&&!l.roteiro_dias)chips+='<button class="lp-chip" onclick="lsAbrirRoteiro()">Roteiro</button>';
   if(dono)chips+='<button class="lp-chip" onclick="lsChamar()">'+icon('plus')+'Amigo</button>';
-  let h='<div class="lp-lista"><h1 class="ls-tit lp-nomeh">'+esc(l.nome)+(viagem?'<span class="lp-selo">'+LS_AVIAO+'</span>':'')+'</h1>'
-    +(chips?'<div class="lp-chips">'+chips+'</div>':'')
-    +'<button class="lp-add" onclick="lsAbrirPor()">'+icon('plus')+'Adicionar spot</button>';
+  // 09/12: "+" e "•••" ao lado do nome; o resto das ações mora no "•••".
+  let h='<div class="lp-lista"><div class="lp-titlinha"><h1 class="ls-tit lp-nomeh">'+esc(l.nome)+(viagem?'<span class="lp-selo">'+LS_AVIAO+'</span>':'')+'</h1>'
+    +'<span class="lp-acoes"><button class="lp-ic creme" onclick="lsAbrirPor()" aria-label="Adicionar spot">'+icon('plus')+'</button><button class="lp-ic" onclick="lsMais()" aria-label="Mais">•••</button></span></div>'
+    +(chips?'<div class="lp-chips">'+chips+'</div>':'');
   const rot=!!(viagem&&l.roteiro_dias),noRot=rot&&LS2.vista!=='lista';
   if(rot)h+='<div class="lp-abas lp-vistas"><button aria-pressed="'+!noRot+'" onclick="lsVista(\'lista\')">Lista</button><button aria-pressed="'+noRot+'" onclick="lsVista(\'roteiro\')">Roteiro</button></div>';
   if(noRot)h+=lsRoteiroHTML(l,sp,dono);
@@ -17768,8 +17826,7 @@ function lsPintarDetalhe(){
       return ss.length?'<section class="lp-bloco"><h2 class="lp-h2">'+catLabel(cat)+'</h2>'+ss.map(x=>lsLinha(l,x,meus)).join('')+'</section>':'';
     }).join('');
   }else h+='<section class="lp-bloco">'+sp.map(x=>lsLinha(l,x,meus)).join('')+'</section>';
-  if(!noRot&&sp.some(x=>x.spot_id&&meus.has(x.spot_id)))h+='<p class="lp-dica">Arraste um spot pra esquerda quando você for. Pra direita, ele sai da lista.</p>';
-  h+='</div>'+(dono?'<button class="ls-apagar" onclick="lsApagar()">Apagar lista</button>':'<button class="ls-apagar" onclick="lsSair()">Sair da lista</button>');
+  h+='</div>';
   box.innerHTML=h;hydrateIcons(box);
 }
 function lsAbrirSpot(id){
@@ -17891,11 +17948,11 @@ function lsNoRoteiro(l,x){return !!(x.dia&&x.dia<=l.roteiro_dias)}
 function lsVista(v){LS2.vista=v;lsPintarDetalhe()}
 function lsRoteiroHTML(l,sp,dono){
   const n=l.roteiro_dias,mais='<span class="lp-mais2">'+icon('plus')+'</span>';
-  let h='<p class="lp-dica">Toque num spot pra mudar de dia ou de turno.</p>';
+  let h='';
   for(let d=1;d<=n;d++){
     let antes=null;
     h+='<section class="lp-bloco"><h2 class="lp-h2 lp-diah"><span>Dia '+d+'<small>'+esc(lsDiaData(l,d))+'</small></span>'
-      +(dono&&n>1?'<button class="lp-tirardia" onclick="lsTirarDia('+d+')">Tirar dia</button>':'')+'</h2>';
+      +'</h2>';
     for(let k=0;k<4;k++){
       const x=sp.find(y=>y.dia===d&&y.turno===k);
       if(!x){h+='<button class="lp-turno falta" onclick="lsVaga('+d+','+k+')"><i>'+LS_TURNOS[k]+'</i><b>'+(k%2?'Falta um '+LS_TURNOS[k].toLowerCase():'Livre')+'</b>'+mais+'</button>';continue}
@@ -17906,10 +17963,10 @@ function lsRoteiroHTML(l,sp,dono){
     }
     h+='</section>';
   }
-  if(dono&&n<30)h+='<button class="lp-sec2" onclick="lsDiaMais()">Adicionar dia</button>';
+
   const so=sp.filter(x=>!lsNoRoteiro(l,x));
   if(so.length)h+='<section class="lp-bloco"><h2 class="lp-h2">Se der tempo</h2>'+so.map(x=>'<button class="lp-turno lp-solto" onclick="lsMover(\''+esc(x.id)+'\')"><span class="lp-foto"'+lsFotoCss(x.foto,220)+'></span><b>'+esc(x.nome)+'</b></button>').join('')+'</section>';
-  if(dono)h+='<button class="ls-apagar" onclick="lsApagarRoteiro()">Apagar roteiro</button>';
+
   return h;
 }
 async function lsGravaPos(x,dia,turno){
@@ -18018,6 +18075,25 @@ async function lsEscolherVaga(id){
 }
 // turno vago preenchido com um spot que ainda não está na viagem
 function lsVagaNovo(){closeOv('ov-lsrot');lsAbrirPor({d:LSR.d,k:LSR.k})}
+// O "•••" da lista aberta (09/12): o que antes eram botões espalhados.
+async function lsMais(){
+  const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
+  const dono=l.dono_id===S.user.id,rot=l.tipo==='viagem'&&Number(l.roteiro_dias)>0,ops=[];
+  if(rot&&dono&&l.roteiro_dias<30)ops.push({rotulo:'Adicionar dia',valor:'mais'});
+  if(rot&&dono&&l.roteiro_dias>1)ops.push({rotulo:'Tirar um dia',valor:'tirar'});
+  if(rot&&dono)ops.push({rotulo:'Apagar roteiro',valor:'roteiro',tom:'perigo'});
+  ops.push(dono?{rotulo:'Apagar lista',valor:'apagar',tom:'perigo'}:{rotulo:'Sair da lista',valor:'sair',tom:'perigo'});
+  const v=await perguntar(l.nome||'','',ops);
+  if(v==='mais')lsDiaMais();
+  else if(v==='roteiro')lsApagarRoteiro();
+  else if(v==='apagar')lsApagar();
+  else if(v==='sair')lsSair();
+  else if(v==='tirar'){
+    const dias=[];for(let d=1;d<=l.roteiro_dias;d++)dias.push({rotulo:'Dia '+d,valor:d});
+    const d=await perguntar('Tirar qual dia?','',dias);
+    if(d)lsTirarDia(d);
+  }
+}
 async function lsApagarRoteiro(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   if(!await perguntar('Apagar o roteiro?','Os spots continuam na viagem.',[{rotulo:'Apagar',valor:'sim',tom:'perigo'}]))return;
@@ -20602,6 +20678,12 @@ function mpCidadesHTML(pais,pi){
     return '<button class="mp-cid" onclick="mpAbrirCidade('+(MP_CIDS.length-1)+')">'+esc(x.nome)+'</button>';
   }).join('')+'<button class="mp-cid mp-tudo" onclick="abrirPaisNaViagem(MP_PAISES['+pi+'])">Ver tudo</button></div>';
 }
+async function mpSoMarcado(pi){
+  const c=MP_PAISES[pi];if(!c)return;
+  const v=await perguntar(c,'Marcado no seu mapa, sem spot ainda.',[{rotulo:'Ver o país',valor:'ver'},{rotulo:'Tirar do mapa',valor:'tirar',tom:'perigo'}]);
+  if(v==='ver')abrirPaisNaViagem(c);
+  else if(v==='tirar')desmarcarPais(c);
+}
 function mpAbrirCidade(i){
   const c=MP_CIDS[i];if(!c)return;
   const t=(S.trips||[]).find(v=>(v._spots||[]).some(x=>mesmoLugar(cityOf(x)||'',c)));
@@ -20635,17 +20717,19 @@ function renderListaDePaises(visited,alvo){
   let h=mostrar.map((c,pi)=>{
     const nc=cvCidadesNoPais(c),aberto=MP_ABERTOS.has(c);
     const direita=(c===homeName?'<span class="cr-home">mora aqui</span>':'')
-      +'<span class="cr-count">'+(nc?nc+(nc===1?' cidade':' cidades'):'—')+'</span>'
+      +(nc?'<span class="cr-count">'+nc+(nc===1?' cidade':' cidades')+'</span>':'')
       +(nc?'<span class="cr-seta'+(aberto?' on':'')+'">'+icon('chevron')+'</span>':'');
     const seguro=esc(String(c).replace(/[\\\\\']/g,''));
     // Botao so em pais que e apenas marcacao — ver paisSoMarcado.
     const tirar=paisSoMarcado(c)
       ?'<button class="cr-tirar" onclick="desmarcarPais(\''+seguro+'\',event)" aria-label="Tirar '+esc(c)+' do mapa">'+icon('close')+'</button>'
       :'';
-    const toque=nc?'mpAbrirPais('+pi+')':'abrirPaisNaViagem(\''+seguro+'\')';
+    // 09/12: sem "—" nem "×" na linha; país só marcado pergunta o que fazer.
+    void tirar;
+    const toque=nc?'mpAbrirPais('+pi+')':paisSoMarcado(c)?'mpSoMarcado('+pi+')':'abrirPaisNaViagem(\''+seguro+'\')';
     return '<div class="country-row" onclick="'+toque+'">'
       +'<span class="cr-flag">'+flagHTML(c)+'</span>'
-      +'<span class="cr-name">'+esc(c)+'</span>'+direita+tirar+'</div>'
+      +'<span class="cr-name">'+esc(c)+'</span>'+direita+'</div>'
       +(aberto?mpCidadesHTML(c,pi):'');
   }).join('');
   box.innerHTML=h;
@@ -20765,7 +20849,7 @@ function abrirMapaMundi(origem){
   voltarDoMapa=origem||'dashboard';
   const visited=visitedCountryNames();
   document.getElementById('mapaTitulo').textContent=
-    visited.length+' de '+PAISES_NO_MUNDO+' países · '+percentualDoMundo(visited.length)+' do mundo';
+    visited.length+' de '+PAISES_NO_MUNDO+' · '+percentualDoMundo(visited.length)+' do mundo';
   goTo('mapaMundi');
   renderWorldMap(visited);
   renderListaDePaises(visited,'mapaPaises');
@@ -20958,7 +21042,7 @@ async function marcarPaisVisitado(nome){
   // O mapa tem que ficar verde na hora: é o retorno do toque.
   const visitados=visitedCountryNames();
   document.getElementById('mapaTitulo').textContent=
-    visitados.length+' de '+PAISES_NO_MUNDO+' países · '+percentualDoMundo(visitados.length)+' do mundo';
+    visitados.length+' de '+PAISES_NO_MUNDO+' · '+percentualDoMundo(visitados.length)+' do mundo';
   await renderWorldMap(visitados);
   renderListaDePaises(visitados,'mapaPaises');
   carregarGeoMundo().catch(()=>false).then(()=>renderMiniMapa());

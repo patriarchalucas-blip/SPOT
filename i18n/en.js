@@ -387,6 +387,8 @@ window.SPOT_EN = {
   'Você ainda não tem amigos no Spot.': "You don't have friends on Spot yet.", 'Convidar um amigo': 'Invite a friend',
   'Ver todas as cidades ›': 'See all cities ›', 'Escreva algo sobre esse spot...': 'Write something about this spot...',
   'foi': 'went', 'querem ir': 'want to go', 'quer ir': 'wants to go',
+  // Fase 2 (10/12).
+  'Países': 'Countries', 'Ver o país': 'See the country', 'Marcado no seu mapa, sem spot ainda.': 'On your map, no spots yet.', 'Tirar um dia': 'Remove a day', 'Tirar qual dia?': 'Remove which day?', 'Marcar cidade': 'Mark a city',
   // Atividade estilo Instagram (09/12).
   'Hoje': 'Today', 'Últimos 7 dias': 'Last 7 days', 'Últimos 30 dias': 'Last 30 days', 'Pedidos de amizade': 'Friend requests', 'Pedidos enviados': 'Sent requests',
   'Ver tudo': 'See all', 'Ver perfil': 'View profile', 'viraram seus amigos': 'became your friends', 'quer ir em': 'wants to go to', 'querem ir em': 'want to go to', 'foram em': 'went to',

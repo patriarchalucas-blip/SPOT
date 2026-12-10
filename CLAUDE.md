@@ -280,6 +280,15 @@ no código, só no site (nada nativo):
   FASE 3 (juntar próximas viagens e listas de viagem: duplicata "Brasil"/"Rio",
   data x roteiro, "Lisboa e Porto" vazia, Compartilhadas) — o Lucas concordou,
   esperam prévia/decisão.
+- **Fase 2 do design, 1ª leva (10/12, `_local/lote60.py`)**: voltar redondo
+  (44) no mapa-múndi e na lista aberta; MAPA-MÚNDI com topo "Países" + "18 de
+  195 · 9% do mundo", sem a dica sobre o mapa, linhas sem "—"/"×" (país só
+  marcado → `mpSoMarcado`: Ver o país / Tirar do mapa); LISTA ABERTA com "+"
+  creme e "•••" ao lado do nome (`lsMais`: Adicionar dia, Tirar um dia, Apagar
+  roteiro, Apagar/Sair), sem botão largo, sem frases de ajuda; VIAGEM com a
+  CAPA DA CIDADE em cada linha (`pendurarCapaDasCidades`; o Lucas: a foto de
+  spot confundia) e "•••" no alto (`viagemMais`: Adicionar spot, Marcar
+  cidade, Excluir viagem). Faltam Listas (início) e a folha Filtrar.
 - **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
   sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
   estiver preparado), e antes de subir: montar os meus arquivos em cima do
