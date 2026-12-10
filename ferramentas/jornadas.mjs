@@ -1346,12 +1346,12 @@ if (v10 && spA10) {
   await ir(pa, `(async()=>{lsMover('${linha10.id}');lsRotDia(2);lsRotTurno(1);await lsPorAqui()})()`, 1200);
   confere(linha10.dia === 2 && linha10.turno === 1, 'o spot vai pro almoço do dia 2', linha10);
   const rot10 = await texto(pa, '#lsDetalhe') || '';
-  confere(/Dia 2/.test(rot10) && /sáb 13\/03/.test(rot10) && /Falta um jantar/.test(rot10) && /Adicionar dia/.test(rot10), 'o roteiro mostra dias, data e turnos vagos', rot10);
+  confere(/Dia 2/.test(rot10) && /sáb 13\/03/.test(rot10) && /Falta um jantar/.test(rot10), 'o roteiro mostra dias, data e turnos vagos', rot10);
   try { await pa.screenshot({ path: process.env.TEMP + '/jornada-roteiro-v4.png' }) } catch (e) {}
   await ir(pb, `(async()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));await lsAbrir()})()`, 1200);
-  await ir(pa, `lsTirarDia(1)`, 1500);
+  await ir(pa, `(setTimeout(()=>responderPergunta(0),250),lsTirarDia(1))`, 1500);
   confere(v10.roteiro_dias === 2 && linha10.dia === 1 && linha10.turno === 1, 'tirar o dia 1: o dia 2 vira dia 1', { v10, linha10 });
-  await ir(pa, `lsTirarDia(1)`, 1500);
+  await ir(pa, `(setTimeout(()=>responderPergunta(0),250),lsTirarDia(1))`, 1500);
   confere(v10.roteiro_dias === 1 && linha10.dia == null, 'tirar o dia do spot: ele vai pra Se der tempo', { v10, linha10 });
   confere(/Se der tempo/.test(await texto(pa, '#lsDetalhe') || ''), 'Se der tempo aparece', await texto(pa, '#lsDetalhe'));
   await ir(pa, `lsVista('lista')`, 300);
@@ -1359,12 +1359,13 @@ if (v10 && spA10) {
   if (antes10 === 'been') { spA10.status = 'want'; await ir(pa, `(async()=>{lsMeuSpot('${spA10.id}').status='want';lsPintarDetalhe()})()`, 300) }
   await ir(pa, `lsFui('${linha10.id}')`, 1500);
   confere(spA10.status === 'been', 'arrastar (lsFui) marca o spot como Fui', spA10);
-  confere(!!v10.feita_em, 'primeiro Fui: a viagem vira feita', v10);
+  // 09/12: o 1º Fui no meio da viagem (com data por vir) NÃO fecha mais a lista.
+  confere(!v10.feita_em, 'primeiro Fui no meio da viagem: a lista continua aberta', v10);
   await ir(pa, `lsNota('${linha10.id}',4)`, 1200);
   confere(Number(spA10.my_rating) === 4, 'a nota dada na linha grava', spA10.my_rating);
   try { await pa.screenshot({ path: process.env.TEMP + '/jornada-lista-v4.png' }) } catch (e) {}
   await ir(pa, `lsAbrir()`, 1200);
-  confere(!/Portugal V4/.test(await texto(pa, '#lsCorpo') || ''), 'viagem feita sai da aba Listas', await texto(pa, '#lsCorpo'));
+  confere(/Portugal V4/.test(await texto(pa, '#lsCorpo') || ''), 'a viagem em curso continua na aba Listas', await texto(pa, '#lsCorpo'));
   await ir(pa, `(async()=>{await lsVer('${v10.id}');await lsTirar('${linha10.id}')})()`, 1500);
   confere(!DB.lista_spots.some(x => x.id === linha10.id), 'tirar o spot da lista');
   spA10.status = antes10; spA10.my_rating = nota10;

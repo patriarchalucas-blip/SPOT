@@ -125,6 +125,13 @@
       var t = tr(n.data); if (t !== n.data) n.data = t;
       return;
     }
+    // 09/12: o campo grande (textarea) é texto da pessoa e não se traduz, mas o
+    // texto de exemplo dele (placeholder) é do app: esse traduz.
+    if (n.nodeType === 1 && n.nodeName === 'TEXTAREA') {
+      var ph = n.getAttribute('placeholder');
+      if (ph) { var tp = tr(ph); if (tp !== ph) n.setAttribute('placeholder', tp); }
+      return;
+    }
     if (n.nodeType !== 1 || PULA[n.nodeName]) return;
     if (n.hasAttribute && n.hasAttribute('data-sem-traduzir')) return;
     for (var i = 0; i < ATTRS.length; i++) {

@@ -380,6 +380,13 @@ window.SPOT_EN = {
   'Quando seus amigos salvarem um spot que você indicou, forem num spot seu ou comentarem, aparece aqui.': 'When your friends save a spot you recommended, go to one of your spots or comment, it shows up here.',
   // Adicionar spot (09/12).
   'Dos seus amigos': 'From your friends', 'que você ainda não salvou': "that you haven't saved yet",
+  // 09/12 (agente em inglês): Perfil/Ajustes, filtro de Seus spots e folhas novas.
+  'Filtrar': 'Filter', 'Conta': 'Account', 'Ajuda': 'Help', 'Editar perfil': 'Edit profile', 'Excluir conta': 'Delete account',
+  'Tipo': 'Type', 'Tirar o Fui?': 'Remove Been?', 'Tirar o Fui': 'Remove Been', 'Tirar o dia': 'Remove day',
+  'Os spots dele vão pra "Se der tempo" e os dias seguintes sobem.': "Its spots go to \"If there's time\" and the following days move up.",
+  'Você ainda não tem amigos no Spot.': "You don't have friends on Spot yet.", 'Convidar um amigo': 'Invite a friend',
+  'Ver todas as cidades ›': 'See all cities ›', 'Escreva algo sobre esse spot...': 'Write something about this spot...',
+  'foi': 'went', 'querem ir': 'want to go', 'quer ir': 'wants to go',
   // Atividade estilo Instagram (09/12).
   'Hoje': 'Today', 'Últimos 7 dias': 'Last 7 days', 'Últimos 30 dias': 'Last 30 days', 'Pedidos de amizade': 'Friend requests', 'Pedidos enviados': 'Sent requests',
   'Ver tudo': 'See all', 'Ver perfil': 'View profile', 'viraram seus amigos': 'became your friends', 'quer ir em': 'wants to go to', 'querem ir em': 'want to go to', 'foram em': 'went to',
@@ -626,7 +633,10 @@ Object.assign(window.SPOT_EN, {
   'julho': 'July', 'agosto': 'August', 'setembro': 'September', 'outubro': 'October', 'novembro': 'November', 'dezembro': 'December'
 });
 window.SPOT_EN_MODELOS.push(
-  ['e mais {n}', 'and {n} more'], ['{n} min', '{n}m'], ['{n} h', '{n}h'], ['{n} d', '{n}d'], ['{n} sem', '{n}w'],
+  ['Tipo · {x}', 'Type · {x}'], ['Lugar · {x}', 'Place · {x}'], ['Ordem · {x}', 'Sort · {x}'],
+  ['Tirar o dia {n}?', 'Remove day {n}?'], ['{x} volta pra Quero ir. Sua nota continua guardada.', '{x} goes back to Wishlist. Your rating stays saved.'],
+  ['pôs {n} spots em', 'added {n} spots to'], ['pôs 1 spot em', 'added 1 spot to'], ['de {x}', 'by {x}', true],
+  ['{n} min', '{n}m'], ['{n} h', '{n}h'], ['{n} d', '{n}d'], ['{n} sem', '{n}w'],
   ['{n} Jan {n}', 'Jan {n}, {n}'], ['{n} Fev {n}', 'Feb {n}, {n}'], ['{n} Mar {n}', 'Mar {n}, {n}'], ['{n} Abr {n}', 'Apr {n}, {n}'], ['{n} Mai {n}', 'May {n}, {n}'], ['{n} Jun {n}', 'Jun {n}, {n}'], ['{n} Jul {n}', 'Jul {n}, {n}'], ['{n} Ago {n}', 'Aug {n}, {n}'], ['{n} Set {n}', 'Sep {n}, {n}'], ['{n} Out {n}', 'Oct {n}, {n}'], ['{n} Nov {n}', 'Nov {n}, {n}'], ['{n} Dez {n}', 'Dec {n}, {n}'],
   ['{x} têm spots por aqui', '{x} have spots around here', true],
   ['{x} tem {n} spot por aqui', '{x} has {n} spot around here', true], ['{x} tem {n} spots por aqui', '{x} has {n} spots around here', true],
@@ -793,3 +803,7 @@ window.SPOT_EN_MODELOS.push(
   ['já foram em {n} deles, que vêm primeiro.', 'have been to {n} of them, shown first.'],
   ['{x}: o que fazer', '{x}: things to do', true]
 );
+
+// 09/12: "Téo, Bia e mais 2 viraram seus amigos" saía "and 2": uma regra genérica
+// pegava antes. Esta vai na FRENTE da fila.
+window.SPOT_EN_MODELOS.unshift(['e mais {n}', 'and {n} others']);

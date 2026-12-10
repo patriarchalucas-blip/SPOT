@@ -262,6 +262,24 @@ no código, só no site (nada nativo):
   salvou" (`addPintarAmigos`, cartões de 100 — "cards mt grande" na 1ª prévia;
   + salva em Quero ir com `from_user_id`). Apagar o texto NÃO refaz a busca
   paga do perto. Google Places no rodapé.
+- **Agentes simulando usuários (09/12)** — 5 agentes (novo, dia a dia, viagem,
+  inglês, designer) usaram o app local pelo roteiro
+  `scratchpad/simular/sessao.cjs` (conta demo, opções `en`/`vazia`/
+  `primeira`). Fase 1 consertada (`_local/lote57`→`59`): Excluir conta em
+  inglês (aceita DELETE); 1º Fui no meio da viagem não fecha mais a lista
+  (`lsPodeFechar`: com data, só depois do fim; `lsCarregar` fecha as que
+  acabaram) nem sobe a folha da viagem antiga (`conferirViagensQueViraram(true)`);
+  tirar Fui pela lista e "Tirar dia" perguntam; lugar digitado sem Google entra
+  na cidade de casa (`S.lugarManual`); Você atualiza depois do + dos amigos;
+  placar aparece com spot mesmo sem país; abrir folha esconde a faixa "Salvo";
+  voltar de cidade em Seus spots volta às prateleiras; "+ Amigo" sem amigos
+  oferece convidar; "cidades dele" → "todas as cidades"; inglês (nota com
+  ponto, data "Fri Jan 15", placeholder de textarea traduzido no motor, "and
+  {n} others" na FRENTE dos modelos). FASE 2 (design: voltar/título/nota/Fui
+  num padrão só; mapa-múndi, lista aberta, viagem, Listas, folha Filtrar) e
+  FASE 3 (juntar próximas viagens e listas de viagem: duplicata "Brasil"/"Rio",
+  data x roteiro, "Lisboa e Porto" vazia, Compartilhadas) — o Lucas concordou,
+  esperam prévia/decisão.
 - **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
   sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
   estiver preparado), e antes de subir: montar os meus arquivos em cima do

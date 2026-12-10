@@ -6223,7 +6223,7 @@ async function fecharViagensNovas(){
 // próxima abertura do app.
 let PLANEJADAS=null;
 const CHEGOU=new Set();
-function conferirViagensQueViraram(){
+function conferirViagensQueViraram(silencio){
   const agora=new Set(proximasViagens().map(t=>t.id));
   if(PLANEJADAS){
     let mostrou=false;
@@ -6232,7 +6232,7 @@ function conferirViagensQueViraram(){
       const t=(S.trips||[]).find(x=>x.id===id);
       if(!t||!naAbaViagens(t)||!(t._spots||[]).some(x=>x.status!=='want'))continue;
       CHEGOU.add(id);
-      if(!mostrou)mostrou=mostrarViagemQueVirou(t);
+      if(!mostrou&&!silencio)mostrou=mostrarViagemQueVirou(t);
     }
   }
   PLANEJADAS=agora;
@@ -6319,6 +6319,8 @@ function abrirSeusSpots(volta){
 }
 function voltarDosSeusSpots(){
   if(SS.buscando){ssCancelarBusca();return}
+  // 09/12: com uma cidade aberta, o voltar volta pras prateleiras.
+  if(SS.lugar){ssLimparLugar();window.scrollTo(0,0);return}
   if(SS.volta==='conta'){abrirConta()}else if(SS.volta==='profile'){goTo('profile');loadProfile()}else{goTo('dashboard');loadDashboard()}
 }
 let SS_CONTA_CAT={};
@@ -7913,7 +7915,8 @@ function atualizarBotaoExcluir(){
   const btn=document.getElementById('btnExcluirConta');
   const c=document.getElementById('confirmaExcluir');
   if(!btn||!c)return;
-  const ok=c.value.trim().toUpperCase()==='EXCLUIR';
+  // 09/12: em inglês a folha pede DELETE (o botão ficava travado).
+  const v=c.value.trim().toUpperCase(),ok=v==='EXCLUIR'||v==='DELETE';
   btn.style.opacity=ok?'1':'.4';
   btn.style.pointerEvents=ok?'auto':'none';
 }
@@ -8170,12 +8173,15 @@ function pintarPlacar(){
   // Placar só com pelo menos um país. Com zero, os três passos no lugar
   // (rodada 1 do desenho): quem pulou o cadastro não vê uma fileira de zeros.
   const placar=document.getElementById('dashPlacar');
-  if(placar)placar.style.display=PLACAR.paises?'':'none';
+  // 09/12: com spot (mesmo só Quero ir) o placar já aparece; antes o 1º spot de
+  // uma conta nova não aparecia em lugar nenhum da Você.
+  const temAlgo=PLACAR.paises||PLACAR.spots;
+  if(placar)placar.style.display=temAlgo?'':'none';
   const frase=document.getElementById('dashMundo');
-  if(frase)frase.style.display=PLACAR.paises?'':'none';
+  if(frase)frase.style.display=temAlgo?'':'none';
   const convite=document.getElementById('dashConvite');
   if(convite){
-    if(PLACAR.paises){convite.style.display='none'}
+    if(temAlgo){convite.style.display='none'}
     else{convite.innerHTML=blocoDeMapaEmBranco();convite.style.display='block'}
   }
 }
@@ -9190,8 +9196,8 @@ function darDadosDeViagens(){
     convite:false,
     // Rodada 2 do desenho: placar só com país, os três passos sem país,
     // a seção fixa da cidade onde mora e o texto do vazio que cita a cidade.
-    placar:PLACAR.paises>0,
-    emBranco:PLACAR.paises>0?null:{
+    placar:PLACAR.paises>0||PLACAR.spots>0,
+    emBranco:PLACAR.paises>0||PLACAR.spots>0?null:{
       nome:String((S.profile&&S.profile.display_name)||'').trim().split(/\s+/)[0]||''
     },
     casa:(function(){const r=resumoDeCasa();if(!r)return null;
@@ -14042,6 +14048,8 @@ async function avSalvar(i,btn){
   const data=await salvarSpotDireto(plnLugarDoGrupo({base:s,foram:[s],querem:[]}),s.category||'food',st,'');
   if(!data||data==='sem_pais'){if(btn){btn.disabled=false;btn.style.opacity=''}toast('Não salvou',textoDaFalhaAoSalvar(data),'alert');return}
   toast(st==='been'?'Salvo em Fui':'Salvo em Quero ir',s.name,'check');
+  // 09/12: a Você não atualizava (placar e Em casa ficavam no número de antes).
+  Promise.resolve(loadDashboard()).catch(()=>{});
   const card=btn&&btn.closest('.av-card');if(card)card.remove();
 }
 function showNearbySuggestions(){
@@ -14319,7 +14327,12 @@ function seguirComDigitado(){
   const cat=S.addCat||'experience';S.addCat=cat;
   // Sem Google: só o que a pessoa digitou. Cidade/país ficam vazios e o
   // pickPlace resolve a viagem como já resolve quando o endereço não diz o país.
-  pickPlace({name:termo,meta:'',address:'',icon:catIcon(cat),city:'',country:'',
+  // 09/12: sem Google, o lugar entra na cidade onde a pessoa mora (o caso comum:
+  // o bar do bairro que o Google não acha). Antes nascia sem cidade e criava uma
+  // viagem com o nome do país. Quem quer outra cidade troca na folha de viagem.
+  const casaCid=(S.profile&&S.profile.home_city)||'',casaPais=(S.profile&&S.profile.home_country)||'';
+  S.lugarManual=true;
+  pickPlace({name:termo,meta:casaCid,address:'',icon:catIcon(cat),city:casaCid,country:casaPais,
     types:[],primaryType:'',lat:null,lng:null,rating_google:'',manual:true});
 }
 // Spot pelo nome, pela sugestão do Google (11/11): /api/lugar op 'buscar'
@@ -14336,6 +14349,7 @@ function searchPlaces(v){
   clearTimeout(searchTO);const r=document.getElementById('searchResults');
   const termo=String(v||'').trim();
   S.termoDigitado=termo;
+  S.lugarManual=false;
   if(!termo){addVazio();return}
   if(termo.length<3){r.innerHTML='<div class="search-loading">Digite pelo menos 3 letras...</div>';return}
   // Várias coisas separadas por vírgula: é uma lista, não um nome. Buscar a
@@ -14930,7 +14944,7 @@ function blocoDeCategoria(atual,dica,aoTocar){
 }
 function pintarCatDaNota(){
   const el=document.getElementById('noteCat');
-  if(el)el.innerHTML=blocoDeCategoria(S.addCat,S.addCatTrocada?'':'escolhido pelo Google','escolherCatDaNota');
+  if(el)el.innerHTML=blocoDeCategoria(S.addCat,S.addCatTrocada||S.lugarManual?'':'escolhido pelo Google','escolherCatDaNota');
   addSubcat=subcatsPara((S.addCat==='experience'&&S.selPlace&&S.selPlace.subcat)||'');
   document.getElementById('subcatRow').style.display=S.addCat==='experience'?'block':'none';
   if(S.addCat==='experience')renderSubcatChips();
@@ -16807,7 +16821,8 @@ function flagsHTML(lista){return (lista||[]).map(d=>flagHTML(d)).join(' ')}
 function fmtRating(v){
   const n=parseFloat(v);
   if(isNaN(n))return'';
-  return (n%1===0?String(n):n.toFixed(1).replace('.',','));
+  // 09/12: em inglês a casa decimal é ponto ("4.5", não "4,5").
+  return (n%1===0?String(n):n.toFixed(1).replace('.',window.IDIOMA==='en'?'.':','));
 }
 
 // ═══ CIDADES: normalização e fusão de duplicatas ═══
@@ -17570,6 +17585,15 @@ async function lsCarregar(){
   (Array.isArray(ss)?ss:[]).forEach(x=>{(LS2.spots[x.lista_id]=LS2.spots[x.lista_id]||[]).push(x)});
   // nomes de quem está nas listas (amigos já vêm do Planejar)
   try{await plnCarregarAmigos()}catch(e){}
+  // 09/12: viagem com data que já acabou e teve Fui do dono fecha sozinha (o 1º
+  // Fui no meio da viagem não fecha mais).
+  try{
+    ls.filter(l=>l.tipo==='viagem'&&!l.feita_em&&l.dono_id===S.user.id&&lsData(l.data_fim)&&lsPodeFechar(l)).forEach(l=>{
+      const algumFui=(LS2.spots[l.id]||[]).some(y=>{const z=y.spot_id&&lsMeuSpot(y.spot_id);return z&&z.status==='been'});
+      if(!algumFui)return;
+      const q=new Date().toISOString();l.feita_em=q;dbUpdate('listas',l.id,{feita_em:q}).then(r=>{if(r&&r.error)l.feita_em=null});
+    });
+  }catch(e){}
 }
 // ── A aba (V4, 13/11): cada lista é uma pilha de até 3 fotos; viagem leva o
 // selo e a data. Viagens e Recentes deslizam pro lado. Em Listas só entra
@@ -17772,6 +17796,8 @@ async function lsFui(id){
   const x=(LS2.spots[l.id]||[]).find(y=>y.id===id);if(!x||!x.spot_id)return;
   const s=lsMeuSpot(x.spot_id);if(!s)return;
   const antes=s.status,vai=antes==='been'?'want':'been';
+  // 09/12: tirar um Fui mexe no histórico (pode ser de uma viagem antiga): pergunta.
+  if(antes==='been'&&await perguntar('Tirar o Fui?',(s.name||'Esse spot')+' volta pra Quero ir. Sua nota continua guardada.',[{rotulo:'Tirar o Fui',valor:'sim',tom:'perigo'}])!=='sim')return;
   s.status=vai;LS2.novo=vai==='been'?id:null;LS2.renota=null;lsPintarDetalhe();
   const{error}=await dbUpdate('spots',s.id,{status:vai});
   if(error){s.status=antes;LS2.novo=null;lsPintarDetalhe();toast('Não salvou',error.message||'Confere a conexão e tenta de novo.','alert');return}
@@ -17779,7 +17805,8 @@ async function lsFui(id){
   // Só o Fui do DONO fecha a viagem (um amigo da lista marcar Fui não tira
   // a viagem de todo mundo). Desfazer o único Fui reabre.
   if(l.tipo==='viagem'&&l.dono_id===S.user.id){
-    if(vai==='been'&&!l.feita_em){
+    // 09/12: o 1º Fui no MEIO da viagem não fecha (sumia o roteiro dos outros dias).
+    if(vai==='been'&&!l.feita_em&&lsPodeFechar(l)){
       const{error:e2}=await dbUpdate('listas',l.id,{feita_em:new Date().toISOString()});
       if(!e2){l.feita_em=new Date().toISOString();lsPintarDetalhe();toast(l.nome+' virou viagem feita','Ela saiu da aba Listas.','check')}
     }else if(vai==='want'&&l.feita_em){
@@ -17787,7 +17814,16 @@ async function lsFui(id){
       if(!algumFui){const{error:e3}=await dbUpdate('listas',l.id,{feita_em:null});if(!e3){l.feita_em=null;lsPintarDetalhe()}}
     }
   }
-  try{conferirViagensQueViraram();atualizarPlacar()}catch(e){}
+  // dentro da lista, a folha "X agora é uma viagem" (da viagem antiga com os
+  // mesmos spots) não sobe por cima: o aviso da lista basta.
+  try{conferirViagensQueViraram(true);atualizarPlacar()}catch(e){}
+}
+// A viagem pode fechar (virar feita e sair de Listas)? Com data: só depois do
+// último dia. Sem data e com roteiro: não sozinha. Sem data nem roteiro: sim.
+function lsPodeFechar(l){
+  const fim=lsData(l.data_fim);
+  if(fim)return Date.now()>fim.getTime()+864e5;
+  return !(Number(l.roteiro_dias)>0);
 }
 async function lsNota(id,n){
   const x=(LS2.spots[LS2.atual]||[]).find(y=>y.id===id);if(!x)return;
@@ -17847,6 +17883,8 @@ function lsAndar(km){return km<1?(Math.max(1,Math.round(km*20))*50)+' m a pé':k
 function lsDiaData(l,d){
   const a=lsData(l.data_ini);if(!a)return'';
   a.setDate(a.getDate()+d-1);
+  // 09/12: em inglês, "Fri Jan 15" (era "Fri 15/01", ao lado de "15–17 Jan").
+  if(window.IDIOMA==='en')return ' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][a.getDay()]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][a.getMonth()]+' '+a.getDate();
   return ' · '+LS_DSEM[a.getDay()]+' '+a.getDate()+'/'+String(a.getMonth()+1).padStart(2,'0');
 }
 function lsNoRoteiro(l,x){return !!(x.dia&&x.dia<=l.roteiro_dias)}
@@ -17946,6 +17984,8 @@ async function lsDiaMais(){
 // Tirar um dia: os spots dele vão pra "Se der tempo" e os dias de depois sobem.
 async function lsTirarDia(d){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l||l.roteiro_dias<2)return;
+  // 09/12: apagava o dia inteiro num toque, até em lista compartilhada.
+  if(await perguntar('Tirar o dia '+d+'?','Os spots dele vão pra "Se der tempo" e os dias seguintes sobem.',[{rotulo:'Tirar o dia',valor:'sim',tom:'perigo'}])!=='sim')return;
   const sp=LS2.spots[l.id]||[];
   const ok=await Promise.all(sp.filter(x=>x.dia&&x.dia>=d).map(x=>x.dia===d?lsGravaPos(x,null,null):lsGravaPos(x,x.dia-1,x.turno)));
   if(ok.includes(false)){await lsCarregar();lsPintarDetalhe();lsNaoSalvou();return}
@@ -18091,7 +18131,9 @@ async function lsChamar(){
   const box=document.getElementById('lsNova');
   box.innerHTML='<div class="sheet-title">Chamar pra lista</div>'
     +(amigos.length?'<div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa" onclick="lsChamarUm(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>'
-      :'<div class="at-vazio">Todos os seus amigos já estão nesta lista.</div>');
+      :(Object.keys(PLN_AMIGOS.perfis||{}).length
+        ?'<div class="at-vazio">Todos os seus amigos já estão nesta lista.</div>'
+        :'<div class="at-vazio">Você ainda não tem amigos no Spot.<br><button class="btn-primario" style="margin-top:14px" onclick="closeOv(\'ov-novalista\');convidarAmigo()">Convidar um amigo</button></div>'));
   showOv('ov-novalista');
 }
 async function lsChamarUm(uid){
@@ -21749,7 +21791,7 @@ async function confirmar(titulo,texto,rotulo){
 }
 
 // 06/10: a faixa "desmarcada · Desfazer" (z-index 900) ficava por cima da folha.
-function showOv(id){if(typeof esconderFaixaDesfazer==='function')esconderFaixaDesfazer();populateTripOpts();if(id==='ov-newtrip')prepNewTrip();if(id==='ov-quickvisit')prepQuickVisit();document.getElementById(id).classList.add('show');avisarSeTemJanela()}
+function showOv(id){if(typeof esconderFaixaDesfazer==='function')esconderFaixaDesfazer();if(typeof esconderFaixaSalvo==='function')esconderFaixaSalvo();populateTripOpts();if(id==='ov-newtrip')prepNewTrip();if(id==='ov-quickvisit')prepQuickVisit();document.getElementById(id).classList.add('show');avisarSeTemJanela()}
 function closeOv(id){
   // Fechar a folha de categoria sem escolher encerra o "Mudar categoria": a
   // trava ficava ligada, e o próximo + trocava a categoria do spot antigo.
@@ -23178,7 +23220,7 @@ function pintarSpotsDoAmigo(){
         return '<div class="cid-row" onclick="abrirSpotDaGrade('+i+')">'+thumb+'<div class="cid-txt"><div class="cid-nome">'+esc(s.name)+'</div><div class="cid-linha">'
           +(nota?'<span class="st-fui">'+esc(nota)+'</span>':'')+(nota&&txt?' · ':'')+esc(txt||(nota?'':cityOf(s)||''))+'</div></div></div>';
       }).join('')
-      +'<button class="am-vertodos" onclick="FRIEND.soComum=false;pintarSpotsDoAmigo()">Ver as cidades dele ›</button></div>';
+      +'<button class="am-vertodos" onclick="FRIEND.soComum=false;pintarSpotsDoAmigo()">Ver todas as cidades ›</button></div>';
     return;
   }
   const primeiro=String(friendName(FRIEND.profile)||'Seu amigo').split(' ')[0];
