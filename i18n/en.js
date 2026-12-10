@@ -837,3 +837,35 @@ window.SPOT_EN['Escreve seu nome'] = 'Write your name';
 window.SPOT_EN['Não recomendo'] = window.SPOT_EN['Não recomendo'] || "Don't recommend";
 window.SPOT_EN_MODELOS.unshift(['Tirar {x} da lista?', 'Remove {x} from the list?', true]);
 window.SPOT_EN['Uma frase sobre você'] = 'A line about you';
+
+// 3ª volta em inglês (10/12): inglês mais natural. Por cima do que está acima.
+Object.assign(window.SPOT_EN, {
+  'Sua avaliação': 'Your rating', 'Sua nota': 'Your note', 'Aparece em': 'Category',
+  'Salvo como Fui': 'Marked as Been', 'Salvo como Não recomendo': 'Saved · Not recommended',
+  'mora aqui': 'home', 'Quer contar mais? (opcional)': 'Anything else to add? (optional)',
+  'Vocês deixam de ser amigos e você não vê mais o conteúdo dessa pessoa. Ela não é avisada.': "You'll stop being friends and won't see their content. They won't be notified.",
+  'Buscar lugar': 'Search for a place', 'Com esse nome': 'Add it with this name',
+  'Seu mapa está em branco.': 'Your map is empty.', 'Conversa': 'Comments',
+  'amigo foi': "friend's been", 'amigos foram': 'friends have been', 'Seus amigos foram': 'Your friends have been',
+  'Tendências por lugar': 'Explore',
+  'Entra como viagem feita e pinta o mapa. Os spots você adiciona depois.': "It's saved as a past trip and fills in your map. You can add spots later.",
+  'Informação falsa sobre o lugar': 'False information',
+  '{n} spot de amigo por aqui': '{n} spot from friends around here', '{n} spots de amigos por aqui': '{n} spots from friends around here',
+  '{n} spot de amigo': '{n} spot from friends', '{n} spots de amigos': '{n} spots from friends'
+});
+window.SPOT_EN_MODELOS.unshift(
+  ['"{x}" sai da sua lista, com a sua nota e a sua avaliação. Não tem como desfazer.', '"{x}" will be removed from your list, along with your note and rating. This can\'t be undone.'],
+  ['Adicionar em {x}', 'Add to {x}'],
+  ['Busque um lugar em {x}.', 'Search for a place to add.'],
+  ['{x} pôs', 'Added by {x}', true],
+  ['Perfil de {x}', "{x}'s profile"],
+  ['O que fazer com {x}?', '{x}'],
+  ['Oi, {x}. Seu mapa está em branco.', 'Hi, {x}. Your map is empty.'],
+  ['{x}. Seu mapa está em branco.', '{x}. Your map is empty.', true],
+  ['{x} foi {n}★', "{x}'s been · {n}★", true], ['{x} foi, {n}★', "{x}'s been, {n}★", true], ['{x} foi', "{x}'s been", true],
+  ['Você foi {n}★', "You've been · {n}★"],
+  ['{n} amigo foi', "{n} friend's been"], ['{n} amigos foram', '{n} friends have been'],
+  ['{n} spot da sua lista Quero ir', '{n} spot on your Wishlist'], ['{n} spots da sua lista Quero ir', '{n} spots on your Wishlist'],
+  ['{x} já foi. Veja o que achou ›', '{x} has been to them. See what they thought ›', true],
+  ['{n} cidade com spots de amigos', '{n} city with spots from friends'], ['{n} cidades com spots de amigos', '{n} cities with spots from friends']
+);

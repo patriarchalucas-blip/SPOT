@@ -19,7 +19,7 @@ test('frases fixas, números e nomes', () => {
   assert.equal(tr('Quero ir'), 'Wishlist');
   assert.equal(tr('  Salvar spot '), '  Save spot ');            // espaços das pontas ficam
   assert.equal(tr('há 3 dias'), '3 days ago');
-  assert.equal(tr('Ana foi 4,5★'), 'Ana went · 4.5★');            // decimal vira ponto
+  assert.equal(tr('Ana foi 4,5★'), "Ana's been · 4.5★");            // decimal vira ponto
   assert.equal(tr('Lisboa · há 2 dias'), 'Lisbon · 2 days ago');
   assert.equal(tr('Mora em São Paulo'), 'Lives in São Paulo');
   assert.equal(tr('6 de out.'), 'Oct 6');
