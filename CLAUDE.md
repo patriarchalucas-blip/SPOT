@@ -300,6 +300,13 @@ no código, só no site (nada nativo):
   grafias, Quero ir|Fui em 4 desenhos, "Adicionar spot" (folha de nota), ficha
   do spot, folha Nova lista sem margem, Adicionar amigo, cidade do amigo no
   desenho antigo, "Alguém" depois de desfazer amizade, feed repetindo spot.
+  Depois (10/12, sozinho, o Lucas: "vai seguindo"): folhas Nova lista
+  (margem) e Adicionar amigo (X), bio "Uma frase sobre você", botão Enviar
+  dos comentários (era branco sobre creme), e a 3ª volta em inglês (en.js no
+  fim: "Ana's been", "Added by", "Your rating" = estrelas x "Your note" =
+  texto, "Comments"). Inglês pendente: datas em dois formatos ("15–17 Jan
+  2027" x "Fri Jan 15"), categoria no singular no item ("Stays"), linha
+  da Atividade cortada.
 - **Fase 2 do design, 1ª leva (10/12, `_local/lote60.py`)**: voltar redondo
   (44) no mapa-múndi e na lista aberta; MAPA-MÚNDI com topo "Países" + "18 de
   195 · 9% do mundo", sem a dica sobre o mapa, linhas sem "—"/"×" (país só
