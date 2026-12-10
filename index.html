@@ -1004,6 +1004,19 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .fx-txt span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-ver{flex:none;border:none;background:none;padding:6px 0 6px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--base);cursor:pointer}
 /* Cidades visitadas (06/10, handoff 9a–9f e 10a–10c) */
+/* 10/12 — Fase 2, 2ª leva: Listas e a folha Filtrar. */
+#listas .lp-h2{padding:0!important}
+#listas .lp-prat{margin:0 -20px;padding:22px 20px 8px 30px}
+#listas .lp-f,#listas .lp-selo{box-shadow:none!important}
+.ls-acoes{display:flex;gap:8px;align-items:center}
+#listas .ls-topo .lp-mais{width:42px;height:42px;background:rgba(245,245,243,.08);color:var(--ink)}
+#listas .ls-topo .lp-mais svg{width:19px;height:19px}
+#listas:not(.ls-buscando) .lp-busca{display:none}
+#listas .lp-pils{display:none!important}
+#ov-pergunta .pg-linhas .sheet-cta{display:flex;align-items:center;gap:10px;width:100%;height:54px;margin:0;padding:0 20px;border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:600}
+#ov-pergunta .pg-linhas .sheet-cta span{flex:1;min-width:0}
+#ov-pergunta .pg-linhas .sheet-cta b{font-weight:500;color:var(--ink2)}
+#ov-pergunta .pg-linhas .sheet-cta i{font-style:normal;color:var(--ink3);margin-left:4px}
 /* 09/12 — Fase 2: voltar num padrão só e as telas que destoavam. */
 .mapa-topo .back-btn,#lista .am-barra>button:first-child{width:44px!important;height:44px!important;border-radius:22px!important;background:rgba(245,245,243,.08)!important;color:var(--ink)!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important}
 .mapa-topo .back-btn svg,#lista .am-barra>button:first-child svg{width:20px!important;height:20px!important}
@@ -4140,7 +4153,7 @@ button.lp-chip{cursor:pointer}
      quem vai junto. Quadros "Listas", "Lista compartilhada", "Criar" e
      "Listas · vazia" do canvas. -->
 <div class="screen" id="listas">
-  <div class="ls-topo"><h1 class="ls-tit">Listas</h1><button class="lp-mais" onclick="lsAbrirNova()" data-ic="plus" aria-label="Nova lista"></button></div>
+  <div class="ls-topo"><h1 class="ls-tit">Listas</h1><span class="ls-acoes"><button class="lp-mais" onclick="lsAbrirBusca()" data-ic="search" aria-label="Buscar"></button><button class="lp-mais" onclick="lsAbrirNova()" data-ic="plus" aria-label="Nova lista"></button></span></div>
   <div class="lp-cab" id="lsCab" style="display:none">
     <div class="lp-abas"><button data-aba="suas" aria-pressed="true" onclick="lsAba('suas')">Suas</button><button data-aba="amigos" aria-pressed="false" onclick="lsAba('amigos')">Compartilhadas</button></div>
     <label class="lp-busca"><span data-ic="search"></span><input id="lsQ" type="search" placeholder="Buscar lista ou spot" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar lista ou spot" oninput="LS2.q=this.value;LS2.todas=false;lsPintar()"><button class="lp-limpar" id="lsLimpar" style="display:none" onclick="event.preventDefault();lsLimpar()" data-ic="close" aria-label="Limpar busca"></button></label>
@@ -6332,10 +6345,12 @@ function ssPosterHTML(x,i){
 }
 async function ssFiltrar(){
   const o=ssOrdemAtual();
-  const v=await perguntar('Filtrar','',[
+  const linhas=[
     {rotulo:'Tipo · '+(SS.cat?SS_CAT[SS.cat]:'Tudo'),valor:'cat'},
     {rotulo:'Lugar · '+(SS.lugar?SS.lugar.nome:'Todos'),valor:'lugar'},
-    {rotulo:'Ordem · '+({recentes:'Recentes',az:'A–Z',nota:'Nota'}[o]),valor:'ordem'}]);
+    {rotulo:'Ordem · '+({recentes:'Recentes',az:'A–Z',nota:'Nota'}[o]),valor:'ordem'}];
+  linhas.linhas=true;
+  const v=await perguntar('Filtrar','',linhas);
   if(v==='cat')ssEscolherCat();
   else if(v==='lugar')abrirPorOnde();
   else if(v==='ordem')abrirOrdemDosSpots();
@@ -17656,6 +17671,13 @@ async function lsCarregar(){
 // selo e a data. Viagens e Recentes deslizam pro lado. Em Listas só entra
 // viagem em planejamento: a que já teve Fui (feita_em) sai daqui.
 function lsFotoCss(u,w){return u?' style="background-image:'+esc(cssUrl(fotoNaLargura(u,w)))+'"':''}
+// 10/12: a busca de Listas mora na lupa do topo (o campo fixo saiu da tela).
+function lsAbrirBusca(){
+  const tela=document.getElementById('listas'),q=document.getElementById('lsQ');if(!tela||!q)return;
+  const abrir=!tela.classList.contains('ls-buscando')||!!q.value;
+  tela.classList.toggle('ls-buscando',abrir||!!q.value);
+  if(tela.classList.contains('ls-buscando'))setTimeout(()=>q.focus(),30);
+}
 function lsPilha(l,fotos){
   const f=(fotos||(LS2.spots[l.id]||[]).map(x=>x.foto)).filter(Boolean).slice(0,3);
   let h=0;for(const ch of String(l.id))h=(h*31+ch.charCodeAt(0))>>>0;
@@ -21855,8 +21877,11 @@ function perguntar(titulo,texto,acoes){
     // O rótulo NUNCA vai dentro do onclick: pode conter nome escolhido por
     // outra pessoa, e aí um apóstrofo fecharia a string. O botão manda só a
     // posição; o valor sai daqui.
+    // 10/12: com acoes.linhas, cada opção é uma linha "Rótulo · valor ›".
+    document.getElementById('perguntaAcoes').classList.toggle('pg-linhas',!!acoes.linhas);
     document.getElementById('perguntaAcoes').innerHTML=acoes.map(function(a,i){
       const perigo=a.tom==='perigo'?' data-tom="perigo"':'';
+      if(acoes.linhas){const p=String(a.rotulo).split(' · ');return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')"><span>'+esc(p[0])+'</span>'+(p[1]?'<b>'+esc(p[1])+'</b>':'')+'<i>›</i></button>'}
       return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')">'+esc(a.rotulo)+'</button>';
     }).join('')+'<button class="secondary-link" onclick="responderPergunta(-1)">'+esc(acoes.cancelar||'Cancelar')+'</button>';
     respostaDaPergunta=function(i){

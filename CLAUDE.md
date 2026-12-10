@@ -288,7 +288,10 @@ no código, só no site (nada nativo):
   roteiro, Apagar/Sair), sem botão largo, sem frases de ajuda; VIAGEM com a
   CAPA DA CIDADE em cada linha (`pendurarCapaDasCidades`; o Lucas: a foto de
   spot confundia) e "•••" no alto (`viagemMais`: Adicionar spot, Marcar
-  cidade, Excluir viagem). Faltam Listas (início) e a folha Filtrar.
+  cidade, Excluir viagem). 2ª leva (`_local/lote61.py`): LISTAS com lupa e
+  "+" discretos no topo (`lsAbrirBusca`; a busca só aparece pela lupa), sem
+  as pílulas Tudo/Viagens/Listas, pilhas sem contorno; folha FILTRAR em linhas
+  "Rótulo · valor ›" (`perguntar` com `acoes.linhas=true`).
 - **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
   sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
   estiver preparado), e antes de subir: montar os meus arquivos em cima do
