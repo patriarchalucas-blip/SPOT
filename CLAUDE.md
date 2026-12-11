@@ -312,7 +312,8 @@ no código, só no site (nada nativo):
   place_type); citação da Atividade cortada pelo espaço que sobra (a data
   no fim não some); "Adicionar sua foto" virou pílula com câmera. Marca do
   SpotAI (pilha + brilho) na barra "Pergunte ao SpotAI" e no campo, no
-  site e na casca (`MarcaDoSpotAI` em BarraDeAbas.js). Splash escuro na
+  site e na casca (`MarcaDoSpotAI` em BarraDeAbas.js; EAS Update 11/12,
+  grupo `fe1d1496-bef2-4151-89e1-e627ed0a2ebb`). Splash escuro na
   fila da build (`mobile/proxima-build.md`).
 - **Fase 2 do design, 1ª leva (10/12, `_local/lote60.py`)**: voltar redondo
   (44) no mapa-múndi e na lista aberta; MAPA-MÚNDI com topo "Países" + "18 de
