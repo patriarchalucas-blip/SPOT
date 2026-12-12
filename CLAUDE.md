@@ -66,6 +66,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 | Casca | `mobile/` (Expo, runtime 1.0.4) | JS vai por EAS Update; nativo pede build |
 | Deploy | push no `main` → Cloudflare Pages, na hora, pra todos | não há staging |
 | Robôs | `.github/workflows/` (`hotspots.yml`, `ronda-fotos.yml`, `ci.yml`) | |
+| Agendador | `ferramentas/agendador/` (Worker `spot-agendador`, Cron Trigger) | chama os Hotspots na hora; o GitHub atrasava até 17 h e fica de reserva. Deploy: `npx wrangler deploy` ali (pede `wrangler login` do Lucas). **Ainda não publicado (12/12)** |
 
 - Repo `github.com/patriarchalucas-blip/SPOT` (**público**: nada de segredo).
   Push por SSH; `~/.ssh/config` manda `github.com` pela porta 443. Remote HTTPS não

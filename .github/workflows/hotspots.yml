@@ -13,6 +13,13 @@
 # manhã, e a rodada passou pra quarta pra ele ter a quinta pra aprovar a lista.
 # O GitHub às vezes atrasa o agendamento; por isso a publicação tem mais
 # chamadas depois (a 1ª que chegar publica).
+#
+# DESDE 12/12/2026 ESTE É A RESERVA. Em 10–12/12 o GitHub atrasou a rodada
+# 14 h e a publicação 17 h (o e-mail de sexta 8h chegou sábado 01h06). Quem
+# chama na hora é o Worker `spot-agendador` do Cloudflare
+# (ferramentas/agendador/), nos mesmos horários; as operações não repetem,
+# então o primeiro faz e o outro pula. Mudou um horário aqui, mude lá também
+# (tests/agendador.test.mjs confere).
 
 name: Hotspots
 

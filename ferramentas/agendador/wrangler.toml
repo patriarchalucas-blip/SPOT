@@ -1,0 +1,12 @@
+# Worker só de agendamento (ver worker.mjs). Sem rota e sem endereço público:
+# ele não responde a ninguém, só dispara nos horários abaixo (UTC).
+name = "spot-agendador"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["0 2 * * 4", "5 11 * * 5", "35 11 * * 5", "10 12 * * *"]
+
+[observability]
+enabled = true
