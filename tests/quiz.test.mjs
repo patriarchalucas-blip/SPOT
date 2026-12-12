@@ -128,6 +128,29 @@ test('e-mail de teste do dono: quiz abre com a chave, votos à parte, história 
   } finally { globalThis.fetch = orig; Date.now = realNow }
 });
 
+test('newsletter de sexta: lugar da vitrine sem história ganha a guardada; sem fato, não paga de novo', async () => {
+  // 12/12/2026: a vitrine foi publicada antes das histórias existirem e o
+  // e-mail do Rio saiu sem nenhuma, embora o teste do dono já as tivesse escrito.
+  const env = { SPOT_KV: kvFalso(), RESEND_API_KEY: 're_teste', NEWSLETTER_TESTE: 'a@x.com', ANTHROPIC_API_KEY: 'sk' };
+  await env.SPOT_KV.put('hs_hist_gA', JSON.stringify({ gancho: 'Gancho A', historia: 'Abriu em 1988.', peca: 'Picanha', fontes: ['https://f.com'] }));
+  const enviados = [];
+  let ia = 0;
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (u, init) => {
+    if (String(u).includes('anthropic')) { ia++; return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Não achei fato concreto.' }] })) }
+    enviados.push(JSON.parse(init.body)); return new Response('{}', { status: 200 });
+  };
+  const vit = () => ({ listas: [{ cidade: 'Rio de Janeiro', lugares: [{ id: 'gA', nome: 'Braseiro', maps: 'https://maps.google.com/?cid=1' }, { id: 'gB', nome: 'Lasai', maps: 'https://maps.google.com/?cid=2' }] }] });
+  try {
+    const r = await enviarNewsletter(env, vit(), Date.parse('2026-12-11T11:05:00Z'), false);
+    assert.strictEqual(r.historias, 1);
+    assert.ok(enviados[0].html.includes('Abriu em 1988.') && enviados[0].html.includes('Picanha'), 'a guardada entra no e-mail de verdade');
+    assert.strictEqual(ia, 1, 'só o lugar sem história guardada pergunta à IA');
+    await enviarNewsletter(env, vit(), Date.parse('2026-12-11T11:05:00Z'), true);
+    assert.strictEqual(ia, 1, 'lugar sem fato não paga a busca de novo');
+  } finally { globalThis.fetch = orig }
+});
+
 test('link da newsletter aberto no navegador fica anotado pela conexão (só os dois formatos, robô não)', async () => {
   const env = { SPOT_KV: kvFalso() };
   const pedir = (corpo, ua) => anotarLink({ env, request: new Request('https://x/api/convite-conexao', { method: 'POST',

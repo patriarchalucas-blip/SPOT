@@ -129,10 +129,15 @@ test('hotspots: rodada do dono no meio da semana não barra a automática de sex
   assert.strictEqual(r.ok, true);
 });
 
-test('hotspots: a semana do robô começa na sexta', () => {
-  assert.strictEqual(semanaDe(Date.parse('2026-10-30T08:00:00Z')), '2026-10-30');
-  assert.strictEqual(semanaDe(Date.parse('2026-11-05T23:00:00Z')), '2026-10-30');
-  assert.strictEqual(semanaDe(Date.parse('2026-11-06T02:00:00Z')), '2026-11-06');
+test('hotspots: a semana do robô é a da sexta que a rodada prepara', () => {
+  // rodada de quarta 23h (quinta 02h UTC), no horário e atrasada
+  assert.strictEqual(semanaDe(Date.parse('2026-12-10T02:00:00Z')), '2026-12-11');
+  assert.strictEqual(semanaDe(Date.parse('2026-12-10T16:19:00Z')), '2026-12-11');
+  assert.strictEqual(semanaDe(Date.parse('2026-12-11T11:00:00Z')), '2026-12-11');
+  // sábado já é a semana seguinte
+  assert.strictEqual(semanaDe(Date.parse('2026-12-12T04:00:00Z')), '2026-12-18');
+  // a de 04/12 (sexta) e a de 10/12 (quinta) são semanas diferentes
+  assert.notStrictEqual(semanaDe(Date.parse('2026-12-04T13:40:00Z')), semanaDe(Date.parse('2026-12-10T16:19:00Z')));
 });
 
 test('hotspots: o dono roda de novo sem gastar a IA nem o Google com o que já leu', async () => {

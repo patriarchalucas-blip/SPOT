@@ -202,14 +202,20 @@ export async function enviarNewsletter(env, vitrine, agora, repetir, dataEdicao)
     quiz = quiz || PERGUNTAS.find((p) => p.id > data) || null;
     teste = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
     await gravarKV(env, 'quiz_teste_chave', teste, 60 * 60 * 24 * 14);
-    const faltam = [];
-    for (const l of (vitrine && vitrine.listas) || []) for (const x of l.lugares || []) if (!x.historia) faltam.push([x, l.cidade]);
-    for (let i = 0; i < faltam.length; i += 5) {
-      await Promise.all(faltam.slice(i, i + 5).map(async ([x, cidade]) => {
-        const h = await escreverHistoria(env, x, cidade);
-        if (h) x.historia = { gancho: h.gancho, historia: h.historia, peca: h.peca };
-      }));
-    }
+  }
+  // A história de cada lugar: a de sexta também procura (12/12/2026). Antes
+  // só o teste do dono preenchia o que faltava, e a edição de verdade saía da
+  // vitrine como ela foi publicada — publicada antes de as histórias existirem,
+  // o e-mail do Rio de 12/12 foi sem nenhuma. Quase sempre já está guardada
+  // (hs_hist_, 60 dias): aqui só lê. Lugar sem fato achado também fica
+  // marcado por uns dias (_historia.js), pra o resto diário não pagar de novo.
+  const faltam = [];
+  for (const l of (vitrine && vitrine.listas) || []) for (const x of l.lugares || []) if (!x.historia) faltam.push([x, l.cidade]);
+  for (let i = 0; i < faltam.length; i += 5) {
+    await Promise.all(faltam.slice(i, i + 5).map(async ([x, cidade]) => {
+      const h = await escreverHistoria(env, x, cidade);
+      if (h) x.historia = { gancho: h.gancho, historia: h.historia, peca: h.peca };
+    }));
   }
   const edicoes = ((vitrine && vitrine.listas) || []).map((l) => montarEdicao(l, data, quiz, teste)).filter(Boolean);
   const feito = [];

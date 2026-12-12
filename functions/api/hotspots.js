@@ -263,12 +263,16 @@ export function ehHoraDePublicar(agora) {
   return (d === 5 && h >= 11) || (d === 6 && h < 12);
 }
 
-// A semana do robô começa na sexta (UTC), o dia da rodada: devolve a data
-// dessa sexta. Atraso do agendador (a de 30/10 rodou 6h depois) cai na mesma.
+// A semana do robô é a da sexta que a rodada prepara: devolve a data da
+// PRÓXIMA sexta (UTC), ou a de hoje se já é sexta. De sábado a sexta, tudo cai
+// na mesma. Atraso do agendador (a de 10/12 rodou 14h depois) cai na mesma.
+// Até 12/12/2026 contava pra TRÁS a partir da sexta, quando a rodada era
+// sexta 02h UTC; com ela na quinta 02h (desde 08/12), a de 10/12 caiu na
+// semana da de 04/12, pulou ("cedo") e a lista de 11/12 repetiu a anterior.
 export function semanaDe(ms) {
   const d = new Date(ms);
-  const voltar = (d.getUTCDay() - 5 + 7) % 7;
-  return new Date(ms - voltar * 86400000).toISOString().slice(0, 10);
+  const avancar = (5 - d.getUTCDay() + 7) % 7;
+  return new Date(ms + avancar * 86400000).toISOString().slice(0, 10);
 }
 
 async function estado(env) {

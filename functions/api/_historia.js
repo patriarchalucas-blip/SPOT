@@ -56,6 +56,9 @@ export async function escreverHistoria(env, lugar, cidade) {
   const k = 'hs_hist_' + g.id;
   const guardada = await lerKV(env, k);
   if (guardada) { try { return JSON.parse(guardada) } catch (e) {} }
+  // A IA já procurou e não achou fato: não paga a busca de novo por 5 dias
+  // (a edição que para no teto continua no dia seguinte e chamaria de novo).
+  if (await lerKV(env, k + '_nao')) return null;
   const pedido = 'Lugar: ' + (g.nome || lugar.nome) + '\nEndereço: ' + (g.endereco || lugar.endereco || '') + '\nCidade: ' + cidade
     + (g.tipo ? '\nTipo no Google: ' + g.tipo : '');
   let r;
@@ -77,5 +80,6 @@ export async function escreverHistoria(env, lugar, cidade) {
   const texto = (d.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
   const h = lerHistoria(texto);
   if (h) await gravarKV(env, k, JSON.stringify(h), 60 * 60 * 24 * 60);
+  else if (d.stop_reason === 'end_turn') await gravarKV(env, k + '_nao', '1', 60 * 60 * 24 * 5);
   return h;
 }
