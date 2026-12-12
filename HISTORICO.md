@@ -1055,3 +1055,8 @@ credencial pra isso.
 - Prefere que decisões de escopo grande (redesign, arquitetura) sejam **discutidas antes de executar** — ele literalmente diz "não execute ainda" quando quer só pensar junto, e "execute" quando quer que rode. Respeitar isso.
 - Detesta ficar subindo SQL manualmente no Supabase repetidas vezes — sempre que possível, preferir soluções client-side/migração automática em vez de pedir mais uma rodada de SQL, e quando for inevitável, avisar antes e agrupar tudo num único script.
 - Valoriza diagnóstico antes de pedir pra ele testar às cegas — checar código, simular localmente (ex: headless browser) antes de afirmar "deve estar funcionando".
+
+
+## 10/12/2026 — Oregon apagado
+
+A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco de Oregon ligado (dois bancos Micro passam do crédito de US$ 10 do Pro). Conferido que nada foi gravado em Oregon depois da virada de 11/11; o Lucas disse "sim, vamos apagar oregon" e o projeto foi apagado pelo painel. Ficaram, sem efeito: a `SUPABASE_SERVICE_KEY` antiga no Cloudflare e a URL de callback de Oregon no Google.

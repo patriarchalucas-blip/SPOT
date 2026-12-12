@@ -120,7 +120,7 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
 - Conferir coluna sem SQL: `GET /rest/v1/<tabela>?select=<coluna>&limit=1` com a
   anon key → 400 `42703` = não existe; 200 `[]` = existe. Tabela inexistente =
   404 `PGRST205`.
-- Oregon (`kzidnilsyrvauzgelsqd`) segue de pé como plano B: **apagar só com o Lucas**.
+- Oregon (`kzidnilsyrvauzgelsqd`), o banco antigo, foi **apagado em 10/12/2026** com o OK do Lucas. A cópia dele está em `_local/migracao/`.
 
 ## Design atual: a "noite verde" (desde 18/11/2026)
 
