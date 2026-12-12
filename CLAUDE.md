@@ -210,7 +210,14 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
     de tradução e o CI (sintaxe de `app/*.js`) já leem os pedaços.
   - Sem rede: o `sw.js` guarda qualquer arquivo do site que já baixou (com o
     `?v=` no endereço), então o pedaço abre offline sem mexer nele.
-  Já separados: **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12).
+  Já separados: **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12);
+  **Cidade** (`app/cidade.js`, só o JS, 12/12; o CSS da cidade segue no
+  `index.html`, espalhado, e o compartilhar/lista pública também).
+- **Tela da cidade com categoria (12/12)**: o redesenho de 06/11 tinha
+  escondido as abas Gastronomia/Hospedagem/Experiência; voltaram como fileira
+  de texto embaixo de Fui | Quero ir (`setCityCat`, `.cid-cats`), só com as
+  categorias que a cidade tem e só com 2+. As abas antigas (`#city .cat-tab`)
+  seguem no HTML, escondidas.
 - **Sem staging**: escolha do Lucas. O CI (`ci.yml`) roda em paralelo ao deploy,
   então avisa mas não impede.
 - Remendos por script em `_local/loteNN.py`: preferir editar o código direto.
