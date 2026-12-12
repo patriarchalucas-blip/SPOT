@@ -1,0 +1,1057 @@
+# SPOT — Histórico (o diário do projeto, de 09/2026 a 12/12/2026)
+
+Este é o CLAUDE.md como estava em 12/12/2026, inteiro e sem cortes. O CLAUDE.md
+virou o mapa do presente; aqui fica o PORQUÊ de cada decisão, com data. Procure
+aqui (grep) antes de reabrir algo que o Lucas já recusou.
+
+Atenção: muito do que está escrito abaixo descreve um estado ANTIGO (o visual
+claro "F", a fonte Inter Tight, telas que saíram). Em caso de conflito, vale o
+CLAUDE.md e o código.
+
+---
+
+# SPOT — Contexto do projeto
+
+Este arquivo é lido automaticamente pelo Claude Code ao abrir esta pasta. Ele existia antes como um documento colado manualmente em cada novo chat no claude.ai; a partir de agora, vive aqui.
+
+## Quem é o usuário
+
+**Lucas** — Estagiário de FP&A na Sólides Tecnologia (HR tech B2B SaaS, SP), estudante da FGV EAESP. Estilo: direto, sem rodeios, português brasileiro casual, odeia over-explanation e retrabalho evitável. Quando o Claude erra, quer reconhecimento direto + solução, sem desculpa longa. Prefere que o Claude verifique o código antes de pedir pra ele testar. Não tolera hardcode/gambiarra. Quando não sabe algo, quer que o Claude diga isso, não chute.
+
+## O projeto
+
+App de lugares pro DIA A DIA e pra VIAGEM — "Letterboxd dos lugares", do bar do bairro à viagem (o Lucas, 26/10: "não é só viagem"). Salva lugares (restaurante/hotel/experiência) com nota pessoal, marca "quero ir"/"já fui", avalia. Tagline: "seus lugares · sua voz". Caso de uso: viagem aos Bálcãs (Croácia + Montenegro + Bósnia) com grupo de 6 amigos. Lucas está pensando em profissionalizar isso como produto de verdade (não é urgente, é intenção de médio prazo).
+
+## O Spot é SÓ o app (05/10/2026)
+
+Decisão do Lucas: ninguém usa pelo navegador. Aberto fora do app, `index.html`
+mostra "O Spot é um app — Baixar na App Store" (bloco `soNoApp` no começo do
+script; reconhece o app por `window.enderecoDeVoltaDoLogin` ou
+`ReactNativeWebView`). Seguem abrindo: links de confirmação de cadastro/troca de
+senha, `/l/`, `/c/`, `/sobre`, `/privacidade`, e localhost (testes). Mudança
+nas telas do site chega em TODOS os apps (App Store e TestFlight) na hora: não
+há área de teste — ver Dívida técnica 4.
+Desde 01/12 (divulgação) o aviso sai em inglês pra navegador fora do pt, no Android diz "só pra iPhone" (sem botão, sem prometer versão), e todo link da loja vai SEM país (`apps.apple.com/app/id6814856044`: a Apple leva pra loja de quem abre). Cadastro com o teto do Resend estourado mostra `ERRO_ENVIO_EMAIL` (manda pra Apple/Google).
+
+## Redesenho NO AR desde 18/11/2026
+
+O branch `redesenho` (noite verde, Archivo, Listas V4 com roteiro, Hotspots com "Indicado por N perfis") foi juntado no `main` em 18/11/2026, com o OK do Lucas. Antes do merge foi um EAS Update (branch `production`, runtime 1.0.4, grupo `67417e9d`) com as abas nativas escuras e a barra de cinco: Você · Hotspots · + · Explorar · Listas (`ABAS_NOVAS` em `mobile/BarraDeAbas.js`). A casca só usa a barra nova quando o site manda `barraNova:true` na mensagem `tela`. O login da Expo é o token de `mobile/build.ps1` (fora do git); o Lucas autorizou o uso em 18/11 — pedir de novo antes de usar. A consulta à Apple deu 403 "required agreement missing or expired": falta ele aceitar o contrato em Business. As seções de design abaixo (direção "F", claro) descrevem o visual ANTERIOR.
+
+## Experiência "Pierre" (08/12/2026) — NO AR desde 08/12/2026
+
+Publicada com o OK do Lucas ("Publicar"): EAS Update primeiro (canal
+`production`, runtime 1.0.4, grupo `293e1901-bff6-4f32-85fa-772855c10c2d`),
+depois o `redesenho` no `main` (commit `ef38175`, avanço direto). Foi junto o
+conserto do nº 1 dos Hotspots (`6f6905d`). `/api/busca-ia` responde
+`ligado:true` em produção. Nada foi visto num iPhone antes de publicar.
+
+O Lucas trouxe o app Pierre (finanças) como referência de sensação ("comfort,
+agradável de mexer"). Depois de nove rodadas de desenho da aba Você, a decisão
+dele foi: **o layout das telas é o de hoje; do Pierre entra a experiência**.
+Desenho aprovado: página "Proposta" do canvas no Claude Design (arquivos
+`F*.dc.html` em `_local/design-pais/project/`; pra olhar um antes de publicar:
+`node _local/design-pais/ver2.cjs <Arquivo.dc.html>`). O que entrou no código:
+
+- **Barra flutuante** (`barraNova` + CSS `.bn-*`): pílula com as quatro abas e o
+  + separado. Rolou a tela (`marcarRolou`, classe `body.rolou`, limiar
+  `ROLOU_APOS`), ela vira **"Pergunte ao SpotAI"** — só com a busca com IA
+  ligada (`body.tem-spotai`, `temSpotAI()`). O site avisa a casca:
+  campo `spotai` na mensagem `tela` e mensagem `{tipo:'barra',curta}`; a casca
+  chama `window.abrirSpotAI()`. **SpotAI** é o nome da busca com IA que já
+  existia (`BIA`, `/api/busca-ia`): não há servidor novo.
+- **Topo curto** (`#topoCurto`, `TOPO_CURTO`): ao rolar em Listas e Hotspots o
+  título grande vira uma faixa translúcida. Fica por cima; não empurra nada.
+- **Sub-abas em pílula** (`.lp-abas`, `.hv-abas`, `.exm-sub2`). Nomes pra não
+  repetir "lista": no Explorar de um país é **Spots | Mapa**; nas Listas é
+  **Suas | Compartilhadas**. O filtro "Listas" de dentro da aba Listas NÃO
+  mudou (propus "Dia a dia", ele não confirmou).
+- **Explorar um país** (`EXM.paisTodas`, `exmPaisInteiro`): abre em Spots (folha
+  cheia), todas as categorias juntas, agrupado por cidade. O resumo do país
+  (`ov-pais`) leva pra lá pela linha dos amigos (`paisVerDosAmigos`).
+- **Hotspots**: a cidade fica no topo e QUALQUER pessoa troca (`hsAbrirCidades`,
+  folha `ov-hscid`) — isto DESFAZ a regra de 11/11 ("sem lista na cidade, só o
+  feed dos amigos"): quem mora fora abre nos Amigos, com "Para você" ao lado.
+  Cada lugar diz quantos amigos foram ou querem ir (`hsQuantos`; com um só, o
+  nome, porque não se sabe o gênero).
+- **O que cada aba faz** (`ABA_EXPLICA`, folha `ov-aba`): no lugar do tutorial
+  antigo, que apontava a barra de quatro abas. Uma vez por conta no aparelho;
+  a marca usa `resumoDaConta()` (não o id: nada da conta sobra no aparelho).
+- **Ajustes** (`pintarTopoDosAjustes`): foto, nome, @ e dois atalhos no topo.
+- **Pop-up de localização** (`talvezPedirLocal`, folha `ov-local`): só depois
+  do 1º spot salvo; recusou, volta em 30 dias, no máximo 2 vezes; nunca pra
+  quem já mediu a posição. Sem nome de lugar (a posição não é precisa).
+- **Placar da Você conta** ao abrir (`pintarContando`).
+- **Nativo** (`mobile/`, só JavaScript, ver `mobile/proxima-build.md`): barra
+  flutuante que vira SpotAI e placar contando. Passou no eslint e no
+  `expo export`; **não foi visto rodando**. Foi por EAS Update em 08/12.
+
+### 2ª rodada (08/12, tarde) — NO AR desde 08/12/2026 (commit `d29a49c`)
+
+Publicada com o OK do Lucas ("pode aplicar no app já", depois de ver o vídeo e
+escolher a marca do SpotAI). Só site: sem EAS Update. Conferido em produção:
+código novo servido, `/api/busca-ia` ligado. **Não visto no iPhone antes de
+publicar**, e a IA de verdade entendendo "mais barato" (`antes`) só foi testada
+com resposta simulada.
+
+O Lucas viu a 1ª no iPhone ("ficou bom, mas ainda vi pouca mudança"). Entrou
+no código, só no site (nada nativo):
+
+- **Movimento entre telas** (`marcarMovimento`, `body[data-mov]`): ir pra dentro
+  entra pela direita, voltar pela esquerda, aba só esmaece. Quem se move são os
+  FILHOS da `.screen`, pela propriedade `translate` — `transform` na `.screen`
+  tira do lugar tudo que é `position:fixed` (ver o comentário no CSS), e
+  `transform` nos filhos apagaria o de quem já tem. Botão cede ao toque
+  (`button:active{scale:.96}`).
+- **Topo que encolhe nas telas de dentro** (`TOPO_DENTRO`, `marcarRolouDentro`,
+  `body.rolou-dentro`): aparece quando o NOME da tela passa por baixo do topo;
+  o voltar e o "mais" tocam nos botões que a própria tela já tem
+  (`topoCurtoToca`). Tela nova de dentro: pôr o seletor do nome em `TOPO_DENTRO`.
+- **Silhueta no lugar de "Carregando..."** (`esqueleto(tipo,n)`, CSS `.esq`):
+  Hotspots, feed dos amigos, Listas, Atividade, Amigos, perfil do amigo.
+- **Ficha**: Quero ir | Fui | Não recomendo num trilho só. O resto da ficha já
+  era o da Proposta.
+- **SpotAI em conversa** (`biaPerguntar`, `biaOrdem`, `biaFraseHTML`, `BIA.fio`):
+  pergunta em balão, resposta numa frase MONTADA NO APARELHO (a IA não escreve
+  texto: não inventa fato), lugares onde amigo já foi primeiro, e dá pra
+  continuar ("Mais barato"): `/api/busca-ia` aceita `antes` (a pergunta
+  anterior) e a IA junta os dois. Sem `antes`, chaves e custo iguais aos de
+  antes. **Estrutura do "Pierre AI"** (o Lucas mandou o print): tela cheia,
+  fechar no alto à esquerda, abertura com a marca + "Onde você quer ir?" + três
+  sugestões em linhas (`biaSugestoes`: a do meio é a próxima viagem; SEM
+  preposição com nome de lugar), e a barra de pergunta EMBAIXO com uma luz
+  rodando na borda (`.bia-campo::before`, gradiente cônico com `@property`).
+  A barra é fixa no HTML (`biaEnviar`), só a conversa é repintada. Com o
+  teclado aberto ela encosta nele pela mesma conta das outras folhas
+  (`--vv-h`) — **não visto no iPhone**. Visual (o Lucas achou a 1ª versão
+  "bem simples"): **a marca do SpotAI é a pilha de pedras com um brilho**
+  (`biaLogo`, `BIA_PILHA` + `BIA_BRILHO`) — escolhida pelo Lucas entre três
+  ("esse aqui ficou top"; as outras eram o logo inteiro e a pilha personagem
+  de óculos, em `_local/design-pais/spotai-marcas.png`). É a pilha em que a
+  trilha do logo do Spot termina. Na abertura as pedras pousam e o brilho
+  acende; pensando, acendem em fila (`.bia-logo.anda`, no lugar dos três
+  pontos); sem o brilho e pequena (`biaPilha`) assina cada resposta. **Fundo
+  pontilhado com brilho** num canvas (`biaFundo`, semente fixa, refeito só
+  quando o tamanho muda). A barra de baixo ("Pergunte ao SpotAI", site e
+  casca) ganhou a pilha em 10/12.
+- **SpotAI: UMA conversa só + histórico (08/12, noite) — NO AR (commit
+  `328485e`); migração 042 RODADA em 08/12/2026 com o OK do Lucas ("Rodar e
+  publicar"), 5/5 true, e conferido por fora que sem login dá 401.** Rodada
+  pela conexão direta (`NOVO_DB_URL` do `_local/migracao-sao-paulo.env` com o
+  pacote `pg` do Node, em transação): o `SUPABASE_TOKEN` desse arquivo NÃO vale
+  mais (401 "Invalid access token") e não há psql nesta máquina. Não visto no
+  iPhone antes de publicar. O Lucas, depois de usar no iPhone:
+  "pedi um bar, ele me trouxe 15, eu peço um mais barato. precisa ser uma única
+  conversa" e "perco a conversa, não tem histórico; seria bom armazenar".
+  `BIA.turnos` em ordem, uma pergunta embaixo da outra (`biaTurnoHTML`; as de
+  cima mostram 3 lugares + "Ver os N"); a pergunta nova sobe pro alto da tela;
+  TODAS as perguntas anteriores vão em `antes`. Fechar e abrir volta pra
+  conversa (`abrirSpotAI` não zera mais). Guardada na conta a cada resposta
+  (`biaGuardar` → tabela `spotai_conversas`, **`migrations/042`**: só o dono,
+  20 perguntas por conversa, 50 conversas por pessoa, some com a conta). O
+  relógio do canto abre "Conversas" (`ov-biahist`): Nova conversa, as
+  anteriores, Apagar histórico. Sem a tabela o SpotAI funciona, só sem
+  histórico (`BIA.histOk=false`) — **rodar a 042 ANTES de publicar**. Ensaio
+  da 042 em PGlite com 13 checagens de RLS: `_local/ensaio-042/ensaio-042.mjs`.
+  Privacidade atualizada (SpotAI → Anthropic já devia estar escrito desde
+  19/11; conversas guardadas). Jornadas conferem: guarda, mesma conversa,
+  outra conta não lê, reabre.
+- **IA fora do Explorar (08/12, noite) — NO AR.** O Lucas, com print do
+  iPhone: o campo do Explorar ainda mostrava "Peça do seu jeito" ("não deveria
+  mais existir, a busca com AI é o SpotAI"). Saíram os exemplos
+  (`exemplosDaIA`/`BIA_EXEMPLOS`) e o "ou peça algo" do campo; ficou só a ponte
+  `linhaDaIA` (texto que é um pedido oferece "Perguntar ao SpotAI"), que ele
+  aprovou ("boa! pode aplicar"). Publicado sozinho (commit `6d44f90`).
+- **Perfil e Ajustes numa tela só + Próximas viagens em Listas (08/12, noite)
+  — NO AR.** O Lucas: "a aba de perfil está ridícula"; recusou a 1ª tentativa
+  (topo novo em cima do perfil antigo) e escolheu o quadro "Perfil" da
+  Proposta (`FPerfil.png`). Tela nova `conta` (`abrirConta`, topo em
+  `pintarTopoDoPerfil`): foto (toque troca), nome, @, bio, cartões Amigos e
+  Onde mora; grupos Seus spots (Todos os seus spots, Países que visitei, Colar
+  uma lista) · Conta (Editar perfil, Idioma, Pessoas bloqueadas) · Ajuda ·
+  Sobre; Sair e Excluir conta. O avatar da Você, a engrenagem da aba nativa e
+  tocar na própria foto abrem a `conta`. A folha "Ajustes" virou só "Editar
+  perfil". **"Seus melhores" saiu** ("não gosto da ideia"): sem entrada; o
+  código do ranking ficou (`#pfBlocoMelhores` escondido). **Próximas viagens
+  foram pra Listas** ("pode levar pra listas"): `lsProximas`/`lsItemPx` põem as
+  viagens `proxima` (sem Fui) em Listas → Suas, na prateleira e no filtro
+  "Viagens" e na busca; abrir volta pra Listas (`VIAGEM_VOLTA`,
+  `voltarDaViagem`). O DADO NÃO MUDOU: continua sendo viagem em `trips`, não
+  `listas` — por isso não tem data nem roteiro como uma lista de viagem
+  (juntar os dois modelos ficou pra depois). A tela `profile` segue existindo
+  (testes e voltas apontam pra ela), sem entrada no app. Perfil do AMIGO com a
+  foto no centro (só CSS, `#friend .am-cab` com `order`).
+- **Folha do "+" em três cards (08/12, noite) — NO AR.** O Lucas achou a
+  folha "Adicionar" amadora; recusou o caminho do "+" que abria direto a busca
+  ("ficou confuso") e pediu "três cards perguntando se é spot, cidade...".
+  Escolheu entre duas versões no Claude Design a "folha, estilo Pierre"
+  (`FMaisCardsB`): três cards de vidro (Spot · Cidade · País) sobre o
+  pontilhado com brilho do SpotAI, entrando em fila (`#ov-adicionar`,
+  `.ad-folha`, `.ad-card`). Mesmo `adEscolher`; o "+" da barra, do topo e da
+  casca abrem a mesma folha.
+- **Países que visitei (08/12, noite) — NO AR.** A 1ª versão (contador + mapa
+  + "No seu mapa" primeiro) o Lucas achou "pouca mudança"; a que foi ao ar tem
+  o mapa grande em que dá pra TOCAR pra marcar (`qvDesenharMapa`, clique em
+  `.wm-country`), pílulas de continente (`QV_REG`, "No seu mapa" primeiro) e
+  grade de bandeiras (`.qv-card`) no lugar da lista; o país marcado acende com
+  brilho no mapa e o card dá um pulo (`qvAcende`, `QV_AGORA`); recém-escolhidos
+  vão pro começo de "No seu mapa" na ordem do toque; a folha inteira rola com
+  busca e pílulas presas; o botão só aparece com escolha. Busca diz só "Buscar
+  país" ("é implícito"). Modo "onde moro" (`modo-casa`) sem mapa nem contador.
+- **Cidades "Onde você já foi?" (08/12, noite) — NO AR (folha; o primeiro
+  acesso, modo 'onb', não mudou).** Cinco rodadas: cards com foto do spot
+  ("as fotos" e "tela vazia"), cards com foto da cidade, linhas ("não ficou bom
+  em formatos de cards"), linhas sem "+ Cidade" ("muito botão") e "tá bem
+  ruim". Ele escolheu entre três caminhos a versão MÍNIMA: contador, busca e
+  as cidades como etiquetas (`cvChip`), AGRUPADAS por país (rótulo pequeno com
+  bandeira, até 4 e "+N" — `CV.abertos`, `cvAbrirPais`) depois de ver lado a
+  lado uma conta de 56 cidades sem grupo virando parede. Sugestões dos amigos
+  em etiquetas vazadas ("Seus amigos foram"). Remendos `_local/lote38`→`43`.
+- **Nome cortado no "s" (08/12) — CONSERTADO.** `nomeDeExibicao` fazia
+  `split(/s+/)` (a LETRA s) desde a auditoria de 09/10: "Lucas" virava "Luca",
+  "Isabella" viraria "I". O topo do Perfil agora mostra o `display_name`
+  inteiro como a pessoa escreveu.
+- **Seus spots em prateleiras (09/12)**: "bem ruim", "confusa e bagunçada".
+  Topo curto ("Seus spots" + "N spots · X cidades · Y países"), UMA fileira:
+  Fui | Quero ir + ícones buscar e filtrar (`ssFiltrar` → Tipo · Lugar ·
+  Ordem; filtro ligado vira etiqueta com ✕ em `#ssLinha`), cada cidade uma
+  prateleira de pôsteres (`ssPosterHTML`, até 12, `<img loading="lazy">` —
+  ele perguntou do custo: foto repetida sai da memória do servidor) e uma
+  cidade aberta em grade de três. Substitui o de 08/12 abaixo.
+- **Seus spots (08/12)**: voltar redondo e os filtros numa fileira só de
+  pílulas (Tudo ▾ abre `perguntar` com os tipos — `ssEscolherCat` —, Todos os
+  lugares ▾, ordem ▾); as abas de categoria saíram da tela.
+- **Atividade no jeito do Instagram (09/12)** — o Lucas mandou o print da
+  atividade do Insta ("vamos nos espelhar"): pílulas Tudo · Seus spots ·
+  Listas · Amigos; faixas Hoje / Últimos 7 dias / Últimos 30 dias / Antes
+  (`atFaixa`; a regra antiga "sem Esta semana / Antes" caiu); linha = rosto,
+  frase com tempo curto (`atTempoCurto`) e foto do spot ou "Ver perfil"
+  (`.ig*`); mesmo spot (nome+cidade) e tipo na mesma faixa junta numa linha
+  com dois rostos; no Tudo as amizades da faixa se juntam. Pedidos no topo
+  como linhas; mais de 3 vira "Pedidos de amizade · Ana + N". Substituiu a
+  foto-com-rosto (08/12) e a linha do tempo dos amigos (09/12, escolhida e
+  trocada no mesmo dia).
+- **Ponte pro SpotAI no Explorar (08/12)**: "Padaria em Montevidéu" não
+  oferecia (só pedido com palavra de condição). Agora todo texto de 2+ palavras
+  oferece "Perguntar ao SpotAI" (`linhaDaIA`): no topo se `pareceDePedido`,
+  senão no fim das sugestões. Só a oferta; o Enter não mudou.
+- **Países do mapa-múndi (09/12)** — pedido de um amigo do Lucas: cada linha
+  diz quantas cidades (`cvCidadesNoPais`) e tocar abre as cidades embaixo
+  (`mpAbrirPais`, `mpCidadesHTML`; cidade com spot abre a tela dela, "Ver
+  tudo" leva pro país). País sem cidade abre direto, como antes.
+- **"+" estreito (09/12)**: num iPhone em inglês a folha passava da tela
+  ("Where you've been" sobre o card do lado). Cards em grade
+  `repeat(3,minmax(0,1fr))` e `.ad-folha{min-width:0}`.
+- **Números da Você em cartões vivos (09/12) — NO AR: EAS Update (production,
+  runtime 1.0.4, grupo `b294c2e1-2032-42f7-ab91-b78f3bff6377`) + site `fc5feb0`.**
+  O Lucas: "o que me incomoda não é o mapa, mas os números" (o MAPA FICA como
+  está; globo 3D, pontos, rotas, vidro em volta do mapa, luz atrás, pílulas de
+  continente e gráfico de linha foram todos recusados nesse dia). Ficou: três
+  cartões de vidro (`Placar` em `mobile/TelaViagens.js`): Países (globo dentro
+  do anel "% do mundo" + bandeiras), Cidades e Spots (fotos em leque, selo
+  "+N este mês"). Vida: entram em fila, contam do zero (de novo a cada volta
+  do app pra frente, `AppState`), bandeiras caem quicando, fotos abrem em
+  leque, um brilho atravessa uma vez, luz correndo na borda do Países.
+  Inclinar com o dedo foi RECUSADO. O site manda os dados em
+  `dadosDosCartoes()` (campo `cartoes` do pacote `viagens`). Prévia/vídeo:
+  `_local/design-pais/numeros.js` ('cards'). O que ele pediu de lição: "queria
+  algo que me encantasse... fui eu quem trouxe 100% a ideia" — trazer o
+  encanto (movimento, detalhe) sem esperar ele ditar.
+- **Você com mais mapa + abertura (09/12) — NATIVO, por EAS Update.** "quero
+  mais presença do mapa", "o card de são paulo está ganhando muito espaço",
+  "vejo o mapa muito esmagado". Mapa enquadrado (`QUADRO`/`PROPORCAO_VOCE` em
+  `MapaMundi.js`: corta 3% dos lados, slice 1,9), placar compacto (uma linha
+  por cartão, leque de 2 fotos, "+N" verde ao lado do rótulo) e Em casa com 104
+  de altura. ABERTURA (`mobile/Abertura.js`, prévia em
+  `_local/design-pais/abertura.html`): o logo Trilha se monta (pedras do S,
+  pilha caindo, brilho discreto, SPOT em Cinzel), só na 1ª carga, mínimo
+  2,3 s, sai quando a página está pronta. "menos brilho e mais apagado" —
+  pedras #DCDDD6, fundo quase sem luz. O splash fixo do iOS ainda é CLARO
+  na build no ar; o escuro (`expo-splash-screen` com #072019, 10/12) espera
+  a próxima BUILD.
+- **Adicionar spot (09/12)**: "TELA DE ADD SPOT TA FEIA". `#ov-search` com o
+  pontilhado do "+" (`.av-fundo`), a luz que roda na borda do campo (a do
+  SpotAI), e o vazio com conteúdo (`addVazio`): "Perto de você" (pílula, ou a
+  lista já buscada em `AV_PERTO_HTML`) + "Dos seus amigos · que você ainda não
+  salvou" (`addPintarAmigos`, cartões de 100 — "cards mt grande" na 1ª prévia;
+  + salva em Quero ir com `from_user_id`). Apagar o texto NÃO refaz a busca
+  paga do perto. Google Places no rodapé.
+- **Agentes simulando usuários (09/12)** — 5 agentes (novo, dia a dia, viagem,
+  inglês, designer) usaram o app local pelo roteiro
+  `scratchpad/simular/sessao.cjs` (conta demo, opções `en`/`vazia`/
+  `primeira`). Fase 1 consertada (`_local/lote57`→`59`): Excluir conta em
+  inglês (aceita DELETE); 1º Fui no meio da viagem não fecha mais a lista
+  (`lsPodeFechar`: com data, só depois do fim; `lsCarregar` fecha as que
+  acabaram) nem sobe a folha da viagem antiga (`conferirViagensQueViraram(true)`);
+  tirar Fui pela lista e "Tirar dia" perguntam; lugar digitado sem Google entra
+  na cidade de casa (`S.lugarManual`); Você atualiza depois do + dos amigos;
+  placar aparece com spot mesmo sem país; abrir folha esconde a faixa "Salvo";
+  voltar de cidade em Seus spots volta às prateleiras; "+ Amigo" sem amigos
+  oferece convidar; "cidades dele" → "todas as cidades"; inglês (nota com
+  ponto, data "Fri Jan 15", placeholder de textarea traduzido no motor, "and
+  {n} others" na FRENTE dos modelos). FASE 2 (design: voltar/título/nota/Fui
+  num padrão só; mapa-múndi, lista aberta, viagem, Listas, folha Filtrar) e
+  FASE 3 (juntar próximas viagens e listas de viagem: duplicata "Brasil"/"Rio",
+  data x roteiro, "Lisboa e Porto" vazia, Compartilhadas) — o Lucas concordou,
+  esperam prévia/decisão.
+- **2ª rodada de agentes (10/12, `_local/lote62`/`63`)**: social, descobridor
+  (SpotAI/Explorar/Hotspots), estresse (arrumar/apagar), designer 2ª volta e
+  inglês 2ª volta. Consertado: linha de baixo dos AVISOS invisível (creme sobre
+  creme, em todo aviso); spot salvo pelo SpotAI SEM CIDADE (`cityOf` só lê
+  `.city`; agora `cidadeDoEndereco`); "Você foi/quer ir" no SpotAI e Hotspots;
+  "Ver" da faixa abre no lado/categoria do spot e volta pra origem; "Perto de
+  você" sem permissão não apaga os amigos; campo do SpotAI não some ao fechar;
+  toque duplo na estrela não zera a nota; "Tirar do mapa" atualiza o mapa-múndi;
+  spot excluído sai das listas (`spot_id` nulo some); Fui N/Quero ir N da
+  cidade acompanham; arrastar pra tirar da lista pergunta; nome vazio no perfil
+  avisa; Não recomendo marcado em Seus spots; Vida noturna/Bem-estar; RENOMEAR
+  lista (`lsRenomear`, `pedirTexto` = `perguntar` com `acoes.campo`); nos
+  menus a ação destrutiva é palavra cinza no fim; mapa vazio "Marcar países";
+  bloqueado some das listas compartilhadas; letra certa no avatar de quem pede;
+  pedidos recebidos x enviados; lista aberta pela Atividade volta pra ela;
+  inglês (calendário S M T W, países na ordem e na busca em inglês, frases com
+  nome). FICOU (decidir/desenhar): cabeçalho de folha em 6 jeitos, nota em 5
+  grafias, Quero ir|Fui em 4 desenhos, "Adicionar spot" (folha de nota), ficha
+  do spot, folha Nova lista sem margem, Adicionar amigo, cidade do amigo no
+  desenho antigo, "Alguém" depois de desfazer amizade, feed repetindo spot.
+  Depois (10/12, sozinho, o Lucas: "vai seguindo"): folhas Nova lista
+  (margem) e Adicionar amigo (X), bio "Uma frase sobre você", botão Enviar
+  dos comentários (era branco sobre creme), e a 3ª volta em inglês (en.js no
+  fim: "Ana's been", "Added by", "Your rating" = estrelas x "Your note" =
+  texto, "Comments"). Resto do inglês (10/12, `_local/lote66.py`): datas
+  no jeito americano escritas já em inglês (`MES_EN`: "Jan 15–17, 2027",
+  "Fri, Jan 15", "Apr 6, 2025"); categoria de UM spot no singular
+  (`catUm`: "Stay"; `catLabel` não muda porque vai pro banco em
+  place_type); citação da Atividade cortada pelo espaço que sobra (a data
+  no fim não some); "Adicionar sua foto" virou pílula com câmera. Marca do
+  SpotAI (pilha + brilho) na barra "Pergunte ao SpotAI" e no campo, no
+  site e na casca (`MarcaDoSpotAI` em BarraDeAbas.js; EAS Update 11/12,
+  grupo `fe1d1496-bef2-4151-89e1-e627ed0a2ebb`). Splash escuro na
+  fila da build (`mobile/proxima-build.md`).
+- **Fase 2 do design, 1ª leva (10/12, `_local/lote60.py`)**: voltar redondo
+  (44) no mapa-múndi e na lista aberta; MAPA-MÚNDI com topo "Países" + "18 de
+  195 · 9% do mundo", sem a dica sobre o mapa, linhas sem "—"/"×" (país só
+  marcado → `mpSoMarcado`: Ver o país / Tirar do mapa); LISTA ABERTA com "+"
+  creme e "•••" ao lado do nome (`lsMais`: Adicionar dia, Tirar um dia, Apagar
+  roteiro, Apagar/Sair), sem botão largo, sem frases de ajuda; VIAGEM com a
+  CAPA DA CIDADE em cada linha (`pendurarCapaDasCidades`; o Lucas: a foto de
+  spot confundia) e "•••" no alto (`viagemMais`: Adicionar spot, Marcar
+  cidade, Excluir viagem). 2ª leva (`_local/lote61.py`): LISTAS com lupa e
+  "+" discretos no topo (`lsAbrirBusca`; a busca só aparece pela lupa), sem
+  as pílulas Tudo/Viagens/Listas, pilhas sem contorno; folha FILTRAR em linhas
+  "Rótulo · valor ›" (`perguntar` com `acoes.linhas=true`).
+- **Duas sessões na mesma pasta (08/12):** a sessão dos Hotspots commita e
+  sobe pro main daqui mesmo. Commit meu SÓ com caminho explícito (nunca o que
+  estiver preparado), e antes de subir: montar os meus arquivos em cima do
+  `origin/main` e `git reset origin/main` (só o índice) — num commit meu foi
+  junto o trabalho dela, sem querer.
+- **Feed dos Amigos**: FICA COMO ESTÁ (o Lucas, 09/12, depois de rever as
+  opções A/B/C da página Proposta). Não reabrir sem pedido.
+- **Vídeo do app sem ffmpeg**: quadros do Chrome (screencast) tocados num
+  canvas e gravados com MediaRecorder em mp4. Receita no scratchpad da sessão
+  (`gravar.cjs`); vale copiar pra `ferramentas/` se for usar de novo.
+
+Recusado pelo Lucas nesse dia (não reabrir sem pedido): verde-limão como
+destaque, mapa-múndi dentro de cartão, cartões só de número, viagens em linhas
+de lista, saudação por horário, mapa que pisca quando amigo salva.
+
+## Arquitetura atual
+
+- **Frontend:** `index.html` — single file, HTML+CSS+JS inline, sem framework, sem build step. ~10.500 linhas em 24/09/2026 (este número envelhece rápido; ver Dívida técnica 3).
+- **Backend:** Supabase (auth + Postgres via REST direto — **nunca usar o SDK JS pra writes**, tem bug de schema cache que trava infinito; toda a camada de dados usa `fetch` direto com `apikey`+`Authorization: Bearer <token>`).
+- **Deploy:** Cloudflare Pages, auto-deploy a cada push no branch `main` do GitHub.
+- **Repo:** `github.com/patriarchalucas-blip/SPOT`
+- **Site:** `meuspot.app` — domínio próprio, comprado no Cloudflare Registrar em 13/09/2026. O endereço antigo (`spotted-38b.pages.dev`) continua no ar em paralelo e não deve ser desligado: é o que estava gravado em versões anteriores.
+
+### Credenciais
+```
+Supabase URL:      https://hkbynilmpsfamsqochnk.supabase.co   (São Paulo, desde 11/11/2026)
+                   o antigo, Oregon, era kzidnilsyrvauzgelsqd — ver "Banco em São Paulo"
+Supabase anon key: no <script> do index.html — é PÚBLICA por desenho, quem
+                   protege os dados é o RLS (migração 008)
+Google Places:     NÃO está no client. Vive como env var no Cloudflare,
+                   atrás de /api/places e /api/place-photo
+Unsplash:          idem, atrás de /api/city-photo
+```
+Nenhuma chave da Anthropic está no projeto ainda — e **não pode** ir direto no client (ver "Próximos passos").
+
+**Como conferir que nenhuma vazou:** `grep -n "const GAPI\|UNSPLASH_KEY" index.html`
+tem que voltar vazio. Os únicos `/api/` que o client chama são `city-photo`,
+`place-photo`, `places`, `climate`, `find-instagram`, `notificar`, `mapa`,
+`mapa-chave`, `lugar` (sugestões e detalhe do Explorar), `hotspots` (só o dono: a página de aprovar), `apple` (guardar/revogar o "Entrar com a Apple") e `denuncia-aviso` (notificação no celular do moderador quando
+chega denúncia — sem isso o "respondemos em até 24 h" era promessa no escuro).
+
+## Banco de dados (Supabase)
+
+```sql
+trips: id, user_id, name, destinations[], dates, date_start, date_end, status, created_at
+spots: id, user_id, trip_id, name, category(food/hotel/experience), my_note, city, address,
+       photo_url, place_type, status(want/been/skip), my_rating, my_review, rating_google, created_at
+profiles: id (=auth.users.id), email, display_name, username, created_at
+follows: id, follower_id, following_id, status(pending/accepted), created_at
+```
+
+- `profiles` tem trigger `handle_new_user` que popula automaticamente no signup.
+- `follows` tem RLS: só vê quem tem vínculo (próprio, pedido pendente, ou aceito). Busca por username passa por uma função `find_profile_by_username(uname text)` (security definer) que **nunca** devolve email — só id/nome/username. Isso existe pra impedir qualquer usuário logado de varrer a tabela de emails de todo mundo via chamada direta à API (a anon key é pública no código).
+- **Pegadinha já mordida uma vez:** a tabela `trips` não tinha política de UPDATE (só INSERT/DELETE foram testados originalmente). Se qualquer feature nova precisar dar UPDATE numa tabela, confirma que a política existe antes de assumir que vai funcionar.
+- Trips com `dates==='__quickvisit__'` e sem spots são o recurso "marcar país que já visitei" (Perfil → botão dedicado) — contam pro mapa/stats mas **não** aparecem na lista "Minhas viagens" do Dashboard (ver `isQuickVisit()` no JS).
+
+## Sistema de design — direção "F" (aplicada em 20–21/09/2026)
+
+O visual anterior (creme + serifada de alto contraste + acento terracota + rótulos
+em monoespacada caixa-alta) é um dos padrões mais reconhecíveis de "app feito por
+LLM". Lucas percebeu, encomendou uma direção de design por fora e mandou aplicar.
+O que está no app hoje é essa direção, tela por tela.
+
+### Fichas (`:root`)
+```css
+--base:#F5F5F3      /* fundo da página e da nav */
+--surface:#E9E9E6   /* blocos secundários: ações, campos, segmentado */
+--map-bg:#E4E8E4    /* o mar, no mapa */
+--map-dot:#C8CFC9   /* sobrou da trama de pontos, que saiu */
+--ink:#111111  --ink2:#6B6B67  --ink3:#9A9A96
+--green:#0B3D2E    /* ÚNICO acento: país visitado, botão, nav ativa, estrela */
+--on-green:#F5F5F3
+--photo-empty:#6E7F73  /* fundo de quando não há foto */
+--r-photo:18px  --r-card:14px  --r-btn:10px  --r-sheet:28px
+```
+
+**As regras duras, que valem pra qualquer tela nova:**
+- **Nenhuma borda de 1px. Nenhuma sombra.** O que separa é o espaço ou a superfície.
+- **Um acento só** (`--green`). Erro e ação destrutiva são `--ink3`, não vermelho.
+- **Nenhum gradiente**, com duas exceções: o escurecido no rodapé de foto com texto
+  por cima (`linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)`) e nada mais.
+- **Uma família só: `Inter Tight`.** Cinzel sobrou só no wordmark. Fraunces, DM Sans
+  e IBM Plex Mono saíram. Nenhum `text-transform:uppercase`, nenhum tracking positivo.
+- Escala de espaço 4·8·12·16·20·24·32·48. **Margem lateral 20.**
+
+**Pontes:** os nomes velhos (`--terra`, `--amber`, `--white`, `--dark`, `--border`,
+`--mono`, `--shadow-*`) continuam no `:root` apontando pro sistema novo. Elas existem
+pra que o CSS que ainda não foi reescrito já saia no visual certo — foi o que evitou
+300 edições de uma vez. Ao mexer numa regra antiga, troque a ponte pelo token real.
+
+### Componentes
+- **Linha de lista** (spot, cidade, país, amigo): foto 64 raio `--r-card` · nome 16/600
+  · meta 13 `--ink2` · valor à direita 13. Sem card, sem divisor.
+- **Abas de texto** (categoria, filtro, Amigos): 15/600 `--ink3`; ativa `--ink` com
+  `box-shadow:inset 0 -2px 0 var(--ink)`. Pílula preenchida saiu do app inteiro.
+- **Segmentado** (só onde é escolha de estado — quero ir / fui / pular): trilho
+  `--surface`, opção escolhida com o fundo `--base` por cima.
+- **Estrela**: duas empilhadas, a de baixo `--ink3` e a de cima `--green`, com
+  `clip-path` cortando a de cima — 0% cheia, 50% meia, 100% vazia. Meia estrela existe
+  desde a migração 020; o toque na metade esquerda vale x,5.
+- **Ação destrutiva**: palavra escrita no fim da tela, em `--ink3`. Nunca ícone de
+  lixeira num canto de foto.
+
+### Logo
+
+São **duas peças, com papéis separados** — e isso é deliberado, decidido em
+21/09/2026 depois de as duas conviverem por algumas horas e ficar claro que
+competiam.
+
+**1. O wordmark: "SPOT"**, em Cinzel maiúsculo (`letter-spacing` 6), e mais nada.
+Aparece na tela de carregamento, no cabeçalho da tela inicial e no login.
+- **Cor por fundo:** `#0B3D2E` sobre fundo claro · `#F5F5F3` sobre a foto do login.
+- `viewBox="3 77 273 76"`, com a linha de base em `y=150` e `font-size` 100.
+  **Medido, não a olho:** com a Cinzel de fato carregada, a tinta de "SPOT" vai de
+  x=5 a x=274.5 e sobe 72 acima da linha de base (o S passa da altura de maiúscula
+  — overshoot de letra redonda) e desce 2 abaixo. O `viewBox` antigo começava em
+  y=81 e cortaria 3px do topo do S. **Mexeu na fonte ou no espaçamento, remede** —
+  dá pra medir no navegador com `measureText` depois de `document.fonts.load`.
+
+**2. O símbolo — desde 02/10/2026: "Trilha"**, um S feito de pedras de trilha que termina numa pilha de pedras, claro `#F5F5F3` sobre o verde `#0B3D2E` (escolha do Lucas, "por enquanto"). Original em `ferramentas/marca-trilha-original.webp`; todos os tamanhos saem de `node ferramentas/icone-trilha.cjs` (o original já é claro sobre verde: repinta pela luminância, limiares medidos 0,27–0,92; desenho com margem própria, escala 1; Android 70%). Prévia de link: `compartilhar-v3.png`.
+
+**Símbolo anterior (28/09–02/10): "Travessia"**, um S em fita dando a volta no
+mundo, claro `#F5F5F3` sobre o verde `#0B3D2E` (o Lucas escolheu a versão de fundo
+verde). Original em `ferramentas/marca-travessia-original.webp`; todos os tamanhos
+saem de `node ferramentas/icone-travessia.cjs` (repinta, 88% do quadro, sem alfa).
+Simulado no tamanho real antes da troca: forte na tela inicial, confuso a 29 pt
+(Ajustes) por causa dos continentes — avisado e aceito; uma versão simplificada
+pra ícone (menos continentes, fita mais grossa) ficou como melhoria possível.
+O wordmark "SPOT" em Cinzel NÃO mudou.
+
+**Símbolo anterior (21–28/09): uma estrada em "S" com o sol nascendo**, claro sobre azulejo verde.
+É o ícone do app, e só isso — não entra em tela nenhuma junto do wordmark.
+- Desenho do Lucas (opção "01" de uma folha que ele gerou), entregue em 1024 sem
+  cantos arredondados, que é como a Apple pede: ela aplica a máscara dela, e arte
+  já arredondada sai com borda dupla.
+- **Repintado**, porque as cores dele eram de outra família: verde `#345C44` e creme
+  `#F4ECE4` (quente) viraram `#0B3D2E` e `#F5F5F3`. Importa porque o ícone fica ao
+  lado de coisas pintadas no verde exato — botão, nav ativa — e verde quase-igual
+  aparece como desleixo.
+- Em `icon-180/192/512.png`, `mobile/assets/icon.png` (1024) e
+  `mobile/app-store/icon-1024.png`. O favicon é PNG, não SVG: o desenho veio como
+  imagem, não como vetor.
+- **Pra repintar de novo:** `ferramentas/repintar-marca.html` (o original dele está
+  em `ferramentas/marca-original-do-lucas.webp`). Ele mede as duas cores dominantes
+  do arquivo e reconstrói cada pixel como a mesma mistura entre as duas cores de
+  destino — trocar por igualdade exata deixaria halo da cor velha em cada curva,
+  porque o contorno tem centenas de tons intermediários. A zona morta nas pontas é
+  o que faz o chapado bater exatamente no `#0B3D2E`.
+- Todo PNG de ícone sai **sem canal alfa** (`ferramentas/png-sem-alfa.cjs`): a Apple
+  recusa o ícone de 1024 com transparência, e não há sharp nem PIL nesta máquina.
+
+**A esfera armilar saiu.** Ela era o "O" de SPOT e foi a marca do app por um tempo;
+está no histórico porque custou muitas rodadas. Histórico de rejeição, pra não
+reabrir sem pedido: pin de localização → anel tracejado + ponto → círculo com elipse
+sozinha ("parece um olho") → círculo com elipse + equador ("bola de basquete" —
+simetria + laranja) → esfera com o anel inclinado -22° (o que resolveu, quebrando a
+simetria) → aposentada quando a estrada em S virou o símbolo.
+### Vocabulário
+A unidade chama **spot**, não "lugar". Vale no placar, na lista, nos botões e nos
+avisos. As exceções são a tagline ("seus lugares · sua voz") e o texto de divulgação
+do site, onde "lugares" é a palavra que explica o que é um spot pra quem nunca entrou.
+
+### Telas já na direção nova
+Início, nav, Viagem, Cidade, Lista, Perfil, Ficha do lugar, Amigos, Explorar, Login,
+folhas, mapa-múndi, perfil/viagem/cidade de amigo, comentários.
+
+As **quatro abas nativas** (`mobile/Tela*.js`, `BarraDeAbas.js`) saíram do escuro em
+21/09: as cinco listas de cor que cada arquivo declarava viraram um `mobile/cores.js`
+só. Os NOMES lá são os de antes (`INK`, `ESCURO`, `ELEV`, `TERRA`...) pra não
+reescrever nenhum lugar de uso — então alguns mentem, e `ESCURO` hoje é a cor mais
+CLARA da tela. Está anotado linha por linha no módulo.
+
+A fonte delas também já é a Inter Tight (`@expo-google-fonts/inter-tight`, um
+arquivo por peso — no React Native `fontWeight` é ignorado com fonte carregada), e
+o "+" flutuante da aba Viagens saiu em 22/09. **Nada do nativo é visto rodando
+nesta máquina** (Windows, sem simulador de iPhone): a verificação é `npx eslint .`
+mais `npx expo export --platform ios`, que pega import quebrado — o erro que vira
+tela branca no celular. Ver na tela depende do TestFlight no iPhone do Lucas.
+
+## Estado da App Store (01/10/2026)
+
+**1.0.4 (build 23) APROVADA e no ar em 09/10/2026** (enviada 08/10 19:01 UTC, AFTER_APPROVAL, versão `09958714-5d29-4b32-8cc6-a0eace7a5cad`, script `_local/app-store-connect/enviar-1.0.4.cjs`; ponto na aba Amigos, placar 15a, Enviados com "esperando aceitar"). Enquanto estiver em revisão: nada de EAS Update. **1.0.3 (build 22) APROVADA e no ar em 08/10/2026** (enviada 07/10 20:55 UTC, AFTER_APPROVAL, versão `0ca9f896-72ae-437e-b456-d8ff99349021`, script `_local/app-store-connect/enviar-1.0.3.cjs`): só o + no topo da aba Viagens. Liberada também em Portugal, EUA e Suíça (07/10; app e ficha só em pt-BR).
+
+**1.0.2 (build 21) APROVADA e no ar em 07/10/2026** (READY_FOR_SALE). Enviada em 07/10 02:03 UTC ( `AFTER_APPROVAL`, versão `f3bfd337-e0ea-4487-a567-62bf91a54378`, script `_local/app-store-connect/enviar-1.0.2.cjs`). Leva o da build 20 (anel do placar, Atividade, foto no feed) + build 21 (foto no card grande, pedido com @/cidade/spots, troca de conta limpa as abas, spot://c e spot://salvar). Enquanto estiver em revisão: nada de EAS Update. As páginas /c/ e /l/ só passam a usar spot:// quando a 1.0.2 estiver na maioria.
+
+**1.0 APROVADA e no ar desde 01/10** (só Brasil, grátis): https://apps.apple.com/br/app/spot-seus-lugares/id6814856044 — a busca por nome leva até 1–2 dias pra indexar. **1.0.1 criada** no App Store Connect (id `8587766a-0ea8-4ac7-be0b-31ca3d087584`) com o **nome novo "Spot: Been There"**, subtítulo "Onde ir, pelos seus amigos", palavras-chave e novidades já gravadas; **1.0.1 APROVADA e no ar (05/10)**, build 19. Enviada em 03/10 03:03 UTC (logo Trilha + Viagens "Seu primeiro spot"), WAITING_FOR_REVIEW, `AFTER_APPROVAL` (aprovou, publica sozinho). Script: `_local/app-store-connect/enviar-1.0.1.cjs`. `?salvar` entrou no AASA em 05/10. **Ainda dizem "Spot - seus lugares" e NÃO podem mudar sem cuidado:** a marca verificada no Google (tela de login — trocar pede nova verificação) e a /sobre, que precisa ter escrito o nome da marca do Google.
+
+### Histórico (29/09/2026)
+
+**Em revisão: versão 1.0, build 11** (WAITING_FOR_REVIEW desde 28/09 17:21 UTC,
+só Brasil, grátis, `releaseType AFTER_APPROVAL` — aprovou, publica sozinho).
+Duas rejeições "2.1" já respondidas: 26/09 pediram vídeo + 5 respostas
+(`mobile/app-store/resposta-revisao-2.1.md`); 28/09 a conta demo estava sem
+conteúdo de amigo (resolvido com `demo2@meuspot.app` como amiga, SQL em
+`ferramentas/conta-demo/`). **Build 16** (tudo de 27–29/09) está no TestFlight e
+vai na 1.0.1, com o texto de `mobile/app-store/novidades-1.0.1.md`.
+
+**Não usar EAS Update enquanto a 1.0 estiver em revisão:** a atualização pelo ar
+alcança o runtime da build que o revisor está testando.
+
+**Android (29/09):** preparado, não publicado — o Lucas pausou. APK de teste pelo
+perfil `preview`; textos, capturas 1080×1920 e destaque 1024×500 em
+`mobile/play-store/` e `ferramentas/capturas-loja/capturas-android/`. Falta dele:
+conta Google Play (US$ 25), 12 testadores por 14 dias, Firebase pras notificações.
+
+**Mexer na submissão pela API** (`_local/app-store-connect/asc.cjs`): trocar a build
+é `PATCH appStoreVersions/{id}/relationships/build`. Reenviar depois de rejeição dá
+409 "Version is not ready" até marcar o item rejeitado
+`reviewSubmissionItems {resolved:true}`; aí `PATCH reviewSubmissions {submitted:true}`.
+
+**Atualização pelo ar existe:** `runtimeVersion: appVersion` no app.json — mudança
+só de JS nas telas nativas pode ir por EAS Update sem passar pela Apple. Mudança
+de config/permissão/biblioteca nativa pede build.
+
+O resto do histórico (build 4, App Store Connect) está em
+`_local/PASSAGEM-DE-BASTAO.md` (fora do git: tem IDs de conta). O contexto completo —
+o que foi feito no App Store Connect, decisões e pendências — está em
+`_local/PASSAGEM-DE-BASTAO.md` (fora do git: tem IDs de conta). Os textos da loja e
+as respostas dos questionários estão em `mobile/app-store/` (`ficha-da-loja.md`,
+`etiquetas-de-privacidade.md`, `classificacao-etaria.md`, `login-apple.md`), e as
+capturas e a receita que as gera em `ferramentas/capturas-loja/`.
+
+**Entrar com a Apple** (diretriz 4.8, obrigatório porque existe Google) é nativo —
+ver `mobile/app-store/login-apple.md`. Pede um build novo que substitui a build 4.
+## Features construídas (funcionando em produção)
+
+- Auth (Google OAuth + email/senha; Apple nativo só no app de iPhone, a partir do
+  build que vier depois da 4), CRUD de viagens/spots, foto do lugar via Google
+  Places e foto de destino via Unsplash — as duas atrás de Pages Function, com cache
+  compartilhado no KV (ver Dívida técnica).
+- **Nota de 0,5 em 0,5** no spot: toque na metade esquerda da estrela vale x,5
+  (migração 020).
+- Em spot de comida: botão de **Ligar** (telefone do Places), cardápio/site e
+  Instagram. O TheFork saiu — busca genérica caía no lugar errado.
+- **Amigos:** pedido de amizade por username (não por email — decisão explícita do Lucas), aceitar/recusar/cancelar, feed de atividade dos amigos (viagens marcadas, spots com status "been" — spots "want" não entram no feed, decisão deliberada pra não virar mural de lista de desejos).
+- **Perfil:** mapa-múndi (d3-geo + world-atlas), username editável, "X/243 países" (lista completa ISO 3166-1 em pt-BR, gerada via pycountry — antes só tinha 47 países hardcoded).
+- 243 países com bandeira + região + nome geo (pra bater com o TopoJSON do mapa) — tudo numa fonte única (`COUNTRIES`), não existe mais lista duplicada.
+- **Explorar (26–27/09):** abas **Para você** (Google) e **Amigos** (spots dos amigos
+  DENTRO da área buscada, pela coordenada do spot; ordem: 1º quantos amigos foram,
+  2º nota) acima da busca. Busca aceita **rua, bairro, cidade ou país**: primeiro
+  `resolverLugarDoExplorar` acha o retângulo do lugar (pede 5 resultados e fica com
+  o 1º geográfico — "São Paulo" voltava um HOSPITAL em 1º), depois procura dentro
+  (`locationRestriction.rectangle`, aceito no proxy). Tipo de comida é uma linha
+  "Japonesa ▾" que abre folha com fotos de prato (`fotos-cozinha/`, domínio
+  público, procedência em `creditos.json`); sem contagem por cozinha (decisão do
+  Lucas: contar pediria uma busca paga por cozinha).
+- **Foto de spot de amigo** sem foto ou com foto QUEBRADA (o `photos[].name` do
+  Places expira): `fotoParaVer` busca a foto atual do lugar e só exibe.
+- **Cidade onde mora** (`dates='__casa__'`): o card abre a mesma tela das viagens;
+  lá "Excluir viagem" some. Desde 29/09 todo spot da cidade de casa vai pra ela:
+  `saveSpot` redireciona na hora de salvar e `juntarSpotsDeCasa` move os antigos
+  (só `trip_id`, nunca apaga viagem). O inverso também: lugar de fora salvo da
+  tela de casa vai pra viagem dele.
+- **Adicionar spot sem "Qual categoria?" (29/09):** `categoriaDoLugar` decide pelo
+  tipo do Google (`primaryType` primeiro); a categoria aparece na folha da nota
+  e troca num toque. A folha de categoria só sobrou pro "Mudar categoria" de spot
+  salvo. **Foto própria** opcional na mesma folha (`NOTA_FOTO`, sobe só ao salvar).
+- **Explorar sem fim (29/09):** esgotadas as 3 páginas da consulta, segue a fila
+  de cozinhas/tipos vizinhos (`filaDoExplorar`); duas consultas seguidas com
+  menos de 5 lugares novos encerram — trava contra rajada de busca paga.
+- **Perfil do amigo (29/09, desenho 2b/3a/3b):** lista de Cidades com 3 fotos, busca por cidade/país (>6 cidades) que sobe pro topo; mostra Fui E Quero ir.
+- **Explorar no mapa v3 (23/10, handoff `explorar-mapa-v3`, Claude Design):** é o Explorar de todo mundo (site e app a partir da build 17). Uma tela: mapa de borda a borda + campo flutuante (localizar dentro) + folha peek 96 / média 300 / cheia / prévia. Regra: nada aparece antes de ser preciso. Pinos HTML numa OverlayView (`exmCriarCamada`): amigo = foto do lugar com anel verde (alguém foi) ou claro (só quer ir) + avatares; os SEUS spots também aparecem (pedido do Lucas); Google = ponto verde (some abaixo do zoom 13); grupos com avatares + número abaixo do zoom 14. Amigos vêm de `plnSpotsDeles` (todos, de graça) somados aos da busca da área. Foto de pino SÓ a salva, nunca busca. Folha média: título-seletor "Comer por aqui ▾" + "Filtros" (folha `ov-exfiltros`: Comer/Ficar/Fazer, Dos amigos/Quero ir/Aberto agora, Cozinha). Arrastar o mapa pra um lugar novo busca as sugestões SOZINHO (o botão "Buscar aqui" saiu em 25/10: o Lucas não viu utilidade) — espera parar 900 ms, só fora da área já buscada, zoom 13+, grade guardada 24 h, até 25 por abertura. País inteiro (`EXPLORE.modoPais`): grupos por cidade, sem Google; a busca é ao tocar na cidade. Prévia com a frase do amigo + Quero ir/Fui + Salvar → faixa "Salvo em…" com Desfazer 4 s (apaga o spot). O mapa termina onde a folha começa (logo do Google visível). Busca paga só: abrir (leva por área, 24 h no servidor), escolher sugestão, parar o mapa num lugar novo, trocar categoria/cozinha. **Fora (depois):** "em alta da semana" (precisa de conta no servidor + cuidado de privacidade) e o "Permitir" localização dentro do app (casca nova, ver proxima-build.md). Código em `EXM`/`exm*`.
+- **Lista pública `/l/<código>` (30/09):** compartilhar cidade OU país inteiro (janela `ov-compartilhar`). Tocar num spot abre folha com "Salvar no meu Spot" (`/?salvar=<código>.<id>` → `SALVAR_GUARDADO` no localStorage → depois do login `salvarSpotPendente` pede o spot a `/api/lista` op `spot` e salva em Quero ir) e "Ver no mapa". O `?salvar=` NÃO abre o app de iPhone (o AASA só tem convite): vai pelo site. Confirmação de cadastro por email aberta em outro navegador perde o pedido.
+- **Planejar com amigos (30/09, desenho 4a–4g + pedido do Lucas):** só uma VISÃO (`PLN`/`pln*`), sem viagem do grupo. Destinos = vários países E cidades misturados (`PLN.destinos`). Spots dos amigos vêm TODOS de uma vez (cache 2 min) e o país de cada um sai da viagem ou, se ela não é de país (casa "São Paulo"), do ENDEREÇO. Fim do fluxo: **Montar minha viagem** (marca o que entra → salva como Quero ir na viagem de cada país, com `from_user_id`) e **Mandar pro grupo** (texto por cidade via `mandarTextoPraFora`). Entradas: tela do país/cidade e perfil do amigo (só amizade aceita). Texto evita preposição com país. **Entrada pelo Explorar: o Lucas é contra — não sugerir.** Fora: link `/p` (4h).
+- **Importar notas (01/10, desenho 2a–2e):** `functions/api/importar.js` (Claude Haiku 4.5 com saída estruturada, até 150 lugares/15 mil caracteres, tetos 40/pessoa e 3.000/mês com aviso no celular; chave `ANTHROPIC_API_KEY` como Secret no Cloudflare; GET diz se está ligado e o app esconde a entrada sem chave). No app: `IMP`/`imp*`; a busca de cada lugar no Google pede só campos da faixa Pro. Entradas: "Colar uma lista" no Adicionar spot, texto com 2+ vírgulas na busca, vazio do Planejar. Privacidade cita a Anthropic.
+- **Perfil, Explorar e feedback da Chu (05/10, handoff `ferramentas/design/perfil-explorar-chu/`, branch `perfil-explorar-chu`):**
+  - **Próximas viagens** = SÓ viagem criada como próxima (`trips.proxima`: "Nova viagem" no Perfil ou "Montar minha viagem") e ainda sem Fui (`viagemPlanejada`). Decisão do Lucas, 05/10: "fui pra Argentina e deixei restaurantes em Quero ir não é planejar viagem" — viagem só com Quero ir fica na aba Viagens e só não pinta o mapa (`viagemConta`). Placar continua países · cidades · spots (continentes reprovado); feed continua na aba Amigos. Mora SÓ no Perfil (`naAbaViagens` tira da aba Viagens, do placar e do nativo). "Quem vê" por viagem (`trips.privada`, padrão Só eu vejo) — quem garante é o RLS da **028** (Quero ir de viagem privada, e viagem privada sem Fui, não chegam a amigo). Viagem criada sozinha só com Quero ir vira privada (`marcarViagemNova`/`fecharViagensNovas`). Primeiro Fui: folha `ov-virou` 1x por viagem + "Acabou de chegar".
+  - **Meus spots**: Fui (inclui Não recomendo) | Quero ir, agrupado por cidade, 8 linhas + "Ver os N" no lugar. Rodapé: países, onde moro, Ajustes.
+  - **Explorar**: `/api/lugar` sugere em 2 grupos (`sugestoes` + `spots`, 2 pedidos ao Google, KV `lugar_sug2_`); spot abre a prévia da ficha (`EXPLORE.avulso`, índice 'avulso'). Confirmação de salvar = faixa verde (`mostrarFaixaSalvo`), também depois do "Salvar spot".
+  - **Ficha única**: spot de amigo abre a MESMA ficha (`abrirFichaDoSpotDeAmigo`: se é seu, a sua; senão a prévia, com `_comentId` = o spot dele). Bloco "Ana foi 5★ / Rafa quer ir" (`pintarDelesNaFicha`), Conversa N, preço em 4 níveis, carrossel de até 5 fotos (`montarCarrossel`, baixa só a visível + a próxima; `chaveDaFoto` lê o `ref` decodificado). A tela `friendPlace` saiu.
+  - **Viagens**: placar países · cidades · continentes; "Onde você mora" em card; lista em linhas; "+ Adicionar" = só cidade/país, entra como viagem feita. Cidade: segmentado Fui | Quero ir. Fundo das telas = --base.
+  - **Amigos**: busca "Buscar amigo ou @" (sem amigo, procura no Spot), "De {cidade}", e a tela **Atividade** (pedidos + Quero ir no que você indicou / também foi / comentou).
+  - **Lista geral (Melhores/A–Z) saiu do site**; a tela fica no código só porque o placar nativo da build 19 ainda abre ela.
+- **Robô dos Hotspots (26/10):** `functions/api/hotspots.js`. Quinta 23h (GitHub Actions, `.github/workflows/hotspots.yml`, sem segredo: as ops se protegem sozinhas) lê as fontes (canais do YouTube pela descrição; páginas de guia), a IA (Haiku) separa lugar + QUEM indicou (+ próprio/negativo/publi), acha no Google 1x (KV `hs_g_`, 1 ano), conta vozes diferentes com peso pro recente e monta a lista de SP e Rio (KV `hs_semana`; ≥2 vozes, 12 por cidade). Avisa o dono no celular; página de aprovar em Ajustes → "Hotspots da semana" (só aparece pro dono, tabela `moderadores`): Tirar/Voltar, Publicar agora, Buscar novidades, Fontes (colar link). Sexta 17h publica sozinho: viagem "Hotspots em <cidade>" na conta `oqms_previa`, spots Quero ir com nota neutra, sem nome de ninguém. Instagram fica fora (pede login). **Falta:** a parte que o USUÁRIO vê (tela/aviso "Hotspots em São Paulo" pra quem mora lá). A `oqms_previa` saiu da busca (037). **05/11:** a rodada automática é 1 por SEMANA (`hs_rodada_auto` = a sexta, `semanaDe`) — a trava de 6 dias desde qualquer rodada deixou o "Buscar novidades" do dono barrar a de sexta; o feed RSS do YouTube dava 404 pra todo canal e a playlist agora também cai pra página (`/playlist?list=`); fonte nova: playlist "Favoritos da cidade - São Paulo". **12/12:** a newsletter do Rio de 12/12 saiu SEM história (a vitrine foi publicada antes de as histórias existirem; só o teste do dono preenchia) e com a lista de 04/12 repetida (`semanaDe` contava pra trás a partir da sexta: com a rodada na quinta 02h UTC desde 08/12, a de 10/12 caiu na semana da de 04/12 e pulou). Agora toda edição busca a história que falta (`hs_hist_`, e `_nao` 5 dias quando a IA não acha fato) e `semanaDe` = a PRÓXIMA sexta. O GitHub atrasou a publicação de sexta 17 h (saiu sábado 01h06).
+- **Cidade sem localidade no Google** (praia, parque): `cidadeDoEndereco` tira do
+  endereço escrito — a Barceloneta virava "Catalunha".
+- **Voltar do Android:** `window.voltarDoAndroid` (o site não usa histórico).
+
+## Banco em São Paulo desde 11/11/2026 — projeto `hkbynilmpsfamsqochnk` (sa-east-1, Micro), org "Spot", plano **Pro** (backup diário de 7 dias; US$ 25/mês no cartão do Lucas, lançado no /gastos)
+
+**A virada (11/11/2026, 16:37 UTC):** o Supabase não troca região de projeto;
+foi projeto NOVO + cópia. Oregon (`kzidnilsyrvauzgelsqd`, us-west-2) ficou de
+pé, intacto, como plano B — **apagar só com o Lucas**, depois de uns dias (cada
+projeto Micro custa ~US$ 10/mês por hora de uso; o Pro cobre um). Também
+apagar o token "migracao" da conta Supabase. Ninguém salvou nada em Oregon na
+janela da troca (conferido).
+- **Como foi copiado** (`_local/migracao/`, fora do git, com a cópia de Oregon):
+  o roteiro EXATO do `supabase db dump --dry-run` (CLI 3.1) rodado com o
+  pg_dump 17 portátil da EDB (o CLI local pede Docker). No pg_dump de Windows
+  `--quote-all-identifier` tem que virar `--quote-all-identifiers` (não aceita
+  abreviação). O dump do CLI deixa de fora auth/storage: o gatilho
+  `on_auth_user_created` e as 4 políticas do bucket `uploads` foram recriados à
+  mão (`extras.sql`). Fotos (17) copiadas pela API de storage, conferidas byte a
+  byte; 19 links de foto no banco reescritos (`links.sql`).
+- **Pegadinha que pegou:** o projeto novo dá EXECUTE/ALL pra `anon` em toda
+  função e tabela criada (privilégio padrão + "Automatically expose new tables").
+  O pg_dump não revoga o que o padrão deu, então funções e tabelas que Oregon
+  tinha fechado (`moderadores`, `spot_fotos`, `cidades_visitadas`, as RPCs)
+  nasceram abertas. Corrigido copiando as permissões exatas (`permissoes.sql`) e
+  comparando 335 pontos entre os bancos (linhas, RLS, políticas, grants,
+  funções, gatilhos, índices): idênticos. **Migração nova: escrever o REVOKE
+  de anon/public explicitamente** — o padrão deste projeto abre.
+- **Sessões:** copiadas com o banco; renovam no projeto novo (testado com conta
+  de teste criada em Oregon). O `index.html` leva a sessão guardada de
+  `sb-kzidnilsyrvauzgelsqd-auth-token` pra `sb-hkbynilmpsfamsqochnk-auth-token`
+  com `expires_at` 0, então ninguém precisou entrar de novo.
+- **Configuração de login copiada pela Management API**; a API devolve senha só
+  como hash, então a chave do Resend é NOVA e o Google ganhou um 2º client
+  secret. Google Cloud tem as DUAS URLs de callback (a de Oregon pode sair
+  quando Oregon for apagado).
+- **Cloudflare:** as Functions leem `SUPABASE_SERVICE_KEY_SP` (nome novo, pra
+  virada não depender de trocar a chave na hora). A `SUPABASE_SERVICE_KEY`
+  antiga ainda está lá e é de Oregon: pode sair junto com Oregon.
+- **Conferir o banco sem pedir SQL ao Lucas:** `pg/pgsql/bin/psql` portátil +
+  Session pooler (`_local/migracao-sao-paulo.env`; a senha tem `@`, codificar)
+  ou a Management API (`POST /v1/projects/{ref}/database/query` com o token).
+
+**Antes (histórico):** saiu da conta da Sólides em 12/10/2026 por "Transfer
+project" pra org pessoal "Spot" (falta tirar o e-mail da Sólides do Team).
+Oregon dava ~0,3 s mínimo por consulta só de distância, 0,7–1,5 s nas reais.
+
+## Auditoria de 09/10/2026 (3 agentes: viagens/spots, Explorar/fotos/custo, perfil/privacidade)
+
+**Migração 034 (`migrations/034_aceite_sem_troca.sql`) — RODADA em 09/10/2026 (o Lucas confirmou):** a
+política de UPDATE em `follows` (008) não prendia o `follower_id`; um PATCH
+direto na API num pedido recebido de uma 2ª conta virava amizade ACEITA com
+qualquer pessoa (lê viagens/spots dela, passa por cima de bloqueio). Gatilho
+`follows_sem_troca` + aceite checa `ha_bloqueio`.
+
+Corrigido no site em 09/10: medição de posição na abertura do app (gastava a cota
+paga sem abrir o Explorar); "Perto de você" reaproveitado prendia a busca da
+cidade; "carregar mais" durante a atualização por trás trocava o termo; país sem
+foto caía na do Google; re-escolha de foto de país perdia a foto em falha; foto
+do Google com validade de 30 dias (o link expira); posição guardada arredondada;
+convite pela conexão só pra conta < 48 h CONFERIDO NO SERVIDOR; convite/salvar
+pendentes saem no logout; lojas da mesma rede na mesma cidade (>150 m) são spots
+diferentes (`outraLoja`); nota da ficha capturada antes do await; retry de
+insert de spot só em coluna desconhecida (não duplica); viagem do Montar nasce
+"Só eu vejo" (`privadaSeMontando`); "Seu nome" como a pessoa escreveu.
+
+Bugs de dados corrigidos em 09/10 (depois): viagem vazia que sobrava quando o
+spot falhava (`desfazerViagemCriadaAgora`); cidades marcadas "zumbis" ao excluir
+viagem/desmarcar país (`limparCidadesDePaisQueSaiu`); país só marcado vira a
+viagem do spot novo em vez de nascer uma 2ª; cidade de mesmo nome em 2 países
+(`viagemQueCobreEm` checa o país); `juntarSpotsDeCasa` não move Quero ir de
+viagem privada.
+
+**Pendente da auditoria (não feito):** Explorar
+mostra "Nada encontrado" quando a cota estoura (e places.js sem aviso 50/80/100);
+"Nesta área" do mapa sem arredondar (cada arrasto é busca paga); `lugar.js` sem
+sessionToken (autocomplete cobrado por pedido); faixa de preço do Places
+(Enterprise vs Pro) — conferir no faturamento do Google; `ha_bloqueio` com 2
+argumentos deixa qualquer um consultar bloqueio de terceiros; `fui_em`/
+`created_at` editáveis pelo cliente; sem CHECK de tamanho/formato em
+display_name/username; `delete_my_account` apaga denúncias contra a pessoa.
+
+## Auditoria de 11/10/2026 (2ª rodada: app nativo, Amigos/feed, desempenho)
+
+**Migração 035 (`migrations/035_pontas_de_seguranca.sql`) — RODADA em 16/10/2026 (3/3 true):**
+`ha_bloqueio` só responde sobre quem pergunta; `fui_em`/`created_at` de spots
+decididos pelo banco em qualquer escrita; limites no perfil por GATILHO
+`profiles_nos_limites` (nome cortado em 60, bio em 300, @ `^[a-z0-9_]{3,30}$`
+conferido só quando muda) — CHECK foi descartado: mesmo NOT VALID ele vale em
+toda edição, e perfil antigo com @ fora do padrão não salvaria mais nada; nome
+do Google com 60+ letras quebraria o cadastro.
+
+Feito no site/servidor em 11/10: card "Onde você mora" abre direto a cidade
+(`abrirCasa` → `openCityScreen`, voltar = Viagens via `CIDADE_VOLTA`); filtro
+Fui/Quero ir da cidade respeita o toque mesmo com o lado vazio; aviso no celular
+em 50/80/100% da cota de busca (places.js); "Limite de buscas do mês" e falha
+de rede no Explorar não viram "Nada encontrado"; "Nesta área" do mapa em grade
+(potência de 2) — reaproveita cache; token de sessão no autocomplete
+(`/api/lugar`, `SESSAO_LUGAR`); cidade "onde estou" por DISTÂNCIA; foto de amigo
+no Explorar com teto; resposta num Quero ir privado não manda o nome do spot;
+"comentou no seu spot"; "+ minha lista" com viagem PENDENTE (sem viagem vazia);
+"Não recomendo" do amigo rotulado e contado como Fui; Atividade: data do Fui,
+amizades por accepted_at, aceite próprio não acende o ponto, amigos carregados
+se faltarem; ficha sem "nenhum amigo salvou" junto de "Ana foi"; Conversa N
+atualiza; toque em notificação com o app fechado guarda o pacote até o login
+(`NOTIF_PENDENTE`); 1ª carga com mais tentativas; **página do app com ETag no
+middleware + `no-cache`** (304 em vez de 348 KB a cada abertura); preconnect das
+fontes; mensagens técnicas trocadas.
+
+**Pendente (ideias de desempenho que pedem migração ou mais cuidado):** Perfil
+desenhando da memória; spots dos amigos via RPC; `(select auth.uid())` nas
+políticas; pintar o cache antes de renovar o token; `sbFetch` renovando token em
+todo 403. (Feitos: salvar spot sem esperar o `loadDashboard`; índices na 037;
+comentários em 1 ida — 06/11, `amigosEmCache`.)
+
+**Capa de cidade com foto do Google morta (06/11):** o link do Places às vezes
+expira antes dos 30 dias do cache (Roma e Rio davam 404). `city-photo.js`
+confere a foto guardada (`fotoMorta`) e escolhe de novo; o app testa a guardada
+no aparelho (`fotoAbre`) antes de usar.
+
+**Fotos de spot morrendo (11/11): 97 de 161 spots do Lucas sem foto.** Três
+buracos no `place-photo.js`, todos fechados no servidor (vale pra toda tela,
+nativa inclusive): (1) o link do CDN guardado 30 dias vencia antes — agora é
+conferido com HEAD (grátis) antes de usar; (2) o CÓDIGO da foto gravado no spot
+vence — Google responde 400/404 e o servidor pede a foto ATUAL do lugar
+(`fotoAtualDoLugar`, KV `fotolugar_<id>`); (3) às vezes o Google aceita o código
+velho e entrega link que já nasce morto — também conferido. Etiqueta da borda
+`/_foto3/`; redirecionamento 1 h no celular. 61 spots ainda tinham o endereço
+direto do Google com a chave antiga dentro: convertidos no banco. Conferido:
+586/586 fotos de spot abrindo. No app, capa guardada no formato antigo (só o
+link do Google) era usada sem teste e ficava vazia pra sempre: agora é esquecida.
+
+## Aura Hackathon (Replit + Lucas Abreu) — o Lucas vai participar (19/10/2026)
+
+Imersão de 2 semanas, online, grátis. Portal: `aura-hackathon.replit.app`.
+- **21–27/out · Fase 1 (construção aberta):** entrada livre, sem seleção. Perfil
+  completo (o Lucas já mandou) destrava um **código individual de créditos da
+  Replit** no painel, a partir de 21/out. Lives abertas a todos.
+- **28/out · curadoria:** Lucas Abreu escolhe **20 projetos** pra seguir
+  (procura "substância: clareza de quem entendeu o problema"). Só os 20 pegam 2ª
+  leva de créditos, office hours (Google Meet) e vão à final.
+- **4/nov · final:** banca decide os vencedores.
+- Equipe de até 3 (líder + 2); dá pra convidar o **Jezler** como colaborador na
+  Fase 1. Cadastro do projeto no portal pede descrição, vídeo curto e link do app.
+
+**O encaixe, que define a estratégia:** o hackathon é "nasce e vai ao ar NA
+REPLIT" — link em `*.replit.app`. O Spot é nativo (App Store) e NÃO foi feito na
+Replit, então apontar pra App Store não compete pela curadoria. **Jogada
+acordada:** construir o **roteiro com IA como app web na Replit** (os dados do
+Spot por trás) — tem `*.replit.app` de verdade pra mostrar, tese forte ("o Spot
+já é real, isto é a próxima peça") e é a mesma feic que já estava na fila
+("Montar roteiro", rascunhada em 19/10 — ver "Próximos passos"). Rascunho do
+projeto no portal: Descrição e Tese já preenchidas; link e vídeo são da Fase 1.
+
+## Pen test de 16/10/2026 (eu + 1 agente em paralelo, revisão defensiva)
+
+**Feito e no ar:**
+- **XSS armazenado via `category` (grave) — fechado.** A categoria do spot caía
+  num `onerror="...('+cat+')"` (string JS dentro de atributo HTML): o `esc()`
+  vira `&#39;` mas o navegador decodifica ANTES do JS rodar, então um `category`
+  gravado via API direta (o RLS de spots não checa o VALOR) com aspa+payload
+  escapava e executava no app de quem abrisse o spot (amigo vendo a cidade, ou
+  quem salvasse de uma lista `/l/`) — roubo de sessão. `catSegura()` força os 3
+  valores no render (mata linha já gravada torta) e no `salvarSpotDireto`; `CHECK
+  (category in ('food','hotel','experience'))` no banco é o backstop (rodado
+  16/10). Lição geral em [[spot-xss-esc-em-atributo-js]]: `esc()` NÃO basta pra
+  dado em string JS dentro de `on*=""` — tem que ser valor de lista fixa, uuid
+  ou `data-*`. Os ids de spot/usuário ali são uuid, por isso passam.
+- **Cópia antiga do app servida na web — fechado.** `/ferramentas/instagram/fonte/app-real/app`
+  (e `jornadas.mjs`, `demo.js`, prévias de dev) davam 200: app vencido falando
+  com o Supabase real e dividindo a sessão com o app. `_middleware.js` bloqueia
+  `/ferramentas`, `/_dev-previews`, `/_local`, `.mjs/.cjs` (conferido: 404).
+- **Busca raspava a cidade de todo mundo — fechado (036).** `search_profiles`
+  não mostra mais `home_city` de quem não é amigo aceito.
+
+**Pendente (o Lucas decide; nenhum é urgente):**
+- **Chaves velhas no histórico do Git:** a do Google ("Maps Platform API Key",
+  sem restrição, 33 APIs, era a do servidor) foi APAGADA em 28/10/2026; o
+  servidor usa a "Chave de API 4" (só Places API New) e a velha responde "API
+  key expired". A do Unsplash continua ativa (o Unsplash não regera chave: só
+  criando app novo) — o Lucas adiou, risco só de cota, sem custo.
+- **Cota paga drenável com contas descartáveis** (busca 5.000/mês global cabe em
+  ~4 contas; `place-photo` sem login). Segura no volume de hoje.
+- Cache de 10 min do login deixa token revogado passar nos endpoints pagos;
+  `/l/` revogado visível na borda por até 5 min. (Conferido 05/11: `/api/erro`
+  só buzina com login e com texto fixo, e a busca do Instagram já é montada no
+  servidor — esses dois saíram da lista.)
+
+## Central dos sócios (meuspot.app/socios, 23/10/2026)
+
+Hub protegido por senha com links pro que importa aos sócios: os docs
+(Insights & decisões, Pauta pra conversa — Google Docs editáveis), o painel de
+gastos, e atalhos (repo, App Store, Supabase, hackathon). Mesmo esquema do
+`/gastos`: `socios.html` pede a senha e decifra `socios-dados.json` no navegador
+(AES-GCM/PBKDF2, **mesma senha do gastos**, que mora só em `_local/` — NUNCA
+escrever a senha neste arquivo: o repositório é público). **PENDENTE (28/10):
+trocar a senha** — ela ficou escrita aqui até 28/10 e continua no histórico do
+git; o Lucas escolhe a nova, eu cifro de novo os dois painéis. Os links em claro,
+a senha e o sal ficam em `_local/socios/` (fora do git). **Mudar os links:**
+editar `_local/socios/dados.json`, `node ferramentas/socios-cifrar.mjs`, commit
++ push de `socios-dados.json`.
+
+## Painel de gastos dos sócios (meuspot.app/gastos, 12/10/2026)
+
+Sócios: **Lucas Patriarcha** (paga tudo nos cartões dele) e **Lucas Jezler**,
+meio a meio. O painel só documenta o que foi gasto e o "valor pra cada" —
+dívida e transferências entre os dois o Lucas conversa por fora (pedido dele).
+`gastos.html` pede a senha e decifra `gastos-dados.json` no navegador
+(AES-GCM, PBKDF2 600 mil voltas). Dados e senha ficam em `_local/gastos/`
+(fora do git). **Lançar um mês:** editar `_local/gastos/dados.json` (gasto pelo
+MÊS DE USO; Google cobra no dia 1 o mês anterior; dólar a 5,40 por decisão
+dele), `node ferramentas/gastos-cifrar.mjs`, commit + push do
+`gastos-dados.json`. Link público do Claude não existe na conta da Sólides.
+**Recibos:** arquivo em `_local/gastos/recibos/` + `recibos:[{arquivo,nome}]` no gasto; o script
+cifra em `gastos-recibos/<id>.bin` (mesma chave, sal fixo em `_local/gastos/sal.txt`).
+
+## Decisões de 13/10/2026 (o Lucas)
+
+- **Planejar com amigos SÓ no Perfil e no perfil do amigo** (saiu de país/cidade: botão demais).
+- **Pedidos SÓ na Atividade**; a aba "Pedidos" saiu (site e pacote da aba nativa).
+- **"Recente" = só spots** que os amigos adicionaram (sem viagem planejada nem comentário).
+- **Prévia de spot (Explorar/amigo): Quero ir/Fui só escolhe; quem grava é o botão Salvar.**
+- **"% do mundo" sempre inteiro** (site já; nativo na fila da build).
+- **Perfil do amigo mostra o mapa dele.** Perfil próprio: pedido pro Claude Design em Downloads.
+
+## App em inglês (13/10/2026, pedido do Lucas: "o app inteiro em inglês")
+
+- **Como liga:** começo do `<head>` do index.html decide `window.IDIOMA`: `localStorage spot_idioma` (Ajustes → Idioma, `trocarIdioma`) ou a língua do aparelho (pt → pt, qualquer outra → en). **Em português nada a mais carrega** — o app de quem usa em português é o de antes.
+- **Como traduz:** o app continua escrevendo em português; `i18n/motor.js` traduz o que chega na tela (MutationObserver) e o pacote das abas nativas (`trObj` em `falarComACasca`; `voltar()` destraduz o que a aba devolve numa ação, ver o fim do script). Dicionário em `i18n/en.js` (`SPOT_EN` frase→frase; `SPOT_EN_MODELOS` com `{n}`/`{x}`; modelo estrito = cada {x} tem que ser nome próprio ou texto do app, senão nota de usuário sairia meio traduzida). País: inglês pela bandeira (Intl.DisplayNames; `window.COUNTRIES`). Cidade, nome de lugar e nota do usuário ficam como estão (são dado).
+- **Texto novo no app:** `node ferramentas/i18n-extrair.mjs --faltando` lista o que não tem tradução; `IDIOMA=en node ferramentas/pente-fino.mjs` e `IDIOMA=en node ferramentas/jornadas.mjs` rodam o app em inglês e gravam em `_local/i18n-faltando-*.json` o que apareceu sem tradução. Os testes rodam em português por padrão (o Chrome deles é em inglês: `spot_idioma=pt` forçado). Em inglês o pente-fino tem que dar ERROS (0); as jornadas dão ~10 falhas que são só checagem de TEXTO em português ("Mora em", "pedido enviado") — o resto, que é o banco, tem que passar.
+- **Abas nativas:** `mobile/idioma.js` (ver proxima-build.md). **Notificações:** `notificar.js` op `idioma` grava `idioma_<uid>` no KV (o app manda 1x por mudança, em `guardarEnderecoPush`) e o envio usa `TEXTOS_EN`. **/c/** pela Accept-Language (Vary); **/l/** carrega o motor quando o navegador não é pt. **Termos, privacidade e suporte** com as duas versões na página (`ferramentas/pagina-bilingue.cjs`). **/sobre** continua só em português (marketing + verificação do Google).
+- **Falta (do Lucas):** colar os e-mails bilíngues no Supabase (`ferramentas/emails-de-login/`); a ficha da App Store em inglês (`mobile/app-store/ficha-da-loja-en.md`) e capturas em inglês; mandar as abas nativas (EAS Update ou build).
+
+## Custo e cotas (27/09/2026) — o Lucas disse: "isso não pode falhar"
+
+- **Google Cloud (projeto spot-499219), cotas por dia na Places API (New)**, postas
+  pelo Lucas: SearchTextRequest e GetPhotoMediaRequest. Conferir no painel antes de
+  afirmar valor — em 27/09 os números no painel não eram os que eu tinha sugerido.
+- **Brave (Instagram): pago** desde 26/09, US$ 5 por mil. Teto do mês 20.000 em
+  `find-instagram.js` é só rede contra desastre; o que segura o gasto é a MEMÓRIA
+  por restaurante no KV (`ig_<hash nome|cidade>`, 180 dias achado / 30 não).
+- **Foto é o gasto do Google (12/10/2026):** em 1–12/10 o Google cobrou
+  R$ 109,02 de uso, TUDO no SKU "Places API Place Details Photos" (busca e
+  detalhe: zero), com pouquíssimos usuários — +48% sobre 19–30/09. Feito:
+  `place-photo.js` guarda a foto por LUGAR + `s` (tamanho original + resumo do
+  autor, `idDaFoto`, mesmo cálculo no app e no servidor) além do código, que
+  vence e pode mudar entre buscas; a busca do "Adicionar spot" só baixa foto
+  700 ms depois de a pessoa parar de digitar, e só a visível. NÃO medido ainda
+  qual dos dois pesava mais: conferir o relatório do Google (Faturamento →
+  Relatórios, SKU) uma semana depois de 12/10.
+- **Busca do Adicionar spot pela sugestão (11/11/2026):** era a busca de texto
+  (US$ 32/mil, 5.000 grátis), o pedido que cresce com o número de pessoas. Agora
+  `/api/lugar` op `buscar` usa o Autocomplete (US$ 2,83/mil, 10.000 grátis) e
+  devolve no formato da busca de texto; a foto vem do detalhe pedindo SÓ
+  `photos` (não cobrado). Vazio/falha → o app cai sozinho na busca de texto;
+  "Ver mais resultados" chama a de texto de propósito. Preços conferidos na
+  tabela do Google em 11/11: campo `rating`/telefone/horário/preço joga a busca
+  na faixa Enterprise (US$ 35/mil, só 1.000 grátis) — o Explorar e a ficha
+  pedem esses campos. **Falta conferir no faturamento** que o SKU de Text
+  Search caiu e que o detalhe só-foto segue sem cobrança. Próximos, se
+  precisar: guardar o id do Google no spot (as buscas de manutenção por nome
+  viram detalhe por id) e o check-in por perto (searchNearby, sem cache).
+- **Aviso no celular do Lucas** em 50/80/100% das cotas de Instagram e de fotos
+  (`functions/api/_aviso-dono.js`, acha o dono pela tabela `moderadores`).
+
+## Dívida técnica conhecida (Lucas já está ciente, discutido explicitamente)
+
+> Os dois primeiros itens desta lista **já foram resolvidos** e ficaram desatualizados
+> aqui por semanas — em 21/09/2026 eu repeti pro Lucas que o Unsplash era um problema
+> aberto sem conferir o código, e estava errado. **Confira antes de repetir.**
+
+1. ~~Chaves de API expostas no client~~ — **resolvido.** Google Places e Unsplash
+   vivem como env var no Cloudflare, atrás de Pages Functions. A anon key do Supabase
+   continua no client porque é pública por desenho; quem protege é o RLS (008).
+2. ~~Unsplash 50 req/hora~~ — **resolvido.** O cache saiu do localStorage (que era por
+   aparelho: dez pessoas abrindo "Split" gastavam dez requisições pela mesma foto) e
+   virou KV compartilhado com validade de 6 meses, em `functions/api/city-photo.js`.
+   Hoje só cidade **inédita** gasta cota: pra estourar, 50 cidades nunca vistas por
+   ninguém na mesma hora. Há ainda teto mensal (1200) e por usuário (80).
+   **O que sobra:** a chave é de app "Demo" no Unsplash, e os termos deles pedem
+   aprovação de produção antes de publicar. **A documentação deles diz 1.000/hora**;
+   o número 5.000 aparece na central de ajuda e em artigos de terceiros, e pode ser
+   antigo. De todo jeito é de graça nos dois níveis. Pede-se em
+   `unsplash.com/oauth/applications`, ou por `partnerships@unsplash.com`; eles revisam
+   à mão em ~5 dias úteis e pedem capturas — as mesmas que a App Store precisa.
+   As três exigências técnicas (hotlink da URL da API, disparo do endpoint de
+   download, crédito com link e `utm_source`) já estão atendidas em
+   `functions/api/city-photo.js`.
+3. **Single HTML file gigante** — ótimo pra iterar rápido em chat, ruim pra qualquer dev revisar/testar depois. Candidato natural a virar múltiplos arquivos agora que o projeto migrou pro Claude Code.
+4. **Sem staging** — cada push no `main` vai direto pra produção. Existe CI
+   (`.github/workflows/ci.yml`: `node --test` + sintaxe do script e das functions),
+   mas ele roda EM PARALELO com o deploy: avisa, não impede. Rodar `node --test`
+   antes de todo push. Desde 06/10, também `node ferramentas/pente-fino.mjs` (ERROS (0)) e
+   `node ferramentas/jornadas.mjs` (FALHAS (0)): duas contas no mesmo banco falso que imita
+   o RLS — pedido, aceite, comentário, Planejar, bloqueio, troca de conta. Os dois pedem o
+   servidor estático local na porta 8935. **Desde 11/11/2026, um comando só faz tudo:
+   `node ferramentas/antes-de-subir.mjs`** (instala o puppeteer-core se faltar, sobe o
+   servidor na 8935, roda os três e diz "Pode subir" ou não). Roda em qualquer clone: o
+   caminho da máquina do Patriarcha saiu dos testes (`ferramentas/_base-de-teste.mjs` acha
+   a raiz, o puppeteer e o Chrome). **O Jezler (sócio, colaborador `ljezler` no GitHub)
+   sobe direto no main, sem aprovação do Patriarcha** — decisão dele, 11/11; por isso este
+   comando é a única trava: sempre `git pull` antes de mexer e o comando antes do push.
+   Chave pra testar na máquina só em variável de ambiente ou `.dev.vars`/`.env` (estão no
+   `.gitignore`; o repositório é público).
+
+## Próximos passos discutidos (não construídos ainda, sem ordem de prioridade fechada)
+
+- **IA dentro do Spot** — duas ideias concretas already discutidas com o Lucas:
+  1. **Recapitulação de viagem**: gerar texto narrativo juntando notas+spots de uma viagem, pra compartilhar.
+  2. **Buscar sugestões via blogs** (complementaria a aba "Explorar", que hoje busca por cidade e mostra o que os amigos marcaram; o Lucas chamou a ideia de "SpotAI" em 23/09, sem decisão): backend chama Claude com a ferramenta de web search ativada, pesquisa blogs de viagem reais sobre o destino, devolve lugares sugeridos com motivo — usuário confirma e adiciona (cai no fluxo normal de Google Places + nota pessoal). Enquadrar como sugestão, nunca como fato.
+  - As duas precisam da MESMA peça de infra (function serverless escondendo a chave Anthropic) — construir uma vez, os dois recursos em cima.
+  - Modelo sugerido: Claude Haiku (rápido/barato, mais que suficiente pra essas tarefas). Não confiar em preço de cabeça — checar docs.claude.com antes de decidir volume de uso.
+- ~~**Rebranding do app inteiro**~~ — **feito** em 20–21/09/2026. Os emoji de
+  interface já tinham virado ícones SVG (`icon()`/`ICONS`/`data-ic`) numa leva
+  anterior; a direção "F" cobriu o resto, tela por tela (ver "Sistema de design").
+  **O que sobrou dessa frente:**
+  - A aba **Explorar** existe e funciona (busca por cidade + o que os amigos
+    marcaram), mas ainda é a mais fraca — foi a única que o pacote de design não
+    desenhou, só herdou os tokens.
+- **Placar entre amigos** (gamificação) — Lucas achou "fraco", não vale reintroduzir sem uma abordagem nova.
+- **Importar notas soltas via IA** — colar bagunçado (bloco de notas/WhatsApp) e a IA separa em lugares estruturados. Mesma peça de infra do recap/explorar.
+
+## Email de autenticação (Resend)
+
+O Supabase manda confirmação de cadastro e recuperação de senha por SMTP
+próprio, configurado em **Authentication → Emails** — não em Settings; a tela
+mudou de lugar e procurar por "SMTP Settings" não acha.
+
+```
+Host:     smtp.resend.com    Port: 465
+Username: resend             (a palavra literal, não um email)
+Password: a chave do Resend, começa com re_
+De:       nao-responda@meuspot.app
+```
+
+**Por que isto existe:** o remetente embutido do Supabase entrega **2 emails
+por hora no projeto inteiro** e é documentado como não sendo pra produção. Na
+prática, ninguém conseguia criar conta no Spot — o email de confirmação
+simplesmente não chegava, e o sintoma parecia problema do usuário.
+
+**Pegadinha que já mordeu:** o Resend verifica o domínio RAIZ (`meuspot.app`).
+O subdomínio `send.meuspot.app` que aparece no DNS é só o caminho de retorno
+das mensagens. Mandar **de** `@send.meuspot.app` devolve
+`unexpected_failure: Error sending confirmation email` — erro que não diz nada
+sobre a causa e custou uma rodada inteira pra achar.
+
+**Os dois tetos, e qual aperta primeiro:**
+
+| onde | limite |
+|---|---|
+| Supabase → Rate Limits → sending emails | 100/hora (configurável, de graça) |
+| **Resend plano grátis** | **100 por DIA**, 3.000/mês |
+
+O do Resend é o que aperta. Se estourar, o plano Pro custa US$ 20/mês, dá
+50.000 e acaba com o limite diário — dois minutos, sem tocar em código.
+
+**Login com Google não gasta email nenhum.** Só cadastro por email/senha e
+recuperação de senha consomem a cota, e os dois dividem o mesmo bolo.
+
+**Como testar sem pedir nada ao Lucas:** um POST em `/auth/v1/signup` com a
+anon key devolve **200 + `confirmation_sent_at`** quando o SMTP está de pé, e
+**500 `unexpected_failure`** quando não está.
+
+## Estado do banco (migrações aplicadas)
+
+001 a 042 já foram rodadas no Supabase (**042** = tabela `spotai_conversas` (as conversas do SpotAI guardadas na conta: só o dono lê e escreve, 20 perguntas por conversa, 50 conversas por pessoa por gatilho, ON DELETE CASCADE com a conta); ensaiada em PGlite com 13 checagens de RLS e rodada 08/12/2026 com o OK do Lucas, 5/5 true. **041** = `delete_my_account` guarda as denúncias CONTRA a pessoa (`dono_id = null`) em vez de apagar; rodada 01/12/2026 com o OK do Lucas, ensaio dry_run ok, grants iguais. **040** = as 58 políticas de RLS com `(select auth.uid())` em vez de `auth.uid()` (calcula uma vez por consulta, não por linha); rodada 01/12/2026, 6 contas × 16 tabelas enxergando o mesmo antes/depois. **039** = V4 das Listas: `listas.data_ini/data_fim/feita_em/roteiro_dias`, `lista_spots.dia/turno` (roteiro; UPDATE por quem é da lista, gatilho `lista_spots_so_roteiro` só deixa mexer em dia/turno) e RPC `lista_feita(l)`; rodada 16/11/2026 pelo Lucas, 5/5 true. **038** = listas compartilhadas (`listas`, `lista_membros`, `lista_spots`; só o dono chama, só amigo aceito; cada spot guarda quem pôs), `spot_curtidas`, `comentario_curtidas` e `spot_comments.responde_a`; testada em PGlite com 26 checagens de RLS; rodada 09/11/2026 pelo Lucas, tudo true. **037** = `profiles.oculta` (a `oqms_previa` sai da busca de pessoas; `find_profile_by_username` não filtra, o @ segue reservado) + índices em spots(user_id/trip_id), trips(user_id), follows(following_id/follower_id); rodada 05/11/2026, 4/4 true. **036** = `search_profiles` esconde `home_city` de quem NÃO é amigo aceito — pen test 16/10, a busca raspava nome+@+cidade de todo mundo; rodada 16/10/2026, anon false/logado true. **035** rodada 16/10 (ver acima). Fora das migrações, o pen test de 16/10 também pôs `CHECK (category in ('food','hotel','experience'))` em `spots` — backstop do XSS armazenado via category, ver "Auditoria de 16/10". **034** = gatilho `follows_sem_troca` (UPDATE não troca os lados do pedido) + aceite checa bloqueio; rodada em 09/10/2026. **033** = `follows.accepted_at` + gatilho `follows_aceito_em`: a hora do ACEITE, que a Atividade usa no "agora são amigos" — antes era a do pedido e aceite tardio ficava escondido; rodada em 08/10/2026, 2/2 true. **032** = tabela `cidades_visitadas` (marcar cidade sem spot; dono escreve, amigo lê), `spots.fui_em` + gatilho (feed ordena pelo Fui, não pela criação), RPC `perfis_da_conversa(spot)` (nome de quem comentou sem ser amigo), `pending_request_profiles` com home_city/spots, `handle_new_user` usa o nome do Google/Apple em vez do começo do e-mail (e corrigiu os nomes antigos), pedido de amizade recusado no banco se houver bloqueio (`ha_bloqueio`); rodada em 06/10/2026, 8/8 true. **031** = `search_profiles` devolve `home_city` e `spots` (Fui fora de viagem privada) e põe conta com uso antes da vazia — três contas "Lucas Patriarcha" iguais na busca fizeram o pedido da Isabella ir pra conta errada; rodada em 06/10/2026, anon false/logado true. **030** = tabela `spot_fotos`: várias fotos suas por spot (até 10, no app), vê quem vê o spot, põe só o dono; rodada em 05/10/2026. **029** = `spots.tipo` (tipo do Google, monta "O melhor de cada tipo") + `profiles.ranking` jsonb (ordem arrastada e desempate do "Seus melhores"); rodada em 05/10/2026, 2/2 true. **028** = próximas viagens: trips.privada/proxima + RLS que esconde de amigo os Quero ir de viagem privada; rodada em 05/10/2026, 4/4 true. Efeito colateral esperado: consulta SEM login a trips/spots agora dá 401 "permission denied for function" em vez de []; o servidor usa a service key e não é afetado) — 001–025 conferidas coluna a coluna em
+23/09/2026, 026 rodada e conferida (`anon = false` nas duas) em 25/09/2026, **027**
+rodada em 27/09/2026 (5/5 "true" na conferência; RPCs novas recusam anon).
+**027** = cadastro não quebra com username repetido (`handle_new_user` com sufixo);
+bloqueio desfaz amizade no banco e `redeem_invite` recusa bloqueado; **e-mail saiu
+de `profiles`** (gatilho zera; o dono do app mora em `moderadores`, lida só pelo
+servidor); spot só em viagem do dono; busca de pessoas sem curinga;
+`registrar_aparelho`; bucket `uploads` 5 MB só imagem.
+**Pegadinha da 026:** função criada sem `revoke ... from public` continua
+executável por `anon` mesmo depois de `revoke ... from anon`, porque o EXECUTE
+padrão do Postgres vai pra PUBLIC. Função nova precisa dos DOIS. Destaques:
+
+- **008** — RLS de verdade em `follows`, `profiles`, `trips` e `spots`. Antes disso a
+  política de INSERT em `follows` não checava o `status`, então dava pra virar amigo
+  de alguém sem ser aceito. Rodar `migrations/008_verificar.sql` devolve 8 linhas OK.
+- **009** — `spots.subcategory` (subcategoria de experiência).
+- **010** — `spots.phone` (o botão "Ligar" que substituiu o TheFork).
+- **011** — tabela `invites` + `invite_owner()` + `redeem_invite()` (convite por link).
+- **020** — `my_rating` virou `numeric(2,1)`: a nota aceita meia estrela. Antes era
+  `integer`, e mandar 4.5 devolvia **400 `22P02`** — o PostgREST valida o TIPO da
+  coluna antes da permissão, então o erro não tem nada a ver com RLS.
+- **012** — tabela `spot_comments` (comentar no spot de um amigo). Ficou pendente por
+  uma semana enquanto o código já estava em produção: comentar simplesmente não
+  funcionava, e a mensagem de erro ("Tenta de novo em alguns segundos") sugeria
+  problema passageiro. **Tabela** que não existe devolve **404 `PGRST205`** — diferente
+  de coluna, que é 400 `42703`.
+
+**Como conferir o schema sem pedir SQL ao Lucas:** a anon key está no `index.html` e o
+PostgREST valida a coluna antes da permissão. Então
+`curl "$SB_URL/rest/v1/spots?select=<coluna>&limit=1"` com `apikey`+`Authorization`
+devolve **400 `42703`** se a coluna não existe e **200 `[]`** se existe (o `[]` é o RLS
+barrando, o que de brinde confirma que ele está ligado).
+
+## Login com Google: a marca na tela de consentimento
+
+A tela do Google mostrava "para continuar em kzidnilsyrvauzgelsqd.supabase.co".
+Em 25/09/2026 a marca foi mandada pra verificação no Google Cloud (projeto
+`spot-499219` → Google Auth Platform → Branding), com o nome
+**"Spot - seus lugares"** — "Spot" sozinho foi recusado por poder ser
+confundido com outras marcas. **Verificada e publicada no mesmo dia**, SEM
+logo: o logo foi recusado duas vezes ("não identifica a marca") mesmo aparecendo
+na /sobre, e é opcional — o nome é o que tira o endereço do Supabase da tela.
+Público-alvo em produção.
+
+O que a verificação exige e já está no ar — **não apagar nada disto**:
+- `meuspot.app/sobre` (`sobre.html`): a página inicial pública. A raiz do
+  site é o app (um login), e o Google recusa login como página inicial. Ela
+  precisa ter o nome exato "Spot - seus lugares" escrito.
+- `functions/googlee9a933c6e0f8cda5.html.js`: a verificação do domínio no
+  Search Console. É function e não arquivo porque a Cloudflare redireciona
+  `.html` pro endereço sem extensão (308). O Google reconfere de tempos em
+  tempos; se sumir, a propriedade cai e a marca junto.
+- `privacidade.html`: a linha do que o app recebe do Google/Apple no login.
+- Logo de 120×120: `ferramentas/capturas-loja/logo-google-120.png`.
+
+## Acesso ao GitHub
+
+O push é por **SSH** (`git@github.com:patriarchalucas-blip/SPOT.git`), com a chave em
+`~/.ssh/id_ed25519` registrada na conta como "Claude Code - notebook Lucas".
+
+**A porta 22 é bloqueada em algumas redes** (funcionou de casa e falhou com
+`Connection timed out` no dia seguinte, provavelmente na rede do trabalho). Por isso
+`~/.ssh/config` aponta `github.com` para `ssh.github.com:443` — a porta do HTTPS, que
+nenhuma rede fecha. Se o push falhar por timeout, confira se esse arquivo existe.
+
+Não havia credencial HTTPS do GitHub nesta máquina em momento nenhum — as guardadas no
+Windows Credential Manager são do GitLab. O que funcionava antes vinha do ambiente do
+agente e se perdia a cada reinício de sessão, o que gerou uma tarde inteira de upload
+manual pela interface do GitHub. **Se o push falhar com "could not read Username",
+confira se o remote voltou pra HTTPS** — não tente autenticar por HTTPS, não há
+credencial pra isso.
+
+## Como Lucas trabalha (importante pro Claude Code também)
+
+- Prefere que decisões de escopo grande (redesign, arquitetura) sejam **discutidas antes de executar** — ele literalmente diz "não execute ainda" quando quer só pensar junto, e "execute" quando quer que rode. Respeitar isso.
+- Detesta ficar subindo SQL manualmente no Supabase repetidas vezes — sempre que possível, preferir soluções client-side/migração automática em vez de pedir mais uma rodada de SQL, e quando for inevitável, avisar antes e agrupar tudo num único script.
+- Valoriza diagnóstico antes de pedir pra ele testar às cegas — checar código, simular localmente (ex: headless browser) antes de afirmar "deve estar funcionando".
