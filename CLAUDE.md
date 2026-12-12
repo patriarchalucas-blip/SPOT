@@ -184,8 +184,23 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
 
 ## Dívida técnica e pendências (conferir no código antes de repetir)
 
-- **`index.html` único e gigante**: tudo é global, 600+ `onclick` inline. Plano
-  combinado em 12/12: partir aos poucos, uma tela por vez, sem mudar o visual.
+- **`index.html` único e gigante**: tudo é global, 600+ `onclick` inline.
+  **Decisão do Lucas (12/12/2026): partir AOS POUCOS, junto com o trabalho.**
+  Nenhuma sessão só de arrumação. Pediu mudança numa tela que ainda está no
+  `index.html` → na mesma entrega, mova o JS (e o CSS) dela pra `app/<tela>.js`
+  (`app/<tela>.css`), sem mudar comportamento, e diga isso em uma linha. Pedido
+  de uma linha não precisa: mova quando o pedido já mexe a fundo na tela.
+  Na PRIMEIRA vez, montar antes as três peças que hoje supõem arquivo único:
+  1. **`/api/versao`** faz a impressão digital só de `/`: arquivo separado
+     mudado não faria o iPhone recarregar. Carregar cada pedaço com
+     `?v=<hash>` no `src`, carimbado por um script (`ferramentas/carimbar.mjs`)
+     que o `antes-de-subir` roda e reprova se estiver desatualizado.
+  2. **`sw.js`** guarda pra uso sem rede só o que está em `ESSENCIAL`: cada
+     pedaço entra lá, senão o app abre quebrado offline.
+  3. **Ordem**: scripts clássicos (sem `type=module`), dividindo os globais;
+     código que RODA ao carregar (não só define função) depende da ordem das
+     tags. `onclick=""` segue chamando a função global pelo nome.
+  Já separados: nenhum ainda. Atualize esta linha a cada tela movida.
 - **Sem staging**: escolha do Lucas. O CI (`ci.yml`) roda em paralelo ao deploy,
   então avisa mas não impede.
 - Remendos por script em `_local/loteNN.py`: preferir editar o código direto.
