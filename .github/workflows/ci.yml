@@ -53,6 +53,12 @@ jobs:
           console.log(blocos.length + ' bloco(s) de script conferido(s)');
           "
 
+      # Os pedaços que saíram do index.html (app/*.js, 12/12/2026): mesma
+      # conferência, arquivo por arquivo. O carimbo ?v= é conferido no node --test.
+      - name: Os pedaços do app têm sintaxe válida
+        run: |
+          for f in app/*.js; do [ -e "$f" ] || continue; node --check "$f" || exit 1; done
+
       - name: As functions têm sintaxe válida
         run: |
           for f in functions/api/*.js; do

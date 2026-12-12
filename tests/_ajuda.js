@@ -20,15 +20,28 @@ const vm = require('node:vm');
 
 const RAIZ = path.join(__dirname, '..');
 
-const lerIndex = () => fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 const lerHeaders = () => fs.readFileSync(path.join(RAIZ, '_headers'), 'utf8');
 const lerArquivo = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 
-// O último <script> sem src é o do app.
+// PEDAÇOS DO APP (12/12/2026). O app sai do index.html aos poucos, uma tela por
+// vez, pra app/<tela>.js e app/<tela>.css (ver ferramentas/carimbar.mjs). Pros
+// testes nada muda: lerIndex() devolve o index.html com cada pedaço de volta no
+// lugar da tag, então toda checagem que varre o HTML (chave vazada, design,
+// segurança) continua vendo o código inteiro. lerIndexCru() é o arquivo como está.
+const PEDACO_TAG = /<script src="\/(app\/[a-z0-9-]+\.js)\?v=[0-9a-f]*"><\/script>|<link rel="stylesheet" href="\/(app\/[a-z0-9-]+\.css)\?v=[0-9a-f]*">/g;
+const lerIndexCru = () => fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+const lerIndex = () => lerIndexCru().replace(PEDACO_TAG, (_, js, css) => js
+  ? '<script data-pedaco="' + js + '">' + lerArquivo(js) + '</script>'
+  : '<style data-pedaco="' + css + '">' + lerArquivo(css) + '</style>');
+const pedacosDoApp = () => [...lerIndexCru().matchAll(PEDACO_TAG)].map((m) => m[1] || m[2]);
+
+// O script do app = os pedaços .js, na ordem das tags (eles vêm antes do
+// principal), e o último <script> sem src, que é o principal.
 function scriptDoApp() {
-  const blocos = [...lerIndex().matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+  const blocos = [...lerIndexCru().matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
   if (!blocos.length) throw new Error('nenhum script inline no index.html');
-  return blocos[blocos.length - 1][1];
+  const pedacos = pedacosDoApp().filter((p) => p.endsWith('.js')).map(lerArquivo);
+  return pedacos.concat(blocos[blocos.length - 1][1]).join('\n;\n');
 }
 
 const nada = () => {};
@@ -178,4 +191,4 @@ function trocar(A, nome, implementacao) {
   return () => { A[nome] = antes };
 }
 
-module.exports = { RAIZ, lerIndex, lerHeaders, lerArquivo, scriptDoApp, app, trocar };
+module.exports = { RAIZ, lerIndex, lerIndexCru, pedacosDoApp, lerHeaders, lerArquivo, scriptDoApp, app, trocar };

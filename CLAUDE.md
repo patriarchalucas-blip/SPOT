@@ -60,7 +60,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 
 | Peça | Onde | Nota |
 |---|---|---|
-| Site/app | `index.html` (~24.400 linhas: CSS 70–3742, script 4421–fim) | sem framework, sem build |
+| Site/app | `index.html` (~24.000 linhas) + telas já separadas em `app/` | sem framework, sem build (só o carimbo `?v=`) |
 | Servidor | `functions/` (Cloudflare Pages Functions) | `_` no nome = não é rota |
 | Banco | Supabase `hkbynilmpsfamsqochnk` (São Paulo, plano Pro) | REST direto com `fetch` |
 | Casca | `mobile/` (Expo, runtime 1.0.4) | JS vai por EAS Update; nativo pede build |
@@ -191,17 +191,26 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
   `index.html` → na mesma entrega, mova o JS (e o CSS) dela pra `app/<tela>.js`
   (`app/<tela>.css`), sem mudar comportamento, e diga isso em uma linha. Pedido
   de uma linha não precisa: mova quando o pedido já mexe a fundo na tela.
-  Na PRIMEIRA vez, montar antes as três peças que hoje supõem arquivo único:
-  1. **`/api/versao`** faz a impressão digital só de `/`: arquivo separado
-     mudado não faria o iPhone recarregar. Carregar cada pedaço com
-     `?v=<hash>` no `src`, carimbado por um script (`ferramentas/carimbar.mjs`)
-     que o `antes-de-subir` roda e reprova se estiver desatualizado.
-  2. **`sw.js`** guarda pra uso sem rede só o que está em `ESSENCIAL`: cada
-     pedaço entra lá, senão o app abre quebrado offline.
-  3. **Ordem**: scripts clássicos (sem `type=module`), dividindo os globais;
-     código que RODA ao carregar (não só define função) depende da ordem das
-     tags. `onclick=""` segue chamando a função global pelo nome.
-  Já separados: nenhum ainda. Atualize esta linha a cada tela movida.
+  **Como mover uma tela** (montado em 12/12 com o SpotAI):
+  1. Recortar o bloco de JS e o de CSS da tela (por marcador, não por número
+     de linha). No `index.html` fica só a tag: `<script src="/app/x.js?v=">`
+     logo ANTES do `<script>` principal e `<link rel="stylesheet"
+     href="/app/x.css?v=">` logo depois do `</style>`. O pedaço .js só pode
+     DEFINIR (função/constante); código que roda na carga fica no principal.
+     HTML da tela continua no `index.html`.
+  2. `node ferramentas/carimbar.mjs`: põe no `?v=` a impressão do arquivo. É
+     isso que faz o iPhone recarregar (`/api/versao` olha só o `index.html`).
+     `tests/pedacos.test.js` reprova carimbo velho, arquivo fora do index e
+     pedaço depois do principal.
+  3. CSS movido vem DEPOIS no cascateamento: conferir o estilo calculado antes
+     e depois (receita: fotografar a tela com puppeteer e comparar
+     `getComputedStyle` de cada elemento; foi assim com o SpotAI: idêntico).
+  - Testes não mudam: `lerIndex()` (tests/_ajuda.js) devolve o `index.html`
+    com os pedaços de volta no lugar; `scriptDoApp()` junta tudo. O extrator
+    de tradução e o CI (sintaxe de `app/*.js`) já leem os pedaços.
+  - Sem rede: o `sw.js` guarda qualquer arquivo do site que já baixou (com o
+    `?v=` no endereço), então o pedaço abre offline sem mexer nele.
+  Já separados: **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12).
 - **Sem staging**: escolha do Lucas. O CI (`ci.yml`) roda em paralelo ao deploy,
   então avisa mas não impede.
 - Remendos por script em `_local/loteNN.py`: preferir editar o código direto.

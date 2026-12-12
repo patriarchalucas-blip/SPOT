@@ -45,7 +45,10 @@ doHTML(corpo, 'html');
 // (2) strings do script: tokeniza de verdade (comentário, regex e template)
 const ini = html.indexOf('<script>', html.indexOf('<body')) + 8;
 const fim = html.lastIndexOf('</script>');
-const js = html.slice(ini, fim);
+// Os pedaços do app que já saíram do index.html (app/*.js) entram no fim.
+const pedacos = [...html.matchAll(/<script src="\/(app\/[a-z0-9-]+\.js)\?v=[0-9a-f]*"><\/script>/g)]
+  .map((m) => readFileSync(path.join(raiz, m[1]), 'utf8'));
+const js = [html.slice(ini, fim), ...pedacos].join('\n;\n');
 let i = 0; let linha = 1;
 const linhaDe = (pos) => { return js.slice(0, pos).split('\n').length + html.slice(0, ini).split('\n').length - 1; };
 function lerString(q, pos) {

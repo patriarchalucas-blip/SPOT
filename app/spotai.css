@@ -1,0 +1,110 @@
+/* SpotAI (#ov-buscaia, .bia-*). Saiu do index.html em 12/12/2026. */
+/* SpotAI em TELA CHEIA (08/12, estrutura do "Pierre AI" que o Lucas mandou):
+   fechar no alto à esquerda, a conversa no meio, a barra de pergunta embaixo.
+   O overlay já é a área visível (--vv-h): com o teclado aberto a barra fica
+   encostada nele, pela mesma conta das outras folhas. */
+#ov-buscaia{padding-top:0;background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none}
+.bia-folha{max-height:none;border-radius:0;background:var(--base) var(--grad-topo) no-repeat}
+.bia-folha .sheet-close{left:16px;right:auto;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:22px;z-index:3}
+#biaCorpo{flex:1;min-height:0;padding-top:calc(68px + env(safe-area-inset-top,0px));overscroll-behavior:contain}
+#biaCorpo.bia-zero{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.bia-ola{padding:0 20px;text-align:center}
+.bia-marca{display:inline-grid;place-items:center;color:var(--ink)}
+/* A MARCA DO SPOTAI: a pilha de pedras do fim da trilha do logo, com um brilho
+   (escolha do Lucas entre três, 08/12). Na abertura as pedras pousam uma sobre
+   a outra (--i, de baixo pra cima) e o brilho acende por último e fica piscando
+   devagar; pensando (.anda), as pedras acendem em fila e o brilho pulsa. */
+.bia-logo{display:block;width:96px;height:76px;fill:var(--ink);overflow:visible}
+.bia-logo ellipse,.bia-logo path{transform-box:fill-box;transform-origin:center}
+.bia-logo ellipse{animation:bia-pousa .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*110ms)}
+.bia-logo path{animation:bia-acende .45s cubic-bezier(.2,.8,.2,1) .42s both,bia-pisca 2.8s ease-in-out 1.2s infinite}
+@keyframes bia-pousa{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+@keyframes bia-acende{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+@keyframes bia-pisca{0%,100%{opacity:1;scale:1}50%{opacity:.5;scale:.78}}
+.bia-logo.anda{width:44px;height:35px;flex:none}
+.bia-logo.anda ellipse{animation:bia-anda 1.2s ease-in-out infinite;animation-delay:calc(var(--i)*170ms)}
+.bia-logo.anda path{animation:bia-pisca 1.2s ease-in-out .5s infinite}
+@keyframes bia-anda{0%,100%{opacity:.22}30%{opacity:1}}
+.bia-pilha{width:22px;height:19px;flex:none;margin-top:1px;fill:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.bia-logo ellipse,.bia-logo path,.bia-logo.anda ellipse,.bia-logo.anda path{animation:none}}
+/* O fundo: pontos quadrados com um brilho que vem do alto e de trás do logo.
+   É um canvas desenhado uma vez por tamanho de tela (biaFundo). Na conversa
+   ele recua, pra não disputar com as fotos e o texto. */
+.bia-fundo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .4s ease}
+.bia-folha.em-conversa .bia-fundo{opacity:.4}
+.bia-folha #biaCorpo{position:relative;z-index:1}
+.bia-folha .bia-campo{z-index:1}
+.bia-ola h2{margin:18px 0 28px;font-size:34px;line-height:1.05;font-weight:700}
+.bia-sugs{text-align:left;box-shadow:inset 0 1px 0 rgba(245,245,243,.09)}
+.bia-sugs button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 4px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:inset 0 -1px 0 rgba(245,245,243,.09)}
+.bia-sugs button span{flex:1}
+.bia-sugs button svg.ic{width:16px;height:16px;flex:none;color:var(--ink3)}
+.bia-campo{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* A luz que roda na borda da barra de pergunta. É um arco claro num gradiente
+   cônico, recortado pra sobrar só a borda; o ângulo é uma propriedade
+   registrada pra poder animar. Navegador sem @property mostra o arco parado. */
+@property --bia-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes bia-gira{to{--bia-giro:360deg}}
+.bia-campo::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--bia-giro),rgba(242,237,227,0) 0deg,rgba(242,237,227,0) 250deg,rgba(242,237,227,.95) 330deg,rgba(242,237,227,0) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:bia-gira 3.6s linear infinite}
+@media (prefers-reduced-motion:reduce){.bia-campo::before{animation:none}}
+.bia-manda{flex:none;width:40px;height:40px;border:0;border-radius:20px;padding:0;background:var(--green);color:var(--on-green);display:grid;place-items:center;cursor:pointer}
+.bia-manda svg.ic{width:18px;height:18px}
+.bia-entendi{padding:0 20px 8px 52px;font-size:13px;color:var(--ink3)}
+.bia-ic{background:var(--green)!important;color:var(--on-green)!important}
+.bia-sg b{color:var(--ink)}
+.bia-campo{flex:none;position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px calc(12px + env(safe-area-inset-bottom,0px));height:56px;padding:0 8px 0 18px;border-radius:28px;background:rgba(245,245,243,.07);color:var(--ink3)}
+.bia-campo-ic{display:grid;place-items:center;flex:none}
+.bia-campo-ic svg.ic{width:18px;height:18px}
+.bia-campo input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.bia-espera{display:flex;align-items:center;gap:10px;margin:28px 20px;color:var(--ink2);font-size:15px}
+.bia-ponto{width:10px;height:10px;border-radius:50%;background:var(--green);animation:bia-pulsa 1s ease-in-out infinite}
+@keyframes bia-pulsa{50%{opacity:.25;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.bia-ponto{animation:none}}
+.bia-msg{margin:24px 20px;color:var(--ink2);font-size:15px}
+.bia-de-novo{margin:0 20px 24px}
+.bia-etiquetas{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0}
+.bia-etiquetas span{padding:6px 14px;border-radius:16px;background:var(--surface);font-size:14px;font-weight:600}
+.bia-linha{display:flex;gap:14px;width:100%;padding:10px 20px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.bia-foto{width:72px;height:72px;flex:none;border-radius:var(--r-card);background:var(--photo-empty) center/cover}
+.bia-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bia-tx b{font-size:17px;font-weight:600}
+.bia-tx span{font-size:14px;color:var(--ink2)}
+.bia-tx .bia-preco{color:var(--ink)}
+.bia-am{align-self:flex-start;margin-top:4px;padding:3px 10px;border-radius:12px;background:var(--green);color:var(--on-green);font-style:normal;font-size:13px;font-weight:600}
+.bia-pe{margin:14px 20px 28px;font-size:12px;color:var(--ink3)}
+/* SpotAI em conversa (08/12): a pergunta num balão, a resposta numa frase. */
+.bia-turno{padding-top:16px}
+.bia-eu{display:flex;justify-content:flex-end;padding:0 20px}
+.bia-eu span{max-width:82%;padding:10px 16px;border-radius:20px 20px 6px 20px;background:var(--green);color:var(--on-green);font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.bia-resp{display:flex;gap:10px;align-items:flex-start;padding:16px 20px 6px;font-size:16px;line-height:1.4;color:var(--ink)}
+.bia-resp>svg.ic{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink2)}
+.bia-resp p{margin:0}
+.bia-resp b{font-weight:600}
+.bia-pontos{display:inline-flex;gap:5px;padding:7px 0}
+.bia-pontos i{width:7px;height:7px;border-radius:50%;background:var(--ink2);animation:bia-salta 1s ease-in-out infinite}
+.bia-pontos i:nth-child(2){animation-delay:.15s}
+.bia-pontos i:nth-child(3){animation-delay:.3s}
+@keyframes bia-salta{0%,60%,100%{opacity:.3;translate:0 0}30%{opacity:1;translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.bia-pontos i{animation:none}}
+.bia-turno .bia-de-novo{margin-top:12px}
+.bia-segue{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 0}
+.bia-segue button{height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+/* Uma conversa só: as perguntas em ordem, uma embaixo da outra. O que rola
+   some antes de chegar nos botões do alto, em vez de passar por baixo deles. */
+.bia-folha.em-conversa #biaCorpo{-webkit-mask-image:linear-gradient(to bottom,transparent calc(46px + env(safe-area-inset-top,0px)),#000 calc(70px + env(safe-area-inset-top,0px)));
+  mask-image:linear-gradient(to bottom,transparent calc(46px + env(safe-area-inset-top,0px)),#000 calc(70px + env(safe-area-inset-top,0px)))}
+.bia-turno+.bia-turno{margin-top:14px}
+.bia-vermais{display:block;margin:2px 20px 0;height:40px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.bia-folha .bia-hist{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;border-radius:22px;padding:0;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3}
+.bia-hist svg.ic{width:20px;height:20px}
+#biaHistCorpo{padding:4px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.bia-h-linha{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 -1px 0 rgba(245,245,243,.08)}
+.bia-h-linha b{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bia-h-linha span{flex:none;font-size:13px;color:var(--ink3)}
+.bia-h-linha.atual b{color:var(--ink2)}
+.bia-h-nova svg.ic{width:18px;height:18px;flex:none}
+.bia-h-vazio{margin:22px 0 8px;font-size:15px;color:var(--ink2)}
+.bia-h-apagar{display:block;margin:18px auto 0;height:40px;border:0;background:none;color:var(--ink3);font:inherit;font-size:15px;cursor:pointer}
