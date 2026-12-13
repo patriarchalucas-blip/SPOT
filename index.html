@@ -10638,12 +10638,54 @@ const CONTINUACAO_DO_EXPLORAR={
   experience:['museus','parques','mirantes','passeios e tours','centros culturais','feiras e mercados','praias']
 };
 function filaDoExplorar(){
+  if(EXPLORE.assunto)return [];   // a pessoa pediu só aquilo
   if(EXPLORE.cat==='food')return EXPLORE.cozinha?[]:COZINHAS.slice(1).map(c=>c.frase);
   return (CONTINUACAO_DO_EXPLORAR[EXPLORE.cat]||[]).slice();
 }
 function termoDoExplorar(cidade){
-  const frase=EXPLORE.cat==='food'?cozinhaAtual().frase:{hotel:'hotéis',experience:'pontos turísticos'}[EXPLORE.cat];
+  const frase=EXPLORE.assunto||(EXPLORE.cat==='food'?cozinhaAtual().frase:{hotel:'hotéis',experience:'pontos turísticos'}[EXPLORE.cat]);
   return frase+' em '+cidade;
+}
+// O QUÊ E ONDE (12/12/2026). O texto inteiro virava o LUGAR: "japonês em
+// Pinheiros" buscava "restaurantes em japonês em Pinheiros" e "bar" achava a
+// cidade de Bar, em Montenegro. Agora:
+//  - "<o quê> em|no|na|perto de <onde>": o quê vira o assunto da busca (ou a
+//    cozinha, se for uma das COZINHAS) e só o onde é procurado no mapa;
+//  - uma palavra só que é cozinha ("bar", "japonês", "pizza"): é o quê, e o
+//    onde é a vista atual do mapa;
+//  - o resto continua sendo lugar, como sempre ("Lisboa", "Rua Itapura").
+// A cozinha sai da própria lista COZINHAS (id, rótulo e frase): nada de lista nova.
+function cozinhaDoTexto(t){
+  const n=normName(t);if(n.length<3||n.split(' ').length>2)return '';
+  for(const c of COZINHAS.slice(1)){
+    const nomes=[c.id.replace(/-/g,' '),normName(c.rotulo)].concat(normName(c.frase).split(/,| e /).map(x=>x.trim()));
+    for(const w of nomes){
+      if(!w||w.split(' ').length>2)continue;
+      // Palavra curta ("bar", "cafe") só inteira ou no plural: "Barra" é lugar.
+      if(w.length<5){if(n===w||n===w+'s'||n===w+'es')return c.id;continue}
+      // Mesmo começo e quase o mesmo tamanho: "japonês" ~ "japonesa", mas
+      // "Itália" não é "italiana" nem "México" é "mexicana".
+      if(n.slice(0,5)===w.slice(0,5)&&n.length>=w.length-1&&n.length<=w.length+3)return c.id;
+    }
+  }
+  return '';
+}
+function lerPedidoDoExplorar(t){
+  const s=String(t||'').trim();
+  const m=/^(.+?)\s+(?:em|no|na|nos|nas|perto d[eoa]s?|in|near)\s+(.+)$/i.exec(s);
+  if(m){const assunto=m[1].trim();return{assunto,onde:m[2].trim(),cozinha:cozinhaDoTexto(assunto)}}
+  const c=cozinhaDoTexto(s);
+  return c?{assunto:s,onde:'',cozinha:c}:{assunto:'',onde:s,cozinha:''};
+}
+// A vista atual do mapa como área de busca, na mesma grade da busca sozinha
+// (exmTalvezBuscarAqui), pra a resposta guardada servir pra quem vier depois.
+function exmAreaDaVista(){
+  try{
+    const m=EXM.mapa,b=m&&m.getBounds();if(!b||(m.getZoom()||0)<11)return null;
+    const ne=b.getNorthEast(),sw=b.getSouthWest(),c=b.getCenter();
+    const lado=Math.max(ne.lat()-sw.lat(),ne.lng()-sw.lng());
+    return areaEmGrade(c.lat(),c.lng(),Math.max(Math.pow(2,-8),Math.pow(2,Math.round(Math.log2(lado/2)))));
+  }catch(e){return null}
 }
 // ═══ BUSCA POR QUALQUER LUGAR: RUA, BAIRRO, CIDADE, PAÍS (26/09) ═══
 // Pedido do Lucas: "estou me mudando pra Rua Fradique Coutinho, quero ver os
@@ -11539,6 +11581,23 @@ async function runExplore(rotulo,lugarEscolhido,opts){
   EXPLORE.city=city;
   // Busca digitada não é "sua cidade" nem "perto de você".
   EXPLORE.rotulo=typeof rotulo==='string'?rotulo:'';
+  // O QUÊ E ONDE (12/12, ver lerPedidoDoExplorar). Busca por trás (área do
+  // mapa, lista guardada) e lugar escolhido na lista não são texto novo: o
+  // assunto de antes continua valendo ("sorvete" arrastando o mapa).
+  let ondeTxt=city,lugarPronto=lugarEscolhido;
+  if(!silencioso&&!lugarEscolhido&&!(opts&&opts.sozinha)){
+    const p=lerPedidoDoExplorar(city);
+    EXPLORE.assunto=p.cozinha?'':p.assunto;
+    if(p.cozinha&&(EXPLORE.cat!=='food'||EXPLORE.cozinha!==p.cozinha)){EXPLORE.cat='food';EXPLORE.cozinha=p.cozinha;renderExploreFilters()}
+    ondeTxt=p.onde;
+    if(!ondeTxt){
+      // Só o quê ("bar"): onde a pessoa está olhando. Sem mapa, a cidade da
+      // última busca ou a de casa.
+      const vista=EXM_LIGADO?exmAreaDaVista():null;
+      if(vista){lugarPronto={nome:'Nesta área',tipo:'mapa',cidade:(EXPLORE.lugar&&EXPLORE.lugar.cidade)||'',pais:'',area:vista};EXPLORE.rotulo='Nesta área'}
+      else ondeTxt=(EXPLORE.lugar&&EXPLORE.lugar.cidade)||(S.profile&&S.profile.home_city)||city;
+    }
+  }
   pintarRotuloDoExplorar();
   // A lista antiga sai ANTES da nova chegar: manter os lugares da cidade
   // passada embaixo do nome da nova e a pior forma de errar.
@@ -11547,8 +11606,8 @@ async function runExplore(rotulo,lugarEscolhido,opts){
   // (09/10): rolar a lista guardada disparava maisDoExplorar, que trocava o
   // termo ("pizzarias em X") no meio da busca principal.
   EXPLORE.token='';EXPLORE.fim=silencioso;EXPLORE.carregandoMais=false;
-  EXPLORE.termo=termoDoExplorar(city);
-  EXPLORE.ondeTermo=city;EXPLORE.fila=filaDoExplorar();
+  EXPLORE.termo=termoDoExplorar(ondeTxt);
+  EXPLORE.ondeTermo=ondeTxt;EXPLORE.fila=filaDoExplorar();
   EXPLORE._vazias=0;EXPLORE._fracas=0;EXPLORE._inicioDaConsulta=null;
   if(!silencioso)EXPLORE_ESTADO='buscando';
   const meu=++EXPLORE_REQ;
@@ -11565,9 +11624,9 @@ async function runExplore(rotulo,lugarEscolhido,opts){
   // Só reaproveita lugar de busca de cidade/sugestão (09/10): "Perto de você"
   // (ponto) e "Nesta área" (mapa) guardam um quadrado pequeno, e a busca da
   // cidade de mesmo nome ficava presa nele ("Sua cidade · SP" em 1,4 km).
-  const repetida=!lugarEscolhido&&EXPLORE.lugarTexto===city&&EXPLORE.lugar!==undefined
+  const repetida=!lugarPronto&&EXPLORE.lugarTexto===city&&EXPLORE.lugar!==undefined
     &&!(EXPLORE.lugar&&(EXPLORE.lugar.tipo==='ponto'||EXPLORE.lugar.tipo==='mapa'));
-  const lugar=lugarEscolhido||(repetida?EXPLORE.lugar:await resolverLugarDoExplorar(city));
+  const lugar=lugarPronto||(repetida?EXPLORE.lugar:await resolverLugarDoExplorar(ondeTxt));
   // Só grava DEPOIS de conferir que esta ainda é a busca atual: uma busca
   // digitada que voltasse atrasada sobrescrevia o lugar escolhido na lista.
   if(meu!==EXPLORE_REQ)return;
@@ -11594,13 +11653,14 @@ async function runExplore(rotulo,lugarEscolhido,opts){
     if(!EXPLORE.rotulo){EXPLORE.rotulo='Perto de '+lugar.nome;pintarRotuloDoExplorar()}
   }
   // Amigos são comparados por cidade: buscando uma rua, vale a cidade dela.
-  const onde=(pontual&&lugar.cidade)||city;
+  // Só o quê na vista do mapa (ondeTxt vazio): não há nome de lugar; "bar" não é cidade.
+  const onde=(pontual&&lugar.cidade)||(ondeTxt===''?'':(ondeTxt||city));
   // Aba Amigos: os spots dos amigos DENTRO da área buscada. Corre em paralelo
   // com o Google — são consultas diferentes.
   LUGAR_PESQUISADO=onde;
   // Cidade/país: o nome digitado E o nome que o Google devolveu ("Tokyo" e
   // "Tóquio") — spot salvo com qualquer um dos dois entra.
-  carregarAmigosDaArea(meu,EXPLORE.area,pontual,pontual?onde:[city,lugar&&lugar.nome]);
+  carregarAmigosDaArea(meu,EXPLORE.area,pontual,pontual?onde:[ondeTxt||city,lugar&&lugar.nome]);
   if(EXPLORE.modoPais){EXPLORE.items=[];EXPLORE.token='';EXPLORE.fim=true;EXPLORE.fila=[];EXPLORE_ESTADO='ok';renderExploreResults();return}
   try{
     const{lugares:pagina,token,n}=await paginaDoExplorar('');
@@ -11925,7 +11985,28 @@ async function posicoesDoServidor(ids){
     return (r&&r.posicoes)||{};
   }catch(e){return{}}
 }
+// UMA CARGA SÓ (12/12). Os spots de todos os amigos já vêm inteiros de
+// plnSpotsDeles (o mapa usa os mesmos, guardados 2 min). Esta função ia ao
+// banco DE NOVO a cada busca: amizades, spots, viagens, uma ida atrás da
+// outra. Agora filtra no aparelho o que já chegou; o banco só entra se aquela
+// carga falhar (lugaresDosAmigosNoBanco, o caminho de antes).
 async function lugaresDosAmigos(area,pontual,cidade){
+  let todos=null;
+  try{todos=await plnSpotsDeles()}catch(e){}
+  const ids=PLN_DELES.ids;
+  if(!Array.isArray(todos)||!Array.isArray(ids))return lugaresDosAmigosNoBanco(area,pontual,cidade);
+  if(!ids.length)return{estado:'sem_amigos',lugares:[],amigos:0};
+  const r=area&&area.rectangle;
+  const nomes=[...new Set([].concat(cidade||[]).map(t=>normName(t)).filter(Boolean))];
+  const dentro=x=>!!r&&x.lat!=null&&x.lng!=null&&Number(x.lat)>=r.low.latitude&&Number(x.lat)<=r.high.latitude
+    &&Number(x.lng)>=r.low.longitude&&Number(x.lng)<=r.high.longitude;
+  // Como no banco: a cidade salva CONTÉM o nome; país, pela viagem do spot.
+  const doNome=x=>nomes.some(t=>normName(x.city||'').includes(t)||(!pontual&&!!x._pais&&normName(x._pais)===t));
+  const spots=todos.filter(x=>dentro(x)||(pontual?(x.lat==null&&doNome(x)):doNome(x)));
+  if(!r&&!nomes.length)return{estado:'nada_aqui',lugares:[],amigos:ids.length};
+  return montarLugaresDosAmigos(spots,area,pontual,ids);
+}
+async function lugaresDosAmigosNoBanco(area,pontual,cidade){
   const ids=await idsDosAmigos();
   if(falhou(ids))return{estado:'erro',lugares:[],amigos:0};
   if(!ids.length)return{estado:'sem_amigos',lugares:[],amigos:0};
@@ -11963,7 +12044,9 @@ async function lugaresDosAmigos(area,pontual,cidade){
   if(partes.every(falhou))return{estado:'erro',lugares:[],amigos:ids.length};
   const porId={};
   partes.forEach(l=>(l||[]).forEach(s=>{if(!estaBloqueado(s.user_id))porId[s.id]=s}));
-  let spots=Object.values(porId);
+  return montarLugaresDosAmigos(Object.values(porId),area,pontual,ids);
+}
+async function montarLugaresDosAmigos(spots,area,pontual,ids){
   // Spot salvo antes de o app gravar lat/lng não tinha pino nem entrava em
   // busca por área (30/09: "Nenhum spot por aqui" em São Paulo, onde os
   // amigos do Lucas salvaram vários). O servidor acha a posição e GRAVA no
@@ -12188,7 +12271,7 @@ function exmMontar(){
   }
   exmArrastar();
   document.getElementById('exmCorpo').addEventListener('scroll',function(){
-    const c=this;if(EXM.parada==='cheia'&&c.scrollTop+c.clientHeight>c.scrollHeight-300&&!EXPLORE.fim&&!EXPLORE.carregandoMais&&!EXPLORE.modoPais)maisDoExplorar();
+    const c=this;if((EXM.parada==='cheia'||EXM.parada==='media')&&c.scrollTop+c.clientHeight>c.scrollHeight-300&&!EXPLORE.fim&&!EXPLORE.carregandoMais&&!EXPLORE.modoPais)maisDoExplorar();
   },{passive:true});
   window.addEventListener('resize',()=>exmIrPara(EXM.parada,true));
   window.addEventListener('online',exmAgendar);window.addEventListener('offline',exmAgendar);
@@ -12407,7 +12490,9 @@ function exmMontarTudo(){
   let l=itens;
   if(EXM.filtros.amigos)l=l.filter(it=>it.tipo==='amigo');
   if(EXM.filtros.quero)l=l.filter(it=>(it.meu&&it.meu.status==='want')||(!it.meu&&statusNaMinhaLista({name:it.nome,city:it.cidade})==='Quero ir'));
-  if(EXM.filtros.aberto)l=l.filter(it=>it.aberto===true);
+  // Spot de amigo e o seu não trazem horário: sumiam todos no "Aberto agora".
+  // Sai só o que se SABE que está fechado; o do Google sem horário também sai (12/12).
+  if(EXM.filtros.aberto)l=l.filter(it=>it.aberto===true||(it.aberto==null&&it.tipo!=='google'));
   const ordem={amigo:0,meu:1,google:2};
   l.sort((a,b)=>ordem[a.tipo]-ordem[b.tipo]||b.foram-a.foram||b.querem-a.querem
     ||((b.nota||b.notaGoogle)-(a.nota||a.notaGoogle))||String(a.nome).localeCompare(String(b.nome),'pt-BR'));
@@ -12493,6 +12578,11 @@ function exmFrase(l){
   if(g)return{av:'',txt:g+(g===1?' spot bem avaliado':' spots bem avaliados')+' por aqui'};
   if(m)return{av:'',txt:'Você tem '+m+(m===1?' spot':' spots')+' por aqui'};
   if(!EXPLORE.city&&!window.__spotAqui)return{av:'',txt:'Comece por uma cidade'};
+  // Diz POR QUE não veio nada (12/12): a busca sozinha não roda longe demais
+  // nem depois do teto da visita, e a pessoa ficava sem saber.
+  const z=(EXM.mapa&&EXM.mapa.getZoom&&EXM.mapa.getZoom())||0;
+  if(z&&z<13)return{av:'',txt:'Aproxime o mapa pra ver sugestões'};
+  if(EXM_BUSCAS_SOZINHAS>=25)return{av:'',txt:'Busque pelo campo pra ver mais'};
   return{av:'',txt:'Nada por aqui ainda · amplie o mapa'};
 }
 function exmTituloDaFolha(){
@@ -12818,7 +12908,10 @@ function exmTalvezBuscarAqui(){
     if(r){
       const fora=c.lat()<r.low.latitude||c.lat()>r.high.latitude||c.lng()<r.low.longitude||c.lng()>r.high.longitude;
       const aTela=(ne.lat()-sw.lat())*(ne.lng()-sw.lng()),aBusca=(r.high.latitude-r.low.latitude)*(r.high.longitude-r.low.longitude);
-      if(!fora&&aBusca>=aTela*0.35)return;
+      // Dentro da área já buscada, busca de novo quando a pessoa APROXIMOU bem
+      // (12/12: dentro de Lisboa, Alfama nunca buscava; a cidade traz só 20) ou
+      // afastou. Mais ou menos do tamanho da tela: o que já veio serve.
+      if(!fora&&aBusca>=aTela*0.35&&aBusca<=aTela*4)return;
     }
     EXM_BUSCAS_SOZINHAS++;EXM.pessoaMexeu=false;
     // Grade FIXA por nível de zoom (25/11): o quadro é o do ponto da grade
@@ -12829,6 +12922,8 @@ function exmTalvezBuscarAqui(){
     const passo=Math.max(Math.pow(2,-8),Math.pow(2,Math.round(Math.log2(lado/2))));
     const rect=areaEmGrade(c.lat(),c.lng(),passo);
     const rr=rect.rectangle;
+    // O mesmo quadro que já está na tela: nada a buscar (não gasta a vez).
+    if([rr.low.latitude,rr.low.longitude,rr.high.latitude,rr.high.longitude].join(',')===EXM.areaChave){EXM_BUSCAS_SOZINHAS--;return}
     // A chave é a do retângulo buscado: o mapa não re-enquadra (a pessoa escolheu a vista).
     EXM.areaChave=[rr.low.latitude,rr.low.longitude,rr.high.latitude,rr.high.longitude].join(',');
     EXM.amigosEnquadrados=-1;EXM.buscaSozinha=true;
@@ -12905,7 +13000,7 @@ function exmPinoHTML(it,escolhido,id){
   // Carregando: disco claro; chegou, a foto; quebrou, a inicial. Nada busca foto aqui.
   EXM_PINO_IT.set(id,it);
   // id é 'p' + número (exmIdDoPino): seguro dentro do onerror.
-  const foto=f?'<img src="'+escUrl(f)+'" alt="" decoding="async" onload="if(this.parentNode)this.parentNode.classList.add(\'ok\')" onerror="exmPinoFalhou(this,\''+id+'\')">':'';
+  const foto=f?'<img src="'+escUrl(f)+'" alt="" loading="lazy" decoding="async" onload="if(this.parentNode)this.parentNode.classList.add(\'ok\')" onerror="exmPinoFalhou(this,\''+id+'\')">':'';
   return '<div class="exm-pin'+(foi?' foi':'')+(escolhido?' sel':'')+'"><div class="exm-pin-f'+(f?'':' sem')+'">'+foto+'<span>'+ini+'</span></div>'
     +(it.tipo==='amigo'?'<span class="exm-pin-avs">'+exmAvsDoItem(it,'exm-av18',3)+'</span>':'')
     +'<span class="exm-pin-nome">'+esc(String(it.nome||'').length>16?String(it.nome).slice(0,15)+'…':String(it.nome||''))+'</span></div>';
@@ -12958,8 +13053,19 @@ function exmPinos(){
   cam.el.classList.toggle('exm-perto',zoom>=14);
   const sel=EXM.itens[EXM.sel]||(EXM.parada==='media'&&EXM.foco?EXM.itens.find(x=>x.nome+'|'+x.lat===EXM.foco):null);
   const ehSel=it=>!!sel&&sel.nome===it.nome&&sel.lat===it.lat;
-  const nossos=EXM.todos.filter(it=>it.tipo!=='google');
-  const google_=zoom>=11&&!EXPLORE.modoPais?EXM.todos.filter(it=>it.tipo==='google'&&it.lat!=null).slice(0,60):[];
+  // SÓ O QUE ESTÁ NA TELA (12/12): desenhava os spots dos amigos do MUNDO
+  // inteiro, cada um com a sua foto, e cada parada do mapa reposicionava todos
+  // — é o que travava. Agora entra o que está na vista com meia tela de folga
+  // pra cada lado (arrastar um pouco já encontra o pino pronto) e o escolhido.
+  // País inteiro continua com tudo: ali o pino é a cidade.
+  let naVista=()=>true;
+  if(!EXPLORE.modoPais){try{const v=m.getBounds();if(v){
+    const ne=v.getNorthEast(),sw=v.getSouthWest(),dl=(ne.lat()-sw.lat())*.5;let w=ne.lng()-sw.lng();if(w<0)w+=360;
+    if(w<180){const larga=new google.maps.LatLngBounds({lat:Math.max(-85,sw.lat()-dl),lng:sw.lng()-w*.5},{lat:Math.min(85,ne.lat()+dl),lng:ne.lng()+w*.5});
+      naVista=it=>ehSel(it)||(it.lat!=null&&larga.contains({lat:it.lat,lng:it.lng}))}
+  }}catch(e){}}
+  const nossos=EXM.todos.filter(it=>it.tipo!=='google'&&naVista(it));
+  const google_=zoom>=11&&!EXPLORE.modoPais?EXM.todos.filter(it=>it.tipo==='google'&&it.lat!=null&&naVista(it)).slice(0,60):[];
   // O que tem que estar no mapa agora: id fixo + desenho.
   const quer=[];
   google_.forEach(it=>{const s=ehSel(it);
@@ -13005,7 +13111,20 @@ function exmAbrirGrupo(g){
 }
 // Enquadra a área da busca UMA vez por busca (arrastar depois não é desfeito).
 function exmEnquadrar(nossos){
-  const m=EXM.mapa,r=EXPLORE.area&&EXPLORE.area.rectangle;if(!m||!r)return;
+  const m=EXM.mapa,r=EXPLORE.area&&EXPLORE.area.rectangle;if(!m)return;
+  if(!r){
+    // Busca sem lugar achado (12/12): o mapa ficava onde estava e a folha
+    // dizia "Nada por aqui" com os resultados fora da tela. Enquadra as
+    // sugestões do Google (não os amigos: são do mundo inteiro), uma vez por busca.
+    const sug=nossos.filter(it=>it.tipo==='google'&&it.lat!=null&&it.lng!=null);
+    const chave='sem|'+EXPLORE_REQ;
+    if(!sug.length||EXM.areaChave===chave)return;
+    EXM.areaChave=chave;EXM.renovarVista=true;
+    const b=new google.maps.LatLngBounds();sug.forEach(it=>b.extend({lat:it.lat,lng:it.lng}));
+    if(sug.length===1){m.setCenter({lat:sug[0].lat,lng:sug[0].lng});m.setZoom(15)}
+    else m.fitBounds(b,{top:exmTopoDoCampo()+16,left:20,right:20,bottom:20});
+    return;
+  }
   const chave=[r.low.latitude,r.low.longitude,r.high.latitude,r.high.longitude].join(',');
   const folga=Math.max(r.high.latitude-r.low.latitude,r.high.longitude-r.low.longitude)*0.25;
   const naArea=it=>it.lat>=r.low.latitude-folga&&it.lat<=r.high.latitude+folga&&it.lng>=r.low.longitude-folga&&it.lng<=r.high.longitude+folga;

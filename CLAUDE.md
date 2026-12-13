@@ -48,6 +48,20 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   borda, `EXM`/`exm*`), Listas (Suas | Compartilhadas, com roteiro por dia e as
   próximas viagens), "+" (folha Spot · Cidade · País), **SpotAI** (busca em
   conversa, `BIA`/`bia*`, `/api/busca-ia`, histórico em `spotai_conversas`).
+- **Explorar, leva 1 (12/12/2026; o Lucas: "não acho o que quero", "mapa
+  confuso", "lento")**, sem mudar o visual: o campo separa o QUÊ do ONDE
+  (`lerPedidoDoExplorar`: "japonês em Pinheiros" → cozinha + lugar; "bar"
+  sozinho = cozinha na vista do mapa, `exmAreaDaVista`; `EXPLORE.assunto` pra
+  o que não é cozinha); pinos só da vista com meia tela de folga (`exmPinos`,
+  `naVista`), foto do pino `loading=lazy`; busca sem lugar achado enquadra as
+  sugestões; a busca sozinha roda também ao APROXIMAR dentro da área (>4× a
+  tela) e não repete o mesmo quadro; "carregar mais" também na folha média;
+  amigos do Explorar filtrados no aparelho a partir de `plnSpotsDeles`
+  (`lugaresDosAmigos`; o banco só se falhar); "Aberto agora" não some com spot
+  de amigo sem horário; a folha diz por que não veio nada. Testes:
+  `tests/explorar-pedido.test.js`. **Leva 2 (visual do mapa: pinos, controles,
+  folha) espera o Lucas escolher entre opções.** O Explorar ainda não saiu do
+  `index.html` (ficou pra leva 2: o mapa não roda no teste local).
 - **Hotspots** (`functions/api/hotspots.js`): robô semanal lê YouTube/guias, a IA
   separa lugar + quem indicou, ≥2 vozes viram Hotspot; o dono aprova em Ajustes →
   "Hotspots da semana"; publica na sexta. **Newsletter** da sexta por cidade
