@@ -67,6 +67,8 @@ h1, h2, p { margin: 0; }
 .sp-val { font-size: 15px; font-weight: 600; }
 .sp-sub { font-size: 13px; color: var(--ink2); margin-top: 2px; }
 .sp-sub.decidir { color: var(--ink3); }
+.sp-quit { font-size: 13px; font-weight: 600; margin-top: 4px; color: var(--green); }
+.sp-quit.aberto { font-weight: 400; color: var(--ink3); }
 .sp-trilho { height: 4px; border-radius: 2px; background: var(--surface); margin-top: 8px; overflow: hidden; }
 .sp-trilho i { display: block; height: 100%; background: var(--green); border-radius: 2px; }
 .sp-grupo { font-size: 13px; font-weight: 600; color: var(--ink3); padding-top: 12px; }
@@ -263,7 +265,7 @@ h1, h2, p { margin: 0; }
     } finally { botao.disabled = false; }
   }
 
-  function linha({ ic, nome, meta, val, sub, fatia, decidir, recibos }) {
+  function linha({ ic, nome, meta, val, sub, fatia, decidir, recibos, quit }) {
     const l = el('div', 'sp-linha');
     l.appendChild(el('div', 'sp-ic', ic));
     const meio = el('div'); meio.style.minWidth = '0';
@@ -284,6 +286,7 @@ h1, h2, p { margin: 0; }
     const dir = el('div', 'sp-dir');
     dir.appendChild(el('div', 'sp-val', val));
     if (sub) dir.appendChild(el('div', 'sp-sub' + (decidir ? ' decidir' : ''), sub));
+    if (quit) dir.appendChild(el('div', 'sp-quit' + (quit.ok ? '' : ' aberto'), quit.txt));
     l.appendChild(dir);
     return l;
   }
@@ -344,6 +347,26 @@ h1, h2, p { margin: 0; }
     if (!lista.length) sv.appendChild(el('p', 'sp-vazio', 'Nada lançado neste mês ainda.'));
     lista.forEach(([nome, t]) => sv.appendChild(linha({ ic: nome.charAt(0), nome, fatia: total ? t / total : 0, val: brl.format(r2(t)), sub: pct.format(total ? t / total : 0) })));
 
+    // QUITADO (12/12, o Lucas pediu um check no que o Jezler já pagou). As
+    // transferências não dizem a que gasto se referem, então a regra é: o
+    // dinheiro do Jezler paga a parte dele dos gastos mais antigos primeiro
+    // (mês de uso, depois a ordem do lançamento). Soma do que fica em aberto
+    // = "Falta transferir" do acerto de contas.
+    const quit = new Map();
+    {
+      let credito = (DADOS.transferencias || []).reduce((s, t) => s + ((t.de || 'jezler') === 'jezler' ? 1 : -1) * Number(t.valor), 0);
+      gastos.forEach((g) => { if (g.pago_por === 'jezler') credito += g.brl / 2; });
+      const ordem = gastos.map((g, i) => ({ g, i })).filter(({ g }) => g.pago_por !== 'jezler')
+        .sort((a, b) => a.g.mes.localeCompare(b.g.mes) || a.i - b.i);
+      ordem.forEach(({ g }) => {
+        const parte = r2(g.brl / 2), coberto = r2(Math.min(parte, Math.max(0, credito)));
+        credito = r2(credito - coberto);
+        quit.set(g, coberto >= parte ? { ok: true, txt: '✓ Jezler pagou' }
+          : { ok: false, txt: 'Falta ' + brl.format(r2(parte - coberto)) });
+      });
+      gastos.forEach((g) => { if (g.pago_por === 'jezler') quit.set(g, { ok: true, txt: 'Pago pelo Jezler' }); });
+    }
+
     // lançamentos
     const lc = $('sp-lanc'); lc.replaceChildren();
     const lanc = [...doPeriodo].sort((x, y) => y.mes.localeCompare(x.mes) || y.brl - x.brl);
@@ -351,7 +374,7 @@ h1, h2, p { margin: 0; }
     let grupo = '';
     lanc.forEach((g) => {
       if (MES === 'todos' && g.mes !== grupo) { grupo = g.mes; lc.appendChild(el('div', 'sp-grupo', longo(g.mes))); }
-      lc.appendChild(linha({ ic: g.servico.charAt(0), nome: g.servico, meta: [g.para_que, g.obs].filter(Boolean).join(' · '), val: brl.format(g.brl), sub: g.moeda === 'USD' ? usd.format(g.valor) : '', recibos: g.recibos }));
+      lc.appendChild(linha({ ic: g.servico.charAt(0), nome: g.servico, meta: [g.para_que, g.obs].filter(Boolean).join(' · '), val: brl.format(g.brl), sub: g.moeda === 'USD' ? usd.format(g.valor) : '', recibos: g.recibos, quit: quit.get(g) }));
     });
 
     acerto(gastos);
