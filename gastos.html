@@ -46,7 +46,8 @@ h1, h2, p { margin: 0; }
 .sp-mes { appearance: none; background: none; border: 0; padding: 0 0 8px; font: 600 15px/1.2 var(--f); color: var(--on-green2); cursor: pointer; white-space: nowrap; }
 .sp-mes[aria-pressed="true"] { color: var(--on-green); box-shadow: inset 0 -2px 0 var(--on-green); }
 .sp-mes:focus-visible { outline: 2px solid var(--on-green); outline-offset: 4px; border-radius: 4px; }
-.sp-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 20px 32px; align-items: end; }
+.sp-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; align-items: end; }
+.sp-numeros > div:first-child { grid-column: 1 / -1; }
 .sp-k { font-size: 13px; color: var(--on-green2); }
 .sp-v { font-size: clamp(36px, 7vw, 52px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; margin-top: 4px; }
 .sp-v.menor { font-size: clamp(26px, 4.5vw, 32px); }
@@ -156,6 +157,7 @@ h1, h2, p { margin: 0; }
     <div class="sp-numeros">
       <div><div class="sp-k" id="sp-rotulo-total">Total gasto</div><div class="sp-v" id="sp-total">—</div></div>
       <div><div class="sp-k">Valor pra cada</div><div class="sp-v menor" id="sp-cada">—</div></div>
+      <div><div class="sp-k" id="sp-falta-k">Falta transferir</div><div class="sp-v menor" id="sp-falta">—</div></div>
     </div>
   </section>
 
@@ -298,6 +300,26 @@ h1, h2, p { margin: 0; }
     const doPeriodo = gastos.filter((g) => MES === 'todos' || g.mes === MES);
     const total = r2(doPeriodo.reduce((s, g) => s + g.brl, 0));
 
+    // QUITADO (12/12, o Lucas pediu um check no que o Jezler já pagou). As
+    // transferências não dizem a que gasto se referem, então a regra é: o
+    // dinheiro do Jezler paga a parte dele dos gastos mais antigos primeiro
+    // (mês de uso, depois a ordem do lançamento). Soma do que fica em aberto
+    // = "Falta transferir" do acerto de contas.
+    const quit = new Map();
+    {
+      let credito = (DADOS.transferencias || []).reduce((s, t) => s + ((t.de || 'jezler') === 'jezler' ? 1 : -1) * Number(t.valor), 0);
+      gastos.forEach((g) => { if (g.pago_por === 'jezler') credito += g.brl / 2; });
+      const ordem = gastos.map((g, i) => ({ g, i })).filter(({ g }) => g.pago_por !== 'jezler')
+        .sort((a, b) => a.g.mes.localeCompare(b.g.mes) || a.i - b.i);
+      ordem.forEach(({ g }) => {
+        const parte = r2(g.brl / 2), coberto = r2(Math.min(parte, Math.max(0, credito)));
+        credito = r2(credito - coberto);
+        quit.set(g, coberto >= parte ? { ok: true, falta: 0, txt: '✓ Jezler pagou' }
+          : { ok: false, falta: r2(parte - coberto), txt: 'Falta ' + brl.format(r2(parte - coberto)) });
+      });
+      gastos.forEach((g) => { if (g.pago_por === 'jezler') quit.set(g, { ok: true, falta: 0, txt: 'Pago pelo Jezler' }); });
+    }
+
     // capa
     const barra = $('sp-meses'); barra.replaceChildren();
     ['todos', ...meses].forEach((m) => {
@@ -308,6 +330,9 @@ h1, h2, p { margin: 0; }
     });
     $('sp-total').textContent = brl.format(total);
     $('sp-cada').textContent = brl.format(r2(total / 2));
+    const falta = r2(doPeriodo.reduce((s, g) => s + ((quit.get(g) || {}).falta || 0), 0));
+    $('sp-falta-k').textContent = falta > 0 ? 'Falta transferir' : 'Transferências';
+    $('sp-falta').textContent = falta > 0 ? brl.format(falta) : '✓ Em dia';
     $('sp-rotulo-total').textContent = MES === 'todos' ? 'Total gasto desde ' + (meses[0] ? longo(meses[0]) : '') : 'Total gasto em ' + longo(MES);
     $('sp-quando').textContent = MES === 'todos' ? 'Todos os meses' : longo(MES);
 
@@ -346,26 +371,6 @@ h1, h2, p { margin: 0; }
     const lista = [...porServ].sort((x, y) => y[1] - x[1]);
     if (!lista.length) sv.appendChild(el('p', 'sp-vazio', 'Nada lançado neste mês ainda.'));
     lista.forEach(([nome, t]) => sv.appendChild(linha({ ic: nome.charAt(0), nome, fatia: total ? t / total : 0, val: brl.format(r2(t)), sub: pct.format(total ? t / total : 0) })));
-
-    // QUITADO (12/12, o Lucas pediu um check no que o Jezler já pagou). As
-    // transferências não dizem a que gasto se referem, então a regra é: o
-    // dinheiro do Jezler paga a parte dele dos gastos mais antigos primeiro
-    // (mês de uso, depois a ordem do lançamento). Soma do que fica em aberto
-    // = "Falta transferir" do acerto de contas.
-    const quit = new Map();
-    {
-      let credito = (DADOS.transferencias || []).reduce((s, t) => s + ((t.de || 'jezler') === 'jezler' ? 1 : -1) * Number(t.valor), 0);
-      gastos.forEach((g) => { if (g.pago_por === 'jezler') credito += g.brl / 2; });
-      const ordem = gastos.map((g, i) => ({ g, i })).filter(({ g }) => g.pago_por !== 'jezler')
-        .sort((a, b) => a.g.mes.localeCompare(b.g.mes) || a.i - b.i);
-      ordem.forEach(({ g }) => {
-        const parte = r2(g.brl / 2), coberto = r2(Math.min(parte, Math.max(0, credito)));
-        credito = r2(credito - coberto);
-        quit.set(g, coberto >= parte ? { ok: true, txt: '✓ Jezler pagou' }
-          : { ok: false, txt: 'Falta ' + brl.format(r2(parte - coberto)) });
-      });
-      gastos.forEach((g) => { if (g.pago_por === 'jezler') quit.set(g, { ok: true, txt: 'Pago pelo Jezler' }); });
-    }
 
     // lançamentos
     const lc = $('sp-lanc'); lc.replaceChildren();
