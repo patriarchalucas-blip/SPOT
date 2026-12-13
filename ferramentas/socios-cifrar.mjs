@@ -3,7 +3,8 @@
 // público; sem a senha, socios-dados.json é ilegível.
 //
 // Entrada (fora do git, em _local/socios/):
-//   dados.json  — { atualizado, grupos: [ { nome, itens:[{nome,desc,url}] } ] }
+//   dados.json  — { atualizado, grupos: [ { nome, itens:[{nome,desc,url}] } ],
+//                   passos_iniciais: [ {txt, desc, quem} ] (só até a 1ª gravação) }
 //   senha.txt   — a senha que os sócios digitam (a mesma do gastos)
 //   sal.txt     — criado na 1ª execução; fixo
 // Saída, na raiz do site (pode ir pro git):
@@ -31,5 +32,16 @@ if (!existsSync(arqSal)) writeFileSync(arqSal, b64(crypto.getRandomValues(new Ui
 const salt = Uint8Array.from(Buffer.from(readFileSync(arqSal, 'utf8').trim(), 'base64'));
 
 const out = await cifrar(dados, senha, 600000, salt);
+
+// PASSE dos Próximos passos (12/12): os bytes 32–63 do mesmo PBKDF2 (os 32
+// primeiros são a chave AES). Publica só o SHA-256 dele; functions/api/
+// socios-passos.js confere o passe que o navegador manda contra isto.
+{
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, base, 512));
+  const hex = (u8) => Buffer.from(u8).toString('hex');
+  const passe = hex(bits.slice(32));
+  out.passe = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(passe))));
+}
 writeFileSync(path.join(raiz, 'socios-dados.json'), JSON.stringify(out) + '\n');
 console.log('socios-dados.json cifrado:', (dados.grupos || []).reduce((n, g) => n + (g.itens || []).length, 0), 'itens em', (dados.grupos || []).length, 'grupos');

@@ -63,6 +63,31 @@ h1, h2, p { margin: 0; }
 .tranca button:disabled { opacity: .6; cursor: default; }
 .tranca .erro { color: var(--ink2); min-height: 1.4em; font-size: 15px; text-align: center; }
 [hidden] { display: none !important; }
+
+/* PRÓXIMOS PASSOS (12/12): os dois sócios marcam e criam aqui; a lista vai
+   cifrada pro servidor (functions/api/socios-passos.js). */
+.ps { display: grid; gap: 4px; }
+.ps-abas { display: flex; gap: 20px; margin-bottom: 4px; }
+.ps-aba { appearance: none; background: none; border: 0; padding: 0 0 6px; font: 600 17px var(--f); color: var(--ink3); cursor: pointer; }
+.ps-aba[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.ps-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; }
+.ps-caixa { appearance: none; border: 0; width: 26px; height: 26px; border-radius: 8px; background: var(--surface); cursor: pointer; display: grid; place-items: center; font: 700 14px var(--f); color: var(--on-green); padding: 0; margin-top: 1px; }
+.ps-caixa.f { background: var(--green); }
+.ps-caixa:focus-visible, .ps-quem:focus-visible, .ps-aba:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.ps-txt { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.ps-item.feito .ps-txt { font-weight: 400; color: var(--ink3); text-decoration: line-through; }
+.ps-desc { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+.ps-dir { display: flex; align-items: center; gap: 12px; }
+.ps-quem { appearance: none; border: 0; background: none; padding: 0; display: flex; gap: 4px; cursor: pointer; }
+.ps-quem span { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font: 700 11px var(--f); color: var(--green); }
+.ps-quem span.j { background: #D5E0DB; }
+.ps-apagar { appearance: none; border: 0; background: none; padding: 4px 0; font: 400 13px var(--f); color: var(--ink3); cursor: pointer; }
+.ps-novo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
+.ps-novo input { width: 100%; font: 400 16px var(--f); padding: 12px 14px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--ink); }
+.ps-novo input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.ps-novo button { font: 600 15px var(--f); padding: 0 16px; border: 0; border-radius: var(--r-btn); background: var(--green); color: var(--on-green); cursor: pointer; }
+.ps-aviso { font-size: 13px; color: var(--ink2); min-height: 1.2em; }
+.ps-vazio { font-size: 15px; color: var(--ink2); padding: 8px 0; }
 </style>
 </head>
 <body>
@@ -96,6 +121,12 @@ h1, h2, p { margin: 0; }
     </div>
   </header>
 
+  <section class="ps" id="passos" aria-label="Próximos passos">
+    <div class="ps-abas"><button type="button" class="ps-aba" id="ps-aba-a" aria-pressed="true">Próximos passos</button><button type="button" class="ps-aba" id="ps-aba-f" aria-pressed="false">Feitos</button></div>
+    <div id="ps-lista"></div>
+    <form class="ps-novo" id="ps-novo" autocomplete="off"><input id="ps-campo" maxlength="140" placeholder="Novo passo" aria-label="Novo passo"><button type="submit">Adicionar</button></form>
+    <div class="ps-aviso" id="ps-aviso" role="status"></div>
+  </section>
   <div class="sp-grupos" id="grupos"></div>
   <p class="sp-rodape">Links privados dos sócios. Esta página não é indexada.</p>
 </main>
@@ -108,7 +139,9 @@ h1, h2, p { margin: 0; }
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const lerSalva = () => { try { return localStorage.getItem(CHAVE) || ''; } catch (e) { return ''; } };
   const salvar = (s) => { try { s ? localStorage.setItem(CHAVE, s) : localStorage.removeItem(CHAVE); } catch (e) {} };
-  let CIFRADO = null, DADOS = null;
+  let CIFRADO = null, DADOS = null, CHAVE_AES = null, PASSE = '';
+  const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const b64de = (u8) => btoa(String.fromCharCode(...u8));
 
   async function baixar() {
     if (CIFRADO) return CIFRADO;
@@ -119,11 +152,15 @@ h1, h2, p { margin: 0; }
   }
   async function abrir(senha) {
     const c = await baixar();
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
-    const chave = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(c.salt), iterations: c.iter },
-      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    // 64 bytes do PBKDF2: os 32 primeiros são a chave AES (os mesmos que um
+    // deriveKey de 256 daria), os 32 seguintes são o passe dos Próximos passos.
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(c.salt), iterations: c.iter }, base, 512));
+    const chave = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt', 'encrypt']);
     const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(c.iv) }, chave, b64(c.dados));
-    return JSON.parse(new TextDecoder().decode(claro));
+    const d = JSON.parse(new TextDecoder().decode(claro));
+    CHAVE_AES = chave; PASSE = hex(bits.slice(32));
+    return d;
   }
   async function tentar(senha, lembrar) {
     $('abrir').disabled = true; $('erro').textContent = 'Abrindo…';
@@ -138,9 +175,99 @@ h1, h2, p { margin: 0; }
     } finally { $('abrir').disabled = false; }
   }
   $('form-senha').addEventListener('submit', (ev) => { ev.preventDefault(); tentar($('senha').value.trim(), $('lembrar').checked); });
-  $('sair').addEventListener('click', () => { salvar(''); DADOS = null; $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false; });
+  $('sair').addEventListener('click', () => { salvar(''); DADOS = null; CHAVE_AES = null; PASSE = ''; PS = null; $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false; });
+
+  // ---------- PRÓXIMOS PASSOS ----------
+  // PS = { v, itens:[{ id, txt, desc, quem:'LP'|'LJ'|'LP+LJ', feito, feito_em }] }
+  let PS = null, PS_ABA = 'a';
+  const QUEM = ['LP+LJ', 'LP', 'LJ'];
+  const aviso = (t) => { $('ps-aviso').textContent = t || ''; };
+  const novoId = () => hex(crypto.getRandomValues(new Uint8Array(6)));
+  async function psDecifrar(r) {
+    if (!r || !r.v) return { v: 0, itens: (DADOS.passos_iniciais || []).map((p) => ({ id: novoId(), txt: p.txt, desc: p.desc || '', quem: p.quem || 'LP+LJ', feito: false })) };
+    const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(r.iv) }, CHAVE_AES, b64(r.dados));
+    return { v: r.v, itens: JSON.parse(new TextDecoder().decode(claro)).itens || [] };
+  }
+  async function psPedir(metodo, corpo) {
+    const r = await fetch('/api/socios-passos', { method: metodo, cache: 'no-store', headers: { 'x-passe': PASSE, 'content-type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, j };
+  }
+  async function psCarregar() {
+    aviso('');
+    try {
+      const { status, j } = await psPedir('GET');
+      if (status !== 200) throw new Error(String(status));
+      PS = await psDecifrar(j);
+    } catch (e) { PS = PS || { v: 0, itens: [] }; aviso('Não deu pra carregar os passos agora.'); }
+    psDesenhar();
+  }
+  // Toda mudança é uma função sobre a lista: se o outro sócio gravou antes
+  // (409), aplica a mesma função em cima da versão dele e tenta de novo.
+  async function psMudar(fn) {
+    if (!PS) return;
+    PS.itens = fn(PS.itens.map((i) => ({ ...i }))); psDesenhar();
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      try {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, CHAVE_AES, new TextEncoder().encode(JSON.stringify({ itens: PS.itens }))));
+        const { status, j } = await psPedir('PUT', { base: PS.v, iv: b64de(iv), dados: b64de(c) });
+        if (status === 200) { PS.v = j.v; aviso(''); return; }
+        if (status === 409) { const deles = await psDecifrar(j); PS = { v: deles.v, itens: fn(deles.itens) }; psDesenhar(); continue; }
+        throw new Error(String(status));
+      } catch (e) { break; }
+    }
+    aviso('Não salvou. Tente de novo.'); psCarregar();
+  }
+  function psDesenhar() {
+    const box = $('ps-lista'); box.replaceChildren();
+    if (!PS) return;
+    const feitos = PS.itens.filter((i) => i.feito), abertos = PS.itens.filter((i) => !i.feito);
+    $('ps-aba-a').setAttribute('aria-pressed', String(PS_ABA === 'a'));
+    $('ps-aba-f').setAttribute('aria-pressed', String(PS_ABA === 'f'));
+    $('ps-aba-f').textContent = feitos.length ? 'Feitos · ' + feitos.length : 'Feitos';
+    $('ps-novo').hidden = PS_ABA !== 'a';
+    const lista = PS_ABA === 'a' ? abertos : feitos.sort((a, b) => String(b.feito_em || '').localeCompare(String(a.feito_em || '')));
+    if (!lista.length) box.appendChild(el('p', 'ps-vazio', PS_ABA === 'a' ? 'Nada pendente.' : 'Nada feito ainda.'));
+    lista.forEach((it) => {
+      const l = el('div', 'ps-item' + (it.feito ? ' feito' : ''));
+      const cx = el('button', 'ps-caixa' + (it.feito ? ' f' : ''), it.feito ? '✓' : '');
+      cx.type = 'button'; cx.setAttribute('aria-label', (it.feito ? 'Desmarcar: ' : 'Marcar como feito: ') + it.txt);
+      cx.addEventListener('click', () => psMudar((xs) => xs.map((x) => x.id === it.id ? { ...x, feito: !x.feito, feito_em: !x.feito ? new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }) : '' } : x)));
+      l.appendChild(cx);
+      const meio = el('div'); meio.style.minWidth = '0';
+      meio.appendChild(el('div', 'ps-txt', it.txt));
+      const desc = [it.desc, it.feito && it.feito_em ? 'feito em ' + it.feito_em.split('-').reverse().join('/') : ''].filter(Boolean).join(' · ');
+      if (desc) meio.appendChild(el('div', 'ps-desc', desc));
+      l.appendChild(meio);
+      const dir = el('div', 'ps-dir');
+      if (it.feito) {
+        const ap = el('button', 'ps-apagar', 'Apagar'); ap.type = 'button';
+        ap.addEventListener('click', () => psMudar((xs) => xs.filter((x) => x.id !== it.id)));
+        dir.appendChild(ap);
+      }
+      const q = el('button', 'ps-quem'); q.type = 'button';
+      q.setAttribute('aria-label', 'Quem cuida: ' + it.quem + '. Toque pra trocar.');
+      it.quem.split('+').forEach((p) => q.appendChild(el('span', p === 'LJ' ? 'j' : '', p)));
+      q.addEventListener('click', () => psMudar((xs) => xs.map((x) => x.id === it.id ? { ...x, quem: QUEM[(QUEM.indexOf(x.quem) + 1) % QUEM.length] } : x)));
+      dir.appendChild(q);
+      l.appendChild(dir);
+      box.appendChild(l);
+    });
+  }
+  $('ps-aba-a').addEventListener('click', () => { PS_ABA = 'a'; psDesenhar(); });
+  $('ps-aba-f').addEventListener('click', () => { PS_ABA = 'f'; psDesenhar(); });
+  $('ps-novo').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const txt = $('ps-campo').value.trim().slice(0, 140);
+    if (!txt) return;
+    $('ps-campo').value = '';
+    const novo = { id: novoId(), txt, desc: '', quem: 'LP+LJ', feito: false };
+    psMudar((xs) => xs.concat([novo]));
+  });
 
   function desenhar() {
+    psCarregar();
     if (DADOS.atualizado) { const [a, m, d] = DADOS.atualizado.split('-'); $('sp-quando').textContent = 'Atualizado ' + d + '/' + m + '/' + a; }
     const cont = $('grupos'); cont.innerHTML = '';
     (DADOS.grupos || []).forEach((g) => {
