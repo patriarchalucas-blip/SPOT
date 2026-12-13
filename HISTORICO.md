@@ -1060,3 +1060,9 @@ credencial pra isso.
 ## 10/12/2026 — Oregon apagado
 
 A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco de Oregon ligado (dois bancos Micro passam do crédito de US$ 10 do Pro). Conferido que nada foi gravado em Oregon depois da virada de 11/11; o Lucas disse "sim, vamos apagar oregon" e o projeto foi apagado pelo painel. Ficaram, sem efeito: a `SUPABASE_SERVICE_KEY` antiga no Cloudflare e a URL de callback de Oregon no Google.
+
+## 12/12/2026 — Painel de gastos mais visual e Próximos passos na central
+
+- O Lucas achou o acerto confuso: pediu um check em cada gasto já pago. Regra: a transferência do Jezler paga a parte dele dos gastos mais antigos primeiro (mês de uso, depois ordem do lançamento); o que sobra em aberto soma o "Falta transferir".
+- "Mais visual, e o Jezler também acessa": mostrei 3 variantes (anel, cartões por mês, trilha de pedras). Ele escolheu o **anel** (A): anel de quanto da parte do Jezler já entrou, mês a mês em barras pago/falta, "Pra onde foi" em blocos (squarified).
+- Central dos sócios ganhou **Próximos passos** que os dois editam (escolha dele, contra "só eu atualizo"). Lista cifrada no navegador e guardada no KV (`socios_passos`); o servidor confere um passe tirado da senha (bytes 32–63 do PBKDF2) contra o SHA-256 dele no `socios-dados.json`. Conflito: o segundo refaz o toque sobre a versão nova. Começou com os dois exemplos dele (influencers de Salvador, Dionísio AI).

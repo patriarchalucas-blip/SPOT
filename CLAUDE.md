@@ -193,7 +193,11 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
   a linha da `privacidade.html` sustentam a marca "Spot - seus lugares" na tela do
   login do Google. Mudar o nome lá pede nova verificação.
 - `/gastos` e `/socios`: painéis cifrados dos sócios (`ferramentas/gastos-cifrar.mjs`,
-  `socios-cifrar.mjs`, dados em `_local/`). Pendente: trocar a senha.
+  `socios-cifrar.mjs`, dados em `_local/`). Pendente: trocar a senha (e rodar os
+  dois scripts: o passe dos Próximos passos sai dela). O `/gastos` marca, gasto
+  por gasto, o que o Jezler já pagou (transferência paga o mais antigo primeiro).
+  Os **Próximos passos** do `/socios` os dois editam na página: vão cifrados pro
+  KV por `/api/socios-passos`.
 - App Store: textos em `mobile/app-store/`; enviar pela API em
   `_local/app-store-connect/`. Nada de EAS Update com versão em revisão.
 
