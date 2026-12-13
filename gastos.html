@@ -46,8 +46,11 @@ h1, h2, p { margin: 0; }
 .sp-mes { appearance: none; background: none; border: 0; padding: 0 0 8px; font: 600 15px/1.2 var(--f); color: var(--on-green2); cursor: pointer; white-space: nowrap; }
 .sp-mes[aria-pressed="true"] { color: var(--on-green); box-shadow: inset 0 -2px 0 var(--on-green); }
 .sp-mes:focus-visible { outline: 2px solid var(--on-green); outline-offset: 4px; border-radius: 4px; }
-.sp-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; align-items: end; }
-.sp-numeros > div:first-child { grid-column: 1 / -1; }
+/* Anel do acerto (12/12, variante A escolhida pelo Lucas) */
+.sp-anel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.sp-anel svg { width: 96px; height: 96px; display: block; }
+.sp-anel-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px 24px; }
+.sp-cada { font-size: 13px; color: var(--on-green2); }
 .sp-k { font-size: 13px; color: var(--on-green2); }
 .sp-v { font-size: clamp(36px, 7vw, 52px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; margin-top: 4px; }
 .sp-v.menor { font-size: clamp(26px, 4.5vw, 32px); }
@@ -55,9 +58,22 @@ h1, h2, p { margin: 0; }
 .sp-sec { display: grid; gap: 12px; min-width: 0; }
 .sp-sec h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .sp-nota { font-size: 13px; color: var(--ink2); }
-.sp-graf svg { display: block; width: 100%; height: auto; }
-.sp-graf .barra { cursor: pointer; }
-.sp-graf .barra:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2; }
+.sp-mm { display: grid; gap: 4px; }
+.sp-mm-l { appearance: none; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; font-size: 15px; }
+.sp-mm-l.apagado { opacity: .4; }
+.sp-mm-l:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+.sp-mm-t { display: flex; gap: 2px; height: 10px; }
+.sp-mm-t i { display: block; height: 100%; border-radius: 5px; min-width: 4px; }
+.sp-mm-t .pg { background: var(--green); }
+.sp-mm-t .ab { background: var(--mute); }
+.sp-mm-r { text-align: right; font-size: 13px; white-space: nowrap; }
+.sp-mm-r.ok { color: var(--green); font-weight: 600; }
+.sp-mm-r.ab { color: var(--ink3); }
+.sp-mapa { position: relative; height: 220px; border-radius: var(--r-card); overflow: hidden; }
+.sp-mapa div { position: absolute; padding: 8px 10px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 12px; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--base); border-radius: 6px; }
+.sp-mapa b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-mapa span { white-space: nowrap; }
 
 .sp-lista { display: grid; gap: 4px; }
 .sp-linha { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 8px; }
@@ -74,7 +90,7 @@ h1, h2, p { margin: 0; }
 .sp-trilho i { display: block; height: 100%; background: var(--green); border-radius: 2px; }
 .sp-grupo { font-size: 13px; font-weight: 600; color: var(--ink3); padding-top: 12px; }
 .sp-vazio { font-size: 15px; color: var(--ink2); background: var(--surface); border-radius: var(--r-card); padding: 16px 20px; }
-.sp-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 32px; }
+.sp-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 32px; align-items: start; }
 .sp-rodape { font-size: 13px; color: var(--ink3); }
 .sp-recibos { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
 .sp-recibo { appearance: none; background: none; border: 0; padding: 4px 0; font: 600 13px var(--f); color: var(--green); cursor: pointer; text-align: left; }
@@ -154,21 +170,25 @@ h1, h2, p { margin: 0; }
 
   <section class="sp-capa">
     <div class="sp-meses" id="sp-meses" role="toolbar" aria-label="Escolher mês"></div>
-    <div class="sp-numeros">
-      <div><div class="sp-k" id="sp-rotulo-total">Total gasto</div><div class="sp-v" id="sp-total">—</div></div>
-      <div><div class="sp-k">Valor pra cada</div><div class="sp-v menor" id="sp-cada">—</div></div>
-      <div><div class="sp-k" id="sp-falta-k">Falta transferir</div><div class="sp-v menor" id="sp-falta">—</div></div>
+    <div><div class="sp-k" id="sp-rotulo-total">Total gasto</div><div class="sp-v" id="sp-total">—</div></div>
+    <div class="sp-anel">
+      <svg id="sp-anel" viewBox="0 0 96 96" role="img" aria-label="Quanto da parte do Lucas Jezler já foi transferido"></svg>
+      <div class="sp-anel-nums">
+        <div><div class="sp-k">Jezler já transferiu</div><div class="sp-v menor" id="sp-pago">—</div></div>
+        <div><div class="sp-k" id="sp-falta-k">Falta transferir</div><div class="sp-v menor" id="sp-falta">—</div></div>
+      </div>
     </div>
+    <div class="sp-cada" id="sp-cada"></div>
   </section>
 
   <section class="sp-sec">
     <h2>Mês a mês</h2>
-    <p class="sp-nota">Pelo mês de uso. Toque numa barra pra ver o mês.</p>
-    <div class="sp-graf" id="sp-graf"></div>
+    <p class="sp-nota">Parte do Jezler em cada mês de uso. Toque pra ver o mês.</p>
+    <div class="sp-mm" id="sp-graf"></div>
   </section>
 
   <div class="sp-duas">
-    <section class="sp-sec"><h2>Por serviço</h2><div class="sp-lista" id="sp-servicos"></div></section>
+    <section class="sp-sec"><h2>Pra onde foi</h2><div class="sp-mapa" id="sp-servicos"></div><p class="sp-nota" id="sp-servicos-mais" hidden></p></section>
     <section class="sp-sec"><h2>Lançamentos</h2><div class="sp-lista" id="sp-lanc"></div></section>
   </div>
 
@@ -329,48 +349,84 @@ h1, h2, p { margin: 0; }
       barra.appendChild(b);
     });
     $('sp-total').textContent = brl.format(total);
-    $('sp-cada').textContent = brl.format(r2(total / 2));
-    const falta = r2(doPeriodo.reduce((s, g) => s + ((quit.get(g) || {}).falta || 0), 0));
+    const metade = (gs) => r2(gs.filter((g) => g.pago_por !== 'jezler').reduce((s, g) => s + g.brl / 2, 0));
+    const faltaDe = (gs) => r2(gs.reduce((s, g) => s + ((quit.get(g) || {}).falta || 0), 0));
+    const parteP = metade(doPeriodo), falta = faltaDe(doPeriodo), pagoP = r2(parteP - falta);
+    $('sp-pago').textContent = brl.format(pagoP);
     $('sp-falta-k').textContent = falta > 0 ? 'Falta transferir' : 'Transferências';
     $('sp-falta').textContent = falta > 0 ? brl.format(falta) : '✓ Em dia';
+    $('sp-cada').textContent = 'Valor pra cada: ' + brl.format(r2(total / 2));
+    {
+      const NS = 'http://www.w3.org/2000/svg', svg = $('sp-anel'); svg.replaceChildren();
+      const frac = parteP > 0 ? Math.min(1, pagoP / parteP) : 1, R = 40, C = 2 * Math.PI * R;
+      const mk = (t, at, txt) => { const e = document.createElementNS(NS, t); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+      mk('circle', { cx: 48, cy: 48, r: R, fill: 'none', stroke: 'rgba(245,245,243,.18)', 'stroke-width': 10 });
+      if (frac > 0) mk('circle', { cx: 48, cy: 48, r: R, fill: 'none', stroke: '#F5F5F3', 'stroke-width': 10, 'stroke-linecap': frac < 1 ? 'round' : 'butt',
+        'stroke-dasharray': (C * frac).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 48 48)' });
+      mk('text', { x: 48, y: 54, 'text-anchor': 'middle', fill: '#F5F5F3', 'font-size': 18, 'font-weight': 700, 'font-family': 'Inter Tight, system-ui, sans-serif' }, frac >= 1 ? '✓' : pct.format(Math.floor(frac * 100) / 100));
+    }
     $('sp-rotulo-total').textContent = MES === 'todos' ? 'Total gasto desde ' + (meses[0] ? longo(meses[0]) : '') : 'Total gasto em ' + longo(MES);
     $('sp-quando').textContent = MES === 'todos' ? 'Todos os meses' : longo(MES);
 
-    // gráfico: um mês por barra, do primeiro ao último lançado
+    // MÊS A MÊS (12/12): a parte do Jezler de cada mês; escuro = já pago,
+    // claro = falta. Largura pela parte do mês. Tocar escolhe o mês.
     const box = $('sp-graf'); box.replaceChildren();
-    if (meses.length) {
-      const todos = [];
-      let [a, b] = meses[0].split('-').map(Number);
-      const [fa, fb] = meses[meses.length - 1].split('-').map(Number);
-      while (a < fa || (a === fa && b <= fb)) { todos.push(a + '-' + String(b).padStart(2, '0')); b++; if (b > 12) { b = 1; a++; } }
-      const val = new Map(todos.map((m) => [m, r2(gastos.filter((g) => g.mes === m).reduce((s, g) => s + g.brl, 0))]));
-      const W = Math.max(300, box.clientWidth || 600), H = 200, base = H - 28, topo = 28;
-      const max = Math.max(...val.values(), 1);
-      const passo = W / todos.length, bw = Math.min(72, passo * 0.6);
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const mk = (t, at, txt) => { const e = document.createElementNS(NS, t); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
-      mk('line', { x1: 0, x2: W, y1: base, y2: base, stroke: '#E9E9E6' });
-      todos.forEach((m, i) => {
-        const v = val.get(m), cx = passo * i + passo / 2, h = v ? Math.max(4, (base - topo) * v / max) : 0;
-        const ativo = MES === 'todos' || MES === m;
-        const r = mk('rect', { class: 'barra', x: cx - bw / 2, y: base - h, width: bw, height: h, rx: 10, fill: ativo ? '#0B3D2E' : '#C8CFC9', tabindex: 0, role: 'button', 'aria-label': longo(m) });
-        const ir = () => { MES = MES === m ? 'todos' : m; desenhar(); };
-        r.addEventListener('click', ir);
-        r.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(); } });
-        if (v) mk('text', { x: cx, y: base - h - 8, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: ativo ? '#111111' : '#9A9A96', 'font-family': 'Inter Tight, system-ui, sans-serif' }, brl.format(v));
-        mk('text', { x: cx, y: H - 8, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': MES === m ? 600 : 400, fill: MES === m ? '#111111' : '#6B6B67', 'font-family': 'Inter Tight, system-ui, sans-serif' }, curto(m));
+    {
+      const linhas = meses.map((m) => { const gs = gastos.filter((g) => g.mes === m); const p = metade(gs), f = faltaDe(gs); return { m, p, f }; }).reverse();
+      const max = Math.max(...linhas.map((x) => x.p), 1);
+      linhas.forEach(({ m, p, f }) => {
+        const b = el('button', 'sp-mm-l' + (MES !== 'todos' && MES !== m ? ' apagado' : '')); b.type = 'button';
+        b.setAttribute('aria-pressed', String(MES === m));
+        b.appendChild(el('span', null, curto(m)));
+        const t = el('span', 'sp-mm-t'); t.style.width = Math.max(4, p / max * 100).toFixed(1) + '%';
+        if (p - f > 0) { const i = el('i', 'pg'); i.style.flex = String(p - f); t.appendChild(i); }
+        if (f > 0) { const i = el('i', 'ab'); i.style.flex = String(f); t.appendChild(i); }
+        b.appendChild(t);
+        b.appendChild(el('span', 'sp-mm-r ' + (f > 0 ? 'ab' : 'ok'), f > 0 ? 'falta ' + brl.format(f) : '✓ ' + brl.format(p)));
+        b.addEventListener('click', () => { MES = MES === m ? 'todos' : m; desenhar(); });
+        box.appendChild(b);
       });
-      box.appendChild(svg);
     }
 
-    // por serviço
+    // PRA ONDE FOI (12/12): blocos do tamanho do gasto de cada serviço.
+    // Divide a lista em duas metades de valor parecido, corta o retângulo no
+    // lado maior e repete. Tom mais escuro = fatia maior. Serviço pequeno
+    // demais pra caber o nome vai na linha de baixo.
     const sv = $('sp-servicos'); sv.replaceChildren();
     const porServ = new Map();
     doPeriodo.forEach((g) => porServ.set(g.servico, (porServ.get(g.servico) || 0) + g.brl));
     const lista = [...porServ].sort((x, y) => y[1] - x[1]);
-    if (!lista.length) sv.appendChild(el('p', 'sp-vazio', 'Nada lançado neste mês ainda.'));
-    lista.forEach(([nome, t]) => sv.appendChild(linha({ ic: nome.charAt(0), nome, fatia: total ? t / total : 0, val: brl.format(r2(t)), sub: pct.format(total ? t / total : 0) })));
+    const mais = $('sp-servicos-mais'); mais.hidden = true;
+    if (!lista.length) { sv.style.height = 'auto'; sv.appendChild(el('p', 'sp-vazio', 'Nada lançado neste mês ainda.')); }
+    else {
+      sv.style.height = '';
+      const W = sv.clientWidth || 340, H = sv.clientHeight || 200, escondidos = [];
+      const cor = (f) => f >= 0.25 ? ['#0B3D2E', '#F5F5F3'] : f >= 0.12 ? ['#3E6B5C', '#F5F5F3'] : f >= 0.06 ? ['#9DB5AC', '#111111'] : ['#D5E0DB', '#111111'];
+      const bloco = ([nome, v], x, y, w, h) => {
+        const f = total ? v / total : 0, [fundo, tinta] = cor(f);
+        const d = el('div'); Object.assign(d.style, { left: x / W * 100 + '%', top: y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', background: fundo, color: tinta });
+        d.title = nome + ': ' + brl.format(r2(v)) + ' (' + pct.format(f) + ')';
+        if (w >= 64 && h >= 40) { d.appendChild(el('b', null, nome)); d.appendChild(el('span', null, brl.format(r2(v)))); } else escondidos.push(nome + ' ' + brl.format(r2(v)));
+        sv.appendChild(d);
+      };
+      // "squarified": enche uma faixa ao longo do lado menor enquanto os
+      // blocos ficam mais quadrados; quando piora, fecha a faixa e segue.
+      const parte = (itens, x, y, w, h) => {
+        const soma = itens.reduce((s, i) => s + i[1], 0), esc = w * h / soma;
+        const pior = (fila, lado) => { const a = fila.map((i) => i[1] * esc), t = a.reduce((s, v) => s + v, 0); return Math.max(...a.map((v) => Math.max(lado * lado * v / (t * t), t * t / (lado * lado * v)))); };
+        let resto = [...itens];
+        while (resto.length) {
+          const lado = Math.min(w, h); let fila = [resto.shift()];
+          while (resto.length && pior([...fila, resto[0]], lado) <= pior(fila, lado)) fila.push(resto.shift());
+          const area = fila.reduce((s, i) => s + i[1] * esc, 0), grossura = area / lado;
+          let p = 0;
+          fila.forEach((it) => { const comp = it[1] * esc / grossura; if (w >= h) bloco(it, x, y + p, grossura, comp); else bloco(it, x + p, y, comp, grossura); p += comp; });
+          if (w >= h) { x += grossura; w -= grossura; } else { y += grossura; h -= grossura; }
+        }
+      };
+      parte(lista, 0, 0, W, H);
+      if (escondidos.length) { mais.hidden = false; mais.textContent = 'Também: ' + escondidos.join(' · '); }
+    }
 
     // lançamentos
     const lc = $('sp-lanc'); lc.replaceChildren();
