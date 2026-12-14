@@ -1,0 +1,64 @@
+/* ═══ ADICIONAR SPOT ═══ (14/12/2026)
+   "Essa tela não carrega foto do spot e é horrível, muito poluída." Ficou: as
+   fotos do lugar no topo (arrasta pro lado pra ter certeza de que é esse), o
+   nome como título, bairro e cidade, Quero ir | Fui, nota e salvar. Saíram o
+   título "Adicionar spot", o endereço com CEP, os ícones do segmentado, o
+   "Aparece em" e o rótulo da nota. A categoria fica com o Google e muda na
+   ficha ("Mudar categoria"). */
+.nv-folha{padding:0 0 env(safe-area-inset-bottom,0px)}
+.nv-x{top:14px;right:14px;width:34px;height:34px;background:rgba(7,32,25,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4}
+
+/* Fotos: silhueta respirando até a primeira chegar; depois ela entra. */
+.nv-fotos{position:relative;height:240px;background:var(--surface);overflow:hidden;
+  border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+.nv-fotos::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);
+  animation:adBrilho 1.2s infinite}
+.nv-fotos.pronta::before{display:none}
+@keyframes adBrilho{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.nv-trilho{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.nv-trilho::-webkit-scrollbar{display:none}
+.nv-trilho img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;
+  opacity:0;transform:scale(1.04);transition:opacity .5s ease,transform 1s cubic-bezier(.2,.85,.25,1)}
+.nv-trilho img.ok{opacity:1;transform:none}
+.nv-pontos{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:6px;
+  z-index:2;pointer-events:none}
+.nv-pontos i{width:6px;height:6px;border-radius:3px;background:rgba(245,245,243,.45);
+  transition:width .3s cubic-bezier(.2,.85,.25,1),background .3s}
+.nv-pontos i.on{width:18px;background:var(--ink)}
+.nv-cam{position:absolute;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:6px;
+  height:32px;padding:0 12px 0 10px;border:none;border-radius:16px;background:rgba(7,32,25,.6);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+.nv-cam::before{content:'';width:16px;height:16px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.nv-cam:active{opacity:.7}
+/* Lugar sem foto nenhuma: a faixa encolhe pra não ficar um buraco vazio; o
+   botão da sua foto continua lá. */
+.nv-fotos.vazia{height:64px;background:none}
+.nv-fotos.vazia::before{display:none}
+.nv-fotos.vazia .nv-cam{left:20px;right:auto;bottom:auto;top:16px;background:var(--surface)}
+
+.nv-cab{padding:18px 20px 0}
+.nv-nome{font-size:30px;font-weight:700;font-stretch:68%;line-height:1.02;color:var(--ink);
+  overflow-wrap:anywhere}
+.nv-onde{font-size:14px;color:var(--ink2);margin-top:4px}
+.nv-onde:empty{display:none}
+
+/* Quero ir | Fui: o fundo da escolhida desliza de um lado pro outro. */
+.nv-status{position:relative;display:flex;height:48px;margin:20px 20px 0;padding:4px;
+  background:var(--surface);border-radius:12px}
+.nv-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--base);
+  border-radius:9px;transition:transform .32s cubic-bezier(.2,.85,.25,1)}
+.nv-status[data-v="been"] .nv-ind{transform:translateX(100%)}
+.nv-status button{position:relative;flex:1;border:none;background:none;font:inherit;font-size:16px;
+  font-weight:600;color:var(--ink2);cursor:pointer;transition:color .2s}
+.nv-status button.active{color:var(--ink)}
+
+.nv-nota{margin-top:14px}
+.nv-folha .note-input{padding:14px 16px;line-height:1.45}
+.nv-folha .sheet-cta{margin-top:18px;margin-bottom:0;min-height:52px}
+.nv-folha .secondary-link{margin-bottom:12px;color:var(--ink3)}

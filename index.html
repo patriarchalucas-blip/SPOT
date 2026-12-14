@@ -360,7 +360,6 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .sc-r{font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:3px}
 .sc-seta{font-style:normal;font-size:12px;color:var(--ink3)}
 
-
 /* Continentes: aba de texto, não pílula colorida. */
 .cont-abas{display:flex;gap:18px;overflow-x:auto;padding:0 20px;margin:0 -20px;scrollbar-width:none}
 .cont-abas::-webkit-scrollbar{display:none}
@@ -798,16 +797,9 @@ input,textarea,select{font-size:max(16px,1em)!important}
 /* a1/a2: categoria como segmentado (handoff 01/10) */
 .cat-bloco{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .cat-bloco:empty{display:none}
-.cat-rot{display:flex;justify-content:space-between;align-items:baseline}
-.cat-rot b{font-size:15px;font-weight:600;color:var(--ink)}
-.cat-rot span{font-size:14px;color:var(--ink3)}
-.cat-seg{display:flex;gap:3px;height:40px;padding:3px;border-radius:10px;background:var(--surface)}
-.cat-seg button{flex:1;min-width:0;border:none;border-radius:8px;background:none;font:inherit;font-size:15px;color:var(--ink2);cursor:pointer;white-space:nowrap}
-.cat-seg button.on{background:var(--base);color:var(--ink);font-weight:600}
 .fi-cat{margin:20px 0 4px}
 .sheet-cta.fp-ja{background:var(--surface);color:var(--green);cursor:default}
 .sr-ja{font-size:13px;font-weight:600;color:var(--green);margin-left:4px}
-#noteCat.cat-bloco{margin:16px 20px 0}
 #place.previa .fi-cat{display:none}
 /* a3: Viagens sem nenhum spot */
 .vg-primeiro{padding:8px 0 24px}
@@ -928,12 +920,6 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .imp-alt .imp-t span{white-space:normal}
 .ocp-parar{display:block;margin:18px auto 0;min-height:44px;padding:0 12px;border:none;background:none;font:inherit;font-size:15px;color:var(--ink3);cursor:pointer}
 .nota-cat .coz-atual{font-size:17px}
-.nota-foto{display:inline-flex;align-items:center;gap:8px;margin:-6px 20px 8px;min-height:36px;padding:0 14px 0 12px;border-radius:18px;
-  background:var(--surface);border:none;font:inherit;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer}
-.nota-foto::before{content:'';width:17px;height:17px;flex:none;background:currentColor;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E") center/contain no-repeat}
-.note-place-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
 /* ═══ Folha de escolha (Todos / Quero ir / Fui) ═══ */
 .esc-sheet{padding:12px 20px calc(34px + env(safe-area-inset-bottom,0px))}
@@ -1798,8 +1784,6 @@ body.na-casca .bottom-nav{display:none}
 .ex-corpo-card{padding:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ex-aval{font-size:13px;color:var(--ink2)}
 
-
-
 /* ═══ TELA DO LUGAR ═══ */
 #place .place-hero{height:min(52dvh,440px);min-height:340px}
 /* Nome comprido passava por baixo do botao de trocar foto, que fica neste
@@ -1820,7 +1804,6 @@ body.na-casca .bottom-nav{display:none}
 .sp-txt{flex:1;min-width:0;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-txt i{font-style:normal;font-weight:600;color:var(--ink)}
 .sp-google{flex:none;font-size:13px;color:var(--ink2);white-space:nowrap}
-
 
 /* Ligar · Cardapio · Instagram lado a lado. */
 #place #placeReserveWrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
@@ -2897,28 +2880,14 @@ body.na-casca.tour-rodando .bottom-nav{display:flex}
 .search-loading{text-align:center;padding:32px;color:var(--ink3);font-size:14px}
 .search-mais{text-align:center;padding:16px 20px 24px;color:var(--ink2);font-size:14px;font-weight:600;cursor:pointer}
 .search-nearby-label{font-family:var(--mono);font-size:10.5px;color:var(--terra);padding:14px 24px 6px}
-.note-place-row{display:flex;align-items:center;gap:12px;padding:0 20px 20px}
-.note-place-icon{width:56px;height:56px;border-radius:var(--r-card);background:var(--surface);border:none;
-  flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
-.note-place-icon svg{width:20px;height:20px}
-.note-place-name{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
-.note-place-meta{font-size:13px;color:var(--ink2);margin-top:2px}
+
 .note-wrap{padding:0 20px}
 .note-input{width:100%;background:var(--surface);border:none;border-radius:var(--r-card);padding:16px;
   font-size:15px;font-family:'Archivo',sans-serif;color:var(--ink);resize:none;outline:none;line-height:1.5}
 .note-input::placeholder{color:var(--ink3)}
 .note-input.error{box-shadow:inset 0 0 0 2px var(--ink3)}
 .note-hint{font-size:12px;color:var(--ink3);padding:8px 20px 0}
-/* 06/10: segmentado do sistema (trilho --surface, escolhida --base), não pílula verde cheia. */
-.status-choice{display:flex;gap:4px;margin:4px 20px 0;padding:4px;background:var(--surface);border-radius:var(--r-btn)}
-.status-opt{flex:1;background:transparent;border:none;border-radius:8px;padding:12px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'Archivo',sans-serif}
-.status-opt:active{opacity:.7}
-.status-opt.active{background:var(--base)}
-.so-emoji{color:var(--ink3);display:flex}
-.so-emoji svg{width:20px;height:20px}
-.so-label{font-size:14px;font-weight:600;color:var(--ink2)}
-.status-opt.active .so-label{color:var(--ink)}
+
 .note-label{font-size:14px;font-weight:600;color:var(--ink2);padding:18px 20px 8px}
 #addStars{padding:0 24px}
 .sheet-cta{display:block;width:calc(100% - 40px);min-height:48px;margin:20px 20px 28px;background:var(--green);
@@ -2978,11 +2947,11 @@ body.na-casca.tour-rodando .bottom-nav{display:flex}
 /* ═══ SISTEMA DE ÍCONES (SVG line — substitui emoji cru) ═══ */
 svg.ic{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;color:inherit}
 svg.ic path,svg.ic circle,svg.ic line,svg.ic polyline,svg.ic rect{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav-icon,.ct-icon,.co-icon,.so-emoji,.ei,.si,.dsi{display:flex;align-items:center;justify-content:center}
+.nav-icon,.ct-icon,.co-icon,.ei,.si,.dsi{display:flex;align-items:center;justify-content:center}
 .nav-icon{color:var(--ink3)}
 .nav-item.active .nav-icon{color:var(--green)}
 .si,.dsi,.info-cell-icon{color:var(--ink3)}
-.status-opt.active .so-emoji{color:var(--ink)}
+
 .star-btn svg.ic path{fill:currentColor;stroke:none}
 .reserve-btn{display:flex;align-items:center;justify-content:center;gap:8px}
 /* ═══ Explorar no mapa — v3 (23/10, handoff explorar-mapa-v3; ver EXM_LIGADO) ═══
@@ -3636,6 +3605,7 @@ button.lp-chip{cursor:pointer}
 .hv-quem .coment-curtir{margin-left:auto}
 .hv-dica{margin:6px 0 0;font-size:14px;color:var(--ink2)}
 </style>
+<link rel="stylesheet" href="/app/adicionar.css?v=a1a895de1e">
 <link rel="stylesheet" href="/app/spotai.css?v=2d07bfd973">
 </head>
 <body>
@@ -4179,12 +4149,11 @@ button.lp-chip{cursor:pointer}
 
 <div class="overlay" id="ov-search" onclick="closeOut(event,'ov-search')"><div class="sheet sheet-fixa"><div class="av-fundo" aria-hidden="true"></div><button class="sheet-close" onclick="closeOv('ov-search')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Buscar lugar</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div></div><div class="search-wrap"><div class="search-field"><span class="si" data-ic="search"></span><input class="search-input" autocomplete="off" autocorrect="off" spellcheck="false" id="placeSearch" placeholder="Nome do lugar..." oninput="searchPlaces(this.value)"></div></div><button class="imp-entrada" id="impEntrada" style="display:none" onclick="impAbrir('')"><span class="imp-entrada-ic" data-ic="menu"></span><span class="imp-t"><b>Colar uma lista</b><span>Notas ou conversa com vários lugares</span></span><span class="imp-seta">›</span></button><div class="search-powered"><span>Resultados via</span><strong>Google Places</strong></div><div class="lista-rolante" id="searchResults"><div class="search-loading">Digite para buscar...</div></div></div></div>
 
-<div class="overlay" id="ov-note" onclick="closeOut(event,'ov-note')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-note')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Adicionar spot</div><div class="note-place-row"><div class="note-place-icon" id="selIcon" data-ic="food"></div><div><div class="note-place-name" id="selName"></div><div class="note-place-meta" id="selMeta"></div></div></div><button class="nota-foto" id="noteFotoBtn" onclick="document.getElementById('noteFotoInput').click()">Adicionar sua foto</button><input type="file" id="noteFotoInput" accept="image/*" style="display:none" onchange="onNoteFotoChosen(this)">
-<div class="status-choice"><button class="status-opt active" id="stWant" onclick="setSpotStatus('want')"><div class="so-emoji" data-ic="bookmark"></div><div class="so-label">Quero ir</div></button><button class="status-opt" id="stBeen" onclick="setSpotStatus('been')"><div class="so-emoji" data-ic="check"></div><div class="so-label">Fui</div></button></div>
-<div class="cat-bloco" id="noteCat"></div>
+<div class="overlay" id="ov-note" onclick="closeOut(event,'ov-note')"><div class="sheet nv-folha" role="dialog" aria-label="Adicionar spot"><button class="sheet-close nv-x" onclick="closeOv('ov-note')" data-ic="close" aria-label="Fechar"></button><div class="nv-fotos" id="adFotos"><div class="nv-trilho" id="adTrilho"></div><div class="nv-pontos" id="adPontos"></div><button class="nv-cam" id="noteFotoBtn" onclick="document.getElementById('noteFotoInput').click()">Sua foto</button></div><div class="nv-cab"><div class="nv-nome" id="selName"></div><div class="nv-onde" id="selMeta"></div></div><input type="file" id="noteFotoInput" accept="image/*" style="display:none" onchange="onNoteFotoChosen(this)">
+<div class="nv-status" id="adStatus" data-v="want"><span class="nv-ind"></span><button class="active" id="stWant" onclick="setSpotStatus('want')">Quero ir</button><button id="stBeen" onclick="setSpotStatus('been')">Fui</button></div>
 <div id="subcatRow" style="display:none"><div class="note-label">Que tipo de experiência?</div><div class="subcat-row" id="subcatChips"></div></div>
 <div id="ratingRow" style="display:none"><div class="note-label">Sua avaliação</div><div class="stars-row" id="addStars"><button class="star-btn" onclick="setAddRating(1,event)" aria-label="Dar nota 1"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(2,event)" aria-label="Dar nota 2"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(3,event)" aria-label="Dar nota 3"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(4,event)" aria-label="Dar nota 4"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(5,event)" aria-label="Dar nota 5"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button></div></div>
-<div class="note-label">Sua nota <span style="color:var(--ink3);font-weight:400">(opcional)</span></div><div class="note-wrap"><textarea class="note-input" id="noteField" rows="2" placeholder="Por que esse lugar te chamou atenção?"></textarea></div>
+<div class="note-wrap nv-nota"><textarea class="note-input" id="noteField" rows="2" aria-label="Sua nota (opcional)" placeholder="Por que esse lugar te chamou atenção?"></textarea></div>
 <button class="sheet-cta" id="saveSpotBtn" onclick="saveSpot(false)">Salvar spot</button><button class="secondary-link" id="saveAndAddBtn" onclick="saveSpot(true)">Salvar e adicionar outro</button></div></div>
 
 <div class="overlay" id="ov-mismatch" onclick="closeOut(event,'ov-mismatch')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-mismatch')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">País diferente</div><div class="cm-text" id="cmText"></div><button class="sheet-cta" id="cmMoveBtn">Mover</button><button class="delete-link" style="color:var(--ink3)" onclick="keepInThisTripAnyway()">Adicionar nesta viagem mesmo assim</button></div></div>
@@ -4316,6 +4285,7 @@ button.lp-chip{cursor:pointer}
 </div>
 
 <script src="/app/cidade.js?v=f80744d9c4"></script>
+<script src="/app/adicionar.js?v=262eb83bbb"></script>
 <script src="/app/spotai.js?v=b38edf03de"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
@@ -13640,7 +13610,7 @@ function showNearbySuggestions(){
         const city=cityFromComponents(p.addressComponents,addr)||extractCityFromAddr(addr);
         const country=countryFromComponents(p.addressComponents);
         const fotos=placePhotoUrls(p);
-        return{name:p.displayName?.text||'',icon:catIcon(S.addCat||categoriaDoLugar(p.types)),types:p.types||[],city,country,address:addr,subcat:guessSubcat(p.types),phone:p.nationalPhoneNumber||'',photo_url:fotos.full,photo_thumb:fotos.thumb,photo_author:autorDaFoto(p),rating_google:p.rating?String(p.rating):'',website_url:p.websiteUri||'',maps_url:p.googleMapsUri||''};
+        return{name:p.displayName?.text||'',icon:catIcon(S.addCat||categoriaDoLugar(p.types)),types:p.types||[],city,country,address:addr,subcat:guessSubcat(p.types),phone:p.nationalPhoneNumber||'',photo_url:fotos.full,photo_thumb:fotos.thumb,fotos:fotosDoGoogle(p),bairro:bairroDosComponentes(p.addressComponents),photo_author:autorDaFoto(p),rating_google:p.rating?String(p.rating):'',website_url:p.websiteUri||'',maps_url:p.googleMapsUri||''};
       });
       AV_PERTO_HTML='<div class="search-nearby-label">Perto de você</div>'+S_nearbyResults.map((p,i)=>{
         const thumb=p.photo_thumb?'<div class="sr-icon"><img src="'+escUrl(p.photo_thumb)+'" alt="" onerror="this.remove()" loading="eager" style="width:100%;height:100%;object-fit:cover;border-radius:12px"></div>':'<div class="sr-icon">'+p.icon+'</div>';
@@ -13757,7 +13727,7 @@ function maybeShowCheckin(){
       const city=cityFromComponents(p.addressComponents,addr)||extractCityFromAddr(addr);
       const country=countryFromComponents(p.addressComponents);
       const fotos=placePhotoUrls(p);
-      CHECKIN.place={name,meta:addr,icon:catIcon('food'),city,country,address:addr,subcat:'',phone:p.nationalPhoneNumber||'',photo_url:fotos.full,photo_thumb:fotos.thumb,photo_author:autorDaFoto(p),rating_google:p.rating?String(p.rating):'',website_url:p.websiteUri||'',maps_url:p.googleMapsUri||'',category:'food'};
+      CHECKIN.place={name,meta:addr,icon:catIcon('food'),city,country,address:addr,subcat:'',phone:p.nationalPhoneNumber||'',photo_url:fotos.full,photo_thumb:fotos.thumb,fotos:fotosDoGoogle(p),bairro:bairroDosComponentes(p.addressComponents),photo_author:autorDaFoto(p),rating_google:p.rating?String(p.rating):'',website_url:p.websiteUri||'',maps_url:p.googleMapsUri||'',category:'food'};
       document.getElementById('checkinName').textContent=name;
       document.getElementById('checkinBanner').style.display='flex';
       darDadosDeViagens();
@@ -13782,7 +13752,7 @@ function checkinIgnore(){
 function checkinAdd(){
   const p=CHECKIN.place;if(!p)return;
   document.getElementById('checkinBanner').style.display='none';
-  const place={name:p.name,meta:p.meta,icon:p.icon,city:p.city,country:p.country,address:p.address,phone:p.phone||'',photo_url:p.photo_url||'',photo_thumb:p.photo_thumb||'',photo_author:p.photo_author,rating_google:p.rating_google,website_url:p.website_url,maps_url:p.maps_url};
+  const place={name:p.name,meta:p.meta,icon:p.icon,city:p.city,country:p.country,address:p.address,phone:p.phone||'',photo_url:p.photo_url||'',photo_thumb:p.photo_thumb||'',fotos:p.fotos||[],bairro:p.bairro||'',photo_author:p.photo_author,rating_google:p.rating_google,website_url:p.website_url,maps_url:p.maps_url};
   CHECKIN.place=null;
   darDadosDeViagens();
   // Categoria já é sabida (check-in só busca comer/beber) e "Já fui" é o
@@ -14260,7 +14230,7 @@ async function fichaDoLugar(base,cat){
         subcat:guessSubcat(g.types),
         types:g.types||base.types||[],primaryType:g.primaryType||base.primaryType||'',
         phone:g.nationalPhoneNumber||'',
-        photo_url:fotos.full,photo_thumb:fotos.thumb,photo_author:autorDaFoto(g),
+        photo_url:fotos.full,photo_thumb:fotos.thumb,fotos:fotosDoGoogle(g),bairro:bairroDosComponentes(g.addressComponents),photo_author:autorDaFoto(g),
         rating_google:g.rating?String(g.rating):'',
         website_url:g.websiteUri||'',maps_url:g.googleMapsUri||'',
         lat:Number(loc.latitude)||null,lng:Number(loc.longitude)||null,
@@ -14361,399 +14331,6 @@ async function garantirViagem(cidade,pais,semCriar,status){
     S.trips.unshift(data);
     return data;
   });
-}
-async function pickPlace(p){
-  // Fluxo do + : a viagem ainda nao existe neste ponto e sai do lugar.
-  if(!S.addTrip){
-    const viagem=await viagemParaOLugar(p,true);
-    if(!viagem){
-      // Nem o endereco diz o pais: ai nao da pra decidir sem chutar.
-      S.explorePick=p;S.explorePickCat=S.addCat;S.explorePickStatus=null;
-      closeOv('ov-search');
-      abrirEscolhaDeViagem();
-      return;
-    }
-    S.addTrip=viagem;S.addTripAuto=true;
-    // Viagem recem-decidida a partir do proprio lugar: nao ha pais pra
-    // conferir contra, os dois vem da mesma fonte.
-    S.selPlace=p;document.getElementById('selName').textContent=p.name;document.getElementById('selMeta').textContent=p.meta||p.address||'';
-    document.getElementById('selIcon').innerHTML=p.icon;resetNoteSheet();nextOv('ov-search','ov-note');
-    return;
-  }
-  S.addTripAuto=false;
-  // ── Sanity check: does the place's country match the trip's country? ──
-  // So faz sentido comparar pais com pais. Viagem pode se chamar pela cidade
-  // ("Paris"), e ai a comparacao contra "França" acusava troca de pais que
-  // nao existe — era o alerta pulando no meio de adicionar lugar de amigo.
-  const tripCountry=(S.addTrip&&S.addTrip.destinations&&S.addTrip.destinations[0])||S.addTrip?.name||'';
-  const viagemEhPais=COUNTRIES.some(c=>c.name===tripCountry);
-  if(p.country&&tripCountry&&viagemEhPais&&p.country!==tripCountry){
-    S.pendingPlace=p;
-    showCountryMismatch(p.country,tripCountry);
-    return;
-  }
-  S.selPlace=p;document.getElementById('selName').textContent=p.name;document.getElementById('selMeta').textContent=p.meta||p.address||'';
-  document.getElementById('selIcon').innerHTML=p.icon;resetNoteSheet();nextOv('ov-search','ov-note');
-}
-// ── Country mismatch handling ──
-function showCountryMismatch(placeCountry,tripCountry){
-  document.getElementById('cmText').innerHTML=`Esse lugar fica em <strong>${esc(placeCountry)}</strong>, e não em <strong>${esc(tripCountry)}</strong>.`;
-  // Does a trip for the correct country already exist?
-  const existing=S.trips.find(t=>!ehCasa(t)&&((t.destinations&&t.destinations[0])||t.name)===placeCountry);
-  const btn=document.getElementById('cmMoveBtn');
-  if(existing){
-    btn.textContent='Adicionar em '+placeCountry;
-    btn.onclick=()=>moveToCorrectCountry(existing,false);
-  }else{
-    btn.textContent='Criar viagem de '+placeCountry;
-    btn.onclick=()=>moveToCorrectCountry(null,true);
-  }
-  closeOv('ov-search');
-  setTimeout(()=>{document.getElementById('ov-mismatch').classList.add('show');avisarSeTemJanela()},220);
-}
-async function moveToCorrectCountry(existingTrip,createNew){
-  const p=S.pendingPlace;if(!p)return;
-  let trip=existingTrip;
-  if(createNew){
-    if(!viagensCarregadas())return;
-    const country=p.country;
-    const{data,error}=await dbInsert('trips',Object.assign({user_id:S.user.id,name:country,destinations:[country],dates:'',status:'planning'},privadaSeMontando()));
-    if(error||!data){toast('Erro ao criar viagem','');return}
-    data._spots=[];S.trips.unshift(data);trip=data;marcarViagemNova(data);
-  }
-  // Set the add target to the correct trip and proceed to note
-  S.addTrip=trip;S.selPlace=p;S.pendingPlace=null;
-  document.getElementById('selName').textContent=p.name;document.getElementById('selMeta').textContent=p.meta||p.address||'';
-  document.getElementById('selIcon').innerHTML=p.icon;resetNoteSheet();
-  closeOv('ov-mismatch');
-  setTimeout(()=>{document.getElementById('ov-note').classList.add('show');avisarSeTemJanela()},220);
-}
-function keepInThisTripAnyway(){
-  // user insists — keep place in current trip
-  const p=S.pendingPlace;if(!p)return;
-  S.selPlace=p;S.pendingPlace=null;
-  document.getElementById('selName').textContent=p.name;document.getElementById('selMeta').textContent=p.meta||p.address||'';
-  document.getElementById('selIcon').innerHTML=p.icon;resetNoteSheet();
-  closeOv('ov-mismatch');
-  setTimeout(()=>{document.getElementById('ov-note').classList.add('show');avisarSeTemJanela()},220);
-}
-let addStatus='want',addRating=0;
-function setSpotStatus(s){
-  addStatus=s;
-  document.getElementById('stWant').classList.toggle('active',s==='want');
-  document.getElementById('stBeen').classList.toggle('active',s==='been');
-  // Show rating only when "já fui"
-  document.getElementById('ratingRow').style.display=(s==='been')?'block':'none';
-  atualizarBotaoSalvar();
-}
-function setAddRating(base,ev){
-  const v=notaDoToque(base,ev);
-  addRating=(addRating===v?0:v);
-  pintarEstrelas('#addStars',addRating);
-  atualizarBotaoSalvar();
-}
-// O botao diz POR QUE nao dá pra salvar, em vez de so ficar apagado. Botao
-// desabilitado sem explicacao e a forma mais rapida de fazer alguem achar que
-// o app travou — que e exatamente o que aconteceu com o "Criando...".
-function atualizarBotaoSalvar(){
-  // 19/10 (o Lucas): Fui NÃO exige nota na hora. "Estava com a namorada,
-  // lembrei de marcar o restaurante antes de acabar; adiciono como fui e
-  // avalio depois." A nota é opcional aqui e entra pela ficha quando quiser.
-  ['saveSpotBtn','saveAndAddBtn'].forEach(id=>{
-    const b=document.getElementById(id);
-    if(!b)return;
-    b.style.opacity='';
-    b.style.pointerEvents='';
-  });
-  const b=document.getElementById('saveSpotBtn');
-  if(b)b.textContent='Salvar spot';
-}
-// Subcategoria escolhida na ficha de adicionar. Começa no palpite vindo dos
-// types do Places (o usuário só confirma) e '' quando o Google não deu pista.
-let addSubcat='';
-function renderSubcatChips(){
-  const box=document.getElementById('subcatChips');
-  box.innerHTML=EXP_SUBCATS.map(s=>
-    `<button class="subcat-chip${temSubcat(addSubcat,s.key)?' on':''}" onclick="pickAddSubcat('${s.key}')">${icon(s.ic)} ${esc(s.label)}</button>`
-  ).join('');
-}
-// Tocar na que já está marcada desmarca — subcategoria é opcional.
-// Alterna DENTRO da seleção: marcar um não desmarca os outros.
-function pickAddSubcat(k){
-  const atuais=subcatsDe(addSubcat);
-  addSubcat=subcatsPara(atuais.includes(k)?atuais.filter(x=>x!==k):atuais.concat(k));
-  renderSubcatChips();
-}
-const ROTULO_CAT={food:'Gastronomia',hotel:'Hospedagem',experience:'Experiências'};
-// a1 (handoff 01/10): a categoria virou um segmentado logo abaixo do status,
-// com "Aparece em" — a linha "Comer ▾" parecia rótulo, e ninguém tocava.
-// O valor inicial continua sendo o do Google ("escolhido pelo Google" some
-// quando a pessoa troca); não voltamos a perguntar "Qual categoria?".
-function blocoDeCategoria(atual,dica,aoTocar){
-  return '<div class="cat-rot"><b>Aparece em</b>'+(dica?'<span>'+esc(dica)+'</span>':'')+'</div>'
-    +'<div class="cat-seg" role="radiogroup">'+['food','hotel','experience'].map(c=>
-      '<button role="radio" aria-checked="'+(c===atual)+'" class="'+(c===atual?'on':'')+'" onclick="'+aoTocar+'(\''+c+'\')">'+{food:'Gastronomia',hotel:'Hospedagem',experience:'Experiências'}[c]+'</button>').join('')+'</div>';
-}
-function pintarCatDaNota(){
-  const el=document.getElementById('noteCat');
-  if(el)el.innerHTML=blocoDeCategoria(S.addCat,S.addCatTrocada||S.lugarManual?'':'escolhido pelo Google','escolherCatDaNota');
-  addSubcat=subcatsPara((S.addCat==='experience'&&S.selPlace&&S.selPlace.subcat)||'');
-  document.getElementById('subcatRow').style.display=S.addCat==='experience'?'block':'none';
-  if(S.addCat==='experience')renderSubcatChips();
-}
-function escolherCatDaNota(id){
-  if(!id||id===S.addCat)return;
-  S.addCat=id;S.addCatTrocada=true;pintarCatDaNota();
-  const ic=document.getElementById('selIcon');if(ic&&!NOTA_FOTO)ic.innerHTML=catIcon(id);
-}
-function trocarCatDaNota(){escolherCatDaNota(S.addCat==='food'?'hotel':'food')}
-// ═══ SUA FOTO NO SPOT (28/09) ═══
-// "Quero colocar a foto do prato." Opcional, na mesma folha da nota — vale
-// pro + e pro check-in, que caem aqui. A foto só sobe quando a pessoa salva:
-// desistir no meio não deixa arquivo órfão no armazenamento.
-let NOTA_FOTO=null;
-function onNoteFotoChosen(input){
-  const file=input.files&&input.files[0];if(!file)return;
-  input.value='';
-  openCropper(file,'spot',cortada=>{
-    NOTA_FOTO=cortada;
-    const ic=document.getElementById('selIcon');
-    if(ic)ic.innerHTML='<img src="'+URL.createObjectURL(cortada)+'" alt="">';
-    document.getElementById('noteFotoBtn').textContent='Trocar sua foto';
-  });
-}
-function resetNoteSheet(){
-  S.addCatTrocada=false;
-  addStatus='want';addRating=0;
-  NOTA_FOTO=null;
-  {const b=document.getElementById('noteFotoBtn');if(b)b.textContent='Adicionar sua foto'}
-  // A fileira tem que apagar junto: sem isto a nota do spot anterior fica
-  // acesa na folha do proximo.
-  pintarEstrelas('#addStars',0);
-  setTimeout(atualizarBotaoSalvar,0);
-  pintarCatDaNota();
-  document.getElementById('stWant').classList.add('active');
-  document.getElementById('stBeen').classList.remove('active');
-  document.getElementById('ratingRow').style.display='none';
-  document.querySelectorAll('#addStars .star-btn').forEach(b=>b.style.color='rgba(0,0,0,0.1)');
-  const nf=document.getElementById('noteField');nf.value='';nf.classList.remove('error');
-  // 06/10: lugar que já é Fui abre a folha já em Fui, com a nota dele —
-  // abrir em Quero ir convidava a rebaixar sem querer.
-  const ja=S.selPlace&&meuSpotIgual(S.selPlace.name,S.selPlace.city||'');
-  if(ja&&ja.status==='been'){
-    setSpotStatus('been');
-    addRating=Number(ja.my_rating)||0;pintarEstrelas('#addStars',addRating);atualizarBotaoSalvar();
-  }
-}
-// ═══ CRITERIO DE CIDADE ═══
-// A cidade e o MUNICIPIO: a menor unidade administrativa que o Google
-// reconhece. locality -> adm2 -> adm1, e mais nada.
-//
-// Aqui existia uma regra que juntava os distritos de Toquio: se a divisao do
-// lugar batia com a cidade da viagem, o distrito virava a cidade. Ela morreu,
-// por dois motivos.
-//
-// O primeiro: nao ha sinal que a sustente. Testei quatro caminhos pra separar
-// "Shibuya e bairro de Toquio" de "Braganca e cidade vizinha de Sao Paulo":
-// os types do Google (identicos nos dois), perguntar se a divisao e uma
-// locality (Toquio e Seul nao sao), a presenca de adm2, e conter o ponto no
-// viewport da cidade maior. O geometrico chegou perto e falhou — o viewport e
-// uma CAIXA retangular, entao Guarulhos cai dentro da de Sao Paulo e Hakone
-// dentro da de Toquio, a 80 km. Nenhum separa os dois casos, porque a
-// diferenca nao e estrutural: e cultural.
-//
-// O segundo, que decide: juntar e que estava errado. Quem mora em Toquio diz
-// "vou em Shibuya", e se queixaria de ver os 23 distritos virarem um nome so
-// pelo mesmo motivo que a queixa sobre Braganca virar Sao Paulo.
-//
-// O que se perde e "Toquio" como nome de cidade. O que se ganha e a mesma
-// regra valendo no Brasil, no Japao e na Turquia, sem lugar privilegiado. E o
-// contexto nao some: a VIAGEM continua sendo Toquio, com os distritos dentro.
-async function resolverCidadeDoSpot(p,trip){
-  // Salvar o spot nao pode depender do Google responder: o prazo devolve o
-  // nome cru e a gravacao segue.
-  const bruto=p.city||'';
-  return comPrazo(canonizarCidade(bruto,p.country||''),3000,bruto);
-}async function saveSpot(addAnother){
-  // Fui sem nota pode (19/10): a avaliação vem depois, pela ficha. A nota não
-  // trava mais o salvar.
-  const note=document.getElementById('noteField').value.trim(); // optional now
-  // Mesmo filtro do comentário: a nota vai ser lida pelos amigos.
-  if(textoBarrado(note)){avisarConteudoBarrado();return}
-  // 06/10: com a carga de viagens falhando, o spot não tem viagem certa onde cair.
-  if(!viagensCarregadas())return;
-  const btn=document.getElementById('saveSpotBtn'),btn2=document.getElementById('saveAndAddBtn');
-  btn.disabled=true;btn2.disabled=true;
-  (addAnother?btn2:btn).textContent='Salvando...';
-  const p=S.selPlace;
-  // 06/10: viagem deduzida do lugar (não escolhida) decide de novo com o
-  // status final — Fui não cai na próxima viagem, Quero ir prefere ela.
-  if(S.addTrip&&S.addTripAuto&&!S.addTrip.__pendente&&!ehCasa(S.addTrip)){
-    const pais=p.country||paisDoEndereco(p.address||p.meta||'')||(S.addTrip.destinations||[])[0]||'';
-    const melhor=await garantirViagem(p.city||'',pais,true,addStatus);
-    if(melhor)S.addTrip=melhor;
-  }
-  if(S.addTrip&&S.addTrip.__pendente){
-    const criada=await garantirViagem(S.addTrip.cidade,S.addTrip.pais,false,addStatus);
-    if(!criada){
-      toast('Não salvou','Confere a conexão e tenta de novo.','alert');
-      btn.textContent='Salvar spot';btn2.textContent='Salvar e adicionar outro';btn.disabled=false;btn2.disabled=false;
-      return;
-    }
-    S.addTrip=criada;
-  }
-  // Lugar da cidade onde mora vai SEMPRE pra "Onde você mora", venha de onde
-  // vier: adicionado de dentro da viagem "Brasil", do Explorar, de um amigo.
-  // Cada entrada decidia a viagem do seu jeito, e São Paulo ficava metade em
-  // cada lugar (28/09).
-  // E o contrário: da tela de casa (ou de um "adicionar outro" depois dela),
-  // o Rio não entra na linha escondida de São Paulo — vai pra viagem dele.
-  // S.addTrip não muda: o próximo "adicionar outro" decide de novo.
-  let t=S.addTrip,foiPraCasa=false;
-  if(t&&!ehCasa(t)&&ehDaCasa(p.city,p.country||(t.destinations&&t.destinations[0])||'')){
-    const casa=await viagemDeCasa(p.country||'');
-    if(casa){t=casa;foiPraCasa=true}
-  }else if(t&&ehCasa(t)&&p.city&&!ehDaCasa(p.city,p.country||'')){
-    const outra=await garantirViagem(p.city,p.country||'');
-    if(outra&&!ehCasa(outra))t=outra;
-  }
-  // Canoniza antes de gravar: o banco passa a guardar um nome só por cidade,
-  // e todo o resto do app (cards, contagem, foto) enxerga esse nome.
-  const cidade=await resolverCidadeDoSpot(p,t);
-  // O texto vai pro campo do status, a mesma regra da ficha (campoDaFicha):
-  // "Já fui" com texto gravava em my_note e aparecia como "Antes de ir".
-  const rec={user_id:S.user.id,trip_id:t.id,name:p.name,category:S.addCat,my_note:addStatus==='want'?note:'',city:cidade,address:p.address||'',photo_url:p.photo_url||'',place_type:catLabel(S.addCat),rating_google:p.rating_google||'',status:addStatus,website_url:p.website_url||'',maps_url:p.maps_url||''};
-  // Só faz sentido em experiência — nas outras categorias a coluna fica nula
-  if(S.addCat==='experience'&&subcatsDe(addSubcat).length)rec.subcategory=subcatsPara(addSubcat);
-  // O tipo do Google (029): é o que monta "O melhor de cada tipo".
-  {const tp=tipoDoGoogle(p.primaryType,p.types);if(tp)rec.tipo=tp}
-  if(p.phone)rec.phone=p.phone;
-  if(addStatus!=='want'&&note)rec.my_review=note;
-  // Coordenada (023). Vai junto dos outros opcionais: se a migração ainda não
-  // rodou, o insert retenta sem ela e o spot é salvo do mesmo jeito.
-  if(p.lat!=null&&p.lng!=null){rec.lat=p.lat;rec.lng=p.lng}
-  // Origem da dica e linha de serviço (024), mesma regra dos opcionais.
-  if(p.from_user_id)rec.from_user_id=p.from_user_id;
-  if(p.price_level!=null)rec.price_level=p.price_level;
-  if(p.opening_hours)rec.opening_hours=p.opening_hours;
-  // Credito do autor da foto (exigencia do Google). Vai como coluna
-  // opcional: se a migracao 017 ainda nao rodou, o insert retenta sem ele.
-  // Foto da própria pessoa passa na frente da do Google, e sem o crédito
-  // do Google (a foto não é de ninguém de lá). Se o envio falhar, o spot
-  // salva com a foto do Google — perder a foto é melhor que perder o spot.
-  let fotoPropria='';
-  if(NOTA_FOTO){
-    try{fotoPropria=await uploadToStorage(NOTA_FOTO,'spot')||''}catch(e){fotoPropria=''}
-    if(fotoPropria)rec.photo_url=fotoPropria;
-    else toast('Foto não enviada','O spot foi salvo com a foto do Google.','alert');
-  }
-  if(!fotoPropria&&p.photo_author&&p.photo_author.nome){
-    rec.photo_author=p.photo_author.nome;
-    if(p.photo_author.url)rec.photo_author_url=p.photo_author.url;
-  }
-  // Nota opcional: sem estrela, grava null (não 0, que parecia nota péssima) —
-  // mesma convenção da ficha (rateStar). A pessoa avalia depois.
-  if(addStatus==='been')rec.my_rating=addRating>0?addRating:null;
-  // UM spot por lugar (feedback da Chu, 01/10): Alexanderplatz salvo três
-  // vezes, e "Quero ir" + "Fui" do mesmo lugar viravam dois registros. Se o
-  // lugar já está na lista, ATUALIZA o que existe — status, nota, frase —
-  // em vez de criar outro.
-  const existente=meuSpotIgual(p.name,cidade,{lat:p.lat,lng:p.lng,address:p.address});
-  let data=null,error=null,atualizou=false;
-  if(existente){
-    // 06/10: re-salvar como Quero ir um lugar que já é Fui/Não recomendo não
-    // rebaixa — só acrescenta a frase. Subir de Quero ir pra Fui continua.
-    const rebaixaria=addStatus==='want'&&(existente.status==='been'||existente.status==='skip');
-    const patch=rebaixaria?{}:{status:addStatus};
-    // Só grava a nota quando a pessoa de fato deu uma aqui — sem estrela não
-    // apaga a que o lugar já tinha (ela pode estar só promovendo pra Fui).
-    if(addStatus==='been'){if(addRating>0)patch.my_rating=addRating;if(note)patch.my_review=note}
-    else if(note)patch[rebaixaria?'my_review':'my_note']=note;
-    if(fotoPropria)patch.photo_url=fotoPropria;
-    const r=Object.keys(patch).length?await dbUpdate('spots',existente.id,patch):null;
-    if(r&&r.error)error=r.error;
-    else{Object.assign(existente,patch);data=existente;atualizou=true}
-  }else ({data,error}=await dbInsert('spots',rec));
-  // A coluna subcategory vem da migração 009. Se ela ainda não foi rodada, o
-  // Postgres recusa o insert INTEIRO por causa de uma coluna desconhecida — e
-  // o spot não seria salvo. Retenta sem ela: perder a subcategoria é bem
-  // melhor que perder o spot. Mesmo espírito da cascata do createTrip.
-  // Colunas que vêm de migração: se ela ainda não rodou, o Postgres recusa o
-  // insert INTEIRO por causa de uma coluna desconhecida e o spot não seria
-  // salvo. Retenta sem os opcionais — perder o campo é melhor que perder o spot.
-  // Só quando o banco disse "coluna desconhecida" (09/10): retentar em falha de
-  // rede duplicava o spot quando o 1º insert tinha entrado e só a resposta se
-  // perdeu — e a cópia vinha sem coordenada nem tipo.
-  const colunaDesconhecida=error&&error!==ERRO_REDE&&/42703|PGRST204/.test(String(error.code||'')+' '+String(error.message||''));
-  if(!atualizou&&!existente&&colunaDesconhecida&&(rec.subcategory||rec.phone||rec.photo_author||rec.lat!=null
-             ||rec.from_user_id||rec.price_level!=null||rec.opening_hours)){
-    console.warn('insert sem colunas opcionais (migração 009/010/023/024 ainda não rodou?)');
-    delete rec.subcategory;delete rec.phone;delete rec.photo_author;delete rec.photo_author_url;
-    delete rec.lat;delete rec.lng;
-    delete rec.from_user_id;delete rec.price_level;delete rec.opening_hours;delete rec.tipo;
-    ({data,error}=await dbInsert('spots',rec));
-  }
-  if(!error&&data){
-    if(!atualizou){if(!t._spots)t._spots=[];t._spots.push(data)}
-    // spot_fotos (a foto da nota entra no carrossel) vai POR TRÁS: não precisa
-    // dela pra confirmar, e falhar não desfaz o spot. A foto já está em
-    // rec.photo_url, então o spot aparece com ela mesmo sem esta linha.
-    if(fotoPropria&&data.id){
-      dbInsert('spot_fotos',{spot_id:data.id,url:fotoPropria}).then(()=>FOTOS_SUAS.delete(data.id)).catch(()=>{});
-    }
-    // O backfill de Instagram/foto deste spot é o primeiro quando o loadDashboard rodar.
-    spotPrioritario=data.id;
-    if(addAnother){
-      if(atualizou)toast('Já estava na sua lista','Agora em '+({been:'Fui',want:'Quero ir',skip:'Não recomendo'}[data.status||addStatus]||'Quero ir')+' · '+p.name,'check');
-      else toast(foiPraCasa?'Salvo em Onde você mora':(t!==S.addTrip?'Salvo em '+t.name:'Spot salvo'),note?`"${p.name} · ${note}"`:p.name,'check');
-    }
-    if(S.curTrip?.id===t.id){
-      S.curTrip._spots=t._spots;
-      // O card de cidade na tela da viagem SEMPRE e redesenhado, mesmo escondido.
-      renderTripBody();
-      if(document.getElementById('city').classList.contains('active')){updateCityHeader();renderCityBody()}
-    }
-    // ═══ SALVAR INSTANTÂNEO (23/10, trava que o Jezler sentiu) ═══
-    // O spot já está gravado e já entrou na lista local (t._spots acima). A
-    // confirmação — ficha + faixa verde, ou reabrir a busca — acontece JÁ,
-    // sem esperar o loadDashboard (que rebusca TUDO do banco em Oregon, 1-2s).
-    // O loadDashboard roda POR TRÁS, só pra reconciliar e disparar os backfills.
-    if(lsEsperaNovo()){
-      closeOv('ov-note');
-      lsEntrouNovo(data);
-    }else if(addAnother){
-      // Mesma viagem e categoria — só reabre a busca (colar lista, um a um).
-      closeOv('ov-note');
-      S.addCat=null;
-      setTimeout(()=>{
-        resetSearchSheet();
-        document.getElementById('ov-search').classList.add('show');avisarSeTemJanela();
-      },220);
-    }else{
-      closeOv('ov-note');
-      // Depois de "Salvar spot": a ficha do spot salvo com a faixa verde.
-      const tela=document.querySelector('.screen.active');
-      let origem=tela&&['city','profile','explore','list','dashboard','hotspots'].includes(tela.id)?tela.id:'trip';
-      if(tela&&(tela.id==='listas'||tela.id==='lista')){telaAntesDaFicha=tela.id;origem='amigo'}
-      if(tela&&['friends','friend','atividade','friendCity'].includes(tela.id)){telaAntesDaFicha=tela.id;origem='amigo'}
-      const salvo=(S.trips||[]).reduce((a,v)=>a||(v._spots||[]).find(x=>x.id===data.id),null)||data;
-      openPlace(salvo.id,origem);
-      mostrarFaixaSalvo(salvo.status||addStatus,salvo);
-      // 10c: 1º spot com Fui num país → "passou por outras cidades?"
-      cvTalvezPerguntar(salvo);
-    }
-    // Recarga por trás: o loadDashboard troca S.trips por objetos novos, então
-    // reconcilia a viagem aberta pra ela não ficar apontando pro objeto velho.
-    Promise.resolve(loadDashboard()).then(()=>{
-      if(S.curTrip){
-        const novo=S.trips.find(x=>x.id===S.curTrip.id);
-        if(novo&&novo!==S.curTrip){S.curTrip=novo;
-          try{renderTripBody()}catch(e){}
-          if(document.getElementById('city').classList.contains('active')){try{updateCityHeader();renderCityBody()}catch(e){}}}
-      }
-    }).catch(()=>{});
-  }else{desfazerViagemCriadaAgora(t);toast('Não salvou',textoDaFalhaAoSalvar(null),'alert')} // 06/10: era a mensagem crua do banco
-  btn.textContent='Salvar spot';btn2.textContent='Salvar e adicionar outro';btn.disabled=false;btn2.disabled=false;
 }
 
 // ═══ NEW TRIP ═══

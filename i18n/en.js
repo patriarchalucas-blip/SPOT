@@ -298,7 +298,7 @@ window.SPOT_EN = {
   'Buscar lugar': 'Search place', 'Nome do lugar...': 'Place name...', 'Colar uma lista': 'Paste a list',
   'Notas ou conversa com vários lugares': 'Notes or chat with several places', 'Resultados via': 'Results via', 'Google Places': 'Google Places',
   'Digite para buscar...': 'Type to search...', 'Digite pelo menos 3 letras...': 'Type at least 3 letters...', 'Digite pelo menos 3 letras': 'Type at least 3 letters',
-  'Adicionar sua foto': 'Add your photo', 'Sua avaliação': 'Your review', 'Sua nota': 'Your rating', '(opcional)': '(optional)',
+  'Adicionar sua foto': 'Add your photo', 'Sua foto': 'Your photo', 'Sua nota (opcional)': 'Your note (optional)', 'Sua avaliação': 'Your review', 'Sua nota': 'Your rating', '(opcional)': '(optional)',
   'Por que esse lugar te chamou atenção?': 'Why did this place catch your eye?', 'Salvar spot': 'Save spot', 'Salvar e adicionar outro': 'Save and add another',
   'Separar em spots': 'Split into spots', 'Parece uma lista. O Spot separa cada lugar.': 'Looks like a list. Spot splits each place.',
   'Nenhum resultado': 'No results', 'Ver mais resultados': 'See more results','Nenhum resultado. Tente outro nome.': 'No results. Try another name.',

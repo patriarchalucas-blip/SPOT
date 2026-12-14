@@ -1073,3 +1073,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O TikTok barra robô na página do perfil, mas a de incorporar perfil (`/embed/@nome`) traz os ~10 vídeos recentes com a legenda, e a data sai do número do vídeo. Novo tipo de fonte `tiktok` (`videosDoTiktok`); colar o link do perfil na página de aprovar também funciona.
 - Entre 7 perfis ativos, ele escolheu os 4 de comida: @ondecomeremsalvador, @comeremssa, @pietro.chef, @salvadordicaas. Ficaram de fora @amoramota (muita publi), @avidaemsalvador (bairro/passeio) e @alice.visita. Ainda não entraram, mas estão à mão: Vibe Culinária (YouTube) e o Prêmio Melhores da Gastronomia Salvador 2026 (lista fixa).
 - Cupom de desconto da casa passou a contar como publi no texto da IA (no TikTok de Salvador aparece muito).
+
+## 14/12/2026 — Folha Adicionar spot com as fotos do lugar
+
+- O Lucas: a folha "não carrega foto do spot e é horrível, muito poluída". A foto nunca foi mostrada ali: o lugar já trazia a do Google, mas a folha desenhava só o ícone da categoria.
+- Mostrei 3 variantes (foto em cima, cartão enxuto, foto de capa). Ele escolheu a **A, foto em cima**, sem a categoria, e pediu pra **rodar as fotos** e reconhecer se é aquele lugar mesmo. Perguntou se dá pra trocar a categoria depois: dá, pelo menu da ficha.
+- Saíram o título "Adicionar spot", o endereço com CEP, os ícones de Quero ir | Fui, o "Aparece em / escolhido pelo Google", a subcategoria e o rótulo da nota.
+- Ideia em aberto, sem resposta dele: a foto em que a pessoa parar vira a capa do spot. Por ora a capa segue a 1ª do Google.
+- De carona: as estrelas de "Sua avaliação" eram pintadas de preto 10% (sobra do tema claro) e sumiam no fundo verde.

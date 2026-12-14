@@ -233,6 +233,15 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
   Já separados: **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12);
   **Cidade** (`app/cidade.js`, só o JS, 12/12; o CSS da cidade segue no
   `index.html`, espalhado, e o compartilhar/lista pública também).
+  **Adicionar spot** (`app/adicionar.js` com escolher o lugar, folha e salvar;
+  `app/adicionar.css` só da folha; 14/12). Classes da folha usam `nv-`: o
+  `ad-` já é da folha de adicionar do + (`#ov-adicionar`).
+- **Folha Adicionar spot (14/12)**: fotos do lugar no topo, arrastar pro lado
+  (até 5; só a 1ª baixa ao abrir, as outras quando a pessoa arrasta), o nome é
+  o título, embaixo bairro e cidade (`bairroDosComponentes`), Quero ir | Fui,
+  nota, salvar. Sem categoria na folha: fica a do Google, e muda na ficha
+  (menu "Mudar categoria"). A capa do spot segue a 1ª foto do Google (ou a da
+  pessoa, se ela puser).
 - **Tela da cidade com categoria (12/12)**: o redesenho de 06/11 tinha
   escondido as abas Gastronomia/Hospedagem/Experiência; voltaram como fileira
   de texto embaixo de Fui | Quero ir (`setCityCat`, `.cid-cats`), só com as
