@@ -62,8 +62,10 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   `tests/explorar-pedido.test.js`. **Leva 2 (visual do mapa: pinos, controles,
   folha) espera o Lucas escolher entre opções.** O Explorar ainda não saiu do
   `index.html` (ficou pra leva 2: o mapa não roda no teste local).
-- **Hotspots** (`functions/api/hotspots.js`): robô semanal lê YouTube/guias, a IA
-  separa lugar + quem indicou, ≥2 vozes viram Hotspot; o dono aprova em Ajustes →
+- **Hotspots** (`functions/api/hotspots.js`): robô semanal lê YouTube/TikTok/guias, a IA
+  separa lugar + quem indicou, ≥2 vozes viram Hotspot. Cidades: São Paulo, Rio
+  e **Salvador** (desde 14/12, só por 4 perfis do TikTok; o TikTok é lido pela
+  página `/embed/@perfil`, porque a do perfil barra robô); o dono aprova em Ajustes →
   "Hotspots da semana"; publica na sexta. **Newsletter** da sexta por cidade
   (`_newsletter.js`, história de cada lugar em `_historia.js`) com o **quiz**
   (`_quiz-perguntas.js`, página `/q/<data>`, `/api/quiz`).

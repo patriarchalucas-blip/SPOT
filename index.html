@@ -19164,12 +19164,12 @@ async function hsNewsletterTeste(){
 }
 function pintarFontesDosHotspots(){
   const fontes=(HS.estado&&HS.estado.fontes)||[];
-  document.getElementById('hsLista').innerHTML='<p class="hs-vazio" style="padding-bottom:4px">O robô lê estas fontes toda semana. Cole o link de um canal do YouTube (ou de um vídeo dele) ou de uma página de guia.</p>'
+  document.getElementById('hsLista').innerHTML='<p class="hs-vazio" style="padding-bottom:4px">O robô lê estas fontes toda semana. Cole o link de um canal do YouTube, de um perfil do TikTok (ou de um vídeo de um deles) ou de uma página de guia.</p>'
     +'<div class="hs-fonte-nova"><input class="nt-input" id="hsFonteNova" placeholder="https://www.youtube.com/@..." autocapitalize="none" autocomplete="off">'
-    +'<select id="hsFonteCidade"><option value="">Todas</option><option>São Paulo</option><option>Rio de Janeiro</option></select></div>'
+    +'<select id="hsFonteCidade"><option value="">Todas</option>'+((HS.estado&&HS.estado.cidades)||['São Paulo','Rio de Janeiro']).map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></div>'
     +'<div class="hs-pe" style="padding-top:4px"><button class="hs-btn cinza" onclick="hsPorFonte()">Adicionar fonte</button></div>'
     +fontes.map(f=>'<div class="hs-linha"><span class="hs-t"><span class="hs-nome">'+esc(f.nome)+'</span><div class="hs-meta">'
-      +esc((f.tipo==='youtube'?'YouTube':'Página')+' · '+((f.cidades||[]).join(', ')||'todas as cidades'))+'</div></span>'
+      +esc(({youtube:'YouTube',tiktok:'TikTok'}[f.tipo]||'Página')+' · '+((f.cidades||[]).join(', ')||'todas as cidades'))+'</div></span>'
       +'<button class="hs-acao" data-id="'+esc(f.id)+'" onclick="hsTirarFonte(this.dataset.id)">Tirar</button></div>').join('');
 }
 async function hsTirar(chave,tirar){

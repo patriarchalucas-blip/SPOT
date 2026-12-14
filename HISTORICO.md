@@ -1066,3 +1066,10 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O Lucas achou o acerto confuso: pediu um check em cada gasto já pago. Regra: a transferência do Jezler paga a parte dele dos gastos mais antigos primeiro (mês de uso, depois ordem do lançamento); o que sobra em aberto soma o "Falta transferir".
 - "Mais visual, e o Jezler também acessa": mostrei 3 variantes (anel, cartões por mês, trilha de pedras). Ele escolheu o **anel** (A): anel de quanto da parte do Jezler já entrou, mês a mês em barras pago/falta, "Pra onde foi" em blocos (squarified).
 - Central dos sócios ganhou **Próximos passos** que os dois editam (escolha dele, contra "só eu atualizo"). Lista cifrada no navegador e guardada no KV (`socios_passos`); o servidor confere um passe tirado da senha (bytes 32–63 do PBKDF2) contra o SHA-256 dele no `socios-dados.json`. Conflito: o segundo refaz o toque sobre a versão nova. Começou com os dois exemplos dele (influencers de Salvador, Dionísio AI).
+
+## 14/12/2026 — Hotspots em Salvador, pelo TikTok
+
+- O Lucas pediu Hotspots em Salvador e "mais fonte". O YouTube de lá é fraco: Comer em SSA parou em 2023, e só o Vibe Culinária faz resenha com frequência. A imprensa (Alô Alô Bahia, Correio, A Tarde) mistura comida com cultura. Quem indica comida em Salvador está no TikTok/Instagram.
+- O TikTok barra robô na página do perfil, mas a de incorporar perfil (`/embed/@nome`) traz os ~10 vídeos recentes com a legenda, e a data sai do número do vídeo. Novo tipo de fonte `tiktok` (`videosDoTiktok`); colar o link do perfil na página de aprovar também funciona.
+- Entre 7 perfis ativos, ele escolheu os 4 de comida: @ondecomeremsalvador, @comeremssa, @pietro.chef, @salvadordicaas. Ficaram de fora @amoramota (muita publi), @avidaemsalvador (bairro/passeio) e @alice.visita. Ainda não entraram, mas estão à mão: Vibe Culinária (YouTube) e o Prêmio Melhores da Gastronomia Salvador 2026 (lista fixa).
+- Cupom de desconto da casa passou a contar como publi no texto da IA (no TikTok de Salvador aparece muito).

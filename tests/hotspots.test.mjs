@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { onRequestPost, onRequestGet, semanaDe, pontuar, citacoesValidas, cidadeDaLista, ehPubliPeloTexto,
-  ehHoraDePublicar, lugarDoGoogle, spotDoHotspot, categoriaPelosTipos, jsonDepoisDe, FONTES_DEPOIS, comVozes , jeitoDaFonte, montarLista, FONTES_FORA, pesoDaData, primeiraVezNaPagina } from '../functions/api/hotspots.js';
+  ehHoraDePublicar, lugarDoGoogle, spotDoHotspot, categoriaPelosTipos, jsonDepoisDe, FONTES_DEPOIS, comVozes , jeitoDaFonte, montarLista, FONTES_FORA, pesoDaData, primeiraVezNaPagina, videosDoEmbedTiktok } from '../functions/api/hotspots.js';
 
 // O robô dos Hotspots (26/10/2026). Nada sai pra rede: YouTube, IA, Google,
 // Supabase e KV são falsos.
@@ -100,7 +100,7 @@ test('hotspots: a rodada cruza as vozes, tira o próprio e o publi, e não mostr
   const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' })).json());
   assert.strictEqual(r.ok, true);
   assert.strictEqual(r.listas, undefined, 'pra quem não é dono, só números');
-  assert.deepStrictEqual(r.porCidade, [['São Paulo', 0], ['Rio de Janeiro', 3]]);
+  assert.deepStrictEqual(r.porCidade, [['São Paulo', 0], ['Rio de Janeiro', 3], ['Salvador', 0]]);
   const semana = JSON.parse(w.env.SPOT_KV.m.get('hs_semana'));
   const rio = semana.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares;
   // Galeto (Ana + Bia, grafias diferentes, mesmo lugar no Google) entra.
@@ -262,6 +262,34 @@ test('hotspots: fonte que o código ganhou depois entra uma vez; a que o dono ti
   const e3 = await ver();
   assert.strictEqual(e3.fontes.length, 1 + FONTES_DEPOIS.length, 'não volta nem duplica');
   assert.strictEqual(new Set(FONTES_DEPOIS.map((f) => f.id)).size, FONTES_DEPOIS.length);
+});
+
+// Salvador (14/12): os curadores de lá estão no TikTok. O perfil barra robô;
+// a página de incorporar perfil traz os vídeos recentes com a legenda.
+test('hotspots: TikTok lido pela página de incorporar; Salvador é cidade', async () => {
+  const id1 = ((BigInt(Date.parse('2026-12-09T12:00:00Z') / 1000) << 32n) + 7n).toString();
+  const id2 = ((BigInt(Date.parse('2026-11-30T12:00:00Z') / 1000) << 32n) + 9n).toString();
+  const h = '<html><script id="__FRONTITY_CONNECT_STATE__" type="application/json">'
+    + JSON.stringify({ source: { data: { '/embed/@x': { userInfo: { nickname: 'X' }, videoList: [
+      { id: id1, desc: 'Onde comer moqueca em Salvador? @kitandapituba | Rua X, 10' },
+      { id: id2, desc: 'COXINHA POR R$10\ntrailer em Pituaçu' }, { id: id1, desc: 'repetido' }] } } } })
+    + '</script></html>';
+  const v = videosDoEmbedTiktok(h);
+  assert.deepStrictEqual(v.map((x) => [x.chave, x.data, x.titulo]), [
+    ['tt_' + id1, '2026-12-09', 'Onde comer moqueca em Salvador? @kitandapituba'],
+    ['tt_' + id2, '2026-11-30', 'COXINHA POR R$10']]);
+  assert.match(v[0].texto, /Rua X, 10/);
+  assert.deepStrictEqual(videosDoEmbedTiktok('<html>Please wait...</html>'), [], 'desafio anti-robô: nada, sem quebrar');
+  assert.strictEqual(cidadeDaLista('Salvador, BA'), 'Salvador');
+  assert.strictEqual(cidadeDaLista('SSA'), 'Salvador');
+  assert.strictEqual(cidadeDaLista('El Salvador'), '', 'o país não é a cidade');
+  // Link do TikTok colado na página de aprovar vira fonte do perfil.
+  const w = mundo({ logado: DONO });
+  const e = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'fonte_por', endereco: 'https://www.tiktok.com/@ComerEmSSA/video/7717413253864787207', cidades: ['Salvador'] }, true)).json());
+  const f = e.fontes.find((x) => x.id === 'tt:comeremssa');
+  assert.ok(f && f.tipo === 'tiktok' && f.perfil === 'comeremssa');
+  assert.deepStrictEqual(f.cidades, ['Salvador']);
+  assert.ok(e.cidades.includes('Salvador'), 'a página de aprovar oferece a cidade nova');
 });
 
 test('hotspots: fonte reprovada sai da lista guardada uma vez; colada de novo pelo dono, fica', async () => {

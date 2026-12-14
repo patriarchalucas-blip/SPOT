@@ -40,7 +40,7 @@ import { escreverHistoria } from './_historia.js';
 const SB_URL = 'https://hkbynilmpsfamsqochnk.supabase.co';
 const MODELO = 'claude-haiku-4-5';
 const CONTA_FONTE = 'oqms_previa';
-const CIDADES = ['São Paulo', 'Rio de Janeiro'];
+const CIDADES = ['São Paulo', 'Rio de Janeiro', 'Salvador'];
 const POR_CIDADE = 5;            // lugares por lista (o Lucas, 11/11: "5 tá suficiente"; era 12)
 // Mira de 5 (o Lucas, 27/10: "4 é muito pouco"): com menos de 5 lugares de 2+
 // vozes, a lista completa com as indicações mais recentes de UMA voz, marcadas
@@ -98,6 +98,14 @@ export const FONTES_DEPOIS = [
   // O crítico da Veja SP. vozDe: é a mesma casa da capa da Veja — as duas
   // juntas contam UMA voz (e, por ele, deixa de ser só notícia).
   { id: 'pg:vejasp-lorencato', tipo: 'pagina', url: 'https://vejasp.abril.com.br/coluna/arnaldo-lorencato/', nome: 'Blog do Lorençato (Veja SP)', cidades: ['São Paulo'], vozDe: 'pg:vejasp-comer-e-beber' },
+  // Salvador (14/12, o Lucas escolheu os 4): lá quem indica comida está no
+  // TikTok, não no YouTube. O perfil do TikTok barra robô; a página de
+  // "incorporar perfil" (/embed/@nome) não, e traz os ~10 vídeos mais
+  // recentes com a legenda (ver videosDoTiktok).
+  { id: 'tt:ondecomeremsalvador', tipo: 'tiktok', perfil: 'ondecomeremsalvador', nome: 'Onde Comer em Salvador', cidades: ['Salvador'] },
+  { id: 'tt:comeremssa', tipo: 'tiktok', perfil: 'comeremssa', nome: 'Comer em SSA', cidades: ['Salvador'] },
+  { id: 'tt:pietro.chef', tipo: 'tiktok', perfil: 'pietro.chef', nome: 'Pietro Chef', cidades: ['Salvador'] },
+  { id: 'tt:salvadordicaas', tipo: 'tiktok', perfil: 'salvadordicaas', nome: 'Salvador Dicas', cidades: ['Salvador'] },
   { id: 'pg:paladar-restaurantes', tipo: 'pagina', url: 'https://www.estadao.com.br/paladar/restaurantes-e-bares/', nome: 'Paladar (Estadão)', cidades: ['São Paulo'], noticia: true }
 ];
 
@@ -113,7 +121,7 @@ Para cada lugar:
 - negativo: true se a indicação é negativa ou duvidosa ("o pior", "não vale", "decepcionou"). Senão false.
 
 E no fim:
-- publi: true se o conteúdo é patrocinado ou publicidade (#publi, "publicidade", "parceria", marca agradecida como patrocinadora).
+- publi: true se o conteúdo é patrocinado ou publicidade (#publi, "publicidade", "parceria", marca agradecida como patrocinadora, cupom de desconto da casa).
 
 Não entram: cidades ou bairros sozinhos, marcas de produto, pratos sem restaurante, delivery de aplicativo genérico. Lugar repetido entra uma vez.`;
 
@@ -277,6 +285,7 @@ export function semanaDe(ms) {
 
 async function estado(env) {
   return {
+    cidades: CIDADES,
     fontes: await lerFontes(env),
     semana: await lerJSON(env, 'hs_semana'),
     publicada: await lerJSON(env, 'hs_publicada'),
@@ -384,6 +393,7 @@ async function rodar(env) {
 // Itens de uma fonte: [{chave, titulo, texto, data}]
 async function itensDaFonte(env, f) {
   if (f.tipo === 'youtube') return videosDoCanal(env, f);
+  if (f.tipo === 'tiktok') return videosDoTiktok(f);
   if (f.tipo === 'pagina') {
     const r = await fetch(f.url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'pt-BR' } });
     if (!r.ok) throw new Error('pagina ' + r.status);
@@ -447,6 +457,37 @@ async function videosDoCanal(env, f) {
   return itens;
 }
 
+// TikTok: a página de PERFIL devolve um desafio anti-robô ("Please wait...");
+// a de "incorporar perfil" (/embed/@nome, a que o TikTok dá pra pôr o perfil
+// num site) não, e traz no JSON da página os ~10 vídeos mais recentes, cada um
+// com a legenda inteira (onde vêm o nome e o @ do lugar). A data sai do
+// próprio número do vídeo (os 32 bits de cima são o horário em segundos).
+async function videosDoTiktok(f) {
+  const r = await fetch('https://www.tiktok.com/embed/@' + encodeURIComponent(f.perfil), {
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept-Language': 'pt-BR' }
+  });
+  if (!r.ok) throw new Error('tiktok ' + r.status);
+  return videosDoEmbedTiktok(await r.text());
+}
+
+export function videosDoEmbedTiktok(h) {
+  const lista = jsonDepoisDe(h, 'id="__FRONTITY_CONNECT_STATE__"');
+  const achados = [];
+  const procurar = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o.videoList)) achados.push(...o.videoList);
+    for (const v of Object.values(o)) procurar(v);
+  };
+  procurar(lista);
+  const vistos = new Set();
+  return achados.filter((v) => v && /^\d{15,25}$/.test(String(v.id)) && !vistos.has(v.id) && vistos.add(v.id)).map((v) => {
+    const texto = String(v.desc || '');
+    let data = '';
+    try { data = new Date(Number(BigInt(String(v.id)) >> 32n) * 1000).toISOString().slice(0, 10) } catch (e) {}
+    return { chave: 'tt_' + v.id, titulo: texto.split(/[\n|]/)[0].trim().slice(0, 100), texto, data };
+  });
+}
+
 async function videoPelaPagina(id) {
   try {
     const h = await (await fetch('https://www.youtube.com/watch?v=' + id, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'pt-BR' } })).text();
@@ -499,7 +540,7 @@ export function valeLer(it, f, agora) {
   const cid = f.cidades || [];
   if (!f.soComACidade || !cid.length) return true;
   const txt = ' ' + normalizar(it.titulo + ' ' + it.texto) + ' ';
-  return cid.some((c) => txt.includes(' ' + normalizar(c) + ' ') || (c === 'São Paulo' && /\ssp\s/.test(txt)) || (c === 'Rio de Janeiro' && /\s(rj|rio)\s/.test(txt)));
+  return cid.some((c) => txt.includes(' ' + normalizar(c) + ' ') || (c === 'São Paulo' && /\ssp\s/.test(txt)) || (c === 'Rio de Janeiro' && /\s(rj|rio)\s/.test(txt)) || (c === 'Salvador' && /\sssa\s/.test(txt)));
 }
 
 export function ehPubliPeloTexto(t) {
@@ -525,6 +566,7 @@ export function cidadeDaLista(c) {
   if (!n) return '';
   if (n === 'sp' || n === 'sao paulo' || n.startsWith('sao paulo ')) return 'São Paulo';
   if (n === 'rj' || n === 'rio' || n === 'rio de janeiro' || n.startsWith('rio de janeiro ')) return 'Rio de Janeiro';
+  if (n === 'ssa' || n === 'salvador' || n.startsWith('salvador ')) return 'Salvador';
   return CIDADES.find((x) => normalizar(x) === n) || '';
 }
 
@@ -933,6 +975,12 @@ async function fonteDoEndereco(endereco, cidades) {
     }
     if (!canal) return null;
     return { id: 'yt:' + canal, tipo: 'youtube', canal, nome: nome || canal, cidades: cid };
+  }
+  // TikTok: o perfil (…/@nome) ou um vídeo dele (…/@nome/video/123).
+  if (/(^|\.)tiktok\.com$/.test(u.hostname)) {
+    const perfil = (u.pathname.match(/^\/@([A-Za-z0-9_.]{2,30})/) || [])[1];
+    if (!perfil) return null;
+    return { id: 'tt:' + perfil.toLowerCase(), tipo: 'tiktok', perfil: perfil.toLowerCase(), nome: '@' + perfil, cidades: cid };
   }
   return { id: 'pg:' + (await resumo(u.toString())).slice(0, 12), tipo: 'pagina', url: u.toString(), nome: u.hostname.replace(/^www\./, ''), cidades: cid };
 }
