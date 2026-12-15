@@ -14,11 +14,12 @@
 // os países mudam, não quando o pai redesenha.
 
 import React from 'react';
-import { Animated, PanResponder, View } from 'react-native';
+import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
-import { MAP_LAND, GREEN } from './cores';
-import { paisNoPonto, telaParaMapa } from './acharPais';
+import { MAP_LAND, GREEN, ON_GREEN, NEGRITO } from './cores';
+import { paisNoPonto, telaParaMapa, mapaParaTela } from './acharPais';
+import { projetar, posicionarRotulos } from './rotulos';
 
 // .wm-country e .wm-country.visited do site. As três cores estavam ESCRITAS
 // aqui (terra azul-escura, visitado verde-água, contorno mais escuro ainda) e
@@ -122,13 +123,30 @@ const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados }) {
   );
 }, (a, b) => (a.visitados || []).join('|') === (b.visitados || []).join('|'));
 
-export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
+export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar }) {
   const tam = React.useRef({ w: 0, h: 0 });
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
   const ini = React.useRef(null);
   const [tx] = React.useState(() => new Animated.Value(0));
   const [ty] = React.useState(() => new Animated.Value(0));
   const [ks] = React.useState(() => new Animated.Value(1));
+  // 14/12: nomes das cidades onde a pessoa foi (rotulos.js). Somem enquanto o
+  // dedo mexe e voltam no lugar certo quando ele solta.
+  const [nomes, setNomes] = React.useState([]);
+  const [opNomes] = React.useState(() => new Animated.Value(0));
+  const pontos = React.useMemo(() => (Array.isArray(cidades) ? cidades : [])
+    .filter((c) => c && isFinite(c.lat) && isFinite(c.lng) && c.n)
+    .map((c) => { const [x, y] = projetar(Number(c.lng), Number(c.lat)); return { n: String(c.n), x, y, p: Number(c.p) || 0, casa: !!c.casa } }), [cidades]);
+  const pontosRef = React.useRef(pontos);
+  const recalcular = React.useCallback(() => {
+    const c = tam.current, p = pos.current;
+    const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k);
+    setNomes(l);
+    Animated.timing(opNomes, { toValue: l.length ? 1 : 0, duration: 220, useNativeDriver: true }).start();
+  }, [opNomes]);
+  React.useEffect(() => { pontosRef.current = pontos; recalcular() }, [pontos, recalcular]);
+  const recalcRef = React.useRef(recalcular);
+  React.useEffect(() => { recalcRef.current = recalcular });
   // Callbacks mais recentes, sem recriar o PanResponder nem redesenhar o mapa.
   const cb = React.useRef({ aoTocarPais, aoSegurar });
   React.useEffect(() => { cb.current = { aoTocarPais, aoSegurar } });
@@ -170,6 +188,7 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
     onMoveShouldSetPanResponder: (e, g) => g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6,
     onPanResponderGrant: (e, g) => {
       if (toque.current) toque.current.moveu = true;
+      opNomes.setValue(0);
       ini.current = { x: pos.current.x, y: pos.current.y, k: pos.current.k, d: distancia(e.nativeEvent.touches), ox: g.dx, oy: g.dy };
     },
     onPanResponderMove: (e, g) => {
@@ -189,15 +208,15 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
       aplicar(i.x + (g.dx - i.ox), i.y + (g.dy - i.oy), k);
     },
     onPanResponderTerminationRequest: () => false,
-    onPanResponderRelease: () => { ini.current = null },
-    onPanResponderTerminate: () => { ini.current = null },
+    onPanResponderRelease: () => { ini.current = null; recalcRef.current() },
+    onPanResponderTerminate: () => { ini.current = null; recalcRef.current() },
   }));
 
   return (
     <View
       ref={caixa}
       style={{ width: '100%', aspectRatio: PROPORCAO_VOCE, overflow: 'hidden' }}
-      onLayout={(ev) => { tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height } }}
+      onLayout={(ev) => { tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height }; recalcular() }}
       onTouchStart={inicioDoToque}
       onTouchEnd={fimDoToque}
       onTouchCancel={() => { toque.current = null; if (cb.current.aoSegurar) cb.current.aoSegurar(false) }}
@@ -206,6 +225,21 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
       <Animated.View style={{ width: '100%', height: '100%', transform: [{ translateX: tx }, { translateY: ty }, { scale: ks }] }}>
         <PaisesTocaveis visitados={visitados} />
       </Animated.View>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: opNomes }]}>
+        {nomes.map((r) => (
+          <React.Fragment key={r.n}>
+            <View style={[est.ponto, { left: r.px - 3, top: r.py - 3 }]} />
+            <Text numberOfLines={1} allowFontScaling={false} style={[est.nome, { left: r.lx, top: r.ly, width: r.w + 6 }]}>{r.n}</Text>
+          </React.Fragment>
+        ))}
+      </Animated.View>
     </View>
   );
 }
+
+// O nome é escuro, com um halo do creme: lê em cima do país aceso, do
+// apagado e do mar. Mesmo tamanho e largura que rotulos.js usa na conta.
+const est = StyleSheet.create({
+  ponto: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: ON_GREEN, borderWidth: 1, borderColor: GREEN },
+  nome: { position: 'absolute', fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: ON_GREEN, textShadowColor: GREEN, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
+});

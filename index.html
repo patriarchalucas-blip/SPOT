@@ -8007,6 +8007,23 @@ function cidadesVisitadas(){
   (S.cidadesMarcadas||[]).forEach(m=>{const c=cityOf({city:m.nome})||m.nome;const k=normName(c);if(c&&!ja.has(k)){ja.add(k);set.add(c)}});
   return set;
 }
+// Os nomes das cidades no mapa da Você (14/12): as mesmas cidades do placar,
+// cada uma no meio dos seus spots (a mediana, pra um spot fora da cidade não
+// puxar o ponto). Cidade marcada sem spot não tem coordenada: fica sem nome.
+// p = quantos spots, pra a cidade mais vivida escolher lugar primeiro.
+function cidadesNoMapa(){
+  const vis=cidadesVisitadas(),casa=normName(cidadeDeCasa()||''),por={};
+  for(const t of (S.trips||[]))(t._spots||[]).forEach(sp=>{
+    if(sp.status==='want'&&!ehCasa(t))return;
+    const c=cityOf(sp);if(!c||!vis.has(c))return;
+    const la=Number(sp.lat),lo=Number(sp.lng);if(sp.lat==null||sp.lng==null||!isFinite(la)||!isFinite(lo))return;
+    (por[c]=por[c]||[]).push([la,lo]);
+  });
+  const mediana=v=>{v=v.slice().sort((a,b)=>a-b);const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
+  return Object.keys(por).map(c=>({n:c,lat:Math.round(mediana(por[c].map(x=>x[0]))*1e4)/1e4,
+    lng:Math.round(mediana(por[c].map(x=>x[1]))*1e4)/1e4,p:por[c].length,casa:!!casa&&normName(c)===casa}))
+    .sort((a,b)=>b.p-a.p).slice(0,300);
+}
 // Já existe dado DESTA conta pra desenhar (o guardado no aparelho ou o que
 // veio do banco)? Antes disso a tela de Viagens não pode concluir nada: com
 // PLACAR zerado ela anunciava "Seu mapa está em branco" por dois segundos a
@@ -9163,6 +9180,7 @@ function darDadosDeViagens(){
     // não o nome em português. País sem correspondência fica de fora em vez
     // de pintar o país errado.
     mapa:visitedCountryNames().map(geoFor).filter(Boolean),
+    cidadesNoMapa:cidadesNoMapa(),
     regiao:regiao||'',
     regioes:[{nome:'Todas',n:visiveis.length}].concat(ordem.map(r=>({nome:r,n:groups[r].length}))),
     viagensDaRegiao:daRegiao.map(t=>{

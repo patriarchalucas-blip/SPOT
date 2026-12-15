@@ -84,3 +84,12 @@ export function telaParaMapa(px, py, caixa, vista, pos) {
   const ox = (caixa.w - vista.w * s) / 2, oy = (caixa.h - vista.h * s) / 2;
   return { x: vista.x + (ux - ox) / s, y: vista.y + (uy - oy) / s, escala: s * k };
 }
+
+// O caminho de volta: unidades do mapa → ponto na caixa (pros nomes).
+export function mapaParaTela(x, y, caixa, vista, pos) {
+  const k = pos.k || 1;
+  const s = Math.max(caixa.w / vista.w, caixa.h / vista.h);
+  const ox = (caixa.w - vista.w * s) / 2, oy = (caixa.h - vista.h * s) / 2;
+  const ux = ox + (x - vista.x) * s, uy = oy + (y - vista.y) * s;
+  return [caixa.w / 2 + k * (ux - caixa.w / 2) + pos.x, caixa.h / 2 + k * (uy - caixa.h / 2) + pos.y];
+}

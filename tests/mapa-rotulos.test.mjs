@@ -1,0 +1,73 @@
+// Nomes das cidades no mapa da Você (14/12): mesma projeção dos contornos e
+// nenhum nome em cima de outro (nem de um ponto), em qualquer zoom.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
+for (const f of ['acharPais', 'rotulos']) fs.copyFileSync(`mobile/${f}.js`, path.join(dir, f + '.mjs'));
+const { projetar, posicionarRotulos, ZOOM_DOS_NOMES } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
+const { mapaParaTela, telaParaMapa } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
+
+test('projeção igual à do d3 que gerou o mapa', () => {
+  // valores do d3 geoNaturalEarth1 ajustado em gerar-mundo.mjs
+  for (const [lng, lat, x, y] of [[-9.14, 38.72, 381.235, 107.304], [-46.63, -23.55, 299.476, 267.263], [139.7, 35.7, 690.297, 115.06]]) {
+    const [a, b] = projetar(lng, lat);
+    assert.ok(Math.abs(a - x) < 0.01 && Math.abs(b - y) < 0.01, `${lng},${lat} → ${a},${b}`);
+  }
+});
+
+test('mapa → tela é o inverso de tela → mapa', () => {
+  const c = { w: 335, h: 158.4 }, v = { x: 40, y: 4, w: 736, h: 348 }, p = { x: 37, y: -12, k: 3.2 };
+  const [px, py] = mapaParaTela(381.2, 107.3, c, v, p);
+  const m = telaParaMapa(px, py, c, v, p);
+  assert.ok(Math.abs(m.x - 381.2) < 1e-9 && Math.abs(m.y - 107.3) < 1e-9);
+});
+
+const EUROPA = [['Lisboa', -9.14, 38.72, 8], ['Porto', -8.61, 41.15, 4], ['Sintra', -9.39, 38.8, 1], ['Lagos', -8.67, 37.1, 2], ['Madrid', -3.7, 40.42, 4],
+  ['Barcelona', 2.17, 41.39, 5], ['Sevilha', -5.98, 37.39, 2], ['Paris', 2.35, 48.86, 6], ['Nice', 7.26, 43.7, 2], ['Roma', 12.5, 41.9, 5], ['Florença', 11.25, 43.77, 3],
+  ['Veneza', 12.33, 45.44, 2], ['Milão', 9.19, 45.46, 2], ['Dubrovnik', 18.09, 42.65, 3], ['Split', 16.44, 43.51, 2], ['Kotor', 18.77, 42.42, 2], ['Sarajevo', 18.41, 43.86, 2],
+  ['Mostar', 17.81, 43.34, 1], ['São Paulo', -46.63, -23.55, 9], ['Rio de Janeiro', -43.2, -22.9, 5], ['Paraty', -44.71, -23.22, 2], ['Nova York', -74, 40.71, 6]]
+  .map(([n, lng, lat, p]) => { const [x, y] = projetar(lng, lat); return { n, x, y, p, casa: n === 'São Paulo' } });
+const caixa = { w: 335, h: 335 * 348 / 736 }, vista = { x: 40, y: 4, w: 736, h: 348 };
+const bate = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+test('de longe, nenhum nome', () => {
+  assert.deepEqual(posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, { x: 0, y: 0, k: 1 }), caixa, 1), []);
+  assert.ok(ZOOM_DOS_NOMES > 1);
+});
+
+test('em todo zoom e posição: nome não encosta em nome nem em ponto, e cabe na caixa', () => {
+  let algum = 0;
+  for (const k of [1.8, 2.5, 3.5, 4.5, 6]) for (const alvo of [[381, 100], [410, 85], [300, 265], [200, 110]]) {
+    // centraliza o alvo (como o arrasto faria) dentro do limite do arrasto
+    const [px, py] = mapaParaTela(alvo[0], alvo[1], caixa, vista, { x: 0, y: 0, k });
+    const mx = ((k - 1) * caixa.w) / 2, my = ((k - 1) * caixa.h) / 2;
+    const pos = { x: Math.max(-mx, Math.min(mx, caixa.w / 2 - px)), y: Math.max(-my, Math.min(my, caixa.h / 2 - py)), k };
+    const l = posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, pos), caixa, k);
+    algum += l.length;
+    const caixas = l.map((r) => ({ x: r.lx, y: r.ly, w: r.w, h: 15 }));
+    caixas.forEach((a, i) => {
+      assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= caixa.w && a.y + a.h <= caixa.h, l[i].n + ' fora da caixa');
+      caixas.forEach((b, j) => { if (i < j) assert.ok(!bate(a, b), `${l[i].n} × ${l[j].n} em k=${k}`) });
+      l.forEach((o, j) => { if (j !== i) assert.ok(!bate(a, { x: o.px - 3, y: o.py - 3, w: 6, h: 6 }), `${l[i].n} sobre o ponto de ${o.n}`) });
+    });
+  }
+  assert.ok(algum > 20, 'quase nenhum nome apareceu: ' + algum);
+});
+
+test('casa e cidade com mais spots escolhem primeiro', () => {
+  const [px, py] = mapaParaTela(300, 265, caixa, vista, { x: 0, y: 0, k: 2 });
+  const pos = { x: Math.max(-caixa.w / 2, caixa.w / 2 - px), y: Math.max(-caixa.h / 2, caixa.h / 2 - py), k: 2 };
+  const l = posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, pos), caixa, 2);
+  assert.equal(l[0].n, 'São Paulo');
+});
+
+test('o site manda as cidades pro mapa nativo', () => {
+  const h = fs.readFileSync('index.html', 'utf8');
+  assert.ok(h.includes('cidadesNoMapa:cidadesNoMapa()'));
+  assert.ok(fs.readFileSync('mobile/TelaViagens.js', 'utf8').includes('cidades={d.cidadesNoMapa}'));
+});
