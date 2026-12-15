@@ -106,6 +106,8 @@ export const FONTES_DEPOIS = [
   { id: 'tt:comeremssa', tipo: 'tiktok', perfil: 'comeremssa', nome: 'Comer em SSA', cidades: ['Salvador'] },
   { id: 'tt:pietro.chef', tipo: 'tiktok', perfil: 'pietro.chef', nome: 'Pietro Chef', cidades: ['Salvador'] },
   { id: 'tt:salvadordicaas', tipo: 'tiktok', perfil: 'salvadordicaas', nome: 'Salvador Dicas', cidades: ['Salvador'] },
+  // 14/12, o Lucas: "marcadeoxente - adicionar".
+  { id: 'tt:marcadeoxente', tipo: 'tiktok', perfil: 'marcadeoxente', nome: 'Marca de Oxente', cidades: ['Salvador'] },
   { id: 'pg:paladar-restaurantes', tipo: 'pagina', url: 'https://www.estadao.com.br/paladar/restaurantes-e-bares/', nome: 'Paladar (Estadão)', cidades: ['São Paulo'], noticia: true }
 ];
 
