@@ -5,11 +5,10 @@
 // A regra:
 //  · só a partir de um zoom (de longe, o mundo inteiro, não cabe nome);
 //  · a cidade com mais spots (e a de casa) escolhe lugar primeiro;
-//  · cada nome tenta oito lugares em volta do ponto (direita, esquerda, em
-//    cima, embaixo e as diagonais); se nenhum está livre (de outro nome, de
-//    outro ponto, da borda), a cidade fica sem nome E sem ponto até a pessoa
-//    aproximar mais. Ponto sem nome era poluição, e roubava o lugar da
-//    cidade principal (São Paulo sumia entre Rio, BH e Florianópolis).
+//  · sem ponto (o Lucas, 14/12: "tira os pontinhos"): o nome fica centrado
+//    em cima da cidade; se o centro está ocupado, sobe, desce ou escorrega
+//    pro lado, sempre ainda em cima dela; se nada cabe sem encostar em
+//    outro nome ou na borda, a cidade espera a pessoa aproximar mais.
 //
 // Os contornos de mundo.js saíram da Natural Earth 1 ajustada a 800×420
 // (gerar-mundo.mjs: fitExtent [[6,6],[794,414]] no world-atlas 110m). Esta
@@ -26,7 +25,7 @@ export function projetar(lng, lat) {
 
 // Zoom a partir do qual os nomes aparecem (1 = o mundo inteiro na caixa).
 export const ZOOM_DOS_NOMES = 1.8;
-const LETRA = 11, ALTO = 15, RAIO = 3, FOLGA = 3;
+const LETRA = 11, ALTO = 15, RAIO = 3;
 // Archivo em 11 pt: ~0,56 da altura por letra; a conta erra pra mais.
 export const largura = (n) => Math.ceil(String(n).length * LETRA * 0.58) + 2;
 
@@ -34,7 +33,7 @@ const bate = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && 
 
 // cidades: [{n, x, y, p, casa}] em unidades do mapa (projetar).
 // mapaParaTela: (x, y) → [px, py] na caixa. caixa: {w, h} em pontos.
-// Devolve [{n, px, py, lx, ly, w}]: o ponto e o canto do nome, em pontos.
+// Devolve [{n, px, py, lx, ly, w}]: a cidade e o canto do nome, em pontos.
 export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
   if (!(k >= ZOOM_DOS_NOMES) || !Array.isArray(cidades) || !caixa.w) return [];
   const vistas = [];
@@ -47,26 +46,22 @@ export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
   const ocupado = [];
   const saida = [];
   for (const c of vistas) {
-    const ponto = { x: c.px - RAIO - 1, y: c.py - RAIO - 1, w: 2 * RAIO + 2, h: 2 * RAIO + 2 };
-    if (ocupado.some((o) => bate(ponto, o))) continue;
-    const w = largura(c.n), d = RAIO + FOLGA;
+    const w = largura(c.n), x0 = c.px - w / 2, y0 = c.py - ALTO / 2;
     const tentativas = [
-      { x: c.px + d, y: c.py - ALTO / 2 },
-      { x: c.px - d - w, y: c.py - ALTO / 2 },
-      { x: c.px - w / 2, y: c.py - d - ALTO },
-      { x: c.px - w / 2, y: c.py + d },
-      { x: c.px + d - 2, y: c.py - d - ALTO + 2 },
-      { x: c.px + d - 2, y: c.py + d - 2 },
-      { x: c.px - d - w + 2, y: c.py - d - ALTO + 2 },
-      { x: c.px - d - w + 2, y: c.py + d - 2 },
+      { x: x0, y: y0 },
+      { x: x0, y: c.py - ALTO + 3 },
+      { x: x0, y: c.py - 3 },
+      { x: c.px - 6, y: y0 },
+      { x: c.px - w + 6, y: y0 },
     ];
     const lugar = tentativas.find((t) => {
       const r = { x: t.x, y: t.y, w, h: ALTO };
       if (r.x < 2 || r.y < 2 || r.x + r.w > caixa.w - 2 || r.y + r.h > caixa.h - 2) return false;
-      return !bate(r, ponto) && !ocupado.some((o) => bate(r, o));
+      return !ocupado.some((o) => bate(r, o));
     });
     if (!lugar) continue;
-    ocupado.push(ponto, { x: lugar.x - 2, y: lugar.y, w: w + 4, h: ALTO });
+    // respiro: 8 dos lados (nome colado em nome vira uma palavra só), 3 em cima e embaixo
+    ocupado.push({ x: lugar.x - 8, y: lugar.y - 3, w: w + 16, h: ALTO + 6 });
     saida.push({ n: c.n, px: c.px, py: c.py, lx: lugar.x, ly: lugar.y, w });
   }
   return saida;

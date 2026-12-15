@@ -227,19 +227,15 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar }) {
       </Animated.View>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: opNomes }]}>
         {nomes.map((r) => (
-          <React.Fragment key={r.n}>
-            <View style={[est.ponto, { left: r.px - 3, top: r.py - 3 }]} />
-            <Text numberOfLines={1} allowFontScaling={false} style={[est.nome, { left: r.lx, top: r.ly, width: r.w + 6 }]}>{r.n}</Text>
-          </React.Fragment>
+          <Text key={r.n} numberOfLines={1} allowFontScaling={false} style={[est.nome, { left: r.lx, top: r.ly, width: r.w + 6 }]}>{r.n}</Text>
         ))}
       </Animated.View>
     </View>
   );
 }
 
-// O nome é escuro, com um halo do creme: lê em cima do país aceso, do
+// Sem ponto: o nome é o marcador. Escuro, com um halo do creme: lê em cima do país aceso, do
 // apagado e do mar. Mesmo tamanho e largura que rotulos.js usa na conta.
 const est = StyleSheet.create({
-  ponto: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: ON_GREEN, borderWidth: 1, borderColor: GREEN },
   nome: { position: 'absolute', fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: ON_GREEN, textShadowColor: GREEN, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
 });

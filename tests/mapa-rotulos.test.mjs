@@ -40,7 +40,7 @@ test('de longe, nenhum nome', () => {
   assert.ok(ZOOM_DOS_NOMES > 1);
 });
 
-test('em todo zoom e posição: nome não encosta em nome nem em ponto, e cabe na caixa', () => {
+test('em todo zoom e posição: nome não encosta em nome, cabe na caixa e fica em cima da cidade', () => {
   let algum = 0;
   for (const k of [1.8, 2.5, 3.5, 4.5, 6]) for (const alvo of [[381, 100], [410, 85], [300, 265], [200, 110]]) {
     // centraliza o alvo (como o arrasto faria) dentro do limite do arrasto
@@ -53,7 +53,7 @@ test('em todo zoom e posição: nome não encosta em nome nem em ponto, e cabe n
     caixas.forEach((a, i) => {
       assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= caixa.w && a.y + a.h <= caixa.h, l[i].n + ' fora da caixa');
       caixas.forEach((b, j) => { if (i < j) assert.ok(!bate(a, b), `${l[i].n} × ${l[j].n} em k=${k}`) });
-      l.forEach((o, j) => { if (j !== i) assert.ok(!bate(a, { x: o.px - 3, y: o.py - 3, w: 6, h: 6 }), `${l[i].n} sobre o ponto de ${o.n}`) });
+      assert.ok(l[i].px >= a.x && l[i].px <= a.x + a.w && l[i].py >= a.y && l[i].py <= a.y + a.h, l[i].n + ' longe da cidade');
     });
   }
   assert.ok(algum > 20, 'quase nenhum nome apareceu: ' + algum);
