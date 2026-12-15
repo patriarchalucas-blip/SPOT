@@ -18,6 +18,7 @@ import { Animated, PanResponder, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
 import { MAP_LAND, GREEN } from './cores';
+import { paisNoPonto, telaParaMapa } from './acharPais';
 
 // .wm-country e .wm-country.visited do site. As três cores estavam ESCRITAS
 // aqui (terra azul-escura, visitado verde-água, contorno mais escuro ainda) e
@@ -81,6 +82,7 @@ export default React.memo(MapaMundiBase, (a, b) =>
 // Antes era uma imagem parada: pra mover, a pessoa tinha que tocar e ir pra
 // outra tela. Agora: um dedo arrasta, dois dão zoom, um toque num país chama
 // `aoTocarPais` com o nome no padrão do mapa (o site abre o resumo dele).
+// O toque é medido aqui e o país sai de acharPais.js (14/12).
 //
 // Sem biblioteca nativa nova (vai por atualização pelo ar): PanResponder do
 // próprio React Native + Animated. O desenho dos 177 países não redesenha
@@ -100,15 +102,21 @@ function distancia(ts) {
 // o mapa da Você é enquadrado — corta 3% de cada lado e um pouco do Ártico — e
 // preenche uma área mais alta (PROPORCAO_VOCE) em "slice": os continentes ficam
 // maiores; somem só as pontas do Pacífico. Arrastar e dar zoom seguem iguais.
-const ALTURA_VIS = Math.round(ALTURA * 0.845);
-const QUADRO = { x: LARGURA * 0.03, y: ALTURA_VIS * 0.04, w: LARGURA * 0.94, h: ALTURA_VIS * 0.96 };
-const PROPORCAO_VOCE = 1.9;
-const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados, tocar }) {
+// 14/12 (o Jezler: "mapa apertado, Austrália na ponta"): o "slice" em 1,9
+// cortava as laterais — a Austrália ficava na beirada e a Nova Zelândia e o
+// Alasca sumiam. Agora o quadro é a terra inteira (Alasca à Nova Zelândia,
+// Groenlândia à Terra do Fogo) e a caixa tem a proporção dele: nada sobra,
+// nada é cortado. Fica uns 12% menor que antes; o zoom continua.
+const QUADRO = { x: 40, y: 4, w: 736, h: 348 };
+const PROPORCAO_VOCE = QUADRO.w / QUADRO.h;
+// Folga do toque, em pontos de tela: ilha e país pequeno quase não têm área.
+const FOLGA_TOQUE = 10;
+const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados }) {
   const marcados = React.useMemo(() => new Set(Array.isArray(visitados) ? visitados : []), [visitados]);
   return (
     <Svg width="100%" height="100%" viewBox={`${QUADRO.x} ${QUADRO.y} ${QUADRO.w} ${QUADRO.h}`} preserveAspectRatio="xMidYMid slice">
       {PAISES.map((p) => (
-        <Path key={p.n} d={p.d} fill={marcados.has(p.n) ? VISITADO : TERRA} onPress={() => tocar(p.n)} />
+        <Path key={p.n} d={p.d} fill={marcados.has(p.n) ? VISITADO : TERRA} />
       ))}
     </Svg>
   );
@@ -124,7 +132,26 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
   // Callbacks mais recentes, sem recriar o PanResponder nem redesenhar o mapa.
   const cb = React.useRef({ aoTocarPais, aoSegurar });
   React.useEffect(() => { cb.current = { aoTocarPais, aoSegurar } });
-  const tocar = React.useCallback((n) => { if (cb.current.aoTocarPais) cb.current.aoTocarPais(n) }, []);
+  // O toque: onde o dedo desceu e se virou arrasto. Quem acha o país é a
+  // conta de acharPais.js, não o onPress de cada contorno (ver lá o porquê).
+  const caixa = React.useRef(null);
+  const toque = React.useRef(null);
+  const inicioDoToque = (e) => {
+    const ts = e.nativeEvent.touches || [];
+    toque.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, varios: ts.length > 1, moveu: false, ox: null, oy: null };
+    if (caixa.current) caixa.current.measureInWindow((ox, oy) => { if (toque.current) { toque.current.ox = ox; toque.current.oy = oy } });
+    if (cb.current.aoSegurar) cb.current.aoSegurar(true);
+  };
+  const fimDoToque = (e) => {
+    if (cb.current.aoSegurar) cb.current.aoSegurar(false);
+    const t = toque.current; toque.current = null;
+    if (!t || t.varios || t.moveu || t.ox == null) return;
+    const ex = e.nativeEvent.pageX, ey = e.nativeEvent.pageY;
+    if (Math.abs(ex - t.x) > 8 || Math.abs(ey - t.y) > 8) return;
+    const m = telaParaMapa(ex - t.ox, ey - t.oy, tam.current, QUADRO, pos.current);
+    const n = paisNoPonto(PAISES, m.x, m.y, FOLGA_TOQUE / m.escala);
+    if (n && cb.current.aoTocarPais) cb.current.aoTocarPais(n);
+  };
 
   const aplicar = (x, y, k) => {
     // O zoom é em volta do centro: com k, sobra (k-1)/2 da largura pra cada lado.
@@ -142,6 +169,7 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
     onStartShouldSetPanResponder: () => false,
     onMoveShouldSetPanResponder: (e, g) => g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6,
     onPanResponderGrant: (e, g) => {
+      if (toque.current) toque.current.moveu = true;
       ini.current = { x: pos.current.x, y: pos.current.y, k: pos.current.k, d: distancia(e.nativeEvent.touches), ox: g.dx, oy: g.dy };
     },
     onPanResponderMove: (e, g) => {
@@ -167,15 +195,16 @@ export function MapaNavegavel({ visitados, aoTocarPais, aoSegurar }) {
 
   return (
     <View
+      ref={caixa}
       style={{ width: '100%', aspectRatio: PROPORCAO_VOCE, overflow: 'hidden' }}
       onLayout={(ev) => { tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height } }}
-      onTouchStart={() => cb.current.aoSegurar && cb.current.aoSegurar(true)}
-      onTouchEnd={() => cb.current.aoSegurar && cb.current.aoSegurar(false)}
-      onTouchCancel={() => cb.current.aoSegurar && cb.current.aoSegurar(false)}
+      onTouchStart={inicioDoToque}
+      onTouchEnd={fimDoToque}
+      onTouchCancel={() => { toque.current = null; if (cb.current.aoSegurar) cb.current.aoSegurar(false) }}
       {...pr.panHandlers}
     >
       <Animated.View style={{ width: '100%', height: '100%', transform: [{ translateX: tx }, { translateY: ty }, { scale: ks }] }}>
-        <PaisesTocaveis visitados={visitados} tocar={tocar} />
+        <PaisesTocaveis visitados={visitados} />
       </Animated.View>
     </View>
   );
