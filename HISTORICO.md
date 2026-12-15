@@ -1082,3 +1082,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Ideia em aberto, sem resposta dele: a foto em que a pessoa parar vira a capa do spot. Por ora a capa segue a 1ª do Google.
 - De carona: as estrelas de "Sua avaliação" eram pintadas de preto 10% (sobra do tema claro) e sumiam no fundo verde.
 - Depois ele pediu também o @marcadeoxente (comida em Salvador, 7,6 mil seguidores): 5ª fonte de lá.
+
+## 14/12/2026 — Para onde vai o SpotAI (conversa com o Jezler)
+
+- Dores combinadas: memória ("onde era aquele lugar?") já está bem resolvida; o buraco é a **descoberta**. O SpotAI de hoje só traduz o pedido pra uma busca do Google e mostra a lista, sem texto (de propósito, pra IA não inventar fato), e por isso perde pra um Claude/GPT comum, ainda mais pra quem não tem amigo no app.
+- Citar curador pelo nome ("indicado por @fulano") está **fora**: precisaria de autorização de cada um. A base dos curadores pode ordenar os resultados por trás, sem aparecer o nome.
+- Desenho escolhido (canvas "SpotAI que conversa", Claude Design): uma **mistura**. A pergunta curta (almoçar/passear? saindo de onde?) só quando o pedido é vago; depois a indicação com opinião, em texto, com os cards dos spots, que nunca depende do que a pessoa salvou; se ela tem salvos que combinam ("Quero ir", "Fui, nota 5"), o SpotAI lembra embaixo.
+- "Não gostei, quero outra": nunca repetir o que já mostrou na conversa; com motivo, mexer só nele; sem motivo, trazer opções diferentes das recusadas; ampliar a área por último, avisando.
+- A praia repetida que o Lucas viu: o servidor não sabe o que já foi mostrado. Ele preferiu **não remendar o SpotAI atual** e esperar a versão nova, que já nasce sem repetir.
