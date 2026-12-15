@@ -51,6 +51,7 @@ function mundo(opts) {
     if (u.includes('/rest/v1/profiles') && u.includes('username=eq.oqms_previa')) return resp([{ id: FONTE }]);
     if (u.includes('/rest/v1/trips') && (!init || !init.method || init.method === 'GET')) return resp(o.trip ? [{ id: 'tH' }] : []);
     if (u.includes('/rest/v1/spots') && (!init || !init.method || init.method === 'GET')) return resp(o.spotsAtuais || []);
+    if (u.includes('/rest/v1/indicacoes') && o.indicacoesFora) return resp({ code: 'PGRST205' }, 404);
     if (u.includes('/rest/v1/')) { chamadas.escritas.push({ metodo: init.method, u, corpo: corpo ? JSON.parse(corpo) : null }); return resp(init.method === 'POST' && u.includes('trips') ? [{ id: 'tNova' }] : [{}], 201) }
     if (u.includes('feeds/videos.xml')) {
       if (u.includes('CANAL_RIO')) return new Response(feed([
@@ -115,6 +116,52 @@ test('hotspots: a rodada cruza as vozes, tira o próprio e o publi, e não mostr
   const r2 = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' })).json());
   assert.strictEqual(r2.pulou, 'cedo');
   assert.strictEqual(w.chamadas.ia, 4);
+});
+
+// A base de indicações (migração 043), pro SpotAI: todo lugar citado, achado no
+// Google, com quantas vozes, e nunca quem indicou.
+const indicacoesGravadas = (w) => w.chamadas.escritas.filter((e) => e.u.includes('/rest/v1/indicacoes')).flatMap((e) => e.corpo);
+
+test('hotspots: a rodada grava a base de indicações com a contagem de vozes, sem o nome de quem indicou', async () => {
+  const w = mundo({ logado: DONO });
+  const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  const linhas = indicacoesGravadas(w);
+  assert.strictEqual(r.indicacoes, linhas.length);
+  // Galeto: Ana + Bia. Bar da Frente: só a Ana (o Caio estava no publi).
+  // Restaurante da Ana: só a Bia (a Ana é a dona). O "Bar da Frente" de SP o
+  // Google acha no Rio: não é o mesmo lugar, não entra.
+  assert.deepStrictEqual(linhas.map((l) => [l.place_id, l.cidade, l.vozes]).sort(),
+    [['gAna', 'Rio de Janeiro', 1], ['gFrente', 'Rio de Janeiro', 1], ['gSats', 'Rio de Janeiro', 2]]);
+  const galeto = linhas.find((l) => l.place_id === 'gSats');
+  assert.strictEqual(galeto.categoria, 'food');
+  assert.strictEqual(galeto.foto_ref, 'places/gSats/photos/abc');
+  assert.strictEqual(galeto.ultima, HOJE);
+  assert.ok(!/Ana|Bia|Caio|Canal/.test(JSON.stringify(linhas.map((l) => Object.assign({}, l, { nome: '', endereco: '', place_id: '' })))), 'quem indicou não vai pro banco');
+  assert.ok(w.chamadas.escritas.some((e) => e.u.includes('on_conflict=place_id')), 'o mesmo lugar atualiza a linha, não duplica');
+});
+
+test('hotspots: sem a tabela de indicações, a rodada sai do mesmo jeito', async () => {
+  const w = mundo({ logado: DONO, indicacoesFora: true });
+  const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.indicacoes, null);
+  assert.strictEqual(r.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares.length, 3);
+});
+
+test('hotspots: o dono enche a base com o que já foi lido, sem gastar IA nem Google; quem não é dono não pode', async () => {
+  const w = mundo({ logado: DONO });
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
+  const ia = w.chamadas.ia, google = w.chamadas.google;
+  w.chamadas.escritas.length = 0;
+  const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'indicacoes' }, true)).json());
+  assert.deepStrictEqual([r.ok, r.lugares], [true, 3]);
+  assert.strictEqual(indicacoesGravadas(w).length, 3);
+  assert.deepStrictEqual([w.chamadas.ia, w.chamadas.google], [ia, google]);
+
+  const anon = mundo({});
+  anon.env.SPOT_KV = w.env.SPOT_KV;
+  const n = await comFetch(anon.fetchFalso, () => post(anon.env, { op: 'indicacoes' }));
+  assert.strictEqual(n.status, 403);
 });
 
 test('hotspots: rodada do dono no meio da semana não barra a automática de sexta', async () => {
@@ -201,7 +248,8 @@ test('hotspots: publicar fora de sexta 8h não faz nada; o dono publica e o tira
   if (!ehHoraDePublicar(new Date())) {
     const anon = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'publicar' })).json());
     assert.strictEqual(anon.pulou, 'fora_da_hora');
-    assert.strictEqual(w.chamadas.escritas.length, 0);
+    // A rodada já gravou a base de indicações; publicar não escreveu nada.
+    assert.strictEqual(w.chamadas.escritas.filter((e) => !e.u.includes('/rest/v1/indicacoes')).length, 0);
   }
   const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'publicar' }, true)).json());
   assert.strictEqual(r.ok, true);

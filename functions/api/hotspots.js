@@ -229,6 +229,9 @@ export async function onRequestPost(context) {
     return json(r);
   }
 
+  // Enche a base de indicações com o que já foi lido (sem gastar Google nem IA).
+  if (op === 'indicacoes') return json(await montarIndicacoes(env));
+
   if (op === 'tirar' || op === 'voltar') {
     const semana = await lerJSON(env, 'hs_semana');
     if (!semana) return json({ error: 'sem_lista' }, 404);
@@ -331,46 +334,14 @@ async function rodar(env) {
     if (!novosPorFonte.has(f.id)) novosPorFonte.set(f.id, []);
     novosPorFonte.get(f.id).push({ chave: it.chave, data: it.data });
   });
-  // O ÍNDICE de cada fonte: tudo que já foi lido dela. A conta é sobre o
-  // índice, não sobre o que o feed mostra hoje — o feed só traz os 15 últimos,
-  // e um vídeo de 2 meses atrás continua valendo dentro da janela.
-  const citacoes = [];
-  const limite = new Date(Date.now() - JANELA_DIAS * 86400000).toISOString().slice(0, 10);
-  for (const f of fontes) {
-    const antes = (await lerJSON(env, 'hs_idx_' + f.id)) || [];
-    const cand = antes.concat(vistos.get(f.id) || [], novosPorFonte.get(f.id) || [])
-      .filter((x, i, a) => a.findIndex((y) => y.chave === x.chave) === i);
-    const idx = [];
-    for (const x of cand) {
-      const lido = await lerJSON(env, 'hs_item_' + x.chave);
-      if (!lido) continue;
-      const data = lido.data || x.data;
-      if (data && data < limite) continue;
-      idx.push({ chave: x.chave, data });
-      if (lido.publi) continue;
-      for (const l of lido.lugares || []) citacoes.push(Object.assign({}, l, { data, fonte: f.id, pagina: f.tipo === 'pagina', cidadesDaFonte: f.cidades || [] }, jeitoDaFonte(f)));
-    }
-    if (idx.length !== antes.length) await gravarKV(env, 'hs_idx_' + f.id, JSON.stringify(idx), ANO * 2);
-  }
+  const citacoes = await citacoesDasFontes(env, fontes, vistos, novosPorFonte, true);
 
   // 3. achar no Google o que ainda não foi achado (só o que pode contar)
   const validas = citacoesValidas(primeiraVezNaPagina(citacoes), Date.now());
-  let buscas = 0;
-  const porLugar = new Map();
-  for (const c of validas) {
-    const k = 'hs_g_' + await resumo(normalizar(c.nome) + '|' + normalizar(c.cidade));
-    if (!porLugar.has(k)) porLugar.set(k, []);
-    porLugar.get(k).push(c);
-  }
-  await emLotes([...porLugar.entries()], 10, async ([k, cs]) => {
-    let g = await lerJSON(env, k);
-    if (!g && buscas < MAX_BUSCAS_GOOGLE) {
-      buscas++;
-      g = (await acharNoGoogle(env, cs.find((c) => c.endereco) || cs[0])) || { nao: true };
-      await gravarKV(env, k, JSON.stringify(g), g.nao ? 60 * 60 * 24 * 30 : ANO);
-    }
-    for (const c of cs) c.g = g && !g.nao ? g : null;
-  });
+  const buscas = await juntarAoGoogle(env, validas, MAX_BUSCAS_GOOGLE);
+  // A base de indicações (migração 043): todo lugar citado, não só os 5 da
+  // semana, pro SpotAI consultar. Falhar aqui não atrapalha a lista.
+  const indicacoes = await gravarIndicacoes(env, validas, Date.now());
 
   // 4. contar e montar
   const anterior = await lerJSON(env, 'hs_semana');
@@ -389,7 +360,109 @@ async function rodar(env) {
     semana.tirados = anterior.tirados.filter((t) => chaves.has(t));
   }
   await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
-  return { ok: true, listas, log, novosVideos, buscas, porFonte, citacoes: citacoes.length, validas: validas.length };
+  return { ok: true, listas, log, novosVideos, buscas, porFonte, citacoes: citacoes.length, validas: validas.length, indicacoes };
+}
+
+// O ÍNDICE de cada fonte: tudo que já foi lido dela. A conta é sobre o
+// índice, não sobre o que o feed mostra hoje — o feed só traz os 15 últimos,
+// e um vídeo de 2 meses atrás continua valendo dentro da janela.
+// atualizar: a rodada também regrava o índice (o que saiu da janela cai);
+// a montagem da base de indicações só lê.
+async function citacoesDasFontes(env, fontes, vistos, novosPorFonte, atualizar) {
+  const citacoes = [];
+  const limite = new Date(Date.now() - JANELA_DIAS * 86400000).toISOString().slice(0, 10);
+  for (const f of fontes) {
+    const antes = (await lerJSON(env, 'hs_idx_' + f.id)) || [];
+    const cand = antes.concat(vistos.get(f.id) || [], novosPorFonte.get(f.id) || [])
+      .filter((x, i, a) => a.findIndex((y) => y.chave === x.chave) === i);
+    const idx = [];
+    for (const x of cand) {
+      const lido = await lerJSON(env, 'hs_item_' + x.chave);
+      if (!lido) continue;
+      const data = lido.data || x.data;
+      if (data && data < limite) continue;
+      idx.push({ chave: x.chave, data });
+      if (lido.publi) continue;
+      for (const l of lido.lugares || []) citacoes.push(Object.assign({}, l, { data, fonte: f.id, pagina: f.tipo === 'pagina', cidadesDaFonte: f.cidades || [] }, jeitoDaFonte(f)));
+    }
+    if (atualizar && idx.length !== antes.length) await gravarKV(env, 'hs_idx_' + f.id, JSON.stringify(idx), ANO * 2);
+  }
+  return citacoes;
+}
+
+// Põe em cada citação o lugar do Google (c.g). O que já foi achado fica
+// guardado 1 ano no KV; maxBuscas é quanto cabe de busca NOVA (0 = só o
+// guardado, sem gastar nada). Devolve quantas buscas fez.
+async function juntarAoGoogle(env, validas, maxBuscas) {
+  let buscas = 0;
+  const porLugar = new Map();
+  for (const c of validas) {
+    const k = 'hs_g_' + await resumo(normalizar(c.nome) + '|' + normalizar(c.cidade));
+    if (!porLugar.has(k)) porLugar.set(k, []);
+    porLugar.get(k).push(c);
+  }
+  await emLotes([...porLugar.entries()], 10, async ([k, cs]) => {
+    let g = await lerJSON(env, k);
+    if (!g && buscas < maxBuscas) {
+      buscas++;
+      g = (await acharNoGoogle(env, cs.find((c) => c.endereco) || cs[0])) || { nao: true };
+      await gravarKV(env, k, JSON.stringify(g), g.nao ? 60 * 60 * 24 * 30 : ANO);
+    }
+    for (const c of cs) c.g = g && !g.nao ? g : null;
+  });
+  return buscas;
+}
+
+// ─────────────────────────── base de indicações ───────────────────────────
+
+// Cada lugar citado, achado no Google, vira UMA linha da tabela `indicacoes`
+// (migração 043): quantas vozes diferentes o citaram e quando. É a mesma conta
+// da lista da semana (pontuar), com uma voz bastando. Quem indicou não vai pro
+// banco: só a contagem. Sem a tabela (ou com o banco fora), devolve null e a
+// rodada segue.
+export function linhasDeIndicacoes(validas, agora) {
+  const cidades = [...new Set(validas.map((c) => c.cidade).filter(Boolean))];
+  const linhas = [];
+  for (const cidade of cidades) {
+    for (const x of pontuar(validas, cidade, agora, 1)) {
+      if (!x.g || !x.g.id) continue;
+      linhas.push({
+        place_id: limpa(x.g.id, 300), cidade: limpa(cidade, 60), nome: limpa(x.nome, 200),
+        endereco: limpa(x.endereco, 300), bairro: limpa(x.bairro, 100),
+        lat: Number.isFinite(x.g.lat) ? x.g.lat : null, lng: Number.isFinite(x.g.lng) ? x.g.lng : null,
+        categoria: ['food', 'hotel', 'experience'].includes(x.g.categoria) ? x.g.categoria : null,
+        tipo: limpa(x.g.tipo, 80), foto_ref: x.g.foto && x.g.foto.ref ? limpa(x.g.foto.ref, 600) : null,
+        maps_url: limpa(x.g.maps, 500), vozes: x.n,
+        primeira: diaOuNada(x.primeira), ultima: diaOuNada(x.ultima),
+        atualizado_em: new Date(agora).toISOString()
+      });
+    }
+  }
+  return linhas;
+}
+function diaOuNada(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? d : null }
+
+async function gravarIndicacoes(env, validas, agora) {
+  const linhas = linhasDeIndicacoes(validas, agora);
+  let gravadas = 0;
+  for (let i = 0; i < linhas.length; i += 500) {
+    const r = await sbEscrever(env, 'POST', '/rest/v1/indicacoes?on_conflict=place_id', linhas.slice(i, i + 500), 'resolution=merge-duplicates,return=minimal');
+    if (r === null) return null;
+    gravadas += Math.min(500, linhas.length - i);
+  }
+  return gravadas;
+}
+
+// Monta a base com o que o robô JÁ leu, sem ler fonte nova nem buscar no
+// Google (só o que está guardado). É o que enche a tabela da primeira vez; a
+// rodada de toda semana mantém.
+async function montarIndicacoes(env) {
+  const fontes = await lerFontes(env);
+  const citacoes = await citacoesDasFontes(env, fontes, new Map(), new Map(), false);
+  const validas = citacoesValidas(primeiraVezNaPagina(citacoes), Date.now());
+  await juntarAoGoogle(env, validas, 0);
+  const gravadas = await gravarIndicacoes(env, validas, Date.now());
+  return gravadas === null ? { ok: false, error: 'banco' } : { ok: true, lugares: gravadas, citacoes: citacoes.length };
 }
 
 // Itens de uma fonte: [{chave, titulo, texto, data}]
@@ -663,7 +736,7 @@ export function pontuar(citacoes, cidade, agora, minVozes) {
         g: g.g, vozes: vozes.map((v) => v.nome), n: vozes.length,
         pontos: Math.round(vozes.reduce((a, v) => a + v.peso, 0) * 100) / 100,
         novo: !!(g.primeira && agora - Date.parse(g.primeira) < 45 * 86400000),
-        ultima: g.ultima || ''
+        primeira: g.primeira || '', ultima: g.ultima || ''
       };
     })
     .sort(ordemDaLista);
@@ -994,13 +1067,15 @@ function sbGet(env) {
     headers: { apikey: env.SUPABASE_SERVICE_KEY_SP, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY_SP }
   }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
 }
-async function sbEscrever(env, metodo, caminho, corpo) {
+async function sbEscrever(env, metodo, caminho, corpo, prefer) {
   try {
     const r = await fetch(SB_URL + caminho, {
       method: metodo,
-      headers: { apikey: env.SUPABASE_SERVICE_KEY_SP, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY_SP, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      headers: { apikey: env.SUPABASE_SERVICE_KEY_SP, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY_SP, 'Content-Type': 'application/json', Prefer: prefer || 'return=representation' },
       body: corpo ? JSON.stringify(corpo) : undefined
     });
+    // return=minimal volta sem corpo: o "deu certo" é o status.
+    if (r.ok && prefer && prefer.includes('return=minimal')) return true;
     return r.ok ? await r.json().catch(() => null) : null;
   } catch (e) { return null }
 }
