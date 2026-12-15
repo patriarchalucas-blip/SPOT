@@ -48,6 +48,13 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   borda, `EXM`/`exm*`), Listas (Suas | Compartilhadas, com roteiro por dia e as
   próximas viagens), "+" (folha Spot · Cidade · País), **SpotAI** (busca em
   conversa, `BIA`/`bia*`, `/api/busca-ia`, histórico em `spotai_conversas`).
+- **Mapa da Você (nativo, `mobile/MapaMundi.js`, 14–15/12)**: o toque acha o país
+  pela conta (`acharPais.js`, não o onPress do svg); quadro da terra inteira
+  (Alasca à Nova Zelândia); ao aproximar (zoom ≥ 1,8) aparece o nome das cidades
+  com Fui, sem ponto, centrado na cidade e sem encostar em outro (`rotulos.js`;
+  o site manda `cidadesNoMapa`: mediana dos spots de cada cidade). Spots no mapa:
+  só em zoom extremo e com mapa de ruas, ainda não feito. Prancha de variantes:
+  claude.ai/artifact/RENDZREHZT3nM5w96tZVqL (contorno 50m e "vivo" esperam o OK).
 - **Explorar, leva 1 (12/12/2026; o Lucas: "não acho o que quero", "mapa
   confuso", "lento")**, sem mudar o visual: o campo separa o QUÊ do ONDE
   (`lerPedidoDoExplorar`: "japonês em Pinheiros" → cozinha + lugar; "bar"
