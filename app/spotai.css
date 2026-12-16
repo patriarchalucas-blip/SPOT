@@ -129,3 +129,10 @@
 .bia-salvos{display:flex;flex-direction:column;gap:4px;padding:0 20px 8px 52px}
 .bia-salvo{display:flex;align-items:center;gap:12px;width:100%;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .bia-salvo .bia-foto{width:48px;height:48px}
+/* A resposta sendo escrita (16/12): cada palavra acende, e depois as opções,
+   os cards e os salvos sobem um pouquinho, um a um (biaAnimar). */
+.bia-w{opacity:0;transition:opacity .32s ease}
+.bia-w.v{opacity:1}
+.bia-entra{opacity:0;translate:0 10px;transition:opacity .38s ease,translate .5s cubic-bezier(.2,.8,.2,1)}
+.bia-entra.v{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.bia-w,.bia-entra{opacity:1;translate:none;transition:none}}

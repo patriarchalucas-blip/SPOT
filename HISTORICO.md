@@ -1108,3 +1108,4 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Feito: `/api/spotai` (plano + busca + texto) e a tela "mistura" do canvas de 14/12 (pergunta com respostas tocáveis; fala com o lugar em negrito; cards com +; seus salvos que combinam). Ligado só pra quem está em `moderadores` (hoje o Lucas); o resto segue no `/api/busca-ia`.
 - Fora por enquanto: o "motivo" de cada indicação (o robô ainda não extrai), e o teste com ~30 perguntas reais (etapa 4), que depende da IA e do Google de verdade e por isso só roda no ar.
 - 16/12: "pq só minha conta?" → expliquei o plano (sócios primeiro, nenhuma resposta real vista ainda) e ele decidiu: "sobe pra todos". A trava de `moderadores` saiu.
+- 16/12: "o chat escreve o texto, o SpotAI traz o bloco todo de uma vez". A resposta nova agora aparece palavra por palavra (~1,5 s) e as opções, os cards e os salvos entram um a um (`biaAnimar`); histórico e repintura aparecem prontos.

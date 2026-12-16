@@ -109,7 +109,8 @@ async function buscarComIA(texto,continua){
   const turno={q,estado:'buscando',d:null};
   BIA.turnos.push(turno);
   showOv('ov-buscaia');BIA.vaiPro='ultimo';biaPintar();
-  plnSpotsDeles().then(l=>{BIA.deles=l||[];if(turno.estado==='pronto')biaPintar()}).catch(()=>{});
+  // Os amigos chegando no meio da resposta sendo escrita esperam ela acabar.
+  plnSpotsDeles().then(l=>{BIA.deles=l||[];if(turno.estado==='pronto'){if(BIA.anim)BIA.repintar=true;else biaPintar()}}).catch(()=>{});
   const aq=window.__spotAqui||null;
   const cidade=(EXPLORE&&EXPLORE.city)||(S.profile&&S.profile.home_city)||'';
   let d=null,ok=false;
@@ -129,7 +130,7 @@ async function buscarComIA(texto,continua){
     if(biaAtual()!==turno)return;
     if(d&&d.capped)turno.estado='teto';
     else if(!ok||!d||!d.tipo)turno.estado='erro';
-    else{turno.d=d;turno.estado='pronto'}
+    else{turno.d=d;turno.estado='pronto';turno.anima=true}
     biaPintar();
     if(turno.estado==='pronto')biaGuardar();
     return;
@@ -240,6 +241,7 @@ function biaPintar(){
   // Só a conversa é repintada: a barra de pergunta é fixa (repintar não apaga
   // o que a pessoa está escrevendo) e a rolagem não sai do lugar quando os
   // spots dos amigos chegam depois da resposta.
+  biaParaAnimacao();
   const y=box.scrollTop,vai=BIA.vaiPro;BIA.vaiPro='';
   box.innerHTML=n?BIA.turnos.map((t,k)=>biaTurnoHTML(t,k,k===n-1)).join(''):biaInicioHTML();
   hydrateIcons(box);
@@ -252,6 +254,8 @@ function biaPintar(){
   const ult=box.lastElementChild,topo=parseFloat(getComputedStyle(box).paddingTop)||0;
   if(ult)ult.style.minHeight=Math.max(0,box.clientHeight-topo)+'px';
   box.scrollTop=vai==='ultimo'&&ult?ult.offsetTop-topo:vai==='fim'?box.scrollHeight:vai==='volta'?(BIA.yVolta||0):y;
+  const tu=BIA.turnos[n-1];
+  if(tu&&tu.anima&&ult){tu.anima=false;biaAnimar(ult)}
 }
 // ── Conversas guardadas na conta (migração 042). Fala direto com o banco, sem
 // os ajudantes db*, porque aqui "a tabela ainda não existe" é resposta, não
@@ -463,4 +467,40 @@ async function biaQueroIr(k,i){
   x._salvando=false;
   biaPintar();
   if(data)mostrarFaixaDesfazer('Salvo em Quero ir',()=>exmDesfazerSalvo(data).then(()=>biaPintar()),4000);
+}
+
+// A RESPOSTA SENDO ESCRITA (16/12, o Lucas: "o chat escreve o texto, o SpotAI
+// traz o bloco todo de uma vez"). A resposta já chegou inteira; aqui ela
+// aparece palavra por palavra, cada uma acendendo, e depois as opções, os
+// cards e os seus salvos entram um a um. Só na resposta que acabou de chegar
+// (histórico e repintura aparecem prontos). Qualquer repintura no meio, como
+// uma pergunta nova, termina na hora (biaParaAnimacao).
+function biaAnimar(el){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const fala=el.querySelector('.bia-resp .bia-fala');if(!fala)return;
+  const ws=[];
+  const partir=n=>[...n.childNodes].forEach(c=>{
+    if(c.nodeType!==3){partir(c);return}
+    const f=document.createDocumentFragment();
+    c.textContent.split(/(\s+)/).forEach(p=>{
+      if(!p)return;
+      if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(p));return}
+      const w=document.createElement('span');w.className='bia-w';w.textContent=p;f.appendChild(w);ws.push(w);
+    });
+    c.replaceWith(f);
+  });
+  partir(fala);
+  const resto=[...el.querySelectorAll('.bia-opcoes button,.bia-card,.bia-salvos-tit,.bia-salvo')];
+  resto.forEach(x=>x.classList.add('bia-entra'));
+  // ~1,5 s pro texto inteiro, nem lento demais na frase curta nem na longa.
+  const passo=Math.max(22,Math.min(55,1500/Math.max(1,ws.length)));
+  const a={t:[]};BIA.anim=a;
+  ws.forEach((w,i)=>a.t.push(setTimeout(()=>w.classList.add('v'),i*passo)));
+  const depois=ws.length*passo+120;
+  resto.forEach((x,i)=>a.t.push(setTimeout(()=>x.classList.add('v'),depois+i*110)));
+  a.t.push(setTimeout(()=>{if(BIA.anim!==a)return;BIA.anim=null;if(BIA.repintar){BIA.repintar=false;biaPintar()}},depois+resto.length*110+400));
+}
+function biaParaAnimacao(){
+  const a=BIA.anim;if(!a)return;
+  a.t.forEach(clearTimeout);BIA.anim=null;BIA.repintar=false;
 }
