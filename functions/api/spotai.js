@@ -14,8 +14,8 @@
 //   3. TEXTO: a IA escolhe entre os lugares achados e escreve a indicação,
 //      só com o que está nos dados. Nome de curador nunca aparece.
 //
-// LIGADO SÓ PROS SÓCIOS (etapa 5): quem está na tabela `moderadores`. O resto
-// segue no /api/busca-ia de sempre, sem perceber nada.
+// PRA TODOS desde 16/12 (o Lucas: "sobe pra todos", pulando a fase só dos
+// sócios). Sem as chaves, o app continua no /api/busca-ia de sempre.
 import { quemEsta, podeGastar } from './_auth.js';
 import { lerKV, gravarKV } from './_kv.js';
 import { avisarDono } from './_aviso-dono.js';
@@ -99,7 +99,7 @@ export async function onRequestGet(context) {
   if (!env.ANTHROPIC_API_KEY || !env.GOOGLE_PLACES_KEY || !env.SUPABASE_SERVICE_KEY_SP) return json({ novo: false });
   const quem = await quemEsta(request, env);
   if (!quem.permitir || !quem.uid) return json({ novo: false });
-  return json({ novo: await ehSocio(env, quem.uid) });
+  return json({ novo: true });
 }
 
 export async function onRequestPost(context) {
@@ -117,7 +117,6 @@ export async function onRequestPost(context) {
 
   const quem = await quemEsta(request, env);
   if (!quem.permitir || !quem.uid) return json({ unauthorized: true }, 401);
-  if (!await ehSocio(env, quem.uid)) return json({ fechado: true }, 403);
   if (!await podeGastar(env, 'spotai', quem.uid, 1, TETO_PESSOA)) return json({ capped: 'pessoa' });
   if (!await dentroDoMes(env)) return json({ capped: 'mes' });
 
@@ -279,12 +278,6 @@ async function buscar(env, plano, onde, pos) {
 function sb(env, caminho) {
   return fetch(SB_URL + caminho, { headers: { apikey: env.SUPABASE_SERVICE_KEY_SP, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY_SP } })
     .then((r) => (r.ok ? r.json() : [])).catch(() => []);
-}
-
-async function ehSocio(env, uid) {
-  if (!/^[0-9a-f-]{36}$/i.test(String(uid || ''))) return false;
-  const l = await sb(env, '/rest/v1/moderadores?select=user_id&user_id=eq.' + uid + '&limit=1');
-  return Array.isArray(l) && l.length > 0;
 }
 
 async function vozesDe(env, ids) {

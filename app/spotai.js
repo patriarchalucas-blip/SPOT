@@ -21,8 +21,8 @@ function biaConferir(){
     // a resposta chega depois do 1º toque no campo: repinta pra os exemplos aparecerem
     if(BIA.ligado&&document.activeElement===document.getElementById('exploreCitySearch'))pintarSugestoes()}).catch(()=>{});
 }
-// O SPOTAI QUE CONVERSA (15/12, /api/spotai): por enquanto só pros sócios
-// (tabela moderadores). O servidor decide; pra todo o resto, nada muda.
+// O SPOTAI QUE CONVERSA (15/12, /api/spotai; pra todos desde 16/12). O
+// servidor diz se está ligado; sem ele, segue o /api/busca-ia de antes.
 async function biaConferirNovo(){
   if(BIA.novoVisto||!S.user)return;
   BIA.novoVisto=true;

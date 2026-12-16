@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { onRequestPost, onRequestGet, lerConversa, lerPlano, lerTexto, ordenarPelaIndicacao, indicacoesQueCabem, cidadeDe, bairroDe } from '../functions/api/spotai.js';
 
 // SpotAI que conversa (15/12). As regras que não podem falhar ficam no código,
-// não na IA: só sócio usa, pergunta no máximo uma vez, nunca repete lugar,
+// não na IA: pergunta no máximo uma vez, nunca repete lugar,
 // amplia por último, indicado vem antes. Aqui a IA, o Google e o banco são falsos.
 
 const SOCIO = '11111111-1111-1111-1111-111111111111';
@@ -52,13 +52,11 @@ function instalar({ plano, google, indic = [], texto }) {
 const planoBusca = (extra) => Object.assign({ acao: 'buscar', pergunta: '', opcoes: [], consulta: 'restaurante', lugar: 'Pinheiros, São Paulo', lugar_amplo: 'São Paulo', perto: false, categoria: 'food', preco_max: 0, etiquetas: ['Pinheiros'] }, extra);
 const chamar = async (corpo, uid = SOCIO, e = env()) => (await onRequestPost({ request: pedido(corpo, uid), env: e })).json();
 
-test('SpotAI novo: só sócio usa; o resto continua no de antes', async () => {
+test('SpotAI novo: liga pra quem está logado', async () => {
   instalar({ plano: planoBusca(), google: () => [] });
   const e = env();
-  assert.deepStrictEqual(await (await onRequestGet({ request: pedido(null, SOCIO, 'GET'), env: e })).json(), { novo: true });
-  assert.deepStrictEqual(await (await onRequestGet({ request: pedido(null, OUTRO, 'GET'), env: e })).json(), { novo: false });
-  const r = await onRequestPost({ request: pedido({ q: 'japonês' }, OUTRO), env: e });
-  assert.strictEqual(r.status, 403);
+  assert.deepStrictEqual(await (await onRequestGet({ request: pedido(null, OUTRO, 'GET'), env: e })).json(), { novo: true });
+  assert.deepStrictEqual(await (await onRequestGet({ request: new Request('https://x/api/spotai'), env: e })).json(), { novo: false });
 });
 
 test('SpotAI novo: pergunta quando é vago, mas só uma vez por conversa', async () => {
