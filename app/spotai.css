@@ -108,3 +108,24 @@
 .bia-h-nova svg.ic{width:18px;height:18px;flex:none}
 .bia-h-vazio{margin:22px 0 8px;font-size:15px;color:var(--ink2)}
 .bia-h-apagar{display:block;margin:18px auto 0;height:40px;border:0;background:none;color:var(--ink3);font:inherit;font-size:15px;cursor:pointer}
+/* SpotAI que conversa (15/12, desenho "mistura"): a fala do SpotAI, os cards
+   recuados sob ela (alinhados com o texto, depois da pilha), o + que salva
+   em Quero ir, as respostas curtas quando ele pergunta, e os seus salvos. */
+.bia-resp .bia-fala{line-height:1.45}
+.bia-fala b{font-weight:700}
+.bia-cards{display:flex;flex-direction:column;gap:10px;padding:8px 20px 0 52px}
+.bia-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r-card);background:var(--surface)}
+.bia-card-abre{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.bia-card .bia-foto,.bia-salvo .bia-foto{width:60px;height:60px;border-radius:10px}
+.bia-card .bia-tx b,.bia-salvo .bia-tx b{font-size:17px;font-weight:700;font-stretch:68%;line-height:1.15}
+.bia-card .bia-tx span,.bia-salvo .bia-tx span{font-size:13px;color:var(--ink2)}
+.bia-mais{flex:none;width:44px;height:44px;border:0;border-radius:22px;padding:0;background:var(--green);color:var(--on-green);display:grid;place-items:center;cursor:pointer}
+.bia-mais svg.ic{width:18px;height:18px}
+.bia-selo{flex:none;padding:0 4px;font-size:13px;color:var(--ink2)}
+.bia-opcoes{display:flex;flex-wrap:wrap;gap:8px;padding:6px 20px 0 52px}
+.bia-opcoes button{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:rgba(245,245,243,.07);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.bia-opcoes button:first-child{background:var(--green);color:var(--on-green);font-weight:600}
+.bia-salvos-tit{margin:0;padding:18px 20px 4px 52px;font-size:16px}
+.bia-salvos{display:flex;flex-direction:column;gap:4px;padding:0 20px 8px 52px}
+.bia-salvo{display:flex;align-items:center;gap:12px;width:100%;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.bia-salvo .bia-foto{width:48px;height:48px}

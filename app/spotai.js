@@ -10,8 +10,9 @@
 // com condição ("japonês no Itaim até 100", "trilha perto de São Paulo"): aí a
 // linha "Buscar com IA" aparece no topo, e o Enter também vai pra ela. Nome de
 // lugar ("Japão", "Barbacoa") nunca passa pela IA.
-const BIA={ligado:null,deles:[],turnos:[],conv:null,hist:null,histOk:null,tela:'',vaiPro:''};
+const BIA={novo:false,novoVisto:false,ligado:null,deles:[],turnos:[],conv:null,hist:null,histOk:null,tela:'',vaiPro:''};
 function biaConferir(){
+  biaConferirNovo();
   if(BIA.ligado!==null)return;
   BIA.ligado=false;
   fetch('/api/busca-ia').then(r=>r.ok?r.json():null).then(d=>{BIA.ligado=!!(d&&d.ligado);
@@ -19,6 +20,18 @@ function biaConferir(){
     document.body.classList.toggle('tem-spotai',BIA.ligado);if(BIA.ligado)avisarTelaAtual(telaAtual());
     // a resposta chega depois do 1º toque no campo: repinta pra os exemplos aparecerem
     if(BIA.ligado&&document.activeElement===document.getElementById('exploreCitySearch'))pintarSugestoes()}).catch(()=>{});
+}
+// O SPOTAI QUE CONVERSA (15/12, /api/spotai): por enquanto só pros sócios
+// (tabela moderadores). O servidor decide; pra todo o resto, nada muda.
+async function biaConferirNovo(){
+  if(BIA.novoVisto||!S.user)return;
+  BIA.novoVisto=true;
+  try{
+    const tk=await ensureToken();if(!tk){BIA.novoVisto=false;return}
+    const r=await fetch('/api/spotai',{headers:{'Authorization':'Bearer '+tk}});
+    const d=r.ok?await r.json():null;
+    BIA.novo=!!(d&&d.novo);
+  }catch(e){BIA.novoVisto=false}
 }
 // Pedido com condição: palavra de pedido ou preço. Só ter muitas palavras não
 // basta: "Avenida Paulista São Paulo" é lugar.
@@ -100,6 +113,27 @@ async function buscarComIA(texto,continua){
   const aq=window.__spotAqui||null;
   const cidade=(EXPLORE&&EXPLORE.city)||(S.profile&&S.profile.home_city)||'';
   let d=null,ok=false;
+  if(BIA.novo){
+    // A conversa vai inteira: o que a pessoa disse, o que o SpotAI respondeu e
+    // os lugares que já mostrou (o servidor nunca repete nenhum).
+    const conversa=BIA.turnos.slice(0,-1).filter(t=>t.estado==='pronto'&&t.d).slice(-8).map(t=>({q:t.q,texto:t.d.texto||'',pergunta:t.d.tipo==='pergunta',
+      ids:(t.d.lugares||[]).map(x=>x.id).filter(Boolean),nomes:(t.d.lugares||[]).map(x=>x.nome).filter(Boolean)}));
+    try{
+      const tk=await ensureToken();
+      const r=await comPrazo(fetch('/api/spotai',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tk?{'Authorization':'Bearer '+tk}:{}),
+        body:JSON.stringify(Object.assign({q,cidade,conversa},aq?{lat:aq.lat,lng:aq.lng}:{}))}),40000);
+      d=await r.json().catch(()=>null);ok=r.ok;
+      if(d&&d.tipo!=='pergunta'&&!Array.isArray(d.lugares))d.lugares=[];
+      if(d&&d.tipo==='pergunta')d.lugares=[];
+    }catch(e){}
+    if(biaAtual()!==turno)return;
+    if(d&&d.capped)turno.estado='teto';
+    else if(!ok||!d||!d.tipo)turno.estado='erro';
+    else{turno.d=d;turno.estado='pronto'}
+    biaPintar();
+    if(turno.estado==='pronto')biaGuardar();
+    return;
+  }
   try{
     const tk=await ensureToken();
     const r=await comPrazo(fetch('/api/busca-ia',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tk?{'Authorization':'Bearer '+tk}:{}),
@@ -171,6 +205,7 @@ function biaTurnoHTML(t,k,ultimo){
   if(t.estado==='buscando')return h+'<div class="bia-resp" role="status" aria-label="Entendendo o pedido…">'+biaLogo('anda')+'</div></div>';
   if(t.estado==='teto')return h+resp('<span>Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</span>')+'</div>';
   if(t.estado==='erro')return h+resp('<span>Não deu pra buscar agora. Confere a conexão e tenta de novo.</span>')+'<button class="btn-primario bia-de-novo" onclick="biaDeNovo()">Tentar de novo</button></div>';
+  if(t.d&&t.d.tipo)return h+biaConversaHTML(t,k,ultimo)+'</div>';
   const d=t.d||{lugares:[],etiquetas:[]},ordem=biaOrdem(d);
   t.lista=ordem.map(o=>o.x);
   h+=resp(biaFraseHTML(ordem));
@@ -235,7 +270,9 @@ async function biaBanco(metodo,consulta,corpo){
 function biaGuardar(){BIA.fila=(BIA.fila||Promise.resolve()).then(biaGuardarJa).catch(()=>{})}
 async function biaGuardarJa(){
   if(BIA.histOk===false||!S.user)return;
-  const turnos=BIA.turnos.filter(t=>t.estado==='pronto'&&t.d).map(t=>({q:t.q,d:{etiquetas:(t.d.etiquetas||[]).slice(0,4),categoria:t.d.categoria||'food',lugares:(t.d.lugares||[]).slice(0,15)}}));
+  // A resposta que conversa (15/12) guarda também o texto, o tipo e as opções.
+  const turnos=BIA.turnos.filter(t=>t.estado==='pronto'&&t.d).map(t=>({q:t.q,d:Object.assign({etiquetas:(t.d.etiquetas||[]).slice(0,4),categoria:t.d.categoria||'food',lugares:(t.d.lugares||[]).slice(0,15)},
+    t.d.tipo?{tipo:t.d.tipo,texto:String(t.d.texto||'').slice(0,700),opcoes:(t.d.opcoes||[]).slice(0,4)}:{})}));
   if(!turnos.length)return;
   if(BIA.conv){await biaBanco('PATCH','id=eq.'+encodeURIComponent(BIA.conv),{turnos})}
   else{
@@ -352,4 +389,78 @@ function biaAbrir(k,i){
     lat:x.lat,lng:x.lng,price_level:x.preco||null,tipo:x.tipo||'',_cat:x.categoria||'food'};
   abrirPreviaDoExplorar('avulso');
   if(S.curPlace&&S.curPlace._previa)S.placeOrigin='buscaia';
+}
+
+// ═══ A RESPOSTA QUE CONVERSA (15/12, desenho "mistura" escolhido em 14/12) ═══
+// O texto do SpotAI (com o nome do lugar em negrito), os cards dos lugares
+// com o + que salva em Quero ir, e embaixo os seus salvos que combinam. Se o
+// SpotAI perguntou, as respostas curtas viram botões (só na última).
+// O texto vem da IA: tudo é escapado, e só o **negrito** vira <b>.
+function biaTextoHTML(s){
+  return esc(String(s||'')).replace(/\*\*([^*]{1,120})\*\*/g,'<b>$1</b>').replace(/\*/g,'');
+}
+function biaConversaHTML(t,k,ultimo){
+  const d=t.d;
+  let h='<div class="bia-resp">'+biaPilha()+'<p class="bia-fala">'+biaTextoHTML(d.texto)+'</p></div>';
+  if(d.tipo==='pergunta'){
+    if(ultimo&&(d.opcoes||[]).length)h+='<div class="bia-opcoes">'+d.opcoes.map(o=>'<button onclick="biaPerguntar(this.dataset.q)" data-q="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';
+    return h;
+  }
+  t.lista=(d.lugares||[]).slice();
+  if(t.lista.length)h+='<div class="bia-cards">'+t.lista.map((x,i)=>biaCardHTML(x,k,i)).join('')+'</div>';
+  if(ultimo){
+    const salvos=biaSalvosQueCombinam(t.lista,d.categoria);
+    if(salvos.length)h+='<p class="bia-fala bia-salvos-tit">E você já tem salvos que combinam:</p><div class="bia-salvos">'+salvos.map(s=>biaSalvoHTML(s)).join('')+'</div>';
+  }
+  return h;
+}
+function biaCardHTML(x,k,i){
+  const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
+  const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
+  const am=biaAmigos(x),meu=meuSpotIgual(x.nome,cidadeDoEndereco(x.endereco||''));
+  const selo=meu?(meu.status==='want'?'Quero ir':meu.status==='skip'?'Não recomendo':'Fui'):'';
+  return '<div class="bia-card"><button class="bia-card-abre" onclick="biaAbrir('+k+','+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
+    +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')
+    +(am?'<i class="bia-am"><em>'+esc(am)+'</em></i>':'')+'</span></button>'
+    +(selo?'<span class="bia-selo">'+esc(selo)+'</span>'
+      :'<button class="bia-mais" onclick="biaQueroIr('+k+','+i+')" data-ic="plus" aria-label="Salvar em Quero ir"></button>')+'</div>';
+}
+// Seus salvos que combinam: da mesma cidade e do mesmo tipo do que o SpotAI
+// indicou, que você quer ir ou foi e gostou (nota 4+). No máximo dois.
+function biaSalvosQueCombinam(lista,categoria){
+  if(!lista.length)return [];
+  const cidades={};lista.forEach(x=>{const c=normName(cidadeDoEndereco(x.endereco||''));if(c)cidades[c]=(cidades[c]||0)+1});
+  const cid=Object.keys(cidades).sort((a,b)=>cidades[b]-cidades[a])[0];
+  if(!cid)return [];
+  const tipos=new Set(lista.map(x=>x.tipo).filter(Boolean));
+  const meus=(typeof allSpotsFlat==='function'?allSpotsFlat():[]).filter(s=>s&&(!S.user||!s.user_id||s.user_id===S.user.id));
+  const l=meus.filter(s=>normName(cityOf(s)||'')===cid&&(s.category||'food')===(categoria||'food')&&s.tipo&&tipos.has(s.tipo)
+    &&(s.status==='want'||(s.status==='been'&&Number(s.my_rating)>=4))&&!lista.some(x=>mesmoLugar(x.nome,s.name)));
+  return l.sort((a,b)=>(b.status==='want')-(a.status==='want')||(Number(b.my_rating)||0)-(Number(a.my_rating)||0)).slice(0,2);
+}
+function biaSalvoHTML(s){
+  const nota=Number(s.my_rating)>0?', nota '+fmtRating(s.my_rating):'';
+  const st=s.status==='want'?'Quero ir':'Você foi'+nota;
+  const meta=[st,bairroDoEndereco(s.address||'')].filter(Boolean).join(' · ');
+  const foto=s.photo_url?safeUrl(s.photo_url):'';
+  return '<button class="bia-salvo" onclick="biaAbrirSalvo(this.dataset.id)" data-id="'+esc(s.id)+'"><span class="bia-foto"'+(foto?' style="background-image:'+esc(cssUrl(foto))+'"':'')+'></span>'
+    +'<span class="bia-tx"><b>'+esc(s.name||'')+'</b><span>'+esc(meta)+'</span></span></button>';
+}
+function biaAbrirSalvo(id){
+  if(!id)return;
+  {const b=document.getElementById('biaCorpo');BIA.yVolta=b?b.scrollTop:0}
+  closeOv('ov-buscaia');openPlace(id,'buscaia');
+}
+// O +: direto pra Quero ir, com Desfazer (o mesmo do Explorar).
+async function biaQueroIr(k,i){
+  const x=((BIA.turnos[k]||{}).lista||[])[i];if(!x||x._salvando)return;
+  x._salvando=true;
+  const cid=cidadeDoEndereco(x.endereco||'')||'';
+  EXPLORE.avulso={name:x.nome,address:x.endereco||'',city:cid,country:paisDoEndereco(x.endereco||'')||'',subcat:'',phone:'',
+    photo_url:x.foto||'',photo_author:{nome:'',url:''},rating:x.nota?String(x.nota):'',website_url:x.site||'',maps_url:x.maps||'',
+    lat:x.lat,lng:x.lng,price_level:x.preco||null,tipo:x.tipo||'',_cat:x.categoria||'food'};
+  const data=await salvarDoExplorar('avulso','want',true,x.nome);
+  x._salvando=false;
+  biaPintar();
+  if(data)mostrarFaixaDesfazer('Salvo em Quero ir',()=>exmDesfazerSalvo(data).then(()=>biaPintar()),4000);
 }

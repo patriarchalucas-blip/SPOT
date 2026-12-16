@@ -48,6 +48,16 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   borda, `EXM`/`exm*`), Listas (Suas | Compartilhadas, com roteiro por dia e as
   próximas viagens), "+" (folha Spot · Cidade · País), **SpotAI** (busca em
   conversa, `BIA`/`bia*`, `/api/busca-ia`, histórico em `spotai_conversas`).
+- **SpotAI que conversa (15/12, ligado só pros sócios = tabela `moderadores`)**:
+  `/api/spotai` (GET diz se a conta usa; o app troca sozinho, `BIA.novo`). Duas
+  chamadas de Haiku: o PLANO (perguntar ou buscar) e o TEXTO (indica com
+  opinião, nome em **negrito**, só fato dos dados). Regras no código, não na
+  IA: pergunta no máximo uma vez por conversa, nunca repete lugar mostrado,
+  amplia (`lugar_amplo`) só quando sobra <3 e avisa, indicado (`indicacoes`)
+  vem antes do Google. Tela "mistura": fala, cards com + (Quero ir) e "seus
+  salvos que combinam" (mesma cidade e tipo, Quero ir ou Fui nota 4+).
+  Testes: `tests/spotai-conversa.test.mjs`. Pra todos: falta o teste com ~30
+  perguntas reais e o OK do Lucas; o Jezler entra com uma linha em `moderadores`.
 - **Mapa da Você (nativo, `mobile/MapaMundi.js`, 14–15/12)**: o toque acha o país
   pela conta (`acharPais.js`, não o onPress do svg); quadro da terra inteira
   (Alasca à Nova Zelândia); ao aproximar (zoom ≥ 1,8) aparece o nome das cidades

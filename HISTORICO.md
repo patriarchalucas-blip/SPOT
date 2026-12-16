@@ -1101,3 +1101,9 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Jezler: tocar nos países visitados só abria os EUA; mapa apertado, Austrália na ponta. Causa: o onPress do react-native-svg errava o alvo com viewBox deslocado + slice + zoom. Agora o toque é medido e o país sai de uma conta (`acharPais.js`); quadro novo sem corte. Turquia e Saara Ocidental não casavam com o nome do mapa (Türkiye / Western Sahara) e não pintavam: corrigido. EAS Update + site.
 - Lucas: o mapa é "igual ao do Been" e feio. Prancha com variantes (contorno 50m com fronteira em fio, "vivo" com cidades piscando, zoom até o spot com ruas de Lisboa). Recusados: país com foto, linha do tempo, mapa do amigo ("ficou uma bosta"). Gostou da fronteira melhor; achou o vivo ainda pouco vivo.
 - Decidido: nome das cidades no mapa, sem letra em cima de letra e sem poluir; depois "tira os pontinhos". No ar (15/12): zoom ≥ 1,8, casa e mais spots primeiro, nome centrado na cidade, quem não cabe espera. Spots no mapa: só com zoom extremo (a cidade tomando o mapa), fica pra depois.
+
+## 15–16/12/2026 — SpotAI que conversa, etapas 2 e 3 (só pros sócios)
+
+- O Lucas, depois da correção da praia ("perto de SP" virava "em São Paulo"; agora vira a região em volta): "ainda não está funcionando, ele não conversa, apenas traz lugares". Era o desenho do SpotAI antigo; ele mandou começar o novo.
+- Feito: `/api/spotai` (plano + busca + texto) e a tela "mistura" do canvas de 14/12 (pergunta com respostas tocáveis; fala com o lugar em negrito; cards com +; seus salvos que combinam). Ligado só pra quem está em `moderadores` (hoje o Lucas); o resto segue no `/api/busca-ia`.
+- Fora por enquanto: o "motivo" de cada indicação (o robô ainda não extrai), e o teste com ~30 perguntas reais (etapa 4), que depende da IA e do Google de verdade e por isso só roda no ar.

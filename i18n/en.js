@@ -474,7 +474,7 @@ window.SPOT_EN = {
   'no mapa': 'on the map',
 
   // ── lista pública /l ──
-  'Ver no mapa': 'View on map', 'Salvar no meu Spot': 'Save to my Spot', 'Salvar em Quero ir': 'Save to Wishlist', 'Conhecer o Spot': 'Discover Spot',
+  'Ver no mapa': 'View on map', 'Salvar no meu Spot': 'Save to my Spot', 'Salvar em Quero ir': 'Save to Wishlist', 'E você já tem salvos que combinam:': 'You already have saved spots that fit:', 'Separei estes pra você.': 'I picked these for you.', 'Não achei mais nada novo com esse pedido. Tenta mudar o lugar ou o tipo.': 'Nothing new for that one. Try changing the place or the kind.', 'Conhecer o Spot': 'Discover Spot',
   'Salve os seus e veja onde seus amigos foram.': 'Save yours and see where your friends went.',
   'Abre no app do Spot e entra na sua lista de Quero ir. Ainda não tem o app?': 'Opens in the Spot app and goes to your Wishlist. No app yet?',
   'Baixe o Spot': 'Get Spot', 'e toque neste link de novo.': 'and tap this link again.',

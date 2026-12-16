@@ -214,7 +214,7 @@ export function niveisDoPreco(max) {
 
 const NIVEL = { PRICE_LEVEL_INEXPENSIVE: 1, PRICE_LEVEL_MODERATE: 2, PRICE_LEVEL_EXPENSIVE: 3, PRICE_LEVEL_VERY_EXPENSIVE: 4 };
 
-async function buscarNoGoogle(env, ent, onde, pos) {
+export async function buscarNoGoogle(env, ent, onde, pos) {
   const corpo = {
     textQuery: ent.consulta + (onde ? ' em ' + onde : ''),
     languageCode: 'pt-BR',
