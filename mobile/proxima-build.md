@@ -47,8 +47,10 @@ pra "Já compilado".
 - Depois da 1.0.2 aprovada: tirar o modo "spots" da tela Lista (lista geral).
 - **Mapa da Você: contorno 50m + "vivo"** (17/12, `mundo.js`, `MapaMundi.js`,
   `rotulos.js`, `TelaViagens.js`): fronteira em fio, países que respiram,
-  cidades que piscam e soltam onda. Só JS e `react-native-svg` que já existe:
-  vai por EAS Update (com o OK do Lucas), sem build. NÃO foi visto rodando.
+  cidades que piscam e soltam onda. Só JS e `react-native-svg` que já existe.
+  **17/12: foi por EAS Update** (canal production, runtime 1.0.4, iOS, update
+  group `ad0704ec-94c4-4f26-acd0-00d82d65d123`), com o OK do Lucas. A próxima
+  BUILD leva junto (já está no código). NÃO foi visto rodando antes.
 - **Spots no mapa da Você, no zoom extremo, com mapa de ruas** (17/12, o
   Lucas deu o OK: "aplica"; NÃO FEITO, pede BUILD). O mapa-múndi de
   hoje é desenho nosso (`mundo.js`) e vai só até zoom 6: a cidade nunca toma a
