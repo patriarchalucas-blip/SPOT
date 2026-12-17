@@ -45,6 +45,22 @@ pra "Já compilado".
 
 - ~~Abas Viagens e Amigos nativas no desenho novo~~ — **decidido 09/10: ficam como estão** (o Lucas viu o comparativo: a diferença era só a lista de viagens em linhas e a busca de amigo no topo; "não vejo motivo"). Nem site desenhando, nem reescrita.
 - Depois da 1.0.2 aprovada: tirar o modo "spots" da tela Lista (lista geral).
+- **Mapa da Você: contorno 50m + "vivo"** (17/12, `mundo.js`, `MapaMundi.js`,
+  `rotulos.js`, `TelaViagens.js`): fronteira em fio, países que respiram,
+  cidades que piscam e soltam onda. Só JS e `react-native-svg` que já existe:
+  vai por EAS Update (com o OK do Lucas), sem build. NÃO foi visto rodando.
+- **Spots no mapa da Você, no zoom extremo, com mapa de ruas** (17/12, o
+  Lucas deu o OK: "aplica"; NÃO FEITO, pede BUILD). O mapa-múndi de
+  hoje é desenho nosso (`mundo.js`) e vai só até zoom 6: a cidade nunca toma a
+  tela e não há rua nenhuma. Rua de verdade, que arrasta e amplia, é mapa
+  nativo: `react-native-maps` (Apple Maps no iPhone, sem chave e sem custo por
+  vista; estilo escuro com `userInterfaceStyle="dark"`). Plano: passando do
+  zoom máximo em cima de uma cidade com Fui, o mapa-múndi dá lugar a um
+  `MapView` centrado nela, com os spots de Fui como pinos (o site passa a
+  mandar `spotsNoMapa`: id, lat, lng, nome, só das cidades com Fui) e o toque
+  no pino abre a ficha (`acao('spot', id)`); pinça pra fora volta pro mundo.
+  O caminho sem build (imagem do `/api/mapa`, Static Maps) foi descartado: é
+  foto parada, sem arrastar, e custa a cada cidade aberta.
 
 ## Já foi na build 23 (08/10, 1.0.4)
 

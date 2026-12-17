@@ -11,9 +11,12 @@
 //    outro nome ou na borda, a cidade espera a pessoa aproximar mais.
 //
 // Os contornos de mundo.js saíram da Natural Earth 1 ajustada a 800×420
-// (gerar-mundo.mjs: fitExtent [[6,6],[794,414]] no world-atlas 110m). Esta
-// projeção é a mesma conta, com a escala e o centro que o d3 calculou lá.
-const ESCALA = 145.65556366666883, CX = 400, CY = 206.8209089880363;
+// (gerar-mundo.mjs: fitExtent [[6,6],[794,414]] no world-atlas). Esta
+// projeção é a mesma conta, com a escala e o centro que o d3 calculou lá e
+// que o gerador grava junto dos contornos (PROJECAO): trocar a fonte do mapa
+// não tira o nome da cidade do lugar.
+import { PROJECAO } from './mundo';
+const ESCALA = PROJECAO.escala, CX = PROJECAO.cx, CY = PROJECAO.cy;
 
 export function projetar(lng, lat) {
   const l = (lng * Math.PI) / 180, f = (lat * Math.PI) / 180;
@@ -65,4 +68,35 @@ export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
     saida.push({ n: c.n, px: c.px, py: c.py, lx: lugar.x, ly: lugar.y, w });
   }
   return saida;
+}
+
+// AS LUZES DO MAPA "VIVO" (17/12, aprovado na prancha de 14/12).
+//
+// De longe (antes dos nomes) as cidades onde a pessoa foi acendem e piscam;
+// de cada uma sai, de tempos em tempos, uma onda. O Lucas achou a prancha
+// "ainda pouco viva", mas o pedido de sempre é não poluir. A regra:
+//  · no máximo MAX_LUZES cidades: casa primeiro, depois as com mais spots;
+//  · cidade colada noutra (menos de PERTO unidades do mapa, ~4 pontos de tela)
+//    não acende de novo: duas luzes no mesmo ponto viram borrão;
+//  · a luz cresce com os spots, de 0 a 1 (`forca`), e só as MAX_ONDAS
+//    primeiras soltam onda (casa sempre), em vez de o mapa inteiro ondular.
+export const MAX_LUZES = 14, MAX_ONDAS = 5;
+const PERTO = 9;
+
+// cidades: [{n, x, y, p, casa}] em unidades do mapa (projetar).
+export function escolherLuzes(cidades) {
+  if (!Array.isArray(cidades)) return [];
+  const ord = cidades.slice().sort((a, b) => (b.casa ? 1 : 0) - (a.casa ? 1 : 0) || (b.p || 0) - (a.p || 0) || String(a.n).localeCompare(String(b.n)));
+  const escolhidas = [];
+  for (const c of ord) {
+    if (escolhidas.length >= MAX_LUZES) break;
+    if (escolhidas.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < PERTO)) continue;
+    escolhidas.push(c);
+  }
+  const maior = Math.max(1, ...escolhidas.map((c) => c.p || 0));
+  return escolhidas.map((c, i) => ({
+    n: c.n, x: c.x, y: c.y, casa: !!c.casa,
+    forca: Math.sqrt((c.p || 0) / maior),
+    onda: !!c.casa || i < MAX_ONDAS,
+  }));
 }

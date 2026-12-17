@@ -62,9 +62,14 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   pela conta (`acharPais.js`, não o onPress do svg); quadro da terra inteira
   (Alasca à Nova Zelândia); ao aproximar (zoom ≥ 1,8) aparece o nome das cidades
   com Fui, sem ponto, centrado na cidade e sem encostar em outro (`rotulos.js`;
-  o site manda `cidadesNoMapa`: mediana dos spots de cada cidade). Spots no mapa:
-  só em zoom extremo e com mapa de ruas, ainda não feito. Prancha de variantes:
-  claude.ai/artifact/RENDZREHZT3nM5w96tZVqL (contorno 50m e "vivo" esperam o OK).
+  o site manda `cidadesNoMapa`: mediana dos spots de cada cidade). Desde 17/12
+  (prancha claude.ai/artifact/RENDZREHZT3nM5w96tZVqL, OK do Lucas): contornos
+  50m simplificados (`gerar-mundo.mjs`, que grava a `PROJECAO` junto e casa os
+  nomes dos territórios com o `geo` do site), fronteira em fio da cor do fundo,
+  e o "vivo": países visitados respiram (halo) e até 14 cidades piscam e soltam
+  onda (`escolherLuzes`), tudo no driver nativo, parado com "Reduzir movimento",
+  sumindo quando os nomes aparecem. Spots no mapa (zoom extremo, ruas): pede
+  `react-native-maps` = build; plano em `mobile/proxima-build.md`.
 - **Explorar, leva 1 (12/12/2026; o Lucas: "não acho o que quero", "mapa
   confuso", "lento")**, sem mudar o visual: o campo separa o QUÊ do ONDE
   (`lerPedidoDoExplorar`: "japonês em Pinheiros" → cozinha + lugar; "bar"

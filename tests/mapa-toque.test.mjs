@@ -50,7 +50,9 @@ test('ilha pequena pega com folga', () => {
 test('todo país do mapa tem par no app (senão o toque não abre nada)', () => {
   const h = fs.readFileSync('index.html', 'utf8');
   const geos = new Set([...h.matchAll(/geo:'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'")));
-  const fora = ['Antarctica', 'Fr. S. Antarctic Lands', 'N. Cyprus', 'Somaliland'];
+  // Sem país no app: Antártida, territórios sem gente e regiões disputadas.
+  const fora = ['Antarctica', 'Fr. S. Antarctic Lands', 'N. Cyprus', 'Somaliland', 'S. Geo. and the Is.', 'Br. Indian Ocean Ter.',
+    'Indian Ocean Ter.', 'Heard I. and McDonald Is.', 'Ashmore and Cartier Is.', 'Siachen Glacier'];
   assert.deepEqual(PAISES.map((p) => p.n).filter((n) => !geos.has(n) && !fora.includes(n)), []);
 });
 

@@ -1109,3 +1109,10 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Fora por enquanto: o "motivo" de cada indicação (o robô ainda não extrai), e o teste com ~30 perguntas reais (etapa 4), que depende da IA e do Google de verdade e por isso só roda no ar.
 - 16/12: "pq só minha conta?" → expliquei o plano (sócios primeiro, nenhuma resposta real vista ainda) e ele decidiu: "sobe pra todos". A trava de `moderadores` saiu.
 - 16/12: "o chat escreve o texto, o SpotAI traz o bloco todo de uma vez". A resposta nova agora aparece palavra por palavra (~1,5 s) e as opções, os cards e os salvos entram um a um (`biaAnimar`); histórico e repintura aparecem prontos.
+
+## 17/12/2026 — Mapa da Você: contorno 50m e "vivo"
+
+- O Lucas, revendo as pendências: "aplica" (contorno 50m, vivo e spots no zoom extremo).
+- Contorno: world-atlas 50m com simplificação topológica a 20% (234 KB; o cru dava 1 MB) e fronteira em fio `--base`. 21 territórios novos (Faroé, Polinésia Francesa, Antígua...) tinham nome abreviado: casados no gerador com o `geo` do site.
+- Vivo: ele achou a prancha "ainda pouco viva". Ficou: halo que respira nos países visitados, cidades que piscam e ondas (escuras, pra ler em cima do creme) nas 5 maiores e na casa, uma de cada vez. A 1ª prévia embolava a Europa: brilho menor e luzes a ~4 pt uma da outra. Sem o brilho que atravessa os países da prancha: animar gradiente pede quadro a quadro no JS.
+- Spots no zoom extremo: não feito. Rua que arrasta é `react-native-maps` (build); a imagem do Static Maps foi descartada (parada e paga por cidade).
