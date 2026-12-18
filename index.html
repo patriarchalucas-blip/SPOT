@@ -18727,7 +18727,7 @@ function pintarHotspots(){
     lista.innerHTML=!l||!l.lugares.length?'<p class="hs-vazio">Nenhum lugar com 2 vozes ou mais nesta cidade ainda. Mais fontes ajudam.</p>'
       :l.lugares.map((x,i)=>{
         const fora=tirados.has(x.chave);
-        const meta=[x.bairro||((x.endereco||'').split(' - ')[1]||'').split(',')[0],(x.umaVoz?'1 voz, completa os 5: ':x.n+' vozes: ')+x.vozes.join(', ')].filter(Boolean).map(esc).join(' · ')
+        const meta=[x.bairro||((x.endereco||'').split(' - ')[1]||'').split(',')[0],x.manual?'Escolha sua':(x.umaVoz?'1 voz, completa os 5: ':x.n+' vozes: ')+(x.vozes||[]).join(', ')].filter(Boolean).map(esc).join(' · ')
           +(x.novo?' · <span class="hs-novo">novo</span>':'')+(x.g?'':' · não achei no Google (não sai)');
         return '<div class="hs-linha'+(fora?' fora':'')+'"><span class="hs-n">'+(i+1)+'</span><span class="hs-t"><span class="hs-nome">'+esc(x.nome)+'</span>'
           +'<div class="hs-meta">'+meta+'</div>'
@@ -18737,6 +18737,8 @@ function pintarHotspots(){
           +'</span>'
           +'<button class="hs-acao" data-k="'+esc(x.chave)+'" onclick="hsTirar(this.dataset.k,'+(fora?'false':'true')+')">'+(fora?'Voltar':'Tirar')+'</button></div>';
       }).join('');
+    // Pôr um lugar que o dono conhece (18/12): entra no topo, como escolha dele.
+    if(HS.cidade)lista.innerHTML+='<div class="hs-fonte-nova" style="padding-top:16px"><input class="nt-input" id="hsLugarNovo" placeholder="Pôr um lugar em '+esc(HS.cidade)+'" autocomplete="off" oninput="hsSugerirLugar(this.value)"></div><div id="hsLugarSug"></div>';
   }
   pe.innerHTML=HS.cidade==='__fontes'?''
     :'<button class="hs-btn verde" id="hsPublicar" onclick="hsPublicar()"'+(sem&&e.ligado?'':' disabled')+'>'+(publicadaEsta?'Publicar de novo':'Publicar agora')+'</button>'
@@ -18791,6 +18793,31 @@ async function hsPublicar(){
   pintarHotspots();
   if(r&&r.ok)toast('Publicada',(r.resultado||[]).map(x=>x.cidade+': '+(x.total||0)).join(' · '),'check');
   else toast('Não publicou',r&&r.error==='sem_conta_fonte'?'Não achei a conta oqms_previa.':'Confere a conexão e tenta de novo.','alert');
+}
+// Sugestões do Google pro "Pôr um lugar": só o bloco de sugestões se repinta,
+// a lista fica parada enquanto o dono digita.
+let hsLugarEspera=null,hsLugarPedido=0;
+function hsSugerirLugar(t){
+  clearTimeout(hsLugarEspera);
+  const box=document.getElementById('hsLugarSug');if(!box)return;
+  t=String(t||'').trim();
+  if(t.length<3){box.innerHTML='';return}
+  hsLugarEspera=setTimeout(async()=>{
+    const n=++hsLugarPedido;
+    const d=await pedirLugar({op:'sugerir',texto:t+', '+HS.cidade});
+    if(n!==hsLugarPedido)return;
+    const sug=((d&&d.sugestoes)||[]).filter(x=>/^[A-Za-z0-9_-]{10,300}$/.test(x.id));
+    box.innerHTML=sug.length?sug.map(x=>'<div class="hs-linha" data-id="'+esc(x.id)+'" onclick="hsPorLugar(this.dataset.id)"><span class="hs-t"><span class="hs-nome">'+esc(x.titulo)+'</span><div class="hs-meta">'+esc(x.sub||'')+'</div></span></div>').join('')
+      :'<p class="hs-vazio">Nada com esse nome.</p>';
+  },250);
+}
+async function hsPorLugar(id){
+  if(HS.ocupado||!/^[A-Za-z0-9_-]{10,300}$/.test(id))return;HS.ocupado=true;
+  const cidade=HS.cidade;
+  const e=await hsPedir('POST',{op:'lugar_por',id,cidade},20000);
+  HS.ocupado=false;
+  if(e&&!e.error){HS.estado=e;pintarHotspots();toast('Entrou na lista','Fica no topo de '+cidade+' por 3 semanas, ou até você tirar.','check')}
+  else toast('Não entrou',e&&e.error==='outra_cidade'?'Esse lugar não é em '+cidade+'.':'Confere a conexão e tenta de novo.','alert');
 }
 async function hsPorFonte(){
   const end=(document.getElementById('hsFonteNova').value||'').trim();if(!end)return;

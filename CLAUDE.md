@@ -92,7 +92,9 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   fonte (`hs_idx_`) guarda a leitura da IA dentro e o Google é uma chave só
   (`hs_g_mapa`); a rodada conta as operações (`kv` no resultado) e devolve
   `nao_gravou` se a lista não gravar. O dono aprova em Ajustes →
-  "Hotspots da semana"; publica na sexta. **Newsletter** da sexta por cidade
+  "Hotspots da semana" e pode **pôr um lugar** que conhece (campo no fim da aba da
+  cidade, `lugar_por` → `hs_manuais`): entra no topo, 3 semanas ou até tirar, sem
+  "Indicado por". Publica na sexta. **Newsletter** da sexta por cidade
   (`_newsletter.js`, história de cada lugar em `_historia.js`) com o **quiz**
   (`_quiz-perguntas.js`, página `/q/<data>`, `/api/quiz`).
 - App em **inglês**: o site escreve em português e `i18n/motor.js` traduz na tela

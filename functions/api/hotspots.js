@@ -232,10 +232,39 @@ export async function onRequestPost(context) {
   // Enche a base de indicações com o que já foi lido (sem gastar Google nem IA).
   if (op === 'indicacoes') return json(await montarIndicacoes(env));
 
+  // O dono põe um lugar que conhece (18/12, o Lucas: "se eu quiser adicionar
+  // um restaurante que conheço e esteja em alta?"). Ver lugarEscolhido.
+  if (op === 'lugar_por') {
+    const id = String(body.id || ''), cidade = String(body.cidade || '');
+    if (!/^[A-Za-z0-9_-]{10,300}$/.test(id) || !CIDADES.includes(cidade)) return json({ error: 'bad_request' }, 400);
+    const g = await lugarPeloId(env, id, cidade);
+    if (!g) return json({ error: 'outra_cidade' }, 400);
+    const agora = Date.now();
+    const manuais = ((await lerJSON(env, 'hs_manuais')) || []).filter((m) => m.item.chave !== 'g:' + g.id);
+    manuais.push({ cidade, item: lugarEscolhido(g), em: agora });
+    await gravarKV(env, 'hs_manuais', JSON.stringify(manuais), ANO);
+    const semana = await lerJSON(env, 'hs_semana');
+    if (semana) {
+      for (const l of semana.listas) if (l.cidade === cidade) l.lugares = comEscolhidos(l.lugares, manuais.filter((m) => m.cidade === cidade));
+      if (!semana.listas.some((l) => l.cidade === cidade)) semana.listas.push({ cidade, lugares: comEscolhidos([], manuais.filter((m) => m.cidade === cidade)) });
+      semana.tirados = (semana.tirados || []).filter((t) => t !== 'g:' + g.id);
+      await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
+    }
+    return json(await estado(env));
+  }
+
   if (op === 'tirar' || op === 'voltar') {
     const semana = await lerJSON(env, 'hs_semana');
     if (!semana) return json({ error: 'sem_lista' }, 404);
     const chave = String(body.chave || '');
+    // Lugar escolhido pelo dono: tirar é tirar de vez (não volta na rodada seguinte).
+    const manuais = (await lerJSON(env, 'hs_manuais')) || [];
+    if (op === 'tirar' && manuais.some((m) => m.item.chave === chave)) {
+      await gravarKV(env, 'hs_manuais', JSON.stringify(manuais.filter((m) => m.item.chave !== chave)), ANO);
+      for (const l of semana.listas) l.lugares = l.lugares.filter((x) => !(x.manual && x.chave === chave));
+      await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
+      return json(await estado(env));
+    }
     const t = new Set(semana.tirados || []);
     if (op === 'tirar') t.add(chave); else t.delete(chave);
     semana.tirados = [...t];
@@ -351,7 +380,9 @@ async function rodar(envDeFora) {
   // 4. contar e montar
   const anterior = await lerJSON(env, 'hs_semana');
   const jaSaiu = await lerJaSaiu(env);
-  const listas = CIDADES.map((cidade) => ({ cidade, lugares: montarLista(validas, cidade, Date.now(), jaSaiu) }));
+  const manuais = ((await lerJSON(env, 'hs_manuais')) || []).filter((m) => m.em > Date.now() - ESCOLHIDO_SEMANAS * 7 * 86400000);
+  await gravarKV(env, 'hs_manuais', JSON.stringify(manuais), ANO);
+  const listas = CIDADES.map((cidade) => ({ cidade, lugares: comEscolhidos(montarLista(validas, cidade, Date.now(), jaSaiu), manuais.filter((m) => m.cidade === cidade)) }));
   // A história de cada lugar pra newsletter (_historia.js): a IA pesquisa e
   // rascunha; o dono lê na página de aprovar. Sem história, o lugar sai sem.
   await emLotes(listas.flatMap((l) => l.lugares.map((x) => [x, l.cidade])), 5, async ([x, cidade]) => {
@@ -735,6 +766,32 @@ export function montarLista(validas, cidade, agora, jaSaiu) {
   return lista.sort(ordemDaLista);
 }
 
+// LUGAR ESCOLHIDO PELO DONO (18/12). Entra no topo da lista da cidade mesmo
+// sem 2 vozes, ocupa uma das 5 vagas (sai o último do robô) e fica
+// ESCOLHIDO_SEMANAS, ou até o dono tirar. Guardado em hs_manuais
+// [{cidade, item, em}]. Sai igual aos outros, sem "Indicado por" (n = 0) e com
+// texto próprio na ficha (spotDoHotspot).
+const ESCOLHIDO_SEMANAS = 3;
+export function lugarEscolhido(g) {
+  return { chave: 'g:' + g.id, nome: g.nome, g, endereco: g.endereco, bairro: '', n: 0, vozes: [], pontos: 0, manual: true };
+}
+export function comEscolhidos(lugares, manuais) {
+  const escolhidos = (manuais || []).map((m) => m.item);
+  const chaves = new Set(escolhidos.map((x) => x.chave));
+  const doRobo = (lugares || []).filter((x) => !chaves.has(x.chave) && !x.manual);
+  return escolhidos.concat(doRobo.slice(0, Math.max(0, POR_CIDADE - escolhidos.length)));
+}
+async function lugarPeloId(env, id, cidade) {
+  if (!env.GOOGLE_PLACES_KEY) return null;
+  try {
+    const r = await fetch('https://places.googleapis.com/v1/places/' + id + '?languageCode=pt-BR', {
+      headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': 'id,displayName,formattedAddress,location,types,primaryType,photos,googleMapsUri' }
+    });
+    if (!r.ok) return null;
+    return lugarDoGoogle(await r.json(), cidade);
+  } catch (e) { return null }
+}
+
 // Empate nos pontos: mais vozes, depois a citação mais recente (antes era ordem
 // alfabética, e quem completava a lista era o que começava com A).
 function ordemDaLista(a, b) {
@@ -1023,7 +1080,7 @@ export function spotDoHotspot(l, uid, tripId, cidade) {
   const rec = {
     user_id: uid, trip_id: tripId, name: g.nome || l.nome, category: cat,
     // Texto nosso, curto e neutro: nada copiado de quem indicou, e nenhum nome.
-    my_note: 'Citado por ' + l.n + ' vozes da cena nas últimas semanas.',
+    my_note: l.manual ? 'Em alta na cidade nas últimas semanas.' : 'Citado por ' + l.n + ' vozes da cena nas últimas semanas.',
     city: cidade, address: g.endereco || l.endereco || '', status: 'want',
     place_type: { food: 'Gastronomia', hotel: 'Hospedagem', experience: 'Experiência' }[cat],
     maps_url: g.maps || '', tipo: g.tipo || null,

@@ -1124,3 +1124,8 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Causa: o Cloudflare aceita 1.000 operações de KV por chamada. A rodada lia um `hs_item_` por vídeo indexado nos últimos 180 dias, mais um `hs_g_` por lugar, e esse número crescia toda semana. Passado o limite, `lerKV`/`gravarKV` (que nunca derrubam a rota) devolviam vazio/false calados, e a gravação do `hs_semana` também. A rodada parecia terminar, a publicação de sexta via "já publicada", e a newsletter saía com a vitrine velha, que não tinha Salvador.
 - Conserto: o índice de cada fonte guarda a leitura da IA (formato antigo completado aos poucos, dentro do orçamento), o Google virou uma chave só (`hs_g_mapa`), a rodada conta as operações (`comContadorDoKV`) e devolve `nao_gravou` em vez de sucesso falso. Teste com 1.200 vídeos antigos e um KV que recusa a partir da 1.001ª operação: reprova o código antigo e aprova o novo.
 - Não chamei a rodada de produção daqui (sem permissão). Por isso a lista de hoje (18/12) continua a velha até o dono rodar e publicar, ou até a rodada de quarta.
+
+## 18/12/2026 — Pôr um lugar nos Hotspots
+
+- O Lucas: "e por ex, se eu quiser adicionar um restaurante que conheço e esteja em alta?". Até aqui a página de aprovar só tirava lugar (ele aprova fonte, não lugar).
+- Campo "Pôr um lugar em <cidade>" no fim da aba da cidade, com as sugestões do Google (Autocomplete do `/api/lugar`). O lugar entra no topo da lista daquela cidade, ocupa uma das 5 vagas (sai o último do robô), segue nas rodadas por 3 semanas ou até ele tirar (tirar é de vez), e sai sem "Indicado por" (n = 0), com a ficha "Em alta na cidade nas últimas semanas.". O servidor confere que o lugar é mesmo na cidade.

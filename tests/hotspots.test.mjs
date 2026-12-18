@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { onRequestPost, onRequestGet, semanaDe, pontuar, citacoesValidas, cidadeDaLista, ehPubliPeloTexto,
-  ehHoraDePublicar, lugarDoGoogle, spotDoHotspot, categoriaPelosTipos, jsonDepoisDe, FONTES_DEPOIS, comVozes , jeitoDaFonte, montarLista, FONTES_FORA, pesoDaData, primeiraVezNaPagina, videosDoEmbedTiktok } from '../functions/api/hotspots.js';
+  ehHoraDePublicar, lugarDoGoogle, spotDoHotspot, categoriaPelosTipos, jsonDepoisDe, FONTES_DEPOIS, comVozes , jeitoDaFonte, montarLista, FONTES_FORA, pesoDaData, primeiraVezNaPagina, videosDoEmbedTiktok, lugarEscolhido, comEscolhidos } from '../functions/api/hotspots.js';
 
 // O robô dos Hotspots (26/10/2026). Nada sai pra rede: YouTube, IA, Google,
 // Supabase e KV são falsos.
@@ -40,6 +40,10 @@ const GOOGLE = {
   'bar da frente': { id: 'gFrente', displayName: { text: 'Bar da Frente' }, formattedAddress: 'Praça da Bandeira, Rio de Janeiro - RJ', types: ['bar'], googleMapsUri: 'https://maps.google.com/?cid=3' }
 };
 
+const ESCOLHIDOS = {
+  gEscolhidoRio1: { id: 'gEscolhidoRio1', displayName: { text: 'Casa Escolhida' }, formattedAddress: 'R. Escolhida, 1 - Leblon, Rio de Janeiro - RJ', types: ['restaurant'], googleMapsUri: 'https://maps.google.com/?cid=77' },
+  gEscolhidoSP01: { id: 'gEscolhidoSP01', displayName: { text: 'Bar Paulista' }, formattedAddress: 'R. Augusta, 10 - Consolação, São Paulo - SP', types: ['bar'], googleMapsUri: 'https://maps.google.com/?cid=78' }
+};
 function mundo(opts) {
   const o = opts || {};
   const chamadas = { ia: 0, google: 0, escritas: [] };
@@ -68,6 +72,9 @@ function mundo(opts) {
       const titulo = (JSON.parse(corpo).messages[0].content.match(/Título: (.*)/) || [])[1];
       return resp({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(LEITURA[titulo] || { publi: false, lugares: [] }) }] });
     }
+    // Lugar posto à mão pelo dono (op lugar_por): o Google pelo id.
+    const porId = (u.match(/places\.googleapis\.com\/v1\/places\/([A-Za-z0-9_-]+)\?/) || [])[1];
+    if (porId && ESCOLHIDOS[porId]) return resp(ESCOLHIDOS[porId]);
     if (u.includes('places.googleapis.com/v1/places/')) return resp({});
     if (u.includes('places:searchText')) {
       chamadas.google++;
@@ -282,6 +289,48 @@ test('hotspots: GET e tirar são só do dono', async () => {
   assert.strictEqual(g.status, 403);
   const t = await comFetch(w.fetchFalso, () => post(w.env, { op: 'tirar', chave: 'x' }, true));
   assert.strictEqual(t.status, 403);
+});
+
+// 18/12, o Lucas: "se eu quiser adicionar um restaurante que conheço e esteja
+// em alta?". O dono põe; entra no topo da cidade, sem "Indicado por".
+test('hotspots: o dono põe um lugar que conhece; entra no topo e fica nas rodadas', async () => {
+  const w = mundo({ logado: DONO, trip: true });
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
+  const anon = await comFetch(w.fetchFalso, () => post(w.env, { op: 'lugar_por', id: 'gEscolhidoRio1', cidade: 'Rio de Janeiro' }));
+  assert.strictEqual(anon.status, 403, 'só o dono');
+  const outra = await comFetch(w.fetchFalso, () => post(w.env, { op: 'lugar_por', id: 'gEscolhidoSP01', cidade: 'Rio de Janeiro' }, true));
+  assert.strictEqual(outra.status, 400);
+  assert.strictEqual((await outra.json()).error, 'outra_cidade');
+  const e = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'lugar_por', id: 'gEscolhidoRio1', cidade: 'Rio de Janeiro' }, true)).json());
+  const rio = () => JSON.parse(w.env.SPOT_KV.m.get('hs_semana')).listas.find((l) => l.cidade === 'Rio de Janeiro').lugares;
+  assert.strictEqual(e.semana.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares[0].nome, 'Casa Escolhida', 'o estado devolvido já mostra');
+  assert.strictEqual(rio()[0].chave, 'g:gEscolhidoRio1');
+  assert.strictEqual(rio()[0].manual, true);
+  assert.ok(rio().length <= 5);
+  // A rodada seguinte mantém o escolhido no topo.
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
+  assert.strictEqual(rio()[0].chave, 'g:gEscolhidoRio1', 'continua na rodada seguinte');
+  // Publica com texto próprio e sem contagem de vozes.
+  const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'publicar' }, true)).json());
+  assert.strictEqual(r.ok, true);
+  const ins = w.chamadas.escritas.filter((x) => x.metodo === 'POST' && x.u.includes('/spots')).flatMap((x) => x.corpo);
+  const s = ins.find((x) => x.name === 'Casa Escolhida');
+  assert.ok(s, 'publicado');
+  assert.strictEqual(s.my_note, 'Em alta na cidade nas últimas semanas.');
+  // Tirar um escolhido é de vez: sai da lista e não volta na rodada.
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'tirar', chave: 'g:gEscolhidoRio1' }, true));
+  assert.ok(!rio().some((x) => x.chave === 'g:gEscolhidoRio1'));
+  assert.deepStrictEqual(JSON.parse(w.env.SPOT_KV.m.get('hs_manuais')), []);
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
+  assert.ok(!rio().some((x) => x.chave === 'g:gEscolhidoRio1'), 'não volta');
+});
+
+test('hotspots: escolhidos ocupam o topo e a lista fica em 5', () => {
+  const robo = [1, 2, 3, 4, 5].map((i) => ({ chave: 'g:r' + i, nome: 'R' + i, n: 2 }));
+  const m = [{ cidade: 'São Paulo', item: lugarEscolhido({ id: 'gA', nome: 'A', endereco: 'x' }), em: AGORA },
+    { cidade: 'São Paulo', item: lugarEscolhido({ id: 'r3', nome: 'R3 à mão', endereco: 'x' }), em: AGORA }];
+  assert.deepStrictEqual(comEscolhidos(robo, m).map((x) => x.chave), ['g:gA', 'g:r3', 'g:r1', 'g:r2', 'g:r4'], 'sem repetir e sem passar de 5');
+  assert.deepStrictEqual(comEscolhidos(robo, []).map((x) => x.chave), robo.map((x) => x.chave));
 });
 
 test('hotspots: publicar fora de sexta 8h não faz nada; o dono publica e o tirado não entra', async () => {
