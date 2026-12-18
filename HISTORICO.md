@@ -1134,3 +1134,4 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 
 - O Lucas: "e agora o jezler consegue mexer nos hotspots tb?" → "pode liberar". A página de aprovar aceitava só "o dono" (o 1º da tabela `moderadores`). Agora aceita qualquer moderador. A 044 cria `recebe_avisos` pra o aviso no celular (denúncia, cota, lista pronta) não cair no Jezler: com dois na tabela, "o primeiro" virava sorteio.
 - A `moderadores` não dá acesso a denúncia nenhuma no app: só decide pra quem vai o aviso no celular.
+- A 044 rodou em 18/12 (o Lucas, no SQL Editor): Lucas com recebe_avisos true, Jezler false.

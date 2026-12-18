@@ -155,7 +155,7 @@ estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
 que os curadores citaram, com a contagem de vozes e sem quem indicou; o robô dos
 Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 
-- Migrações em `migrations/`, **001–043 rodadas** (044 escrita em 18/12, espera o Lucas rodar). Toda migração nova:
+- Migrações em `migrations/`, **001–044 rodadas**. Toda migração nova:
   1. escrever `REVOKE ... FROM anon, public` explícito (o projeto abre por padrão);
   2. ensaiar em PGlite com checagens de RLS (modelo em `_local/ensaio-042/`);
   3. conferir que existe política pra cada operação (UPDATE já faltou uma vez);
