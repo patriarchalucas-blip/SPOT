@@ -301,12 +301,16 @@ async function estado(env) {
 
 // ─────────────────────────── a rodada ───────────────────────────
 
-async function rodar(env) {
-  if (!env.ANTHROPIC_API_KEY || !env.GOOGLE_PLACES_KEY) return { ok: false, error: 'sem_chave' };
+async function rodar(envDeFora) {
+  if (!envDeFora.ANTHROPIC_API_KEY || !envDeFora.GOOGLE_PLACES_KEY) return { ok: false, error: 'sem_chave' };
+  const env = comContadorDoKV(envDeFora);
   await gravarKV(env, 'hs_ultima_rodada', String(Date.now()), ANO);
   const fontes = await lerFontes(env);
   const log = [];
   let novosVideos = 0;
+  // O índice de cada fonte JÁ traz o que a IA leu de cada vídeo: o que está
+  // nele não precisa ser relido do KV (ver citacoesDasFontes).
+  const indices = await lerIndices(env, fontes);
 
   // 1+2. cada fonte: os itens (vídeo ou página) que ainda não foram lidos
   const faltam = [];  // [{f, it}] ainda não lidos pela IA
@@ -316,9 +320,10 @@ async function rodar(env) {
     let itens = [];
     try { itens = await itensDaFonte(env, f) } catch (e) { log.push(f.nome + ': falhou ao ler'); porFonte.push([0, 0]); continue }
     let jaLidos = 0;
+    const noIndice = new Set((indices.get(f.id) || []).map((x) => x.chave));
     vistos.set(f.id, itens.map((it) => ({ chave: it.chave, data: it.data })));
     for (const it of itens) {
-      if (await lerKV(env, 'hs_item_' + it.chave)) jaLidos++;
+      if (noIndice.has(it.chave) || await lerKV(env, 'hs_item_' + it.chave)) jaLidos++;
       else if (faltam.length < MAX_VIDEOS_NOVOS && valeLer(it, f, Date.now())) faltam.push({ f, it });
     }
     porFonte.push([itens.length, jaLidos]);
@@ -332,9 +337,9 @@ async function rodar(env) {
     const lido = { data: it.data, publi: ext.publi || ehPubliPeloTexto(it.texto), lugares: ext.lugares, titulo: it.titulo.slice(0, 120) };
     await gravarKV(env, 'hs_item_' + it.chave, JSON.stringify(lido), ANO * 2);
     if (!novosPorFonte.has(f.id)) novosPorFonte.set(f.id, []);
-    novosPorFonte.get(f.id).push({ chave: it.chave, data: it.data });
+    novosPorFonte.get(f.id).push(Object.assign({ chave: it.chave }, lido, { lido: 1 }));
   });
-  const citacoes = await citacoesDasFontes(env, fontes, vistos, novosPorFonte, true);
+  const citacoes = await citacoesDasFontes(env, fontes, vistos, novosPorFonte, true, indices);
 
   // 3. achar no Google o que ainda não foi achado (só o que pode contar)
   const validas = citacoesValidas(primeiraVezNaPagina(citacoes), Date.now());
@@ -359,8 +364,12 @@ async function rodar(env) {
     const chaves = new Set(listas.flatMap((l) => l.lugares.map((x) => x.chave)));
     semana.tirados = anterior.tirados.filter((t) => chaves.has(t));
   }
-  await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
-  return { ok: true, listas, log, novosVideos, buscas, porFonte, citacoes: citacoes.length, validas: validas.length, indicacoes };
+  semana.kv = env.kvConta.n + 1;
+  // Gravação recusada (o KV aceita 1.000 operações por chamada) NÃO pode
+  // passar calada: de 04/12 a 18/12 a rodada "terminava", a lista nova nunca
+  // era gravada e a de 04/12 saiu três sextas seguidas.
+  if (!(await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO))) return { ok: false, error: 'nao_gravou', kv: env.kvConta.n, log };
+  return { ok: true, listas, log, novosVideos, buscas, porFonte, citacoes: citacoes.length, validas: validas.length, indicacoes, kv: env.kvConta.n };
 }
 
 // O ÍNDICE de cada fonte: tudo que já foi lido dela. A conta é sobre o
@@ -368,24 +377,57 @@ async function rodar(env) {
 // e um vídeo de 2 meses atrás continua valendo dentro da janela.
 // atualizar: a rodada também regrava o índice (o que saiu da janela cai);
 // a montagem da base de indicações só lê.
-async function citacoesDasFontes(env, fontes, vistos, novosPorFonte, atualizar) {
+// O ÍNDICE de cada fonte (hs_idx_<fonte>): tudo que já foi lido dela nos
+// últimos JANELA_DIAS, COM a leitura da IA dentro ({chave, data, publi,
+// lugares, lido: 1}). Até 18/12 ele guardava só a chave, e a rodada lia do KV
+// um item por vídeo: centenas de leituras que cresciam toda semana até passar
+// das 1.000 operações que o KV aceita numa chamada — aí tudo falhava calado.
+// Índice antigo (sem `lido`) é completado na primeira rodada, dentro do
+// orçamento (kvSobra); o que não couber completa na seguinte.
+async function lerIndices(env, fontes) {
+  const m = new Map();
+  for (const f of fontes) m.set(f.id, (await lerJSON(env, 'hs_idx_' + f.id)) || []);
+  return m;
+}
+const KV_LIMITE = 1000;            // operações por chamada (limite do Cloudflare)
+const KV_RESERVA = 150;            // o que fica pro fim da rodada (lista, histórias)
+export function comContadorDoKV(env) {
+  if (env.kvConta) return env;
+  const conta = { n: 0 };
+  const kv = env.SPOT_KV;
+  const contar = (fn) => (...a) => { conta.n++; return fn(...a) };
+  const embrulhado = kv ? { get: contar(kv.get.bind(kv)), put: contar(kv.put.bind(kv)), delete: contar((kv.delete || (async () => {})).bind(kv)) } : kv;
+  return Object.assign({}, env, { SPOT_KV: embrulhado, kvConta: conta });
+}
+function kvSobra(env) { return !env.kvConta || env.kvConta.n < KV_LIMITE - KV_RESERVA }
+
+async function citacoesDasFontes(envDeFora, fontes, vistos, novosPorFonte, atualizar, indices) {
+  const env = comContadorDoKV(envDeFora);
+  const idxs = indices || await lerIndices(env, fontes);
   const citacoes = [];
   const limite = new Date(Date.now() - JANELA_DIAS * 86400000).toISOString().slice(0, 10);
   for (const f of fontes) {
-    const antes = (await lerJSON(env, 'hs_idx_' + f.id)) || [];
-    const cand = antes.concat(vistos.get(f.id) || [], novosPorFonte.get(f.id) || [])
+    const antes = idxs.get(f.id) || [];
+    // O que acabou de ser lido (com a leitura) vale mais que a entrada antiga.
+    const cand = (novosPorFonte.get(f.id) || []).concat(antes, vistos.get(f.id) || [])
       .filter((x, i, a) => a.findIndex((y) => y.chave === x.chave) === i);
     const idx = [];
+    let mudou = false;
     for (const x of cand) {
-      const lido = await lerJSON(env, 'hs_item_' + x.chave);
-      if (!lido) continue;
+      let lido = x.lido ? x : null;
+      if (!lido) {
+        if (!kvSobra(env)) { if (antes.some((y) => y.chave === x.chave)) idx.push(x); continue }
+        lido = await lerJSON(env, 'hs_item_' + x.chave);
+        if (!lido) continue;
+        mudou = true;
+      }
       const data = lido.data || x.data;
-      if (data && data < limite) continue;
-      idx.push({ chave: x.chave, data });
+      if (data && data < limite) { mudou = true; continue }
+      idx.push({ chave: x.chave, data, publi: !!lido.publi, lugares: lido.lugares || [], lido: 1 });
       if (lido.publi) continue;
       for (const l of lido.lugares || []) citacoes.push(Object.assign({}, l, { data, fonte: f.id, pagina: f.tipo === 'pagina', cidadesDaFonte: f.cidades || [] }, jeitoDaFonte(f)));
     }
-    if (atualizar && idx.length !== antes.length) await gravarKV(env, 'hs_idx_' + f.id, JSON.stringify(idx), ANO * 2);
+    if (atualizar && (mudou || idx.length !== antes.length)) await gravarKV(env, 'hs_idx_' + f.id, JSON.stringify(idx), ANO * 2);
   }
   return citacoes;
 }
@@ -393,8 +435,16 @@ async function citacoesDasFontes(env, fontes, vistos, novosPorFonte, atualizar) 
 // Põe em cada citação o lugar do Google (c.g). O que já foi achado fica
 // guardado 1 ano no KV; maxBuscas é quanto cabe de busca NOVA (0 = só o
 // guardado, sem gastar nada). Devolve quantas buscas fez.
-async function juntarAoGoogle(env, validas, maxBuscas) {
+// Desde 18/12 é UMA chave (hs_g_mapa: { chave do lugar: {g, em} }); antes era
+// uma por lugar, e cada rodada lia centenas delas (ver lerIndices). A chave
+// antiga de cada lugar ainda é lida uma vez, dentro do orçamento, e passa pro mapa.
+const G_NAO_DIAS = 30;             // "não achei no Google" tenta de novo depois disto
+async function juntarAoGoogle(envDeFora, validas, maxBuscas) {
+  const env = comContadorDoKV(envDeFora);
   let buscas = 0;
+  const agora = Date.now();
+  const mapa = (await lerJSON(env, 'hs_g_mapa')) || {};
+  let mudou = false;
   const porLugar = new Map();
   for (const c of validas) {
     const k = 'hs_g_' + await resumo(normalizar(c.nome) + '|' + normalizar(c.cidade));
@@ -402,14 +452,23 @@ async function juntarAoGoogle(env, validas, maxBuscas) {
     porLugar.get(k).push(c);
   }
   await emLotes([...porLugar.entries()], 10, async ([k, cs]) => {
-    let g = await lerJSON(env, k);
+    const e = mapa[k];
+    let g = e && !(e.g.nao && e.em < agora - G_NAO_DIAS * 86400000) ? e.g : null;
+    if (!g && !e && kvSobra(env)) {
+      g = await lerJSON(env, k);
+      if (g) { mapa[k] = { g, em: agora }; mudou = true }
+    }
     if (!g && buscas < maxBuscas) {
       buscas++;
       g = (await acharNoGoogle(env, cs.find((c) => c.endereco) || cs[0])) || { nao: true };
-      await gravarKV(env, k, JSON.stringify(g), g.nao ? 60 * 60 * 24 * 30 : ANO);
+      mapa[k] = { g, em: agora };
+      mudou = true;
     }
     for (const c of cs) c.g = g && !g.nao ? g : null;
   });
+  // Lugar achado fica 1 ano (como a chave antiga); o mapa não cresce sem fim.
+  for (const k of Object.keys(mapa)) if (mapa[k].em < agora - 365 * 86400000) { delete mapa[k]; mudou = true }
+  if (mudou) await gravarKV(env, 'hs_g_mapa', JSON.stringify(mapa), ANO * 2);
   return buscas;
 }
 

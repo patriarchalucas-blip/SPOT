@@ -87,7 +87,11 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 - **Hotspots** (`functions/api/hotspots.js`): robô semanal lê YouTube/TikTok/guias, a IA
   separa lugar + quem indicou, ≥2 vozes viram Hotspot. Cidades: São Paulo, Rio
   e **Salvador** (desde 14/12, só por 5 perfis do TikTok; o TikTok é lido pela
-  página `/embed/@perfil`, porque a do perfil barra robô); o dono aprova em Ajustes →
+  página `/embed/@perfil`, porque a do perfil barra robô). **Limite do KV: 1.000
+  operações por chamada**, e passar dele falha CALADO (`_kv.js`): o índice de cada
+  fonte (`hs_idx_`) guarda a leitura da IA dentro e o Google é uma chave só
+  (`hs_g_mapa`); a rodada conta as operações (`kv` no resultado) e devolve
+  `nao_gravou` se a lista não gravar. O dono aprova em Ajustes →
   "Hotspots da semana"; publica na sexta. **Newsletter** da sexta por cidade
   (`_newsletter.js`, história de cada lugar em `_historia.js`) com o **quiz**
   (`_quiz-perguntas.js`, página `/q/<data>`, `/api/quiz`).

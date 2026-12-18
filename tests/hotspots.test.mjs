@@ -197,6 +197,54 @@ test('hotspots: o dono roda de novo sem gastar a IA nem o Google com o que já l
   assert.strictEqual(w.chamadas.google, g);
 });
 
+// 18/12: a lista de 04/12 saiu três sextas seguidas. A rodada lia do KV um
+// item por vídeo indexado (centenas, crescendo toda semana), passava das 1.000
+// operações que o Cloudflare aceita por chamada, e daí em diante toda leitura e
+// gravação falhava calada — inclusive a da lista nova.
+test('hotspots: rodada cabe nas 1.000 operações do KV mesmo com índice grande e antigo', async () => {
+  const w = mundo({ logado: DONO });
+  let ops = 0;
+  const kv = w.env.SPOT_KV;
+  const get = kv.get, put = kv.put;
+  kv.get = async (k) => { if (++ops > 1000) throw new Error('Too many API requests by single worker invocation'); return get(k) };
+  kv.put = async (k, v) => { if (++ops > 1000) throw new Error('Too many API requests by single worker invocation'); return put(k, v) };
+  // Formato antigo: o índice só com a chave, a leitura em hs_item_ separado;
+  // e o Google numa chave por lugar. 1.200 vídeos antigos espalhados nas fontes.
+  const dia = new Date(AGORA - 20 * 86400000).toISOString().slice(0, 10);
+  for (const f of ['yt:CANAL_RIO', 'yt:CANAL_SP']) {
+    const idx = [];
+    for (let i = 0; i < 600; i++) {
+      const chave = 'velho_' + f + '_' + i;
+      idx.push({ chave, data: dia });
+      kv.m.set('hs_item_' + chave, JSON.stringify({ data: dia, publi: false, lugares: [] }));
+    }
+    kv.m.set('hs_idx_' + f, JSON.stringify(idx));
+  }
+  ops = 0;
+  const r1 = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  assert.strictEqual(r1.ok, true, 'a rodada não pode morrer: ' + JSON.stringify(r1.error));
+  assert.ok(r1.kv < 1000, 'ficou dentro do limite: ' + r1.kv);
+  const semana = JSON.parse(kv.m.get('hs_semana'));
+  assert.ok(semana.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares.length, 'a lista nova foi gravada');
+  // A segunda rodada (índice já no formato novo) quase não lê o KV.
+  ops = 0;
+  const r2 = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  assert.strictEqual(r2.ok, true);
+  ops = 0;
+  const r3 = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  assert.ok(r3.kv < 100, 'com o índice completo, poucas operações: ' + r3.kv);
+  assert.deepStrictEqual(r3.listas.map((l) => l.lugares.length), r1.listas.map((l) => l.lugares.length));
+});
+
+test('hotspots: gravação da lista recusada aparece como erro, não como sucesso', async () => {
+  const w = mundo({ logado: DONO });
+  const put = w.env.SPOT_KV.put;
+  w.env.SPOT_KV.put = async (k, v) => { if (k === 'hs_semana') throw new Error('KV recusou'); return put(k, v) };
+  const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'rodar' }, true)).json());
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(r.error, 'nao_gravou');
+});
+
 test('hotspots: vídeo lido semanas atrás continua contando quando sai do feed', async () => {
   const w = mundo({ logado: DONO });
   await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
