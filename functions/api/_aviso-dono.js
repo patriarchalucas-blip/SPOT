@@ -11,7 +11,12 @@ const DONO_PADRAO = 'patriarchalucas@gmail.com';
 // Quem é o dono. A migração 027 tirou o e-mail de profiles (amigos liam o
 // e-mail uns dos outros) e criou a tabela `moderadores`, que só o servidor lê.
 // Antes da 027 rodar, a tabela não existe e a busca pelo e-mail ainda funciona.
+// Desde 18/12 a tabela tem mais de um moderador (o Jezler entrou pra mexer
+// nos Hotspots): o aviso vai pra quem tem recebe_avisos (migração 044). Antes
+// da 044, a coluna não existe, a busca volta vazia e vale a de sempre.
 export async function acharDono(sb, env) {
+  const [quemRecebe] = await sb('/rest/v1/moderadores?select=user_id&recebe_avisos=eq.true&limit=1');
+  if (quemRecebe && quemRecebe.user_id) return { id: quemRecebe.user_id };
   const [mod] = await sb('/rest/v1/moderadores?select=user_id&limit=1');
   if (mod && mod.user_id) return { id: mod.user_id };
   const email = String(env.MODERADOR_EMAIL || DONO_PADRAO).trim().toLowerCase();

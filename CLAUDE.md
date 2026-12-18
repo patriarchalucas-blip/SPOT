@@ -151,11 +151,11 @@ Tabelas centrais: `profiles`, `trips` (viagem; `dates='__casa__'` = onde mora,
 food/hotel/experience com CHECK, status want/been/skip, `my_rating` em meia
 estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
 `dia`/`turno`), `spot_comments`, curtidas, `spot_fotos`, `cidades_visitadas`,
-`invites`, `moderadores` (o dono), `spotai_conversas`, `indicacoes` (todo lugar
+`invites`, `moderadores` (quem mexe nos Hotspots: o Lucas e o Jezler; o aviso no celular vai só pra quem tem `recebe_avisos`, migração 044), `spotai_conversas`, `indicacoes` (todo lugar
 que os curadores citaram, com a contagem de vozes e sem quem indicou; o robô dos
 Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 
-- Migrações em `migrations/`, **001–043 rodadas**. Toda migração nova:
+- Migrações em `migrations/`, **001–043 rodadas** (044 escrita em 18/12, espera o Lucas rodar). Toda migração nova:
   1. escrever `REVOKE ... FROM anon, public` explícito (o projeto abre por padrão);
   2. ensaiar em PGlite com checagens de RLS (modelo em `_local/ensaio-042/`);
   3. conferir que existe política pra cada operação (UPDATE já faltou uma vez);

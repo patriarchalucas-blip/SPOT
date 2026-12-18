@@ -1129,3 +1129,8 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 
 - O Lucas: "e por ex, se eu quiser adicionar um restaurante que conheço e esteja em alta?". Até aqui a página de aprovar só tirava lugar (ele aprova fonte, não lugar).
 - Campo "Pôr um lugar em <cidade>" no fim da aba da cidade, com as sugestões do Google (Autocomplete do `/api/lugar`). O lugar entra no topo da lista daquela cidade, ocupa uma das 5 vagas (sai o último do robô), segue nas rodadas por 3 semanas ou até ele tirar (tirar é de vez), e sai sem "Indicado por" (n = 0), com a ficha "Em alta na cidade nas últimas semanas.". O servidor confere que o lugar é mesmo na cidade.
+
+## 18/12/2026 — Jezler mexe nos Hotspots
+
+- O Lucas: "e agora o jezler consegue mexer nos hotspots tb?" → "pode liberar". A página de aprovar aceitava só "o dono" (o 1º da tabela `moderadores`). Agora aceita qualquer moderador. A 044 cria `recebe_avisos` pra o aviso no celular (denúncia, cota, lista pronta) não cair no Jezler: com dois na tabela, "o primeiro" virava sorteio.
+- A `moderadores` não dá acesso a denúncia nenhuma no app: só decide pra quem vai o aviso no celular.

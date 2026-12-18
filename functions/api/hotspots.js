@@ -287,10 +287,16 @@ export async function onRequestPost(context) {
   return json({ error: 'op' }, 400);
 }
 
+// Quem pode mexer: qualquer moderador (18/12, o Lucas liberou o Jezler). O
+// aviso no celular continua indo só pra quem recebe (acharDono).
 async function ehDono(request, env) {
   if (!env.SUPABASE_SERVICE_KEY_SP) return false;
   const quem = await quemEsta(request, env);
   if (!quem.permitir || !quem.uid) return false;
+  if (/^[0-9a-f-]{36}$/i.test(quem.uid)) {
+    const mods = await sbGet(env)('/rest/v1/moderadores?select=user_id&user_id=eq.' + quem.uid);
+    if ((mods || []).some((m) => m && m.user_id === quem.uid)) return true;
+  }
   const dono = await acharDono(sbGet(env), env);
   return !!(dono && dono.id === quem.uid);
 }

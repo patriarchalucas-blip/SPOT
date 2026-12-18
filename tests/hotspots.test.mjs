@@ -51,7 +51,12 @@ function mundo(opts) {
     u = String(u);
     const corpo = init && init.body ? init.body : '';
     if (u.includes('/auth/v1/user')) return o.logado ? resp({ id: o.logado }) : resp({}, 401);
-    if (u.includes('/rest/v1/moderadores')) return resp([{ user_id: DONO }]);
+    if (u.includes('/rest/v1/moderadores')) {
+      // 18/12: dois moderadores; só o dono recebe aviso (migração 044).
+      const mods = [{ user_id: DONO, recebe_avisos: true }].concat(o.socio ? [{ user_id: o.socio, recebe_avisos: false }] : []);
+      const uid = (u.match(/user_id=eq\.([0-9a-f-]+)/) || [])[1];
+      return resp(mods.filter((m) => (!uid || m.user_id === uid) && (!u.includes('recebe_avisos=eq.true') || m.recebe_avisos)).map((m) => ({ user_id: m.user_id })));
+    }
     if (u.includes('/rest/v1/profiles') && u.includes('username=eq.oqms_previa')) return resp([{ id: FONTE }]);
     if (u.includes('/rest/v1/trips') && (!init || !init.method || init.method === 'GET')) return resp(o.trip ? [{ id: 'tH' }] : []);
     if (u.includes('/rest/v1/spots') && (!init || !init.method || init.method === 'GET')) return resp(o.spotsAtuais || []);
@@ -281,6 +286,19 @@ test('hotspots: a prévia da newsletter abre sem login, traz foto/preço/site e 
   assert.ok(!JSON.stringify(r).includes('"vozes"') && !JSON.stringify(r).includes('Bia'), 'quem indicou não sai');
   await comFetch(f2, () => post(w.env, { op: 'previa' }));
   assert.strictEqual(detalhes, 1, 'o detalhe do Google é buscado uma vez só');
+});
+
+test('hotspots: outro moderador (o Jezler) também mexe; quem não é moderador, não', async () => {
+  const SOCIO = '00000000-0000-0000-0000-0000000000a5';
+  const w = mundo({ logado: SOCIO, socio: SOCIO });
+  const r = await comFetch(w.fetchFalso, () => onRequestGet({ env: w.env, request: new Request('https://x/api/hotspots', { headers: { Authorization: 'Bearer ' + TK } }) }));
+  assert.strictEqual(r.status, 200);
+  const fora = mundo({ logado: '00000000-0000-0000-0000-0000000000b6' });
+  const r2 = await comFetch(fora.fetchFalso, () => onRequestGet({ env: fora.env, request: new Request('https://x/api/hotspots', { headers: { Authorization: 'Bearer ' + TK } }) }));
+  assert.strictEqual(r2.status, 403);
+  const { acharDono } = await import('../functions/api/_aviso-dono.js');
+  const dono = await comFetch(w.fetchFalso, () => acharDono((c) => fetch('https://x' + c).then((x) => x.json()), {}));
+  assert.strictEqual(dono.id, DONO, 'o aviso no celular continua indo pro dono');
 });
 
 test('hotspots: GET e tirar são só do dono', async () => {
