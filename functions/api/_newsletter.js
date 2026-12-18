@@ -66,6 +66,24 @@ function daSemana(lista, data) {
 }
 const PRECO = ['', '$', '$$', '$$$', '$$$$'];
 
+// A PRÉVIA (o texto cinza depois do assunto, na notificação e na caixa de
+// entrada). 18/12, o Lucas escolheu a opção A: os nomes dos lugares e a
+// pergunta do quiz. Antes era só o quiz, curto, e o Gmail completava com o
+// começo do corpo ("A lista da semana · 18/12 Hotspots do Rio O grupo...").
+// O recheio invisível depois dela segura o corpo de fora.
+export function nomeCurto(nome) {
+  let n = String(nome || '').normalize('NFKC').replace(/[「」『』【】《》]/g, ' ').replace(/\s+/g, ' ').trim();
+  n = n.replace(/\s+[-–|·]\s+.*$/, '');
+  const sem = n.replace(/^(restaurante|restaurant)\s+/i, '').replace(/\s+(restaurante|restaurant)$/i, '').trim();
+  return sem || n;
+}
+export function previaDaEdicao(lugares, quiz) {
+  const nomes = lugares.map((x) => nomeCurto(x.nome)).filter(Boolean);
+  const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes.join('');
+  return (lista ? lista + '.' : '') + (quiz ? ' E o quiz: ' + quiz.pergunta.replace(/[“”"]/g, '') : '');
+}
+const PREVIA_RECHEIO = '&#847;&zwnj;&nbsp;'.repeat(120);
+
 // Monta a edição de UMA cidade. `lista` = { cidade, lugares } da vitrine (a
 // lista publicada, a mesma que o app mostra). Devolve null sem lugar.
 // `teste`: a chave do envio de teste do dono, que abre a página do quiz antes
@@ -80,7 +98,7 @@ export function montarEdicao(lista, data, quiz, teste) {
   const troca = (t) => t.replace(/\{n\}/g, String(n)).replace(/\{em\}/g, nc.em).replace(/\{de\}/g, nc.de).replace(/\{curta\}/g, nc.curta).replace(/\{cidade\}/g, cidade);
   const assunto = troca(daSemana(ASSUNTOS, data));
   const abertura = troca(daSemana(ABERTURAS, data));
-  const preheader = quiz ? '+ o quiz da sexta: ' + quiz.pergunta.replace(/[“”"]/g, '') : 'Os lugares que a cena anda indicando, toda sexta.';
+  const preheader = previaDaEdicao(lugares, quiz);
   const fonte = "font-family:'Archivo',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;";
   // Fundo que o modo escuro do Gmail não troca (imagem em vez de cor) e
   // texto que ele não escurece (gm: as duas camadas do truque do Gmail).
@@ -120,7 +138,7 @@ export function montarEdicao(lista, data, quiz, teste) {
     + '<title>' + esc(assunto) + '</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></head>'
     + '<body class="body" style="margin:0;padding:0;' + fundo('#072019') + '" bgcolor="#072019"><u></u>'
-    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(preheader) + '</div>'
+    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(preheader) + PREVIA_RECHEIO + '</div>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#072019" style="' + fundo('#072019') + '"><tr><td align="center" style="padding:24px 16px 40px;' + fundo('#072019') + '">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
     + '<tr><td><img src="' + SITE + '/icon-180.png" width="36" height="36" alt="Spot" style="display:block;border-radius:9px;border:0"></td></tr>'

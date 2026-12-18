@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { PERGUNTAS } from '../functions/api/_quiz-perguntas.js';
 import { onRequestPost as votar, perguntaAberta, porcentagens } from '../functions/api/quiz.js';
 import { onRequestGet as paginaQ } from '../functions/q/[id].js';
-import { montarEdicao, enviarNewsletter, enviarRestoDaNewsletter, TETO_DIA, chaveDoContador, dataBR, destinatarios } from '../functions/api/_newsletter.js';
+import { montarEdicao, nomeCurto, previaDaEdicao, enviarNewsletter, enviarRestoDaNewsletter, TETO_DIA, chaveDoContador, dataBR, destinatarios } from '../functions/api/_newsletter.js';
 import { lerHistoria } from '../functions/api/_historia.js';
 import { onRequestPost as anotarLink } from '../functions/api/convite-conexao.js';
 import { chaveDaConexao, destinoDaNewsletter } from '../functions/api/_convite-conexao.js';
@@ -99,6 +99,22 @@ test('newsletter: edição por cidade, com o quiz do dia, escapada e sem nome de
   assert.strictEqual(dataBR(Date.parse('2026-12-11T02:00:00Z')), '2026-12-10', 'quinta 23h em Brasília');
   assert.deepStrictEqual(destinatarios({ NEWSLETTER_TESTE: 'A@x.com, b@y.com.br;lixo' }), ['a@x.com', 'b@y.com.br']);
 });
+
+// 18/12, opção A: a prévia leva os nomes e o quiz, e o corpo não vaza nela.
+test('newsletter: prévia com os nomes dos lugares e o quiz', () => {
+  assert.strictEqual(nomeCurto('「𝟭𝟭𝟭」Music Bar'), '111 Music Bar');
+  assert.strictEqual(nomeCurto('Lasai Restaurante'), 'Lasai');
+  assert.strictEqual(nomeCurto('Hi Pokee - Restaurante'), 'Hi Pokee');
+  assert.strictEqual(nomeCurto('Restaurante Shirley'), 'Shirley');
+  assert.strictEqual(nomeCurto('Restaurante'), 'Restaurante');
+  const q = { pergunta: 'A palavra “ketchup” vem de um molho de onde?' };
+  assert.strictEqual(previaDaEdicao([{ nome: 'Braseiro da Gávea' }, { nome: 'Lasai Restaurante' }, { nome: 'Mitsubá' }], q),
+    'Braseiro da Gávea, Lasai e Mitsubá. E o quiz: A palavra ketchup vem de um molho de onde?');
+  assert.strictEqual(previaDaEdicao([{ nome: 'Parrillita' }], null), 'Parrillita.');
+  const e = montarEdicao(VITRINE.listas[0], PERGUNTAS[0].id, PERGUNTAS[0]);
+  assert.ok(e.html.includes('&#847;&zwnj;&nbsp;'), 'recheio que segura o corpo fora da prévia');
+});
+
 
 test('e-mail de teste do dono: quiz abre com a chave, votos à parte, história escrita na hora', async () => {
   const env = { SPOT_KV: kvFalso(), RESEND_API_KEY: 're_teste', NEWSLETTER_TESTE: 'a@x.com', ANTHROPIC_API_KEY: 'sk' };
