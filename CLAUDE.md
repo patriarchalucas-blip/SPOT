@@ -97,6 +97,15 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   "Indicado por". Publica na sexta. **Newsletter** da sexta por cidade
   (`_newsletter.js`, história de cada lugar em `_historia.js`) com o **quiz**
   (`_quiz-perguntas.js`, página `/q/<data>`, `/api/quiz`).
+- **Primeiro acesso (desenho D, 20/12; prancha claude.ai/artifact/UBjjHJAVHhaAiGzN39K2sR)**
+  em `app/onboarding.js`/`.css`: o logo Trilha se monta e diz "Oi, <nome>", encolhe
+  e vira o progresso no topo (cada passo acende pedras do S). Passos: Casa (o
+  país acende e o mapa chega perto), Países (toque no mapa ou lista, onda no
+  país), Cidades (mapa nos países marcados), Lugares anotados (a lista colada
+  vira spot ao vivo: `onbPintarChegados`, chamado pelo importador; a revisão
+  segue no fim), Amigos, e o fim "Seu mapa está pronto, <nome>!" com a pilha
+  caindo e o mapa respirando. Sem anel/continentes e sem pedido de localização
+  no fim. Cidade continua obrigatória; o resto tem Pular.
 - App em **inglês**: o site escreve em português e `i18n/motor.js` traduz na tela
   (`i18n/en.js`). Texto novo: `node ferramentas/i18n-extrair.mjs --faltando`.
 
@@ -265,6 +274,8 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   - Sem rede: o `sw.js` guarda qualquer arquivo do site que já baixou (com o
     `?v=` no endereço), então o pedaço abre offline sem mexer nele.
   Já separados: **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12);
+  **Primeiro acesso** (`app/onboarding.js`, `app/onboarding.css`, 20/12; `desfazerCasa`,
+  `buscarCidades` e `salvarSpotDireto`, que outras telas usam, ficaram no `index.html`);
   **Cidade** (`app/cidade.js`, só o JS, 12/12; o CSS da cidade segue no
   `index.html`, espalhado, e o compartilhar/lista pública também).
   **Adicionar spot** (`app/adicionar.js` com escolher o lugar, folha e salvar;

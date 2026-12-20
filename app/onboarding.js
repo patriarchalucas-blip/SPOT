@@ -53,9 +53,11 @@ async function talvezAbrirBoasVindas(){
   if(p.home_city)return;
   if((S.trips||[]).length)return;
   Object.assign(ONB,{passo:1,cidade:null,cidades:[],paises:new Set(),busca:'',
-    cat:'food',lugares:[],lugar:null,nota:'',localOk:false,ocupado:false,soCidade:false,salvo:null,paisesGravados:{}});
+    cat:'food',lugares:[],lugar:null,nota:'',localOk:false,ocupado:false,soCidade:false,salvo:null,paisesGravados:{},
+    pedrasVistas:null,vendoLista:false,casaFocada:null});
   onbDesenhar();
   showOv('ov-onb');
+  onbAbertura();
 }
 
 // O passo 3 era "Qual lugar você indicaria pra qualquer amigo?" e saiu (o
@@ -68,6 +70,59 @@ function onbTemCidades(){return CV_LIGADO&&ONB.paises.size>0}
 function onbIr(n){if(n===3&&!IMP.ligado)n=(ONB.passo>3&&ONB.passo!==6)?(onbTemCidades()?6:2):4;ONB.passo=n;ONB.ocupado=false;onbDesenhar();
   const c=document.getElementById('onbCorpo');if(c)c.scrollTop=0}
 
+// ── a trilha (desenho D, 20/12/2026) ──
+// O logo é o fio do cadastro: as 10 pedras do S vão acendendo conforme a
+// pessoa responde (o progresso) e, no fim, a pilha cai e o brilho acende.
+// Mesmo desenho da abertura do app (mobile/Abertura.js), no quadro de 1024.
+// Prancha aprovada: claude.ai/artifact/UBjjHJAVHhaAiGzN39K2sR (o D).
+const ONB_TRILHA=[[283,797,60,55],[430,822,55,50],[571,792,54,47],[674,720,51,44],[624,620,49,43],
+  [500,569,51,45],[375,513,51,44],[368,410,49,41],[474,341,46,40],[585,302,40,33]];
+const ONB_PILHA=[[745,302,95,34],[742,230,66,28],[743,170,38,24]];
+const ONB_BRILHO='M13 0c1.6 8.4 4.6 11.4 13 13-8.4 1.6-11.4 4.6-13 13-1.6-8.4-4.6-11.4-13-13 8.4-1.6 11.4-4.6 13-13Z';
+function onbMenosMovimento(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+// Os passos que esta pessoa vai ver, na ordem: Cidades só com país marcado,
+// Colar só com a IA ligada no servidor.
+function onbSequencia(){return [1,2].concat(onbTemCidades()?[6]:[],IMP.ligado?[3]:[],[4])}
+function onbPedrasAcesas(){
+  if(ONB.passo===5)return 10;
+  const seq=onbSequencia(),i=seq.indexOf(ONB.passo);
+  return i<0?0:Math.round(10*i/seq.length);
+}
+// acesas: quantas pedras do S. novasDe: a partir de qual elas entram pulando
+// (as que acenderam agora). pilha/cai/brilho: o fim.
+function onbTrilhaSVG(acesas,o){
+  o=o||{};
+  const novasDe=o.novasDe==null?acesas:o.novasDe;
+  const el=(p,cls,i)=>'<ellipse class="'+cls+'" style="--i:'+i+'" cx="'+p[0]+'" cy="'+p[1]+'" rx="'+p[2]+'" ry="'+p[3]+'"/>';
+  let h='<svg class="onb-trilha" viewBox="200 130 660 760" aria-hidden="true">';
+  ONB_TRILHA.forEach((p,i)=>{h+=el(p,'onb-pd',0);if(i<acesas)h+=el(p,'onb-pd on'+(i>=novasDe?' nova':''),Math.max(0,i-novasDe))});
+  ONB_PILHA.forEach((p,i)=>{h+=el(p,'onb-pd',0);if(o.pilha)h+=el(p,'onb-pd on'+(o.cai?' cai':''),i)});
+  if(o.brilho)h+='<g transform="translate(812 64) scale(2.4)"><path class="onb-brilho" d="'+ONB_BRILHO+'"/></g>';
+  return h+'</svg>';
+}
+
+// ── abertura: o logo se monta e diz oi ──
+// Só no primeiro acesso de verdade (não no "Onde moro" das Configurações).
+// Some sozinha em 2,6 s ou no toque. Com "Reduzir movimento", não aparece.
+function onbPrimeiroNome(){return String((S.profile&&S.profile.display_name)||'').trim().split(/\s+/)[0]||''}
+function onbAbertura(){
+  const ov=document.getElementById('ov-onb');
+  if(onbMenosMovimento()||!ov||document.getElementById('onbAbre'))return;
+  const nome=onbPrimeiroNome();
+  ov.insertAdjacentHTML('beforeend','<div class="onb-abre" id="onbAbre" onclick="onbFecharAbertura()">'
+    +'<div class="onb-abre-marca">'+onbTrilhaSVG(10,{novasDe:0,pilha:true,cai:true,brilho:true})+'</div>'
+    +'<div class="onb-abre-spot">SPOT</div>'+(nome?'<div class="onb-abre-oi">Oi, '+esc(nome)+'</div>':'')+'</div>');
+  clearTimeout(ONB.abreTO);
+  ONB.abreTO=setTimeout(onbFecharAbertura,2600);
+}
+function onbFecharAbertura(){
+  clearTimeout(ONB.abreTO);
+  const a=document.getElementById('onbAbre');
+  if(!a||a.classList.contains('sai'))return;
+  a.classList.add('sai');
+  setTimeout(()=>a.remove(),500);
+}
+
 function onbTopo(){
   const n=ONB.passo;
   if(!n)return'';
@@ -78,11 +133,13 @@ function onbTopo(){
   const voltar=((n<5&&n>1)||n===6)
     ?'<button class="onb-voltar" onclick="onbIr('+antes+')" aria-label="Voltar">'+icon('back')+'</button>'
     :'<span class="onb-voltar"></span>';
-  const naBarra=n===6?2:n;
-  const barra='<div class="onb-barra">'+(IMP.ligado?[1,2,3,4,5]:[1,2,4,5]).map(i=>'<i'+(i<=naBarra?' class="on"':'')+'></i>').join('')+'</div>';
+  // Só as pedras que acenderam AGORA pulam; voltar um passo não anima nada.
+  const ac=onbPedrasAcesas(),de=ONB.pedrasVistas==null?ac:Math.min(ONB.pedrasVistas,ac);
+  ONB.pedrasVistas=ac;
+  const fio='<div class="onb-fio" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+ac+'">'+onbTrilhaSVG(ac,{novasDe:de})+'</div>';
   // A cidade não tem "Pular" (obrigatória) e a última tela não tem o que pular.
-  const pular=((n>=2&&n<=4)||n===6)?'<button class="onb-pular" onclick="onbPular()">Pular</button>':'';
-  return voltar+barra+pular;
+  const pular=((n>=2&&n<=4)||n===6)?'<button class="onb-pular" onclick="onbPular()">Pular</button>':'<span class="onb-pular"></span>';
+  return voltar+fio+pular;
 }
 
 function onbDesenhar(){
@@ -100,15 +157,21 @@ function onbDesenhar(){
     pe.innerHTML='<button class="onb-btn" onclick="onbIr(1)">Começar</button>';
     onbPintarMapa([]);
   }else if(n===1){
+    // D: escolheu a cidade, o país dela acende no mapa e o mapa chega perto.
     corpo.innerHTML='<h1 class="onb-titulo">Onde você mora</h1>'
       +'<label class="onb-campo">'+icon('search')+'<input id="onbCidade" type="text" placeholder="Buscar cidade" autocomplete="off" oninput="onbBuscarCidade(this.value)"></label>'
-      +'<div id="onbCidadeRes"></div>';
+      +'<div id="onbCidadeRes"></div>'
+      +'<div class="onb-mapa onb-mapa-largo onb-mapa-casa" id="onbMapa"></div>';
     const c=document.getElementById('onbCidade');if(c&&ONB.busca)c.value=ONB.busca;
+    ONB.casaFocada=null;
     onbListarCidades();
     pe.innerHTML='<button class="onb-btn" id="onbSeguir" onclick="onbSalvarCidade()"'+(ONB.cidade?'':' disabled')+'>'+(ONB.soCidade?'Salvar':'Continuar')+'</button>';
+    onbPintarMapa([]).then(()=>onbFocarCasa());
   }else if(n===2){
-    corpo.innerHTML='<h1 class="onb-titulo">Onde você já esteve</h1>'
-      +'<div class="onb-mapa-card"><div class="onb-mapa" id="onbMapa"></div><div class="onb-mapa-n" id="onbMapaN"></div></div>'
+    corpo.innerHTML='<h1 class="onb-titulo">Onde você já esteve</h1><p class="onb-sub onb-sub-curta">Toque no mapa ou busque.</p>'
+      +'<div class="onb-mapa onb-mapa-largo onb-mapa-toque" id="onbMapa" onclick="onbTocarMapa(event)"></div>'
+      +'<div class="onb-mapa-n" id="onbMapaN"></div>'
+      +'<div class="onb-escolhidos" id="onbEscolhidos"></div>'
       +'<label class="onb-campo">'+icon('search')+'<input id="onbPais" type="text" placeholder="Buscar país" autocomplete="off" oninput="onbListarPaises(this.value)"></label>'
       +'<div id="onbPaises"></div>';
     onbListarPaises('');
@@ -116,18 +179,35 @@ function onbDesenhar(){
     onbPePaises();
   }else if(n===6){
     // 9f: o mesmo miolo da folha "Onde você já foi?", em tela cheia. A folha
-    // fica vazia enquanto isso: os dois usam os mesmos ids.
+    // fica vazia enquanto isso: os dois usam os mesmos ids. D: em cima, o
+    // mapa chega perto dos países marcados.
     const f=document.getElementById('cvFolha');if(f)f.innerHTML='';
     cvZerar('onb','');
-    corpo.innerHTML='<h1 class="onb-titulo">Cidades</h1>'
+    corpo.innerHTML='<h1 class="onb-titulo">Cidades</h1><p class="onb-sub onb-sub-curta">Dos países que você marcou.</p>'
+      +'<div class="onb-mapa onb-mapa-largo onb-mapa-cid" id="onbMapa"></div>'
       +cvCampoHTML()+'<div class="cv-sel" id="cvSel"></div><div class="cv-lista" id="cvLista"></div>';
     pe.innerHTML='<button class="onb-btn" id="cvSalvar" onclick="cvSalvar()">Continuar</button>';
     cvPintar();
+    const marcados=[...ONB.paises];
+    onbPintarMapa(marcados).then(()=>{
+      const el=document.getElementById('onbMapa');if(!el||ONB.passo!==6)return;
+      onbEnquadrar(el,marcados.map(geoFor).filter(Boolean),false);
+    });
   }else if(n===3){
+    // D: a lista colada vira spot na frente da pessoa — a leitura começa no
+    // toque e os lugares vão aparecendo aqui mesmo, um a um.
     corpo.innerHTML='<h1 class="onb-titulo">Lugares anotados</h1>'
-      +'<textarea id="onbImportar" class="imp-campo onb-importar" maxlength="'+IMP_MAX+'" placeholder="lisboa: taberna da rua das flores, pasteis de belem (amei!!)&#10;porto - majestic café" oninput="ONB.textoImportar=this.value;document.getElementById(\'onbSeguirImp\').textContent=this.value.trim()?\'Encontrar os lugares\':\'Continuar\'"></textarea>';
-    const t=document.getElementById('onbImportar');if(t&&ONB.textoImportar)t.value=ONB.textoImportar;
-    pe.innerHTML='<button class="onb-btn" id="onbSeguirImp" onclick="onbSeguirImportar()">'+(String(ONB.textoImportar||'').trim()?'Encontrar os lugares':'Continuar')+'</button>';
+      +'<p class="onb-sub onb-sub-curta">Cole a lista do Notas ou do WhatsApp: cada linha vira um spot.</p>';
+    if(ONB.vendoLista&&ONB.impIniciado){
+      corpo.innerHTML+='<div class="onb-chegando" id="onbChegando"></div><div class="onb-cheg-info" id="onbChegInfo"></div>'
+        +'<button class="onb-link onb-link-esq" onclick="onbEditarLista()">Editar a lista</button>';
+      pe.innerHTML='<button class="onb-btn" onclick="onbIr(4)">Continuar</button>';
+      onbPintarChegados();
+    }else{
+      corpo.innerHTML+='<textarea id="onbImportar" class="imp-campo onb-importar" maxlength="'+IMP_MAX+'" placeholder="lisboa: taberna da rua das flores, pasteis de belem (amei!!)&#10;porto - majestic café" oninput="ONB.textoImportar=this.value;document.getElementById(\'onbSeguirImp\').textContent=this.value.trim()?\'Encontrar os lugares\':\'Continuar\'"></textarea>';
+      const t=document.getElementById('onbImportar');if(t&&ONB.textoImportar)t.value=ONB.textoImportar;
+      pe.innerHTML='<button class="onb-btn" id="onbSeguirImp" onclick="onbSeguirImportar()">'+(String(ONB.textoImportar||'').trim()?'Encontrar os lugares':'Continuar')+'</button>';
+    }
   }else if(n===4){
     corpo.innerHTML='<h1 class="onb-titulo">Amigos</h1>'
       +'<button class="onb-btn" id="onbConvite" onclick="onbConvidar()">'+icon('share')+'Compartilhar convite</button>'
@@ -136,88 +216,93 @@ function onbDesenhar(){
       +'<div id="onbPessoas"></div>';
     pe.innerHTML='<button class="onb-btn" onclick="onbIr(5)">Continuar</button>';
   }else{
-    const nome=String((S.profile&&S.profile.display_name)||'').trim().split(/\s+/)[0]||'';
-    // 11b (07/10, Claude Design): mapa, anel "do mundo" e até 4 continentes.
+    // D (20/12): o logo inteiro — as últimas pedras, a pilha caindo, o brilho
+    // — em cima do mapa dela, que respira nos países marcados. Saíram o anel
+    // "do mundo", os continentes e o pedido de localização (que o app já faz
+    // na hora certa, ao abrir o Explorar).
+    const nome=onbPrimeiroNome();
     const nomes=visitedCountryNames();
-    const titulo='<h1 class="onb-titulo onbf-titulo">Seu mapa'+(nome?', '+esc(nome):'')+'</h1>';
-    corpo.innerHTML='<div class="onb-mapa onb-mapa-sangra onbf-mapa" id="onbMapa"></div>'
-      +(nomes.length
-        ?'<div class="onbf-topo">'+anelDoOnboarding(nomes.length)
-          +'<div class="onbf-txt">'+titulo+'<div class="onbf-n">'+nomes.length+' de '+PAISES_NO_MUNDO+' países</div></div></div>'
-          +'<div class="onbf-cont">'+continentesDoOnboarding(nomes).map((c,i)=>
-            '<div class="onbf-linha" style="--i:'+i+'"><span>'+esc(c.nome)+'</span><span>'+c.n+' de '+c.t+'</span></div>').join('')+'</div>'
-        :titulo+'<p class="onb-sub">Marque países quando quiser, em Viagens.</p>')
-      +'<div id="onbLocal"></div>';
-    pe.innerHTML='<button class="onb-btn" onclick="onbTerminar()">Começar a usar</button>';
-    onbPintarMapa(nomes);
-    animarAnelDoOnboarding(nomes.length);
-    onbTalvezPedirLocal();
+    try{contarPlacar()}catch(e){}
+    const P=typeof PLACAR!=='undefined'&&PLACAR?PLACAR:{};
+    const plural=(v,um,varios)=>v+' '+(v===1?um:varios);
+    const partes=[];
+    if(P.paises)partes.push(plural(P.paises,'país','países'));
+    if(P.cidades)partes.push(plural(P.cidades,'cidade','cidades'));
+    if(P.spots)partes.push(plural(P.spots,'spot','spots'));
+    const de=ONB.pedrasVistas==null?0:ONB.pedrasVistas;
+    ONB.pedrasVistas=10;
+    corpo.innerHTML='<div class="onbf-marca">'+onbTrilhaSVG(10,{novasDe:de,pilha:true,cai:true,brilho:true})+'</div>'
+      +'<div class="onb-mapa onb-mapa-largo onbf-mapa" id="onbMapa"></div>'
+      +'<h1 class="onb-titulo onbf-titulo">Seu mapa está pronto'+(nome?', '+esc(nome):'')+'!</h1>'
+      +'<p class="onb-sub">'+(partes.length?partes.map(p=>'<span>'+p+'</span>').join(' · '):'Marque países quando quiser, na Você.')+'</p>';
+    pe.innerHTML='<button class="onb-btn" onclick="onbTerminar()">Começar</button>';
+    onbPintarMapa(nomes).then(()=>onbMapaVivo(nomes));
   }
   hydrateIcons(corpo);hydrateIcons(topo);hydrateIcons(pe);
 }
 
-// ── tela final (11b) ──
-// Totais por continente sobre os 195 (o mesmo mundo do anel). A lista de
-// países do app tem território (Porto Rico, Aruba), então N é limitado a T.
-const CONTINENTES_195={'África':54,'Ásia':48,'Europa':44,'América do Norte':23,'América do Sul':12,'Oceania':14};
-function continentesDoOnboarding(nomes){
-  const n={};
-  nomes.forEach(p=>{const r=regionFor(p);if(CONTINENTES_195[r])n[r]=(n[r]||0)+1});
-  return Object.keys(n).map(k=>({nome:k,t:CONTINENTES_195[k],n:Math.min(n[k],CONTINENTES_195[k])}))
-    .sort((a,b)=>b.n-a.n||b.n/b.t-a.n/a.t).slice(0,4);
-}
-const ONBF_R=54,ONBF_VOLTA=2*Math.PI*54;
-function fatiaDoMundo(paises){
-  const f=Math.min(1,(Number(paises)||0)/PAISES_NO_MUNDO);
-  return paises>0?Math.max(f,0.025):0;   // 1 país ainda aparece no anel
-}
-function anelDoOnboarding(paises){
-  return '<div class="onbf-anel"><svg viewBox="0 0 120 120" aria-hidden="true">'
-    +'<circle cx="60" cy="60" r="'+ONBF_R+'" fill="none" stroke="rgba(245,245,243,.14)" stroke-width="12"/>'
-    +'<circle id="onbfArco" cx="60" cy="60" r="'+ONBF_R+'" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round"'
-    +' transform="rotate(-90 60 60)" stroke-dasharray="'+(ONBF_VOLTA*fatiaDoMundo(paises))+' '+ONBF_VOLTA+'"/></svg>'
-    +'<div class="onbf-pct"><b id="onbfPct">'+(percentualDoMundo(paises)||'0%')+'</b><span>do mundo</span></div></div>';
-}
-// Uma vez, 700 ms: o arco sai do zero e o número conta junto. Sem animação
-// com "Reduzir movimento" (o CSS cuida dos continentes).
-function animarAnelDoOnboarding(paises){
-  const arco=document.getElementById('onbfArco'),pct=document.getElementById('onbfPct');
-  if(!arco||!pct||!paises)return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const fim=fatiaDoMundo(paises),t0=performance.now();
-  const passo=agora=>{
-    const k=Math.min(1,(agora-t0)/700),e=1-Math.pow(1-k,3);
-    arco.setAttribute('stroke-dasharray',(ONBF_VOLTA*fim*e)+' '+ONBF_VOLTA);
-    pct.textContent=percentualDoMundo(Math.max(1,Math.round(paises*e)))||'0%';
-    if(k<1)requestAnimationFrame(passo);else pct.textContent=percentualDoMundo(paises);
-  };
-  arco.setAttribute('stroke-dasharray','0 '+ONBF_VOLTA);
-  requestAnimationFrame(passo);
-}
-
 // 13/10 (o Lucas): a lista colada começa a ser lida NO TOQUE em "Encontrar os
-// lugares", atrás do cadastro, e não no "Começar a usar" — antes a pessoa
-// terminava o cadastro e ainda caía na tela de "Lendo suas notas". Agora, no
-// fim, a revisão já está pronta (ou quase). Voltou e mudou o texto: lê de novo.
+// lugares", atrás do cadastro, e não no "Começar a usar". D (20/12): e a
+// pessoa VÊ a leitura — fica no passo, os lugares chegam um a um, e ela segue
+// quando quiser (a leitura continua por trás; a revisão sai no fim, como antes).
+// Voltou e mudou o texto: lê de novo.
 function onbSeguirImportar(){
   const t=String(ONB.textoImportar||'').trim();
+  if(IMP.ligado&&t&&t===(ONB.impIniciado||'')){ONB.vendoLista=true;onbDesenhar();return}
   if(IMP.ligado&&t!==(ONB.impIniciado||'')){
     if(ONB.impIniciado)IMP.cancelado=true;
     ONB.impIniciado=t;
-    if(t){impAbrir(t);impEncontrar()}else goTo('dashboard');
+    if(t){impAbrir(t);impEncontrar();ONB.vendoLista=true;onbDesenhar();return}
+    goTo('dashboard');
   }
   onbIr(4);
+}
+function onbEditarLista(){ONB.vendoLista=false;onbDesenhar();const t=document.getElementById('onbImportar');if(t)t.focus()}
+// Chamado pelo importador a cada passo (impPintar, impPintarProcurando).
+// Só os lugares novos entram (pulando); os que já estão ficam parados.
+function onbPintarChegados(){
+  if(ONB.passo!==3||!ONB.vendoLista)return;
+  const box=document.getElementById('onbChegando'),info=document.getElementById('onbChegInfo');
+  if(!box||!info)return;
+  const et=IMP.etapa;
+  if(et==='lendo'){
+    if(box.dataset.modo!=='lendo'){
+      box.dataset.modo='lendo';
+      const linhas=String(ONB.impIniciado||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,6);
+      box.innerHTML=linhas.map((l,i)=>'<div class="onb-linha-crua" style="--i:'+i+'">'+esc(l)+'</div>').join('');
+    }
+    info.textContent='Lendo suas notas…';
+    return;
+  }
+  if(box.dataset.modo!=='lista'){box.dataset.modo='lista';box.innerHTML=''}
+  const itens=IMP.itens||[];
+  for(let i=box.children.length;i<itens.length;i++){
+    const p=itens[i].p,c=itens[i].c;
+    const foto=p.photo_thumb?'<img src="'+escUrl(p.photo_thumb)+'" alt="" loading="lazy" onerror="this.remove()">':catIcon(p._cat||'food');
+    box.insertAdjacentHTML('beforeend','<div class="onb-spot"><span class="onb-spot-foto">'+foto+'</span>'
+      +'<div class="l-txt"><div class="l-nome">'+esc(p.name)+'</div><div class="l-meta">'+esc(p.city||c.cidade||'')+'</div></div>'
+      +'<span class="onb-spot-st">'+(itens[i].dup?'Já salvo':itens[i].status==='been'?'Fui':'Quero ir')+'</span></div>');
+  }
+  hydrateIcons(box);
+  const n=itens.length;
+  // Um pedaço por <span>: o tradutor (i18n/motor.js) casa cada um sozinho.
+  const achados='<span>'+n+(n===1?' lugar achado':' lugares achados')+'</span>';
+  if(et==='procurando')info.innerHTML=achados+' · <span>'+Number(IMP.feitos)+' de '+Number(IMP.total)+' lidos</span>';
+  else if(et==='revisar'||et==='salvando'||et==='pronto')info.innerHTML=n?achados+'. <span>Você confere tudo no fim.</span>':'Não achei os lugares no mapa. Você confere no fim.';
+  else if(et==='vazio')info.textContent='Não achei nenhum lugar nesse texto.';
+  else info.textContent='Não deu pra ler agora. Edite a lista e tente de novo.';
 }
 function onbPular(){
   if(ONB.passo===2)return onbIr(3);
   if(ONB.passo===6){cvTeclado(false);return onbIr(3)}
-  if(ONB.passo===3){ONB.textoImportar='';return onbSeguirImportar()}
+  if(ONB.passo===3){ONB.textoImportar='';ONB.vendoLista=false;return onbSeguirImportar()}
   if(ONB.passo===4)return onbIr(5);
 }
 
 // ── o mapa ──
-// O mesmo desenho do Início (gerarPathsMundo), sem zoom nem toque: aqui ele
-// é o retorno de cada país marcado, não um lugar pra navegar.
+// O mesmo desenho do Início (gerarPathsMundo). D (20/12): ele chega perto do
+// que a pessoa escolheu (a casa, os países das cidades), acende o país com
+// uma onda e, nos Países, dá pra tocar nele.
 async function onbPintarMapa(nomes){
   const el=document.getElementById('onbMapa');
   if(!el)return;
@@ -235,6 +320,101 @@ async function onbPintarMapa(nomes){
 function onbContar(n){
   const el=document.getElementById('onbMapaN');
   if(el)el.textContent=n?n+' de '+PAISES_NO_MUNDO+' países · '+percentualDoMundo(n)+' do mundo':'Nenhum país ainda';
+}
+// O retângulo do pedaço PRINCIPAL de um país (o maior polígono): a França
+// tem a Guiana, os EUA têm o Alasca, e enquadrar tudo afastava demais.
+function onbCaixaDoPais(path){
+  let melhor=null;
+  String(path.getAttribute('d')||'').split('M').forEach(parte=>{
+    const n=parte.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g);if(!n||n.length<4)return;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(let i=0;i+1<n.length;i+=2){const x=+n[i],y=+n[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const a=(x1-x0)*(y1-y0);
+    if(!melhor||a>melhor.a)melhor={x0,y0,x1,y1,a};
+  });
+  return melhor;
+}
+function onbPathDoGeo(el,geo){
+  return [...el.querySelectorAll('path[data-geo]')].find(p=>p.getAttribute('data-geo')===geo)||null;
+}
+// Leva o viewBox até os países (com folga e no formato da caixa do mapa).
+// animar: desliza em 0,7 s; sem isso (ou com "Reduzir movimento"), pula.
+function onbEnquadrar(el,geos,animar){
+  const svg=el&&el.querySelector('svg');if(!svg||!geos.length)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  geos.forEach(g=>{const p=onbPathDoGeo(el,g);const c=p&&onbCaixaDoPais(p);if(!c)return;
+    x0=Math.min(x0,c.x0);y0=Math.min(y0,c.y0);x1=Math.max(x1,c.x1);y1=Math.max(y1,c.y1)});
+  if(x1<x0)return;
+  const r=el.getBoundingClientRect(),razao=r.width&&r.height?r.width/r.height:2.2;
+  let w=Math.max(x1-x0,70)*1.5,h=Math.max(y1-y0,30)*1.5;
+  if(w/h<razao)w=h*razao;else h=w/razao;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const fim=[cx-w/2,cy-h/2,w,h];
+  const ini=(svg.getAttribute('viewBox')||'').split(/\s+/).map(Number);
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  if(!animar||onbMenosMovimento()||ini.length!==4){svg.setAttribute('viewBox',fim.join(' '));return}
+  const t0=performance.now();
+  const passo=agora=>{
+    if(!svg.isConnected)return;
+    const k=Math.min(1,(agora-t0)/700),e=1-Math.pow(1-k,3);
+    svg.setAttribute('viewBox',ini.map((v,i)=>v+(fim[i]-v)*e).join(' '));
+    if(k<1)requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+// Uma onda que sai do centro do país e some (acendeu).
+function onbOnda(el,geo,atraso){
+  if(onbMenosMovimento())return;
+  const svg=el&&el.querySelector('svg'),p=svg&&onbPathDoGeo(el,geo),c=p&&onbCaixaDoPais(p);if(!c)return;
+  const vb=(svg.getAttribute('viewBox')||'0 0 800 355').split(/\s+/).map(Number);
+  const o=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  o.setAttribute('cx',(c.x0+c.x1)/2);o.setAttribute('cy',(c.y0+c.y1)/2);o.setAttribute('r',Math.max(vb[2]*0.018,2));
+  o.setAttribute('class','onb-onda');if(atraso)o.style.animationDelay=atraso+'ms';
+  svg.appendChild(o);setTimeout(()=>o.remove(),1500+(atraso||0));
+}
+// 1 · a casa: o país da cidade escolhida acende e o mapa chega perto.
+function onbFocarCasa(){
+  const el=document.getElementById('onbMapa');
+  if(!el||ONB.passo!==1)return;
+  const c=ONB.cidade,chave=c?(c.nome+'|'+(c.pais||'')):'';
+  if(chave===ONB.casaFocada)return;
+  const geo=c&&c.pais&&geoFor(c.pais);
+  if(!geo){ONB.casaFocada=chave;el.classList.remove('on');return}
+  if(!el.querySelector('svg'))return;           // o mapa ainda vem; ele chama de novo
+  ONB.casaFocada=chave;
+  el.classList.add('on');
+  el.querySelectorAll('path.visited').forEach(p=>p.classList.remove('visited'));
+  const p=onbPathDoGeo(el,geo);if(!p)return;
+  p.classList.add('visited');
+  onbEnquadrar(el,[geo],true);
+  setTimeout(()=>onbOnda(el,geo),500);
+  setTimeout(()=>{try{el.scrollIntoView({block:'nearest',behavior:onbMenosMovimento()?'auto':'smooth'})}catch(e){}},80);
+}
+// 2 · tocar no mapa marca o país, igual a tocar na lista.
+function onbTocarMapa(ev){
+  const p=ev.target&&ev.target.closest&&ev.target.closest('path[data-geo]');if(!p)return;
+  const geo=p.getAttribute('data-geo');
+  const i=COUNTRIES.findIndex(c=>geoFor(c.name)===geo);
+  if(i>=0)onbMarcarPais(i);
+}
+function onbPintarEscolhidos(){
+  const el=document.getElementById('onbEscolhidos');if(!el)return;
+  const l=[...ONB.paises];
+  el.innerHTML=l.map(n=>{const i=COUNTRIES.findIndex(c=>c.name===n);return i<0?'':'<button class="onb-chip on" onclick="onbMarcarPais('+i+')" aria-label="Tirar '+esc(n)+'">'+esc(n)+'</button>'}).join('');
+  el.style.display=l.length?'':'none';
+}
+// Fim: os países marcados respiram (a mesma ideia do mapa "vivo" da Você).
+function onbMapaVivo(nomes){
+  const el=document.getElementById('onbMapa');
+  if(!el||ONB.passo!==5||onbMenosMovimento())return;
+  const svg=el.querySelector('svg');if(!svg)return;
+  nomes.map(geoFor).filter(Boolean).slice(0,14).forEach((g,i)=>{
+    const p=onbPathDoGeo(el,g),c=p&&onbCaixaDoPais(p);if(!c)return;
+    const o=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    o.setAttribute('cx',(c.x0+c.x1)/2);o.setAttribute('cy',(c.y0+c.y1)/2);o.setAttribute('r',7);
+    o.setAttribute('class','onb-respira');o.style.animationDelay=(1400+i*450)+'ms';
+    svg.appendChild(o);
+  });
 }
 
 // ── 1 · cidade ──
@@ -302,6 +482,7 @@ function onbListarCidades(dica){
   }
   cx.innerHTML=h;
   hydrateIcons(cx);
+  onbFocarCasa();
 }
 // O índice vai no onclick, nunca o nome: nome de cidade tem apóstrofo.
 function onbLinhaCidade(c,i,on){
@@ -417,11 +598,13 @@ function onbMarcarPais(i){
   if(geo)document.querySelectorAll('#onbMapa path').forEach(p=>{
     if(p.getAttribute('data-geo')===geo)p.classList.toggle('visited',ONB.paises.has(c.name));
   });
+  if(geo&&ONB.paises.has(c.name))onbOnda(document.getElementById('onbMapa'),geo);
   onbPePaises();
 }
 function onbPePaises(){
   const n=ONB.paises.size;
   onbContar(n);
+  onbPintarEscolhidos();
   const pe=document.getElementById('onbPe');
   if(pe)pe.innerHTML='<button class="onb-btn" id="onbSeguir" onclick="onbSalvarPaises()">'
     +(n?'Continuar · '+n+(n===1?' país':' países'):'Continuar')+'</button>';
@@ -560,34 +743,6 @@ async function onbSalvarLugar(){
 // ── 4 · amigos ──
 function onbConvidar(){return convidarAmigo()}
 
-// ── 5 · pronto ──
-// A localização é pedida AQUI, no fim e com o motivo — não no primeiro
-// segundo, sem contexto, que é quando a pessoa nega por reflexo. Se ela já
-// deu no passo da cidade, ou já tinha dado antes, o cartão nem aparece.
-async function onbTalvezPedirLocal(){
-  if(ONB.localOk||!podePedirLocal())return;
-  // No app: se a casca já devolve posição, a permissão está dada.
-  if(naCasca()&&await posicaoSemPerguntar())return;
-  try{
-    if(!naCasca()&&navigator.permissions&&navigator.permissions.query){
-      const st=await navigator.permissions.query({name:'geolocation'});
-      if(st&&st.state==='granted')return;
-    }
-  }catch(e){}
-  const cx=document.getElementById('onbLocal'),pe=document.getElementById('onbPe');
-  if(!cx||!pe||ONB.passo!==5)return;
-  cx.innerHTML='<div class="onb-cartao"><span class="l-ic">'+icon('send')+'</span><div class="l-txt">'
-    +'<div class="l-nome">Mostrar lugares perto de você</div>'
-    +'<div class="l-meta">Pra achar seus "quero ir" quando estiver na rua e ver o que seus amigos marcaram por perto.</div></div></div>';
-  pe.innerHTML='<button class="onb-btn" onclick="onbPedirLocal()">Permitir localização</button>'
-    +'<button class="onb-link" onclick="onbTerminar()">Agora não</button>';
-  hydrateIcons(cx);
-}
-function onbPedirLocal(){
-  // A resposta, sim ou não, só decide se o "perto de você" funciona depois:
-  // o cadastro termina do mesmo jeito.
-  pedirLocalComToque().then(()=>onbTerminar(),()=>onbTerminar());
-}
 // Marca na conta de login que o cadastro acabou. Falhar aqui não trava
 // nada: a cidade gravada já impede o cadastro de reabrir.
 async function marcarCadastroFeito(){

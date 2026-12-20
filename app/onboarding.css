@@ -6,11 +6,8 @@
    por baixo dele e o botão fica no pé. */
 .overlay.onb{top:0;height:100dvh;background:var(--base);backdrop-filter:none;padding:0;align-items:stretch;z-index:260}
 .onb-tela{width:100%;max-width:430px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-.onb-topo{display:flex;align-items:center;gap:16px;padding:16px 20px 0;min-height:44px}
+.onb-topo{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;padding:12px 20px 0;min-height:56px}
 .onb-voltar{width:28px;height:28px;flex:none;display:flex;align-items:center;background:none;border:none;padding:0;color:var(--ink);font-size:22px;cursor:pointer}
-.onb-barra{flex:1;display:flex;gap:6px}
-.onb-barra i{flex:1;height:3px;border-radius:2px;background:var(--surface)}
-.onb-barra i.on{background:var(--green)}
 .onb-pular{background:none;border:none;padding:0;color:var(--green);font:600 15px 'Archivo',sans-serif;cursor:pointer}
 .onb-corpo{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:32px 20px 16px}
 .onb-corpo::-webkit-scrollbar{display:none}
@@ -31,25 +28,11 @@
 .onb-mapa svg{width:100%;height:100%;display:block}
 .onb-mapa-sangra{margin:-32px -20px 24px}
 .onb-mapa-card{background:var(--map-bg);border-radius:var(--r-photo);overflow:hidden;margin:16px 0 16px}
-.onb-mapa-n{font-size:13px;font-weight:600;color:var(--green);padding:0 16px 14px}
+.onb-mapa-n{font-size:15px;color:var(--ink2);margin:14px 0 0}
+.onb-mapa-n b{color:var(--ink);font-weight:700}
 .onb-mapa-sangra+.onb-mapa-n{padding:0;margin:-12px 0 12px}
 .onb-marca{display:block;margin:0 0 24px}
 .onb-pe{padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px))}
-.onbf-mapa{aspect-ratio:auto;height:200px}
-.onbf-topo{display:flex;align-items:center;gap:20px;padding:4px 0 0}
-.onbf-anel{position:relative;width:120px;height:120px;flex:none}
-.onbf-anel svg{width:120px;height:120px;display:block}
-.onbf-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.onbf-pct b{font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--ink);font-stretch:68%;letter-spacing:0}
-.onbf-pct span{font-size:13px;color:var(--ink2);margin-top:4px}
-.onbf-txt{min-width:0}
-.onbf-titulo{font-size:28px;line-height:1.05;text-wrap:balance;margin:0 0 6px}
-.onbf-n{font-size:15px;color:var(--ink2)}
-.onbf-cont{margin-top:22px}
-.onbf-linha{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:17px;font-weight:500;color:var(--ink);animation:onbfEntra .15s ease-out both;animation-delay:calc(var(--i)*60ms + 700ms)}
-.onbf-linha span+span{font-size:15px;font-weight:400;color:var(--ink2)}
-@keyframes onbfEntra{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion: reduce){.onbf-linha{animation:none}}
 .onb-btn{width:100%;height:52px;border:none;border-radius:27px;background:var(--green);color:var(--on-green);font:600 16px 'Archivo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .onb-btn:disabled{background:var(--surface);color:var(--ink3);cursor:default}
 .onb-link{display:block;width:100%;background:none;border:none;padding:16px 0 4px;color:var(--ink2);font:600 15px 'Archivo',sans-serif;cursor:pointer}
@@ -62,3 +45,62 @@
 .onb-nota{width:100%;box-sizing:border-box;border:none;outline:none;resize:none;background:var(--surface);border-radius:var(--r-card);padding:14px 16px;font:16px/1.4 'Archivo',sans-serif;color:var(--ink)}
 .onb-nota::placeholder{color:var(--ink3)}
 .onb-cartao{display:flex;gap:12px;padding:16px;background:var(--surface);border-radius:var(--r-card);margin-top:16px}
+/* ═══ Desenho D (20/12/2026): a trilha é o fio do cadastro ═══ */
+.onb-pular{justify-self:end}
+.onb-fio{display:flex;justify-content:center}
+.onb-fio .onb-trilha{width:48px;height:56px}
+.onb-trilha{display:block;overflow:visible}
+.onb-pd{fill:var(--map-dot)}
+.onb-pd.on{fill:#DCDDD6}
+.onb-pd.nova,.onb-pd.cai,.onb-brilho{transform-box:fill-box;transform-origin:center}
+.onb-pd.nova{animation:onbPedra .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*90ms + 120ms)}
+.onb-pd.cai{animation:onbCai .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*150ms + 700ms)}
+.onb-brilho{fill:var(--green);animation:onbBrilho .7s ease-out both;animation-delay:1.25s}
+@keyframes onbPedra{from{opacity:0;transform:scale(.3)}}
+@keyframes onbCai{from{opacity:0;transform:translateY(-140px)}}
+@keyframes onbBrilho{from{opacity:0;transform:scale(.3) rotate(-60deg)}}
+.onb-sub-curta{margin:0}
+/* o mapa de borda a borda, que chega perto e acende */
+.onb-mapa-largo{margin:20px -20px 0;aspect-ratio:auto;height:190px;overflow:hidden}
+.onb-mapa .wm-country{vector-effect:non-scaling-stroke;stroke-width:.6}
+.onb-mapa-casa{display:none;height:220px}
+.onb-mapa-casa.on{display:block;animation:onbSurge .4s ease-out both}
+.onb-mapa-toque .wm-country{cursor:pointer}
+.onb-onda,.onb-respira{fill:none;stroke:var(--green);vector-effect:non-scaling-stroke;stroke-width:1.6;transform-box:fill-box;transform-origin:center;pointer-events:none}
+.onb-onda{animation:onbOnda 1.3s cubic-bezier(.2,.7,.3,1) both}
+.onb-respira{opacity:0;animation:onbOnda 2.8s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes onbOnda{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes onbSurge{from{opacity:0}}
+.onb-escolhidos{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.onb-escolhidos .onb-chip{height:36px}
+/* Lugares anotados: a leitura ao vivo */
+.onb-chegando{margin-top:22px;border-radius:var(--r-card);background:var(--surface);padding:4px 16px;min-height:66px}
+.onb-linha-crua{height:56px;display:flex;align-items:center;font:15px ui-monospace,Menlo,monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:onbLendo 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*120ms)}
+@keyframes onbLendo{50%{opacity:.45}}
+.onb-spot{display:flex;align-items:center;gap:12px;min-height:66px;animation:onbEntra .4s cubic-bezier(.2,.8,.2,1) both}
+.onb-spot .l-txt{flex:1;min-width:0}
+.onb-spot .l-nome{font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onb-spot .l-meta{font-size:13px;color:var(--ink2)}
+.onb-spot-foto{width:46px;height:46px;flex:none;border-radius:var(--r-btn);background:var(--photo-empty);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--on-green)}
+.onb-spot-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.onb-spot-st{flex:none;height:28px;padding:0 10px;border-radius:14px;background:var(--base);font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center}
+@keyframes onbEntra{from{opacity:0;transform:translateX(16px)}}
+.onb-cheg-info{font-size:15px;color:var(--ink2);margin-top:14px}
+.onb-link-esq{text-align:left;padding-left:0}
+/* o fim: o logo inteiro em cima do mapa que respira */
+.onbf-marca{display:flex;justify-content:center;margin:12px 0 0}
+.onbf-marca .onb-trilha{width:96px;height:111px}
+.onbf-mapa{margin:20px -20px 24px;height:210px}
+.onbf-titulo{font-size:40px;line-height:1.02;text-wrap:balance;margin:0 0 10px}
+/* a abertura: o logo se monta, diz oi e encolhe pro topo */
+.onb-abre{position:absolute;inset:0;z-index:5;background:var(--base);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease}
+.onb-abre-marca{transition:transform .5s cubic-bezier(.5,0,.2,1)}
+.onb-abre-marca .onb-trilha{width:150px;height:173px}
+.onb-abre-spot{margin-top:26px;font-family:'Cinzel',serif;font-size:30px;letter-spacing:8px;color:#C9CCC4;animation:onbSurge .7s ease-out 1.5s both}
+.onb-abre-oi{margin-top:14px;font-size:15px;color:var(--ink2);animation:onbSurge .7s ease-out 1.8s both}
+.onb-abre.sai{opacity:0;pointer-events:none}
+.onb-abre.sai .onb-abre-marca{transform:translateY(-34vh) scale(.26)}
+@media (prefers-reduced-motion: reduce){
+  .onb-pd.nova,.onb-pd.cai,.onb-brilho,.onb-mapa-casa.on,.onb-spot,.onb-linha-crua{animation:none}
+  .onb-onda,.onb-respira{display:none}
+}

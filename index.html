@@ -3543,7 +3543,7 @@ button.lp-chip{cursor:pointer}
 <link rel="stylesheet" href="/app/adicionar.css?v=a1a895de1e">
 <link rel="stylesheet" href="/app/spotai.css?v=e3baaaf95e">
 <link rel="stylesheet" href="/app/movimento.css?v=0b439624f8">
-<link rel="stylesheet" href="/app/onboarding.css?v=23dfa9ccb1">
+<link rel="stylesheet" href="/app/onboarding.css?v=1de6591474">
 </head>
 <body>
 
@@ -4225,7 +4225,7 @@ button.lp-chip{cursor:pointer}
 <script src="/app/adicionar.js?v=0dba1d5af8"></script>
 <script src="/app/spotai.js?v=002a002703"></script>
 <script src="/app/movimento.js?v=6817be5fc0"></script>
-<script src="/app/onboarding.js?v=a44c4609d5"></script>
+<script src="/app/onboarding.js?v=357894e69f"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
    Decisão do Lucas: ninguém usa o Spot pelo navegador. Aberto FORA do app
@@ -5790,6 +5790,8 @@ function impPintar(){
   else if(IMP.etapa==='salvando'){impPintarRevisar()}
   else if(IMP.etapa==='pronto')impPintarPronto();
   hydrateIcons(corpo);
+  // O primeiro acesso mostra a leitura ao vivo (app/onboarding.js).
+  onbPintarChegados();
 }
 function impDigitou(t){IMP.texto=t.value;const b=document.getElementById('impIr');if(b)b.disabled=!t.value.trim()}
 function impPintarProcurando(){
@@ -5798,6 +5800,7 @@ function impPintarProcurando(){
   box.innerHTML=l.map((x,i)=>'<div class="imp-chegou'+(i===l.length-1&&IMP.feitos<IMP.total?' ultimo':'')+'"><b>'+esc(x.nome)+'</b><span>'+esc(x.cidade||'')+'</span></div>').join('');
   const conta=document.getElementById('impConta');
   if(conta)conta.textContent=IMP.feitos+' de '+IMP.total+' até agora';
+  onbPintarChegados();
 }
 function impPintarRevisar(){
   const corpo=document.getElementById('impCorpo'),rod=document.getElementById('impRodape');
