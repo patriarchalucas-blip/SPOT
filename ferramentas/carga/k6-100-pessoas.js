@@ -1,7 +1,8 @@
 // Teste de carga (20/12/2026): 100 pessoas usando o Spot AO MESMO TEMPO.
 //
 // O que cada "pessoa" faz, em volta, com pausa de gente entre as telas:
-//   1. abre o app: a página, os pedaços (app/*.js, css, vendor) e /api/versao;
+//   1. abre o app: a página e os pedaços (app/*.js, css, vendor) só na 1ª vez,
+//      como o cache do iPhone; toda vez, /api/versao;
 //   2. carrega a aba Você: perfil, viagens, spots, cidades marcadas;
 //   3. abre os amigos: follows → perfis → viagens e spots deles (o Planejar/
 //      Explorar faz isso), e os comentários de alguns spots.
@@ -111,6 +112,9 @@ function banco(tabela, consulta, nome) {
   try { return r.json() || []; } catch (e) { return []; }
 }
 
+// Cada pessoa (VU) tem a sua cópia deste módulo: vale como o cache do aparelho.
+let jaAbriu = false;
+
 function pausa(min, max) { sleep(min + Math.random() * (max - min)); }
 
 export default function (dados) {
@@ -118,8 +122,15 @@ export default function (dados) {
 
   group('abrir o app', () => {
     const t0 = Date.now();
-    const pedidos = [['GET', SITE + '/', null, { tags: { parte: 'site', name: 'index' } }]];
-    dados.pedacos.forEach((p) => pedidos.push(['GET', SITE + p, null, { tags: { parte: 'site', name: 'pedaco' } }]));
+    // Como no iPhone: o site (~2 MB) baixa na 1ª vez e fica no aparelho (sw.js);
+    // ao voltar pro app, só /api/versao pergunta se mudou. Sem isso, o teste
+    // de 500 pessoas mediu a internet de quem roda (20/12: teto de ~30 MB/s).
+    const pedidos = [];
+    if (!jaAbriu) {
+      pedidos.push(['GET', SITE + '/', null, { tags: { parte: 'site', name: 'index' } }]);
+      dados.pedacos.forEach((p) => pedidos.push(['GET', SITE + p, null, { tags: { parte: 'site', name: 'pedaco' } }]));
+      jaAbriu = true;
+    }
     if (!LOCAL) pedidos.push(['GET', SITE + '/api/versao', null, { tags: { parte: 'site', name: 'versao' } }]);
     // O navegador baixa em paralelo; o batch imita isso.
     const rs = http.batch(pedidos);
