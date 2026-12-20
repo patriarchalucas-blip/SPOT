@@ -51,6 +51,7 @@ pra "Já compilado".
   **17/12: foi por EAS Update** (canal production, runtime 1.0.4, iOS, update
   group `ad0704ec-94c4-4f26-acd0-00d82d65d123`), com o OK do Lucas. A próxima
   BUILD leva junto (já está no código). NÃO foi visto rodando antes.
+  20/12: as luzes das cidades saíram (o Lucas não gostou); fica o halo.
 - **Spots no mapa da Você, no zoom extremo, com mapa de ruas** (17/12, o
   Lucas deu o OK: "aplica"; NÃO FEITO, pede BUILD). O mapa-múndi de
   hoje é desenho nosso (`mundo.js`) e vai só até zoom 6: a cidade nunca toma a

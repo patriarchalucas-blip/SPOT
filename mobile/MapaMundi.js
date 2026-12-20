@@ -19,7 +19,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
 import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE } from './cores';
 import { paisNoPonto, telaParaMapa, mapaParaTela } from './acharPais';
-import { projetar, posicionarRotulos, escolherLuzes, ZOOM_DOS_NOMES } from './rotulos';
+import { projetar, posicionarRotulos } from './rotulos';
 
 // .wm-country e .wm-country.visited do site. As três cores estavam ESCRITAS
 // aqui (terra azul-escura, visitado verde-água, contorno mais escuro ainda) e
@@ -134,14 +134,13 @@ const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados }) {
 
 // ── O MAPA "VIVO" (17/12, aprovado na prancha de 14/12) ──
 // O Lucas achou a prancha "ainda pouco viva". Sem tocar em nada:
-//  · os países onde a pessoa foi RESPIRAM: um halo claro em volta deles acende
-//    e apaga devagar (SoVisitados com halo, por baixo de uma cópia nítida);
-//  · as cidades onde ela foi piscam, e as maiores (e a casa, mais forte)
-//    soltam uma onda de tempos em tempos, uma de cada vez (Luz).
-// Tudo com o driver nativo: depois de começar, nenhum quadro passa pelo JS,
-// e o desenho dos 240 países não redesenha. Com "Reduzir movimento" ligado
-// no iPhone, fica tudo aceso e parado. As luzes somem quando os nomes das
-// cidades aparecem (zoom ≥ ZOOM_DOS_NOMES): ali o nome é o marcador.
+// os países onde a pessoa foi RESPIRAM: um halo claro em volta deles acende
+// e apaga devagar (SoVisitados com halo, por baixo de uma cópia nítida).
+// Driver nativo: depois de começar, nenhum quadro passa pelo JS, e o desenho
+// dos 240 países não redesenha. Com "Reduzir movimento" ligado, fica parado.
+// 20/12: as cidades piscando com onda SAÍRAM (o Lucas: "não gostei dos
+// pontinhos vivos"; já tinha pedido "tira os pontinhos" nos nomes). Ponto em
+// cima do mapa não volta.
 const SoVisitados = React.memo(function SoVisitados({ visitados, halo }) {
   const lista = React.useMemo(() => {
     const m = new Set(Array.isArray(visitados) ? visitados : []);
@@ -172,52 +171,6 @@ function useMovimentoReduzido() {
   return r;
 }
 
-// Um ciclo de onda dura PERIODO; as luzes entram em fila (ATRASO entre uma e
-// outra), então as ondas nunca saem todas juntas.
-const PERIODO = 3600, ONDA = 2200, ATRASO = 430, CAIXA_LUZ = 48;
-function Luz({ l, x, y, i, ativo, quieto, contraZoom }) {
-  const [brilho] = React.useState(() => new Animated.Value(1));
-  const [onda] = React.useState(() => new Animated.Value(0));
-  React.useEffect(() => {
-    if (!ativo || quieto) { brilho.setValue(1); onda.setValue(0); return undefined }
-    brilho.setValue(0);
-    const suave = Easing.inOut(Easing.sin);
-    const pisca = Animated.loop(Animated.sequence([
-      Animated.timing(brilho, { toValue: 1, duration: 1300 + (i % 3) * 200, easing: suave, useNativeDriver: true }),
-      Animated.timing(brilho, { toValue: 0, duration: 1300 + (i % 3) * 200, easing: suave, useNativeDriver: true }),
-    ]));
-    const anda = l.onda ? Animated.loop(Animated.sequence([
-      Animated.timing(onda, { toValue: 1, duration: ONDA, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(onda, { toValue: 0, duration: 0, useNativeDriver: true }),
-      Animated.delay(PERIODO - ONDA + (l.casa ? 0 : 900)),
-    ])) : null;
-    const t = setTimeout(() => { pisca.start(); if (anda) anda.start() }, 250 + i * ATRASO);
-    return () => { clearTimeout(t); pisca.stop(); if (anda) anda.stop() };
-  }, [ativo, quieto, l.onda, l.casa, i, brilho, onda]);
-
-  const nucleo = 5 + 2.5 * l.forca + (l.casa ? 1 : 0);
-  const luz = 7 + 6 * l.forca;
-  return (
-    <Animated.View pointerEvents="none" style={[est.luz, { left: x - CAIXA_LUZ / 2, top: y - CAIXA_LUZ / 2, transform: [{ scale: contraZoom }] }]}>
-      {l.onda ? (
-        <Animated.View style={[est.onda, l.casa ? est.ondaCasa : null, {
-          opacity: onda.interpolate({ inputRange: [0, 0.12, 1], outputRange: [0, l.casa ? 0.95 : 0.75, 0] }),
-          transform: [{ scale: onda.interpolate({ inputRange: [0, 1], outputRange: [0.5, l.casa ? 4.2 : 3.2] }) }],
-        }]} />
-      ) : null}
-      <Animated.View style={[est.brilho, {
-        width: luz, height: luz, borderRadius: luz / 2,
-        opacity: brilho.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.6] }),
-        transform: [{ scale: brilho.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.3] }) }],
-      }]} />
-      <Animated.View style={[est.nucleo, {
-        width: nucleo, height: nucleo, borderRadius: nucleo / 2,
-        transform: [{ scale: brilho.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.15] }) }],
-      }]} />
-    </Animated.View>
-  );
-}
-
 export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativo = true }) {
   const tam = React.useRef({ w: 0, h: 0 });
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
@@ -233,19 +186,8 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
     .filter((c) => c && isFinite(c.lat) && isFinite(c.lng) && c.n)
     .map((c) => { const [x, y] = projetar(Number(c.lng), Number(c.lat)); return { n: String(c.n), x, y, p: Number(c.p) || 0, casa: !!c.casa } }), [cidades]);
   const pontosRef = React.useRef(pontos);
-  // O vivo: luzes das cidades (em coordenadas da camada que se move, com o
-  // tamanho desfeito do zoom pra não virarem bolas ao aproximar) e o halo.
-  const [caixaVis, setCaixaVis] = React.useState(null);
+  // O vivo: o halo dos países visitados respira.
   const quieto = useMovimentoReduzido();
-  const luzes = React.useMemo(() => {
-    if (!caixaVis) return [];
-    return escolherLuzes(pontos).map((l) => {
-      const [x, y] = mapaParaTela(l.x, l.y, caixaVis, QUADRO, { x: 0, y: 0, k: 1 });
-      return { ...l, px: x, py: y };
-    });
-  }, [pontos, caixaVis]);
-  const [contraZoom] = React.useState(() => Animated.divide(1, ks));
-  const [opLuzes] = React.useState(() => ks.interpolate({ inputRange: [ZOOM_DOS_NOMES - 0.4, ZOOM_DOS_NOMES], outputRange: [1, 0], extrapolate: 'clamp' }));
   const [halo] = React.useState(() => new Animated.Value(0.6));
   const temVisitado = Array.isArray(visitados) && visitados.length > 0;
   React.useEffect(() => {
@@ -336,12 +278,7 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
     <View
       ref={caixa}
       style={{ width: '100%', aspectRatio: PROPORCAO_VOCE, overflow: 'hidden' }}
-      onLayout={(ev) => {
-        const w = ev.nativeEvent.layout.width, h = ev.nativeEvent.layout.height;
-        tam.current = { w, h };
-        setCaixaVis((c) => (c && c.w === w && c.h === h ? c : { w, h }));
-        recalcular();
-      }}
+      onLayout={(ev) => { tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height }; recalcular() }}
       onTouchStart={inicioDoToque}
       onTouchEnd={fimDoToque}
       onTouchCancel={() => { toque.current = null; if (cb.current.aoSegurar) cb.current.aoSegurar(false) }}
@@ -359,11 +296,6 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
             </View>
           </>
         ) : null}
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: opLuzes }]}>
-          {luzes.map((l, i) => (
-            <Luz key={l.n} l={l} x={l.px} y={l.py} i={i} ativo={ativo} quieto={quieto} contraZoom={contraZoom} />
-          ))}
-        </Animated.View>
       </Animated.View>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: opNomes }]}>
         {nomes.map((r) => (
@@ -376,14 +308,6 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
 
 // Sem ponto: o nome é o marcador. Escuro, com um halo do creme: lê em cima do país aceso, do
 // apagado e do mar. Mesmo tamanho e largura que rotulos.js usa na conta.
-// A luz: núcleo branco com anel do fundo (lê em cima do país aceso, que é
-// creme), brilho branco por baixo e a onda num traço escuro, que é o que se
-// enxerga em cima do creme.
 const est = StyleSheet.create({
-  luz: { position: 'absolute', width: CAIXA_LUZ, height: CAIXA_LUZ, alignItems: 'center', justifyContent: 'center' },
-  onda: { position: 'absolute', width: 10, height: 10, borderRadius: 5, borderWidth: 1.4, borderColor: BASE },
-  ondaCasa: { borderWidth: 1.8 },
-  brilho: { position: 'absolute', backgroundColor: '#FFFFFF' },
-  nucleo: { position: 'absolute', backgroundColor: '#FFFFFF', borderWidth: 1.2, borderColor: BASE },
   nome: { position: 'absolute', fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: ON_GREEN, textShadowColor: GREEN, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
 });

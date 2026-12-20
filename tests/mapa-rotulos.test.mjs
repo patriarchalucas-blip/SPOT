@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
 // rotulos.js lê a projeção de mundo.js ('./mundo', sem extensão, como o Metro quer).
 for (const f of ['acharPais', 'rotulos', 'mundo']) fs.writeFileSync(path.join(dir, f + '.mjs'), fs.readFileSync(`mobile/${f}.js`, 'utf8').replace("from './mundo'", "from './mundo.mjs'"));
-const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, escolherLuzes, MAX_LUZES, MAX_ONDAS } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
+const { projetar, posicionarRotulos, ZOOM_DOS_NOMES } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
 const { mapaParaTela, telaParaMapa } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
 
 test('projeção igual à do d3 que gerou o mapa', () => {
@@ -71,16 +71,4 @@ test('o site manda as cidades pro mapa nativo', () => {
   const h = fs.readFileSync('index.html', 'utf8');
   assert.ok(h.includes('cidadesNoMapa:cidadesNoMapa()'));
   assert.ok(fs.readFileSync('mobile/TelaViagens.js', 'utf8').includes('cidades={d.cidadesNoMapa}'));
-});
-
-test('mapa vivo: poucas luzes, casa primeiro, sem luz em cima de luz, poucas ondas', () => {
-  const muitas = Array.from({ length: 40 }, (_, i) => ({ n: 'C' + i, x: 100 + i * 12, y: 150, p: 40 - i }));
-  muitas.push({ n: 'Casa', x: 300, y: 260, p: 1, casa: true }, { n: 'Colada', x: 100.5, y: 150.5, p: 39 });
-  const l = escolherLuzes(muitas);
-  assert.equal(l.length, MAX_LUZES);
-  assert.equal(l[0].n, 'Casa');
-  assert.ok(!l.some((c) => c.n === 'Colada'), 'cidade colada noutra não acende de novo');
-  assert.ok(l.filter((c) => c.onda).length <= MAX_ONDAS + 1);
-  assert.ok(l.every((c) => c.forca >= 0 && c.forca <= 1));
-  assert.deepEqual(escolherLuzes(null), []);
 });
