@@ -1,0 +1,75 @@
+/* A FOLHA DE ENTRAR (20/12/2026): camadas em onda que sobem e viram a folha.
+   Ver app/login.js. Sem fundo próprio: o fundo é a onda da frente. */
+.ov-login{background:rgba(0,0,0,.18);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ov-login.show::after{background:#0A2A21}
+.login-sheet{background:transparent;border-radius:0;padding:0;overflow:visible;max-height:none;animation:none}
+
+.lg-ondas{position:absolute;inset:0;pointer-events:none}
+.lg-onda{position:absolute;left:0;bottom:-80px;width:200%;display:flex;flex-direction:column;
+  transform:translateX(-25%);animation:lgSobe 1s cubic-bezier(.22,.9,.24,1) backwards;
+  transition:transform 1s cubic-bezier(.22,.9,.24,1)}
+.lg-onda svg{display:block;width:100%;height:30px;flex:none}
+.lg-onda path{fill:currentColor}
+.lg-onda::after{content:'';flex:1;background:currentColor}
+.lg-onda-tras{top:-48px;color:rgba(242,237,227,.16)}
+.lg-onda-meio{top:-30px;color:#163D2F;animation-delay:.08s}
+.lg-onda-frente{top:-12px;color:#0A2A21;animation-delay:.16s}
+.login-sheet.criar .lg-onda{transform:translateX(-50%)}
+@keyframes lgSobe{from{transform:translate(0,110vh)}to{transform:translateX(-25%)}}
+
+/* Quem rola é o conteúdo (teclado aberto), não a folha: assim as ondas, que
+   passam do topo da folha, não são cortadas. */
+.lg-conteudo{position:relative;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));
+  max-height:calc(var(--vv-h,100dvh) - 90px);overflow-y:auto;scrollbar-width:none;
+  animation:lgConteudo .7s .32s cubic-bezier(.22,.9,.24,1) backwards}
+.lg-conteudo::-webkit-scrollbar{display:none}
+@keyframes lgConteudo{from{opacity:0;transform:translateY(40px)}}
+
+.lg-tit{margin:0;font-size:34px;font-weight:700;font-stretch:68%;line-height:1;color:var(--ink)}
+.lg-sub{margin:6px 0 0;font-size:15px;color:var(--ink2)}
+.lg-tit,.lg-sub,#authBtn,.lg-trocar{transition:opacity .2s}
+.login-sheet.mudando .lg-tit,.login-sheet.mudando .lg-sub,.login-sheet.mudando #authBtn,.login-sheet.mudando .lg-trocar{opacity:0}
+
+.lg-campos{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.lg-campo{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:var(--r-btn);
+  background:rgba(245,245,243,.07);color:var(--ink3);cursor:text}
+.lg-campo svg{flex:none}
+.lg-campo input{flex:1;min-width:0;height:52px;padding:0;border:0;outline:0;background:transparent;
+  font-family:'Archivo',sans-serif;font-size:16px;font-weight:500;color:var(--ink)}
+.lg-campo input::placeholder{color:var(--ink3)}
+.lg-campo:focus-within{box-shadow:inset 0 0 0 2px var(--ink3)}
+.lg-mostrar{flex:none;background:none;border:0;padding:12px 0 12px 8px;font-family:'Archivo',sans-serif;
+  font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer}
+
+.lg-esqueci{display:flex;justify-content:flex-end;margin:6px 0 10px}
+.lg-esqueci button{background:none;border:0;padding:8px 0;font-family:'Archivo',sans-serif;font-size:13px;
+  font-weight:600;color:var(--ink2);cursor:pointer}
+.login-sheet.criar .lg-esqueci{visibility:hidden}
+
+.lg-entrar{width:100%;min-height:52px;border:0;border-radius:var(--r-btn);background:var(--green);color:var(--on-green);
+  font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;cursor:pointer}
+.lg-entrar:active,.lg-social:active{opacity:.85}
+/* Erro: cinza, abaixo do botão, nunca vermelho. */
+.login-sheet .auth-error{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px 0 0;
+  color:var(--ink3);font-size:14px}
+
+.lg-ou{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font-size:13px;color:var(--ink3)}
+.lg-ou span{flex:1;height:1px;background:rgba(245,245,243,.1)}
+.lg-sociais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lg-social{height:56px;border:0;border-radius:var(--r-card);background:rgba(245,245,243,.08);
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lg-social svg path{fill:var(--ink)}
+
+.lg-trocar{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;font-size:14px;color:var(--ink2)}
+.lg-trocar button{background:none;border:0;padding:8px 2px;font-family:'Archivo',sans-serif;font-size:14px;
+  font-weight:600;color:var(--ink);cursor:pointer}
+.login-moderacao{font-size:11px;color:var(--ink3);text-align:center;margin-top:4px;line-height:1.4}
+
+/* A foto de trás sobe um pouco junto com a folha. */
+#login .login-photos{transition:transform 1.1s cubic-bezier(.22,.9,.24,1)}
+#login.folha-aberta .login-photos{transform:translateY(-70px) scale(1.04)}
+
+@media (prefers-reduced-motion:reduce){
+  .lg-onda,.lg-conteudo{animation:none}
+  .lg-onda,#login .login-photos{transition:none}
+}

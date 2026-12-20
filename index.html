@@ -241,39 +241,6 @@ body.tem-apple .btn-apple{display:flex}
 #login .login-entrar:active{opacity:.85}
 #login .login-legal{text-align:center;font-size:11px;line-height:1.4;color:rgba(245,245,243,.6);margin-top:14px;padding:0}
 #login .login-legal a{color:rgba(245,245,243,.82);text-decoration:underline;text-underline-offset:2px}
-/* A folha: scrim leve (o SPOT continua visível em cima), sem o blur do overlay. */
-.ov-login{background:rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
-.login-sheet{padding:12px 20px calc(34px + env(safe-area-inset-bottom,0px))}
-.login-vias,.login-email{display:flex;flex-direction:column;gap:8px}
-.via{min-height:52px;border-radius:var(--r-btn);border:none;display:flex;align-items:center;justify-content:center;gap:9px;
-  font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;cursor:pointer}
-.via:active{opacity:.85}
-.via svg{width:18px;height:18px}
-.via-apple{background:var(--green);color:var(--on-green)}
-.via-apple svg path{fill:var(--on-green)}
-.via-surface{background:var(--surface);color:var(--ink)}
-.via-surface svg path{fill:var(--ink)}
-.le-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.le-tit{font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
-.le-voltar{background:none;border:none;font-family:'Archivo',sans-serif;font-size:15px;color:var(--ink2);cursor:pointer}
-.le-campo{background:var(--surface);border:none;border-radius:var(--r-btn);min-height:52px;padding:0 18px;width:100%;
-  font-family:'Archivo',sans-serif;font-size:15px;color:var(--ink);outline:none}
-.le-campo::placeholder{color:var(--ink3)}
-.le-campo:focus{box-shadow:inset 0 0 0 2px var(--ink3)}
-.le-senha{position:relative;display:flex}
-.le-senha .le-campo{padding-right:84px}
-.le-mostrar{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;
-  font-family:'Archivo',sans-serif;font-size:14px;color:var(--ink2);cursor:pointer}
-.le-entrar{min-height:52px;border-radius:var(--r-btn);border:none;background:var(--green);color:var(--on-green);
-  font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;cursor:pointer;width:100%}
-.le-entrar:active{opacity:.85}
-.le-links{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--ink2);margin-top:4px}
-.le-links span{cursor:pointer}
-/* Erro: cinza, abaixo do botão, nunca vermelho (na folha clara o balão escuro
-   do login sobre foto não serve). */
-.login-sheet .auth-error{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 0 0;
-  color:var(--ink3);font-size:14px}
-.login-moderacao{font-size:12px;color:var(--ink3);text-align:center;margin-top:16px;line-height:1.4}
 .ns-agora-nao{display:block;margin:4px auto 8px;padding:12px 20px;background:none;border:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink3);cursor:pointer}
 .auth-err-acao{background:none;border:none;padding:0;font:inherit;font-weight:600;color:#F5F5F3;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 
@@ -3213,8 +3180,6 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .sheet-handle{background:none}.profile-body{background:none}
 /* Login (quadro "Login"): botões em pílula, o principal claro */
 #login .login-entrar{background:var(--green);color:var(--on-green);border-radius:27px;min-height:54px;font-weight:600}
-.via,.le-campo,.le-entrar{border-radius:27px;min-height:54px}
-.via-surface{background:rgba(245,245,243,.12)}
 /* Ajustes (quadro "Ajustes"): linhas em bloco claro, Sair em pílula,
    Excluir em cinza no fim. Sem linha divisória. */
 #ov-editperfil .sheet-title{font-stretch:68%;font-size:40px;font-weight:700}
@@ -3544,6 +3509,7 @@ button.lp-chip{cursor:pointer}
 <link rel="stylesheet" href="/app/spotai.css?v=e3baaaf95e">
 <link rel="stylesheet" href="/app/movimento.css?v=0b439624f8">
 <link rel="stylesheet" href="/app/onboarding.css?v=1de6591474">
+<link rel="stylesheet" href="/app/login.css?v=419e74e02e">
 </head>
 <body>
 
@@ -3614,28 +3580,32 @@ button.lp-chip{cursor:pointer}
      de "Entrar". A primeira tela fica só com a marca; aqui ficam Apple, Google
      e email, e a frase de moderação (a tela onde a conta é de fato criada). -->
 <div class="overlay ov-login" id="ov-login" onclick="closeOut(event,'ov-login')">
-  <div class="sheet login-sheet">
-    <div class="sheet-handle"></div>
-    <div id="loginButtons" class="login-vias">
-      <button class="via via-apple" onclick="signInApple()">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.49 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.21-2.98.8-.94 2.14-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.29-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.61 0 2.89.06 4.37 2.19-.13.09-2.38 1.37-2.38 4.19 0 3.26 2.85 4.42 2.96 4.45z"/></svg>
-        Continuar com a Apple
-      </button>
-      <button class="via via-surface" onclick="signInGoogle()">
-        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.07 5.07 0 01-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 001 12c0 1.78.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-        Continuar com Google
-      </button>
-      <button class="via via-surface" onclick="showEmailForm()">Continuar com email</button>
+  <div class="sheet login-sheet" id="loginFolha">
+    <!-- As camadas (20/12, do vídeo do Duet): sobem uma depois da outra e a
+         crista rola de lado; a da frente é o fundo da folha. -->
+    <div class="lg-ondas" aria-hidden="true">
+      <div class="lg-onda lg-onda-tras"><svg viewBox="0 0 780 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16Q97.5 0 195 16T390 16T585 16T780 16V30H0Z"/></svg></div>
+      <div class="lg-onda lg-onda-meio"><svg viewBox="0 0 780 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q97.5 26 195 12T390 12T585 12T780 12V30H0Z"/></svg></div>
+      <div class="lg-onda lg-onda-frente"><svg viewBox="0 0 780 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q97.5 0 195 14T390 14T585 14T780 14V30H0Z"/></svg></div>
     </div>
-    <div id="emailForm" style="display:none" class="login-email">
-      <div class="le-topo"><span class="le-tit">Entrar com email</span><button type="button" class="le-voltar" onclick="hideEmailForm()">Voltar</button></div>
-      <input class="le-campo" type="email" id="authEmail" placeholder="Email" autocomplete="email">
-      <div class="le-senha"><input class="le-campo" type="password" id="authPassword" placeholder="Senha" autocomplete="current-password"><button type="button" class="le-mostrar" onclick="toggleSenhaLogin(this)">Mostrar</button></div>
-      <button class="le-entrar" id="authBtn" onclick="handleAuth()">Entrar</button>
-      <div class="le-links"><span id="authToggleText" onclick="toggleAuthMode()">Criar conta</span><span id="linkEsqueci" onclick="pedirRecuperacao()">Esqueci a senha</span></div>
+    <div class="lg-conteudo">
+      <h2 class="lg-tit" id="lgTitulo">Bem-vindo de volta</h2>
+      <p class="lg-sub" id="lgSub">Seus lugares, sua voz.</p>
+      <div class="lg-campos">
+        <label class="lg-campo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input type="email" id="authEmail" placeholder="Email" autocomplete="email" aria-label="Email"></label>
+        <label class="lg-campo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg><input type="password" id="authPassword" placeholder="Senha" autocomplete="current-password" aria-label="Senha"><button type="button" class="lg-mostrar" onclick="toggleSenhaLogin(this)">Mostrar</button></label>
+      </div>
+      <div class="lg-esqueci"><button type="button" id="linkEsqueci" onclick="pedirRecuperacao()">Esqueci a senha</button></div>
+      <button class="lg-entrar" id="authBtn" onclick="handleAuth()">Entrar</button>
+      <div class="auth-error" id="authError"></div>
+      <div class="lg-ou"><span></span>ou continue com<span></span></div>
+      <div class="lg-sociais" id="loginButtons">
+        <button class="lg-social" onclick="signInApple()" aria-label="Continuar com a Apple"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.49 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.21-2.98.8-.94 2.14-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.29-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.61 0 2.89.06 4.37 2.19-.13.09-2.38 1.37-2.38 4.19 0 3.26 2.85 4.42 2.96 4.45z"/></svg></button>
+        <button class="lg-social" onclick="signInGoogle()" aria-label="Continuar com Google"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.07 5.07 0 01-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 001 12c0 1.78.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></button>
+      </div>
+      <div class="lg-trocar"><span id="lgPergunta">Novo aqui?</span><button type="button" id="authToggleText" onclick="toggleAuthMode()">Criar conta</button></div>
+      <div class="login-moderacao">O Spot não tolera conteúdo ofensivo nem usuários abusivos.</div>
     </div>
-    <div class="auth-error" id="authError"></div>
-    <div class="login-moderacao">O Spot não tolera conteúdo ofensivo nem usuários abusivos.</div>
   </div>
 </div>
 
@@ -4226,6 +4196,7 @@ button.lp-chip{cursor:pointer}
 <script src="/app/spotai.js?v=002a002703"></script>
 <script src="/app/movimento.js?v=6817be5fc0"></script>
 <script src="/app/onboarding.js?v=357894e69f"></script>
+<script src="/app/login.js?v=ad6b61905d"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
    Decisão do Lucas: ninguém usa o Spot pelo navegador. Aberto FORA do app
@@ -7340,6 +7311,7 @@ async function init(){
         // troca pro dashboard não a fecha sozinha, então ela ficava aberta por
         // cima do app depois de entrar. Fecha na mão ao logar.
         try{closeOv('ov-login')}catch(e){}
+        try{localStorage.setItem('spot_ja_entrou','1')}catch(e){}
         goTo('dashboard');
         try{await loadDashboard()}catch(e){console.error('Dashboard error:',e)}
         if(NOTIF_PENDENTE){const d=NOTIF_PENDENTE;NOTIF_PENDENTE=null;ABA_PENDENTE='';try{window.aoTocarNotificacao(d)}catch(e){}}
@@ -7547,19 +7519,6 @@ window.voltouDoLoginGoogle=async function(urlDeVolta){
     showAuthErr('Login não completou. Tenta de novo.');
   }
 };
-function toggleAuthMode(){
-  authMode=authMode==='signin'?'signup':'signin';
-  document.getElementById('authBtn').textContent=authMode==='signup'?'Criar conta':'Entrar';
-  document.getElementById('authToggleText').textContent=authMode==='signup'?'Entrar':'Criar conta';
-  // No cadastro o campo avisa a exigência antes de a pessoa digitar, em vez de
-  // só reclamar depois. E o autocomplete certo faz o gerenciador de senhas
-  // oferecer uma senha nova em vez de tentar preencher a antiga.
-  const campoPw=document.getElementById('authPassword');
-  if(campoPw){
-    campoPw.placeholder=authMode==='signup'?'Senha (8+ com letras e números)':'Senha';
-    campoPw.setAttribute('autocomplete',authMode==='signup'?'new-password':'current-password');
-  }
-}
 // Senhas que qualquer lista de força bruta tenta nas primeiras tentativas.
 // Não é uma blocklist séria (isso é o HaveIBeenPwned, plano Pro) — é só para
 // os casos mais óbvios não passarem.
@@ -20397,6 +20356,7 @@ function closeOv(id){
   if(id==='ov-newtrip')NOVA_PROXIMA=false;
   // Folha de cidades fechada com o teclado aberto: o botão escondido volta.
   if(id==='ov-cidades')document.documentElement.classList.remove('cv-digitando');
+  if(id==='ov-login'){const l=document.getElementById('login');if(l)l.classList.remove('folha-aberta')}
   document.getElementById(id).classList.remove('show');avisarSeTemJanela();
 }
 function closeOut(e,id){if(e.target===document.getElementById(id))closeOv(id)}
@@ -20552,30 +20512,6 @@ function initLoginSwipe(){
     if(e.clientX-r.left>r.width/2)nextLoginPhoto();else prevLoginPhoto();
   });
 }
-// A folha de login (E2): abre com os três caminhos; "email" troca por dentro
-// pelos campos, "Voltar" volta pros caminhos. Abrir sempre começa nos caminhos.
-function abrirFolhaLogin(){
-  hideEmailForm();
-  document.getElementById('ov-login').classList.add('show');
-  if(typeof avisarSeTemJanela==='function')avisarSeTemJanela();
-}
-function showEmailForm(){
-  document.getElementById('loginButtons').style.display='none';
-  document.getElementById('emailForm').style.display='flex';
-  setTimeout(()=>{const c=document.getElementById('authEmail');if(c)c.focus()},80);
-}
-function hideEmailForm(){
-  document.getElementById('emailForm').style.display='none';
-  document.getElementById('loginButtons').style.display='flex';
-  hideAuthErr();
-}
-function toggleSenhaLogin(btn){
-  const c=document.getElementById('authPassword');if(!c)return;
-  const mostrar=c.type==='password';
-  c.type=mostrar?'text':'password';
-  btn.textContent=mostrar?'Ocultar':'Mostrar';
-}
-
 // ═══ FRIENDS ═══
 function timeAgo(iso){
   if(!iso)return'';

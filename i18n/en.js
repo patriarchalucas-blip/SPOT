@@ -663,6 +663,9 @@ Object.assign(window.SPOT_EN, {
   // login e ajustes
   'Email': 'Email', 'Senha': 'Password', 'Senha (8+ com letras e números)': 'Password (8+ with letters and numbers)',
   'Continuar com email': 'Continue with email', 'Mostrar': 'Show', 'Ocultar': 'Hide', 'Esqueci a senha': 'Forgot password',
+  // Folha de entrar nova (20/12)
+  'Bem-vindo de volta': 'Welcome back', 'Seus lugares, sua voz.': 'Your places, your voice.', 'ou continue com': 'or continue with',
+  'Novo aqui?': 'New here?', 'Criar sua conta': 'Create your account', 'Senha (8+ caracteres)': 'Password (8+ characters)',
   'Ao continuar, você aceita os': 'By continuing, you accept the', 'Termos': 'Terms', 'Privacidade': 'Privacy',
   'Não deu pra mandar o e-mail agora. Tente mais tarde, ou entre com a Apple ou o Google.': "Couldn't send the email right now. Try again later, or sign in with Apple or Google.",
   'Foto de perfil': 'Profile photo', 'Preferências': 'Preferences', 'Sobre': 'About',
