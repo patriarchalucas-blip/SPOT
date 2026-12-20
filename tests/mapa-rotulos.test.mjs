@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
 // rotulos.js lê a projeção de mundo.js ('./mundo', sem extensão, como o Metro quer).
 for (const f of ['acharPais', 'rotulos', 'mundo']) fs.writeFileSync(path.join(dir, f + '.mjs'), fs.readFileSync(`mobile/${f}.js`, 'utf8').replace("from './mundo'", "from './mundo.mjs'"));
-const { projetar, posicionarRotulos, ZOOM_DOS_NOMES } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
+const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, noQuadro, nomesDosSpots } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
 const { mapaParaTela, telaParaMapa } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
 
 test('projeção igual à do d3 que gerou o mapa', () => {
@@ -71,4 +71,43 @@ test('o site manda as cidades pro mapa nativo', () => {
   const h = fs.readFileSync('index.html', 'utf8');
   assert.ok(h.includes('cidadesNoMapa:cidadesNoMapa()'));
   assert.ok(fs.readFileSync('mobile/TelaViagens.js', 'utf8').includes('cidades={d.cidadesNoMapa}'));
+});
+
+test('ruas da cidade: abre na caixa dos spots, nome no lugar certo e sem encostar', () => {
+  const lis = { n: 'Lisboa', lat: 38.72, lng: -9.14 };
+  const spots = [
+    { id: 'a', n: 'Cervejaria Ramiro', c: 'Lisboa', lat: 38.7206, lng: -9.1356, nota: 5 },
+    { id: 'b', n: 'Taberna da Rua das Flores', c: 'Lisboa', lat: 38.7105, lng: -9.1433, nota: 4.5 },
+    { id: 'c', n: 'A Cevicheria', c: 'Lisboa', lat: 38.7153, lng: -9.1487, nota: 4 },
+    { id: 'd', n: 'Colado no Ramiro', c: 'Lisboa', lat: 38.72061, lng: -9.13561, nota: 1 },
+    { id: 'e', n: 'Porto não entra', c: 'Porto', lat: 41.15, lng: -8.61, nota: 5 },
+  ];
+  const r = regiaoDaCidade(lis, spots);
+  assert.ok(Math.abs(r.latitude - 38.7155) < 0.001 && r.latitudeDelta >= 0.025 && r.latitudeDelta < 0.1);
+  assert.deepEqual(regiaoDaCidade(lis, []), { latitude: 38.72, longitude: -9.14, latitudeDelta: 0.08, longitudeDelta: 0.08 });
+  const caixa = { w: 335, h: 158 };
+  const [x, y] = noQuadro(r.latitude, r.longitude, r, caixa);
+  assert.ok(Math.abs(x - caixa.w / 2) < 1e-6 && Math.abs(y - caixa.h / 2) < 1e-6);
+  const [, yN] = noQuadro(r.latitude + r.latitudeDelta / 2, r.longitude, r, caixa);
+  assert.ok(Math.abs(yN) < 0.5, 'topo da região é o topo da caixa');
+  const nomes = nomesDosSpots(spots.filter((s) => s.c === 'Lisboa'), r, caixa);
+  assert.equal(nomes[0].id, 'a', 'nota maior escolhe primeiro');
+  assert.ok(!nomes.some((n) => n.id === 'd'), 'nome colado noutro espera o zoom');
+  for (const a of nomes) for (const b of nomes) if (a !== b) {
+    assert.ok(!(a.lx < b.lx + b.w && b.lx < a.lx + a.w && a.ly < b.ly + 15 && b.ly < a.ly + 15), a.n + ' × ' + b.n);
+  }
+});
+
+test('o site manda os spots e abre a ficha pelo nome', () => {
+  const h = fs.readFileSync('index.html', 'utf8');
+  assert.ok(h.includes('spotsNoMapa:spotsNoMapa()'));
+  assert.ok(h.includes("if(acao==='spot'){openPlace("));
+  const tv = fs.readFileSync('mobile/TelaViagens.js', 'utf8');
+  assert.ok(tv.includes('spots={d.spotsNoMapa}') && tv.includes("acao('spot', id)"));
+});
+
+test('a 1.0.4 (sem a biblioteca) nunca carrega o mapa de ruas', () => {
+  const m = fs.readFileSync('mobile/MapaDeRuas.js', 'utf8');
+  assert.ok(!/^import .*react-native-maps/m.test(m), 'import no topo quebraria a 1.0.4 pelo EAS Update');
+  assert.ok(m.includes("if (!temMapaDeRuas) return null;") && m.includes('VERSAO_COM_RUAS = [1, 0, 5]'));
 });
