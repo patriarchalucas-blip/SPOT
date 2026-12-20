@@ -136,9 +136,8 @@ h1,h2,.cond{font-stretch:68%}
 @media (prefers-reduced-motion:no-preference){
   body[data-mov="ida"] .screen.active>*:not(.bottom-nav):not(.pln-rodape){animation:telaIda .32s cubic-bezier(.2,.8,.2,1)}
   body[data-mov="volta"] .screen.active>*:not(.bottom-nav):not(.pln-rodape){animation:telaVolta .32s cubic-bezier(.2,.8,.2,1)}
-  /* O toque responde: o botão cede um pouco enquanto o dedo está nele. */
-  button{transition:scale .14s ease}
-  button:active{scale:.96}
+  /* O toque responde: o botão cede ao dedo e volta com mola. Mora em
+     app/movimento.css (botão elástico, 20/12). */
 }
 
 /* LOADING */
@@ -3607,6 +3606,7 @@ button.lp-chip{cursor:pointer}
 </style>
 <link rel="stylesheet" href="/app/adicionar.css?v=a1a895de1e">
 <link rel="stylesheet" href="/app/spotai.css?v=e3baaaf95e">
+<link rel="stylesheet" href="/app/movimento.css?v=0b439624f8">
 </head>
 <body>
 
@@ -4285,8 +4285,9 @@ button.lp-chip{cursor:pointer}
 </div>
 
 <script src="/app/cidade.js?v=f80744d9c4"></script>
-<script src="/app/adicionar.js?v=262eb83bbb"></script>
+<script src="/app/adicionar.js?v=0dba1d5af8"></script>
 <script src="/app/spotai.js?v=002a002703"></script>
+<script src="/app/movimento.js?v=6817be5fc0"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
    Decisão do Lucas: ninguém usa o Spot pelo navegador. Aberto FORA do app
@@ -8286,6 +8287,8 @@ function marcarRolou(k){
 window.addEventListener('scroll',()=>marcarRolou(window.scrollY>ROLOU_APOS),{passive:true});
 // O iPhone só pinta :active (o botão cedendo ao dedo) se alguém ouve o toque.
 document.addEventListener('touchstart',()=>{},{passive:true});
+// As 6 animações de 20/12 (app/movimento.js): abas, estrelas, fotos.
+movimentoLigar();
 
 // Janela que abre POR CIMA (configurações, criar viagem, adicionar amigo,
 // marcar país) não troca de tela, então o aviso de tela nunca saía — e a tela
@@ -8363,7 +8366,7 @@ window.aoTocarNotificacao=async function(d){
 };
 window.irParaAba=function(id){
   // O "+" da barra nova não é tela: abre a folha de adicionar por cima.
-  if(id==='mais'){if(S.user)adicionarDoTopo();return}
+  if(id==='mais'){if(S.user){ADD_PELO_MAIS=true;adicionarDoTopo()}return}
   if(!ABAS_DO_APP[id])return;
   if(!S.user){ABA_PENDENTE=id;return}
   if(id==='listas'){lsAbrir();return}
@@ -10332,11 +10335,14 @@ function notaDoToque(base,ev){
 // Acende a fileira: cheia ate o inteiro, meia na fracao.
 function pintarEstrelas(seletor,n){
   const nota=Number(n)||0;
-  document.querySelectorAll(seletor+' .star-btn').forEach((b,i)=>{
+  const bts=Array.from(document.querySelectorAll(seletor+' .star-btn'));
+  const antes=bts.map(b=>b.classList.contains('lit')||b.classList.contains('meia'));
+  bts.forEach((b,i)=>{
     const valor=i+1;
     b.classList.toggle('lit',nota>=valor);
     b.classList.toggle('meia',nota>=valor-0.5&&nota<valor);
   });
+  estrelasEmOnda(bts,antes);
 }
 let notaDaFicha=0;
 // A ESTRELA GRAVA NA HORA. Antes ela só acendia, e a gravação dependia do
@@ -20324,8 +20330,11 @@ function depoisDeMudarCidades(paisesNovos){
 // ── 10a · a folha "Adicionar" ──
 // O + do topo da aba Viagens (site e nativo) e o Adicionar do fim da lista.
 // Sem spot nenhum, vai direto pro spot.
-function adicionarDoTopo(){if(allSpotsFlat().length)abrirFolhaAdicionar();else comecarSpotSemViagem()}
+// ADD_PELO_MAIS: veio do + da barra nativa → a folha nasce do canto do +.
+let ADD_PELO_MAIS=false;
+function adicionarDoTopo(){if(allSpotsFlat().length)abrirFolhaAdicionar();else{ADD_PELO_MAIS=false;comecarSpotSemViagem()}}
 function abrirFolhaAdicionar(){
+  folhaAdicionarDoMais(ADD_PELO_MAIS&&naCasca());ADD_PELO_MAIS=false;
   if(!CV_LIGADO||!S.user){comecarSpotSemViagem();return}
   const n=visitedCountryNames().length;
   const el=document.getElementById('adPaisesSub');
@@ -21027,8 +21036,11 @@ function perguntar(titulo,texto,acoes){
     document.getElementById('perguntaAcoes').innerHTML=(acoes.campo!=null?'<input id="perguntaCampo" maxlength="80" autocomplete="off">':'')+acoes.map(function(a,i){
       const perigo=a.tom==='perigo'?' data-tom="perigo"':'';
       if(acoes.linhas){const p=String(a.rotulo).split(' · ');return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')"><span>'+esc(p[0])+'</span>'+(p[1]?'<b>'+esc(p[1])+'</b>':'')+'<i>›</i></button>'}
+      // Ação sem volta: só confirma segurando (prepararSegurar, 20/12).
+      if(perigo)return'<button class="sheet-cta segurar"'+perigo+' data-i="'+i+'"><span class="sg-enche" aria-hidden="true"></span><span class="sg-rot">'+esc(a.rotulo)+'</span></button>';
       return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')">'+esc(a.rotulo)+'</button>';
     }).join('')+'<button class="secondary-link" onclick="responderPergunta(-1)">'+esc(acoes.cancelar||'Cancelar')+'</button>';
+    document.querySelectorAll('#perguntaAcoes .segurar').forEach(b=>{const i=Number(b.dataset.i);prepararSegurar(b,()=>window.responderPergunta(i))});
     {const c=document.getElementById('perguntaCampo');if(c){c.value=acoes.campo;setTimeout(()=>{try{c.focus()}catch(e){}},80)}}
     respostaDaPergunta=function(i){
       {const c=document.getElementById('perguntaCampo');window.PG_CAMPO=c?c.value:''}

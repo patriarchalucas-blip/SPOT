@@ -185,6 +185,10 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   encolhe, movimento entre telas, silhueta no lugar de "Carregando".
 - Desenhos aprovados ficam no Claude Design (página "Proposta", arquivos
   `_local/design-pais/project/F*.dc.html`; ver com `node _local/design-pais/ver2.cjs`).
+- **Movimento** (20/12): `app/movimento.js`/`.css`. Aba deslizante automática
+  em todo grupo de botões com um aceso (`.on`/`.active`/`aria-pressed`...):
+  seletor novo ganha de graça. Ação sem volta no `confirmar()` = segurar 0,8 s.
+  Botão que grava: `progressoNoBotao(b,'enche'|'feito')`.
 - Texto: títulos sem frase informal ("Amigos", não "Quem foi"); foto de cidade sem
   legenda; nada cobre o mapa-múndi; usar os nomes do app (Gastronomia/Hospedagem/
   Experiência), sem contagem e sem textão.

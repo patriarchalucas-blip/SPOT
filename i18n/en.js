@@ -16,7 +16,7 @@ window.SPOT_EN = {
   'Salvando': 'Saving', 'Enviando...': 'Sending...', 'Enviando': 'Sending', 'Buscando...': 'Searching...', 'Buscando…': 'Searching…',
   'Procurando...': 'Looking...', 'Criando...': 'Creating...', 'Gerando...': 'Generating...', 'Verificando...': 'Checking...',
   'Excluindo...': 'Deleting...', 'Marcando...': 'Marking...', 'Aceitando...': 'Accepting...', 'Adicionando...': 'Adding...',
-  'Carregando mais...': 'Loading more...', 'Copiado': 'Copied', 'Salvo': 'Saved', 'Ajustes': 'Settings', 'Configurações': 'Settings',
+  'Carregando mais...': 'Loading more...', 'Copiado': 'Copied', 'Salvo': 'Saved', 'Segure pra confirmar': 'Hold to confirm', 'Ajustes': 'Settings', 'Configurações': 'Settings',
   'Atividade': 'Activity', 'Cidades': 'Cities', 'Cidade': 'City', 'País': 'Country', 'país': 'country', 'países': 'countries',
   'cidade': 'city', 'cidades': 'cities', 'Categoria': 'Category', 'Todos': 'All', 'Todas': 'All', 'Tudo': 'All', 'Nenhum': 'None',
   'Outro': 'Other', 'Outros': 'Others', 'Outra…': 'Other…', 'Mapa': 'Map', 'Lista': 'List', 'Nota': 'Rating', 'Recentes': 'Recent',

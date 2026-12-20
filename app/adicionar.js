@@ -286,6 +286,7 @@ async function resolverCidadeDoSpot(p,trip){
   const btn=document.getElementById('saveSpotBtn'),btn2=document.getElementById('saveAndAddBtn');
   btn.disabled=true;btn2.disabled=true;
   (addAnother?btn2:btn).textContent='Salvando...';
+  progressoNoBotao(addAnother?btn2:btn,'enche'); // o botão vira a barra de progresso (20/12)
   const p=S.selPlace;
   // 06/10: viagem deduzida do lugar (não escolhida) decide de novo com o
   // status final — Fui não cai na próxima viagem, Quero ir prefere ela.
@@ -298,7 +299,7 @@ async function resolverCidadeDoSpot(p,trip){
     const criada=await garantirViagem(S.addTrip.cidade,S.addTrip.pais,false,addStatus);
     if(!criada){
       toast('Não salvou','Confere a conexão e tenta de novo.','alert');
-      btn.textContent='Salvar spot';btn2.textContent='Salvar e adicionar outro';btn.disabled=false;btn2.disabled=false;
+      progressoNoBotao(btn);progressoNoBotao(btn2);btn.textContent='Salvar spot';btn2.textContent='Salvar e adicionar outro';btn.disabled=false;btn2.disabled=false;
       return;
     }
     S.addTrip=criada;
@@ -395,6 +396,8 @@ async function resolverCidadeDoSpot(p,trip){
     ({data,error}=await dbInsert('spots',rec));
   }
   if(!error&&data){
+    // ✓ Salvo no próprio botão, um instante antes de a folha fechar.
+    await progressoNoBotao(addAnother?btn2:btn,'feito');
     if(!atualizou){if(!t._spots)t._spots=[];t._spots.push(data)}
     // spot_fotos (a foto da nota entra no carrossel) vai POR TRÁS: não precisa
     // dela pra confirmar, e falhar não desfaz o spot. A foto já está em
@@ -454,5 +457,5 @@ async function resolverCidadeDoSpot(p,trip){
       }
     }).catch(()=>{});
   }else{desfazerViagemCriadaAgora(t);toast('Não salvou',textoDaFalhaAoSalvar(null),'alert')} // 06/10: era a mensagem crua do banco
-  btn.textContent='Salvar spot';btn2.textContent='Salvar e adicionar outro';btn.disabled=false;btn2.disabled=false;
+  progressoNoBotao(btn);progressoNoBotao(btn2);btn.textContent='Salvar spot';btn2.textContent='Salvar e adicionar outro';btn.disabled=false;btn2.disabled=false;
 }
