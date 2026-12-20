@@ -18135,9 +18135,10 @@ function hsSugerirLugar(t){
     const n=++hsLugarPedido;
     const d=await pedirLugar({op:'sugerir',texto:t+', '+HS.cidade});
     if(n!==hsLugarPedido)return;
-    const sug=((d&&d.sugestoes)||[]).filter(x=>/^[A-Za-z0-9_-]{10,300}$/.test(x.id));
+    // Os estabelecimentos vêm em `spots`; `sugestoes` são ruas e bairros (/api/lugar).
+    const sug=((d&&d.spots)||[]).filter(x=>/^[A-Za-z0-9_-]{10,300}$/.test(x.id));
     box.innerHTML=sug.length?sug.map(x=>'<div class="hs-linha" data-id="'+esc(x.id)+'" onclick="hsPorLugar(this.dataset.id)"><span class="hs-t"><span class="hs-nome">'+esc(x.titulo)+'</span><div class="hs-meta">'+esc(x.sub||'')+'</div></span></div>').join('')
-      :'<p class="hs-vazio">Nada com esse nome.</p>';
+      :'<p class="hs-vazio">'+(d&&d.capped?'Chegou no limite de buscas de hoje.':d?'Nada com esse nome em '+esc(HS.cidade)+'.':'Não deu pra buscar. Confere a conexão.')+'</p>';
   },250);
 }
 async function hsPorLugar(id){
