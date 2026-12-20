@@ -7,10 +7,15 @@
 // por pedra, um brilho discreto acende e o SPOT aparece. Fica na tela enquanto
 // a página carrega, no mínimo o tempo da animação (~2,2 s), e some suave.
 // Só na abertura do app: recarregar a página depois usa o girador de sempre.
+//
+// A SAÍDA (20/12/2026, variante A da prancha claude.ai/artifact/CuRaCMFgh7PYGMkrgVuXNt,
+// do vídeo do app Duet): em vez de apagar, a tela sobe como cortina em três
+// camadas de verde com a borda em onda, uma depois da outra, e revela o app.
+// Com "Reduzir movimento" ligado, volta a só apagar.
 // Mesmo desenho da prévia do site (_local/design-pais/abertura.html).
 
 import React from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 // As pedras do logo (ferramentas/marca-trilha-original.webp, num quadro de 1024):
@@ -39,6 +44,21 @@ function Pedra({ p, valor, cai }) {
   );
 }
 
+// Uma camada da cortina: a tela inteira na cor e, embaixo dela, a borda em
+// onda. Sobe até sair toda pelo topo.
+const ONDA = 90;
+function Camada({ cor, onda, sobe, alto, children }) {
+  const y = sobe.interpolate({ inputRange: [0, 1], outputRange: [0, -(alto + ONDA + 20)] });
+  return (
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: alto + ONDA, transform: [{ translateY: y }] }}>
+      <View style={{ height: alto, backgroundColor: cor, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+      <Svg width="100%" height={ONDA} viewBox="0 0 390 90" preserveAspectRatio="none">
+        <Path d={onda} fill={cor} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
 export default function Abertura({ pronto, aoTerminar }) {
   const [v] = React.useState(() => ({
     trilha: TRILHA.map(() => new Animated.Value(0)),
@@ -47,7 +67,13 @@ export default function Abertura({ pronto, aoTerminar }) {
     marca: new Animated.Value(0),
     fundo: new Animated.Value(0),
     sai: new Animated.Value(1),
+    sobe: [new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)],
   }));
+  const { height: alto } = useWindowDimensions();
+  const parado = React.useRef(false);
+  React.useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((x) => { parado.current = !!x; }).catch(() => {});
+  }, []);
   const [acabou, setAcabou] = React.useState(false);
   React.useEffect(() => {
     const t = (val, atraso, dur, ease, para) => Animated.timing(val, { toValue: para == null ? 1 : para, duration: dur, delay: atraso, easing: ease, useNativeDriver: true });
@@ -65,8 +91,15 @@ export default function Abertura({ pronto, aoTerminar }) {
   // Sai quando a animação acabou E a página está pronta.
   React.useEffect(() => {
     if (!acabou || !pronto) return;
-    Animated.timing(v.sai, { toValue: 0, duration: 450, easing: Easing.out(Easing.quad), useNativeDriver: true })
-      .start(() => aoTerminar && aoTerminar());
+    const fim = () => aoTerminar && aoTerminar();
+    if (parado.current) {
+      Animated.timing(v.sai, { toValue: 0, duration: 450, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(fim);
+      return;
+    }
+    // A da frente (com o logo) sobe primeiro; as de trás vão atrás dela.
+    const cortina = Easing.bezier(0.75, 0, 0.2, 1);
+    Animated.stagger(130, [2, 1, 0].map((i) => Animated.timing(v.sobe[i], { toValue: 1, duration: 1000, easing: cortina, useNativeDriver: true })))
+      .start(fim);
   }, [acabou, pronto, v, aoTerminar]);
 
   const marcaY = v.marca.interpolate({ inputRange: [0, 1], outputRange: [8, 0] });
@@ -74,34 +107,38 @@ export default function Abertura({ pronto, aoTerminar }) {
   const brilhoO = v.brilho.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] });
   return (
     <Animated.View style={[est.tela, { opacity: v.sai }]} pointerEvents="none">
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: v.fundo }]}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <RadialGradient id="abFundo" cx="50%" cy="44%" rx="50%" ry="36%">
-              <Stop offset="0" stopColor="#409C6E" stopOpacity={0.13} />
-              <Stop offset="1" stopColor="#409C6E" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#abFundo)" />
-        </Svg>
-      </Animated.View>
-      <View style={{ width: TAM, height: TAM }}>
-        {TRILHA.map((p, i) => <Pedra key={'t' + i} p={p} valor={v.trilha[i]} />)}
-        {PILHA.map((p, i) => <Pedra key={'p' + i} p={p} valor={v.pilha[i]} cai />)}
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: brilhoO, transform: [{ scale: brilhoS }] }]}>
-          <Svg width={TAM} height={TAM} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}>
-            <Path transform="translate(812 64) scale(2.4)" fill="#F2EDE3"
-              d="M13 0c1.6 8.4 4.6 11.4 13 13-8.4 1.6-11.4 4.6-13 13-1.6-8.4-4.6-11.4-13-13 8.4-1.6 11.4-4.6 13-13Z" />
+      <Camada cor="#1E4434" onda="M0 0H390V40C320 90 250 10 170 50S40 80 0 60Z" sobe={v.sobe[0]} alto={alto} />
+      <Camada cor="#123527" onda="M0 0H390V20C330 60 260 80 190 40S60 30 0 70Z" sobe={v.sobe[1]} alto={alto} />
+      <Camada cor="#072019" onda="M0 0H390V30C310 80 240 10 160 50S50 90 0 50Z" sobe={v.sobe[2]} alto={alto}>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: v.fundo }]}>
+          <Svg width="100%" height="100%">
+            <Defs>
+              <RadialGradient id="abFundo" cx="50%" cy="44%" rx="50%" ry="36%">
+                <Stop offset="0" stopColor="#409C6E" stopOpacity={0.13} />
+                <Stop offset="1" stopColor="#409C6E" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#abFundo)" />
           </Svg>
         </Animated.View>
-      </View>
-      <Animated.Text style={[est.marca, { opacity: v.marca, transform: [{ translateY: marcaY }] }]}>SPOT</Animated.Text>
+        <View style={{ width: TAM, height: TAM }}>
+          {TRILHA.map((p, i) => <Pedra key={'t' + i} p={p} valor={v.trilha[i]} />)}
+          {PILHA.map((p, i) => <Pedra key={'p' + i} p={p} valor={v.pilha[i]} cai />)}
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: brilhoO, transform: [{ scale: brilhoS }] }]}>
+            <Svg width={TAM} height={TAM} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}>
+              <Path transform="translate(812 64) scale(2.4)" fill="#F2EDE3"
+                d="M13 0c1.6 8.4 4.6 11.4 13 13-8.4 1.6-11.4 4.6-13 13-1.6-8.4-4.6-11.4-13-13 8.4-1.6 11.4-4.6 13-13Z" />
+            </Svg>
+          </Animated.View>
+        </View>
+        <Animated.Text style={[est.marca, { opacity: v.marca, transform: [{ translateY: marcaY }] }]}>SPOT</Animated.Text>
+      </Camada>
     </Animated.View>
   );
 }
 
 const est = StyleSheet.create({
-  tela: { ...StyleSheet.absoluteFill, backgroundColor: '#072019', alignItems: 'center', justifyContent: 'center' },
+  tela: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   marca: { marginTop: 26, fontFamily: 'Cinzel', fontSize: 30, letterSpacing: 8, color: '#C9CCC4' },
 });
 

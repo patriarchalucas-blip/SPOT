@@ -284,6 +284,14 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   **Adicionar spot** (`app/adicionar.js` com escolher o lugar, folha e salvar;
   `app/adicionar.css` só da folha; 14/12). Classes da folha usam `nv-`: o
   `ad-` já é da folha de adicionar do + (`#ov-adicionar`).
+  **Folha de entrar** (`app/login.js`, `app/login.css`, 20/12; `handleAuth`,
+  `pedirRecuperacao` e `authMode` seguem no `index.html`).
+- **Entrada do app (20/12, do vídeo do Duet)**: a abertura nativa sai como
+  cortina em 3 camadas de verde com borda em onda (`Abertura.js`; com Reduzir
+  movimento, só apaga). A folha de entrar é feita de 3 ondas que sobem; email e
+  senha na frente, Apple e Google em dois quadrados só com ícone. "Bem-vindo de
+  volta" só com a marca `spot_ja_entrou` (gravada ao logar, sobrevive ao Sair);
+  quem nunca entrou vê "Seus lugares, sua voz.". Criar conta rola as ondas.
 - **Folha Adicionar spot (14/12)**: fotos do lugar no topo, arrastar pro lado
   (até 5; só a 1ª baixa ao abrir, as outras quando a pessoa arrasta), o nome é
   o título, embaixo bairro e cidade (`bairroDosComponentes`), Quero ir | Fui,

@@ -1150,3 +1150,12 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - As folhas "Entendi" de cada aba continuam (o D não tratava delas).
 - 20/12, vendo no iPhone: "os contornos ficaram bons!", mas "não gostei dos pontinhos vivos". As luzes das cidades saíram (fica o halo que respira). Segunda vez que ele recusa ponto no mapa ("tira os pontinhos" em 15/12). E: "aproximar ainda não tá trazendo o nível de detalhe que eu havia imaginado".
 - 20/12: entre "detalhe sem build" (estados, costa fina, zoom 25×) e "ruas, com build", ele escolheu ruas. Feito no código: Apple Maps escuro dentro da caixa do mapa, entrando pelo nome da cidade ou pela pinça além do máximo, com o nome dos spots de Fui (sem ponto) e toque abrindo a ficha. Espera a build 1.0.5 (biblioteca nativa); na 1.0.4 não aparece.
+
+## 20/12/2026 — Entrada do app (abertura que vira a tela + folha de entrar)
+
+- O Lucas mandou um vídeo do login do app Duet ("achei muito bom essa tela de início"). O que vale dele: a abertura não some, ela vira a próxima tela. Prancha com 3 caminhos na noite verde (claude.ai/artifact/CuRaCMFgh7PYGMkrgVuXNt): A cortina em camadas, B login em camadas, C curvas de nível. Escolheu A + B.
+- A folha da B passou por 4 versões: a 1ª inventada ("muito feio"), a 2ª copiando a folha de hoje ("ta ruim ainda, esses botões. veja o exemplo"), a 3ª no molde do vídeo (email na frente, sociais em quadrados só com ícone), a 4ª com sociais em cima ("estava melhor antes"). Ficou a 3ª, mais a troca Entrar/Criar conta animada.
+- "Bem-vindo de volta apenas pra quem ja entrou no app ne": marca `spot_ja_entrou` no aparelho; quem nunca entrou vê "Seus lugares, sua voz.".
+- O cadastro não pede nome (a prancha tinha um campo Nome na troca; ficou de fora porque o nome vem do Google/Apple ou do primeiro acesso).
+- A troca de modo é imediata e só o texto espera a animação: a 1ª versão trocava o modo depois de 200 ms e a jornada de cadastro (e um dedo rápido) cadastrava no modo errado.
+- A abertura nativa vai por EAS Update (só JS); o site sobe no push.
