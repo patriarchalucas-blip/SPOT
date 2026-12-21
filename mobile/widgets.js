@@ -31,6 +31,14 @@ function carregar() {
   return desenhos;
 }
 
+// O componente que gera a imagem do mapa pro widget (GeradorDoMapa.js), ou
+// null em aparelho sem a biblioteca. O App só desenha se existir.
+function carregarGerador() {
+  if (!temWidgets) return null;
+  try { return require('./GeradorDoMapa').default } catch { return null }
+}
+export const GeradorDoMapa = carregarGerador();
+
 // Chamado quando o app abre e quando a língua muda: sem isto a extensão não
 // tem desenho nenhum pra mostrar (o widget fica vazio até o app abrir uma vez
 // depois de instalado). Nunca derruba o app.

@@ -44,12 +44,13 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
 - **Widgets da tela de início (21/12, esperam a build 1.0.6)**: SpotAI,
-  Adicionar (Spot · Cidade · País) e Spot (as abas do app; no pequeno, só a
-  Trilha), cada um em pequeno e médio. Escolhidos na prancha
-  claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX (D, G, H); recusados: Hotspots em
-  lista, Quero ir, tela bloqueada, SpotAI com perguntas. **O do mapa espera o
-  Lucas escolher (J só o mapa, K mapa e placar); o Hotspot com foto (I) ficou
-  sem resposta.** `expo-widgets`: os desenhos (`mobile/widgetDesenhos.js`)
+  Adicionar (Spot · Cidade · País), Spot (as abas do app; no pequeno, só a
+  Trilha) e Mapa (só o mapa, sem texto: médio o mundo, pequeno o lado do
+  mundo onde a pessoa mora), cada um em pequeno e médio. Escolhidos na prancha
+  claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX (D, G, H, J); recusados: Hotspots
+  em lista, Quero ir, tela bloqueada, SpotAI com perguntas, mapa com placar; o
+  Hotspot com foto (I) ficou sem resposta. O mapa entra como IMAGEM que o app
+  gera (`GeradorDoMapa.js`; o que desenhar e a janela em `widgetMapa.js`). `expo-widgets`: os desenhos (`mobile/widgetDesenhos.js`)
   viram texto e rodam na extensão do iPhone, sem enxergar nada de fora; o que
   dividem fica no `kit`, juntado por `comKit`. Toque = `spot://...`
   (`widgetLinks.js`, lista fixa); a casca manda o site agir quando ele saiu

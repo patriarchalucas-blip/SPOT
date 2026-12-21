@@ -1,6 +1,6 @@
 // OS WIDGETS DA TELA DE INÍCIO (21/12/2026). O Lucas escolheu na prancha
 // claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX: D (SpotAI), G (Adicionar) e
-// H (as abas do app + só a Trilha).
+// H (as abas do app + só a Trilha) e, depois, J (só o mapa).
 //
 //   SpotAI     pequeno: a pilha com o brilho e "Pergunte ao SpotAI"
 //              médio:   Trilha + SPOT, a pílula "Pergunte ao SpotAI" e o "+"
@@ -8,6 +8,9 @@
 //              médio:   Spot · Cidade · País, os três da folha do "+"
 //   Abas       pequeno: só a Trilha
 //              médio:   Trilha + SPOT, Você · Hotspots · Explorar · Listas e o "+"
+//   Mapa       pequeno: o lado do mundo onde a pessoa mora, de borda a borda
+//              médio:   o mundo, de borda a borda. Nada escrito em cima.
+//              (a imagem quem gera é o app: GeradorDoMapa.js)
 //
 // COMO ISTO RODA: função com 'widget' NÃO roda no app. O Babel a transforma
 // em texto, o app guarda esse texto e quem desenha é a extensão do iPhone, num
@@ -37,6 +40,7 @@ import { createWidget } from 'expo-widgets';
 import { Circle, Ellipse, HStack, Image, Link, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel,
+  aspectRatio,
   background,
   clipShape,
   containerBackground,
@@ -45,6 +49,7 @@ import {
   frame,
   offset,
   padding,
+  resizable,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 
@@ -273,6 +278,38 @@ function Abas(props, ambiente, k) {
   );
 }
 
+function Mapa(props, ambiente, k) {
+  'widget';
+  const p = props || {};
+  const pequeno = !!ambiente && ambiente.widgetFamily === 'systemSmall';
+  // O endereço do PNG que o app gravou na pasta dividida com a extensão.
+  const imagem = pequeno ? p.recorte : p.mundo;
+
+  // O app ainda não entregou o mapa (não abriu com os dados depois de
+  // atualizar): a Trilha no lugar. O toque leva pra aba Você, onde o mapa mora.
+  if (!imagem) {
+    return (
+      <VStack modifiers={k.base('spot://aba/dashboard')}>
+        <Spacer />
+        <HStack>
+          <Spacer />
+          {k.trilha(pequeno ? 84 : 64)}
+          <Spacer />
+        </HStack>
+        <Spacer />
+      </VStack>
+    );
+  }
+
+  // Sem margem (contentMarginsDisabled no app.json): o mapa vai de borda a
+  // borda, inteiro ('fit'), sobre o fundo do app. No médio, 4 de respiro.
+  return (
+    <VStack modifiers={k.base('spot://aba/dashboard').concat(pequeno ? [] : [padding({ all: 4 })])}>
+      <Image uiImage={imagem} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' })]} />
+    </VStack>
+  );
+}
+
 // Junta o TEXTO do kit com o TEXTO de um desenho numa função só, que é o que a
 // extensão guarda e roda. (No app `kit` e `desenho` já chegam como texto: o
 // Babel trocou as funções com 'widget' por ele.)
@@ -282,11 +319,28 @@ export function comKit(kitEmTexto, desenhoEmTexto) {
 }
 
 // Os nomes têm que ser os mesmos de `widgets[].name` no app.json.
-const DESENHOS = { SpotAI, Adicionar, Abas };
-const widgets = Object.keys(DESENHOS).map((nome) => createWidget(nome, comKit(kit, DESENHOS[nome])));
+const DESENHOS = { SpotAI, Adicionar, Abas, Mapa };
+const widgets = {};
+for (const nome of Object.keys(DESENHOS)) widgets[nome] = createWidget(nome, comKit(kit, DESENHOS[nome]));
 
-// Entrega os desenhos e os textos (na língua do app) pra extensão. Os widgets
-// não têm dado nenhum da conta: são portas de entrada.
+// Entrega os textos (na língua do app) aos widgets que são portas de entrada:
+// eles não têm dado nenhum da conta. O do mapa fica de fora: o que ele mostra
+// é a imagem, e escrever textos nele apagaria o mapa que já está lá.
 export function atualizarDesenhos(textos) {
-  for (const w of widgets) w.updateSnapshot(textos || {});
+  for (const nome of Object.keys(widgets)) {
+    if (nome !== 'Mapa') widgets[nome].updateSnapshot(textos || {});
+  }
+}
+
+// O mapa que está no widget agora (a assinatura dele), ou '' se nenhum.
+export async function mapaNoWidget() {
+  const linha = await widgets.Mapa.getTimeline();
+  const ultimo = Array.isArray(linha) && linha.length ? linha[linha.length - 1] : null;
+  return (ultimo && ultimo.props && ultimo.props.assinatura) || '';
+}
+
+// Entrega o mapa novo: { mundo, recorte } são endereços de PNG; assinatura
+// diz de quais países ele é (GeradorDoMapa.js).
+export function mostrarMapaNoWidget(mapa) {
+  widgets.Mapa.updateSnapshot(mapa);
 }

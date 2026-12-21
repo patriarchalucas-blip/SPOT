@@ -143,6 +143,16 @@
                 "systemSmall",
                 "systemMedium"
               ]
+            },
+            {
+              "name": "Mapa",
+              "displayName": "Mapa",
+              "description": "Os países onde você já foi.",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium"
+              ],
+              "contentMarginsDisabled": true
             }
           ]
         }

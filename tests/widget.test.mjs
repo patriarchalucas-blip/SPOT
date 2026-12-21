@@ -1,4 +1,4 @@
-// Widgets da tela de início (21/12): SpotAI, Adicionar e Abas. O toque abre o
+// Widgets da tela de início (21/12): SpotAI, Adicionar, Abas e Mapa. O toque abre o
 // app por spot://..., e a casca manda o SITE agir quando ele já saiu do
 // login. Os widgets em si só rodam no iPhone; aqui fica travado o que dá pra
 // conferir sem ele: os endereços, a espera e as amarras entre os arquivos.
@@ -86,7 +86,7 @@ test('os endereços escritos nos desenhos são os que a casca entende', () => {
 test('os widgets são os mesmos no código e no app.json', () => {
   const noCodigo = desenhos.match(/const DESENHOS = \{([^}]*)\}/)[1].split(',').map((s) => s.trim()).filter(Boolean);
   assert.deepEqual(doWidget.widgets.map((w) => w.name), noCodigo);
-  assert.deepEqual(noCodigo, ['SpotAI', 'Adicionar', 'Abas']);
+  assert.deepEqual(noCodigo, ['SpotAI', 'Adicionar', 'Abas', 'Mapa']);
   for (const w of doWidget.widgets) {
     assert.deepEqual(w.supportedFamilies, ['systemSmall', 'systemMedium'], w.name);
     assert.ok(w.displayName && w.description, w.name);
@@ -101,10 +101,12 @@ test('a biblioteca nativa só carrega em build que tem o widget', () => {
   // App.js e a porta não importam a biblioteca nem os desenhos no topo: quem
   // está numa build anterior recebe este código por EAS Update.
   for (const [nome, src] of [['App.js', app], ['widgets.js', porta]]) {
-    assert.doesNotMatch(src, /from 'expo-widgets'|from '@expo\/ui|from '\.\/widgetDesenhos'/, nome);
+    assert.doesNotMatch(src, /from 'expo-widgets'|from '@expo\/ui|from '\.\/widgetDesenhos'|from '\.\/GeradorDoMapa'/, nome);
   }
   assert.match(porta, /if \(!temWidgets\) return null;[\s\S]*require\('\.\/widgetDesenhos'\)/);
   assert.match(porta, /VERSAO_COM_WIDGETS = \[1, 0, 6\]/);
+  assert.match(porta, /function carregarGerador\(\) \{\n  if \(!temWidgets\) return null;\n  try \{ return require\('\.\/GeradorDoMapa'\)/);
+  assert.match(app, /\{GeradorDoMapa \? <GeradorDoMapa dados=\{dadosDaTela\.dashboard\} \/> : null\}/);
 });
 
 test('o que roda na extensão não usa nada de fora', () => {
@@ -113,7 +115,7 @@ test('o que roda na extensão não usa nada de fora', () => {
   assert.doesNotMatch(naExtensao, /\b(t|require|import|useState|useEffect|Platform|Updates|comKit|createWidget)\(/);
   assert.doesNotMatch(naExtensao, /\bDESENHOS\b|\bwidgets\b/);
   // Os desenhos só falam com o kit pelo terceiro parâmetro.
-  for (const nome of ['SpotAI', 'Adicionar', 'Abas']) {
+  for (const nome of ['SpotAI', 'Adicionar', 'Abas', 'Mapa']) {
     const corpo = desenhos.slice(desenhos.indexOf('function ' + nome + '('), desenhos.indexOf('\n}\n', desenhos.indexOf('function ' + nome + '(')));
     assert.ok(corpo.length > 400, nome);
     assert.doesNotMatch(corpo, /(^|[^.\w])(trilha|marcaDoSpotAI|botaoMais|marca|mais|icone|base)\(/, nome + ' chama o kit sem o k.');
@@ -206,4 +208,76 @@ test('todo ícone que o widget chama existe em PNG, nos dois tamanhos, e sai do 
   assert.deepEqual(Object.keys(ICONES_DO_WIDGET).sort(), Object.keys(imagens).sort());
   assert.equal(Object.keys(lerIcones(site)).length, 7);
   assert.throws(() => imagensDaPasta(['spot-x@2x.png']), /dois tamanhos/);
+});
+
+// ── o widget do mapa (widgetMapa.js: o que desenhar; GeradorDoMapa.js: a imagem) ──
+for (const a of ['widgetMapa', 'acharPais', 'rotulos', 'mundo']) {
+  fs.writeFileSync(path.join(dir, a + '.mjs'), ler('mobile/' + a + '.js').replace("from './mundo'", "from './mundo.mjs'"));
+}
+const { PAISES } = await import(pathToFileURL(path.join(dir, 'mundo.mjs')));
+const { projetar } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
+const { paisNoPonto } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
+const { quadroDoMundo, janelasDoMundo, janelaDeCasa, terraDe, camadasDoMapa, assinaturaDoMapa } = await import(pathToFileURL(path.join(dir, 'widgetMapa.mjs')));
+const QUADRO = quadroDoMundo(PAISES);
+const [ESQUERDA, MEIO, DIREITA] = janelasDoMundo(QUADRO);
+const casaEm = (lng, lat) => { const [x, y] = projetar(lng, lat); return { x, pais: paisNoPonto(PAISES, x, y, 6) }; };
+
+test('o mapa do widget cabe em três janelas quadradas, sem a Antártida', () => {
+  assert.ok(QUADRO[2] > QUADRO[3] * 2 && QUADRO[2] < QUADRO[3] * 2.5, 'o mundo tem pouco mais de dois quadrados de largura');
+  for (const j of [ESQUERDA, MEIO, DIREITA]) { assert.equal(j[2], QUADRO[3]); assert.equal(j[3], QUADRO[3]); }
+  assert.equal(ESQUERDA[0], QUADRO[0]);
+  assert.equal(DIREITA[0] + DIREITA[2], QUADRO[0] + QUADRO[2]);
+  assert.ok(QUADRO[1] + QUADRO[3] < 360, 'a Antártida ficou de fora');
+});
+
+test('a terra de casa sai do próprio mapa: Américas inteiras, ilha sozinha', () => {
+  const americas = terraDe(PAISES, 'Brazil');
+  for (const n of ['Canada', 'United States of America', 'Mexico', 'Panama', 'Colombia', 'Argentina', 'Chile']) assert.ok(americas.includes(n), n);
+  for (const n of ['Portugal', 'France', 'Morocco', 'Japan', 'Cuba', 'Greenland']) assert.ok(!americas.includes(n), n + ' não é terra das Américas');
+  assert.deepEqual(terraDe(PAISES, 'Japan'), ['Japan']);
+  const velho = terraDe(PAISES, 'Portugal');
+  for (const n of ['Spain', 'Germany', 'Egypt', 'South Africa', 'India', 'China']) assert.ok(velho.includes(n), n);
+  assert.deepEqual(terraDe(PAISES, 'Não existe'), []);
+});
+
+test('o widget pequeno mostra o lado do mundo onde a pessoa mora', () => {
+  const de = (lng, lat) => janelaDeCasa(QUADRO, PAISES, [], casaEm(lng, lat));
+  // Américas: São Paulo fica perto do meio do mapa, mas a terra dele é a da esquerda.
+  for (const [n, c] of Object.entries({ 'São Paulo': [-46.63, -23.55], 'Nova York': [-74, 40.7], 'Buenos Aires': [-58.38, -34.6], Havana: [-82.37, 23.11], Vancouver: [-123.1, 49.28] })) assert.deepEqual(de(...c), ESQUERDA, n);
+  for (const [n, c] of Object.entries({ Lisboa: [-9.14, 38.72], Londres: [-0.12, 51.5], 'Nairóbi': [36.82, -1.29], Reykjavik: [-21.9, 64.15], 'Cidade do Cabo': [18.42, -33.92] })) assert.deepEqual(de(...c), MEIO, n);
+  for (const [n, c] of Object.entries({ 'Tóquio': [139.69, 35.68], Sydney: [151.2, -33.87], Mumbai: [72.88, 19.08], Bangkok: [100.5, 13.75] })) assert.deepEqual(de(...c), DIREITA, n);
+  // Sem casa: onde há mais países visitados; sem nenhum, o meio.
+  assert.deepEqual(janelaDeCasa(QUADRO, PAISES, ['Japan', 'Thailand', 'Brazil'], null), DIREITA);
+  assert.deepEqual(janelaDeCasa(QUADRO, PAISES, ['Brazil', 'Argentina', 'Japan'], null), ESQUERDA);
+  assert.deepEqual(janelaDeCasa(QUADRO, PAISES, [], null), MEIO);
+  // Casa sem país achado (ponto no mar): decide pela posição.
+  assert.deepEqual(janelaDeCasa(QUADRO, PAISES, [], { x: ESQUERDA[0] + 50, pais: null }), ESQUERDA);
+});
+
+test('o desenho do mapa: terra, halo em duas voltas e os visitados por cima', () => {
+  const cores = { fundo: '#072019', terra: '#2C4A41', visitado: '#F2EDE3' };
+  const c = camadasDoMapa(PAISES, ['Brazil', 'Japan'], cores);
+  const mapa = PAISES.filter((p) => !/antarct/i.test(p.n)).length;
+  assert.equal(c.length, (mapa - 2) + 2 * 3);
+  assert.equal(c.filter((x) => x.preenche === cores.visitado).length, 2);
+  assert.equal(c.filter((x) => x.preenche === 'none' && x.traco === cores.visitado).length, 4);
+  // Os visitados são os últimos: nada de terra por cima deles.
+  assert.deepEqual(c.slice(-2).map((x) => x.preenche), [cores.visitado, cores.visitado]);
+  assert.equal(camadasDoMapa(PAISES, null, cores).length, mapa);
+  // As cores são as da aba Você.
+  const gerador = ler('mobile/GeradorDoMapa.js');
+  assert.match(gerador, /const CORES = \{ fundo: BASE, terra: MAP_LAND, visitado: GREEN \};/);
+});
+
+test('o mapa só é refeito quando muda o que ele mostra', () => {
+  const a = assinaturaDoMapa(['Brazil', 'Japan'], ESQUERDA);
+  assert.equal(assinaturaDoMapa(['Japan', 'Brazil', 'Brazil'], ESQUERDA), a, 'ordem e repetição não mudam');
+  assert.notEqual(assinaturaDoMapa(['Brazil', 'Japan', 'Peru'], ESQUERDA), a);
+  assert.notEqual(assinaturaDoMapa(['Brazil', 'Japan'], MEIO), a, 'mudou de casa, mudou a janela');
+  const gerador = ler('mobile/GeradorDoMapa.js');
+  assert.match(gerador, /if \(vivo && atual !== plano\.assinatura\) setGerando\(plano\);/);
+  // Os textos dos outros widgets não podem apagar o mapa que já está lá.
+  assert.match(desenhos, /if \(nome !== 'Mapa'\) widgets\[nome\]\.updateSnapshot\(textos \|\| \{\}\);/);
+  const doMapa = doWidget.widgets.find((w) => w.name === 'Mapa');
+  assert.equal(doMapa.contentMarginsDisabled, true, 'de borda a borda');
 });

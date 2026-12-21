@@ -74,7 +74,7 @@ import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
 import { BASE, INK, INK2, GREEN } from './cores';
 import { t, definirIdioma } from './idioma';
-import { atualizarWidgets } from './widgets';
+import { atualizarWidgets, GeradorDoMapa } from './widgets';
 import { abaDoWidget, acaoDoWidget, comandoDoWidget, widgetPodeAgir } from './widgetLinks';
 
 // Para onde o navegador do sistema devolve o login. Tem que ser IGUALZINHO
@@ -955,6 +955,9 @@ function Conteudo() {
             />
           ) : null}
         </View>
+        {/* Gera a imagem do mapa pro widget quando os países mudam (21/12).
+            Invisível; só existe em build que tem widget. */}
+        {GeradorDoMapa ? <GeradorDoMapa dados={dadosDaTela.dashboard} /> : null}
         {abrindo ? (
           <Abertura pronto={!carregando} aoTerminar={fimDaAbertura} />
         ) : carregando ? (

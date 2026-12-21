@@ -21,9 +21,9 @@ pra "Já compilado".
 > publicado com a versão 1.0.4 de volta no `app.json` (só na hora, sem commit).
 > Contrato renovado em 21/12 (o License Agreement novo travava a API com 403).
 
-- **Widgets da tela de início: SpotAI, Adicionar e Spot (abas + Trilha)** (21/12,
-  o Lucas escolheu na prancha claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX: D, G
-  e H). FEITO NO CÓDIGO, **pede BUILD 1.0.6**: bibliotecas nativas novas
+- **Widgets da tela de início: SpotAI, Adicionar, Spot (abas + Trilha) e Mapa**
+  (21/12, o Lucas escolheu na prancha claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX:
+  D, G, H e J). FEITO NO CÓDIGO, **pede BUILD 1.0.6**: bibliotecas nativas novas
   `expo-widgets` 57.0.28 e `@expo/ui` 57.0.26, e o plugin no `app.json` cria
   uma EXTENSÃO no app (`app.meuspot.spot.ExpoWidgetsTarget`) e o grupo
   `group.app.meuspot.spot`, por onde o app entrega os desenhos pra ela.
@@ -33,6 +33,15 @@ pra "Já compilado".
     País (cada um abre direto o seu caminho da folha do "+").
   - **Spot** (nome `Abas` no código): pequeno, só a Trilha; médio, Trilha +
     SPOT, Você · Hotspots · Explorar · Listas e o "+".
+  - **Mapa**: só o mapa, de borda a borda, sem nada escrito. Médio, o mundo;
+    pequeno, o lado do mundo onde a pessoa mora (três janelas quadradas do
+    mapa; vale a que pega a terra de casa: `widgetMapa.js`). O widget não
+    desenha caminho, então o mapa é IMAGEM gerada pelo app: `GeradorDoMapa.js`
+    monta o mapa (mesmos contornos, cores e halo da aba Você) num canto
+    invisível, pede o PNG ao `react-native-svg` (`toDataURL`), grava na pasta
+    dividida com a extensão (`expo-file-system`, que já vinha dentro do Expo e
+    agora está no `package.json`) e avisa o widget. Só refaz quando mudam os
+    países ou a casa; antes disso o widget mostra a Trilha. Toque abre a Você.
   - Arquivos: `widgetDesenhos.js` (o kit que os três dividem + os desenhos),
     `widgets.js` (a guarda), `widgetLinks.js` (`spot://spotai`, `mais`,
     `novo/<spot|cidades|paises>`, `aba/<aba>`), `App.js` (a ação espera o
@@ -57,6 +66,11 @@ pra "Já compilado".
     O que o ensaio NÃO prova é o Xcode compilando e o iPhone achando fonte e
     imagem: fonte não achada cai na do sistema, imagem não achada fica em
     branco (não quebra). O "+" e o brilho da pilha são símbolos do sistema.
+  - **Instalação consertada (21/12):** o `@expo/ui` puxava sozinho um
+    `react-dom` 19.3 que não casa com o `react` 19.2 do app, e a instalação
+    seguinte já recusava (ERESOLVE): a build ia parar no `npm ci`. Agora o
+    `react-dom` está fixo em 19.2.3 no `package.json` (o app não usa; é só pra
+    a conta fechar). `npm ci --dry-run` passa.
   - **Não visto rodando** (Windows, sem simulador). Passou: `eslint`,
     `expo export`, `tests/widget.test.mjs` e um ensaio dos desenhos com
     componentes de mentira (os três montam nas duas medidas, em português e
@@ -68,6 +82,13 @@ pra "Já compilado".
     (pequeno inteiro, pílula, "+", Spot/Cidade/País, cada aba) com o app
     fechado E em segundo plano; o texto em inglês; os widgets ficam vazios
     até o app abrir uma vez depois de atualizar.
+  - **O mapa é a parte mais incerta sem iPhone.** O desenho e as janelas
+    foram ensaiados aqui (as mesmas camadas, em SVG: batem com a prancha; São
+    Paulo cai nas Américas, Lisboa no meio, Tóquio na direita). O que só o
+    iPhone mostra: o PNG sair de um mapa invisível; a gravação na pasta
+    dividida; o widget abrir a imagem pelo endereço do arquivo e esticar sem
+    cortar; o mapa trocar ao marcar um país novo (abrir o app, esperar uns 4 s
+    e olhar o widget). Se ficar só a Trilha, um desses passos falhou.
 
 - **Tela de abertura do iPhone escura** (10/12, pedido do Lucas): era branca
   porque no Expo 57 o `splash` do app.json não faz nada sozinho — quem gera a
