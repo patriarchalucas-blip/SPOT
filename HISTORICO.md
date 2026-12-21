@@ -1160,3 +1160,9 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - A troca de modo é imediata e só o texto espera a animação: a 1ª versão trocava o modo depois de 200 ms e a jornada de cadastro (e um dedo rápido) cadastrava no modo errado.
 - A abertura nativa vai por EAS Update (só JS); o site sobe no push.
 - 21/12, com o OK do Lucas ("Pode usar o token"): EAS Update production, 1.0.4, iOS, grupo `854546ee-c1fe-40d0-8046-1f9bab0015a1`, feito a partir do `main` (b4e44f2) numa pasta à parte, pra não levar o mapa com ruas (commit local de outra sessão, que espera a build 1.0.5). Foi junto a saída das luzes piscando do mapa (f619fe3). Não há versão em revisão (a 1.0.5 nunca foi compilada).
+
+## 21/12/2026 — Pôr um lugar: lista ficava com 4, e o escolhido não vai mais em 1º
+
+- O Lucas pôs o Standing Sushi Bar e tirou o Raccoon em SP: sumiu mais um, ficaram 4. Ao pôr, o 5º do robô era cortado pra caber; ao tirar, ninguém entrava no lugar. Agora quem foi tirado não ocupa vaga, e tirar/pôr/publicar completam até 5 com o próximo da fila (`completarListas`: só o que o robô já leu, sem buscar nada novo; a marca da publicação da mesma semana não conta como "já saiu").
+- "Entrou direto em 1º, nesse caso tudo bem, mas não deixaria como regra": o escolhido entra depois dos que têm 2+ vozes e antes dos que completam com 1 voz.
+- 21/12: "roda a build 1.0.5". Versão 1.0.5 no `app.json`, Expo alinhado (57.0.34), saiu o `splash` solto (o `expo-doctor` reprovava; quem desenha é o plugin). Build 24 de produção pronta no EAS (`3e5c177e`), ainda não enviada: o envio pede o contrato do App Store Connect renovado.

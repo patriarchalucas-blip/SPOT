@@ -12,6 +12,15 @@ pra "Já compilado".
 
 ## Na fila
 
+> **21/12/2026: build 24 (1.0.5) de produção PRONTA, não enviada à Apple** (pedido do Lucas, EAS build
+> `3e5c177e-3fe1-48a4-a16f-b854b94ccb78`, commit `1a41fc1`). Leva TUDO que está
+> no código: ruas da cidade (`react-native-maps`), abertura escura
+> (`expo-splash-screen`), Expo alinhado (57.0.34) e o que já tinha ido por EAS
+> Update. **Desde o commit `012f650` o `app.json` diz 1.0.5: `eas update` sai
+> só pra runtime 1.0.5.** Pra quem ainda está na 1.0.4, update precisa ser
+> publicado com a versão 1.0.4 de volta no `app.json` (só na hora, sem commit).
+> Enviar pra Apple pede o contrato do App Store Connect renovado (venceu).
+
 - **Tela de abertura do iPhone escura** (10/12, pedido do Lucas): era branca
   porque no Expo 57 o `splash` do app.json não faz nada sozinho — quem gera a
   tela é o pacote `expo-splash-screen` (instalado agora) e ele SÓ lê o que vai
