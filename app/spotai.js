@@ -154,8 +154,9 @@ function bairroDoEndereco(e){
   return m?m[1].trim():(cityOf({address:e})||'');
 }
 function biaPreco(x){
-  const r=v=>'R$ '+Math.round(v);
-  if(x.precoDe&&x.precoAte)return 'R$ '+Math.round(x.precoDe)+'–'+Math.round(x.precoAte)+' por pessoa';
+  const s=({'':'R$ ',BRL:'R$ ',USD:'US$ ',EUR:'€ ',GBP:'£ ',JPY:'¥ ',ARS:'AR$ '})[x.moeda||'']||(String(x.moeda).slice(0,3)+' ');
+  const r=v=>s+Math.round(v);
+  if(x.precoDe&&x.precoAte)return s+Math.round(x.precoDe)+'–'+Math.round(x.precoAte)+' por pessoa';
   if(x.precoDe)return 'A partir de '+r(x.precoDe)+' por pessoa';
   if(x.preco)return '$'.repeat(x.preco);
   return '';

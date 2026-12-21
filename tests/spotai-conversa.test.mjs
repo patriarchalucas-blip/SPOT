@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { onRequestPost, onRequestGet, lerConversa, lerPlano, lerTexto, ordenarPelaIndicacao, indicacoesQueCabem, cidadeDe, bairroDe } from '../functions/api/spotai.js';
+import { onRequestPost, onRequestGet, lerConversa, lerPlano, lerTexto, ordenarPelaIndicacao, indicacoesQueCabem, cidadeDe, bairroDe, semRepetirRede, linhaDoCandidato, textoDaConversa } from '../functions/api/spotai.js';
 
 // SpotAI que conversa (15/12). As regras que não podem falhar ficam no código,
 // não na IA: pergunta no máximo uma vez, nunca repete lugar,
@@ -161,4 +161,21 @@ test('SpotAI novo: o ensaio roda a lista fixa, guarda e tem teto por dia', async
   for (let i = 1; i < 15; i++) await onRequestPost({ request: new Request('https://x/api/spotai', { method: 'POST', body: JSON.stringify({ op: 'ensaio', parte: 1 }) }), env: e });
   const teto = await (await onRequestPost({ request: new Request('https://x/api/spotai', { method: 'POST', body: JSON.stringify({ op: 'ensaio', parte: 0 }) }), env: e })).json();
   assert.strictEqual(teto.capped, 'dia');
+});
+
+// Ensaio de 21/12: rede repetida, preço em dólar como real, data e língua.
+test('SpotAI: uma casa por rede, moeda do lugar, data e língua vão pra IA', async () => {
+  const L = [
+    { nome: 'La Braciera Pizzaria - Jardins', endereco: 'Alameda Lorena - Cerqueira César, São Paulo' },
+    { nome: 'Margherita Pizzeria', endereco: 'Alameda Tietê - Jardins, São Paulo' },
+    { nome: 'La Braciera Pizzaria - Higienópolis', endereco: 'R. Brotero - Santa Cecilia, São Paulo' },
+    { nome: 'Nusa Copacabana', endereco: 'Av. Atlântica - Copacabana, Rio' },
+    { nome: 'Nusa Leblon', endereco: 'R. Rita Ludolf - Leblon, Rio' }
+  ];
+  assert.deepStrictEqual(semRepetirRede(L).map((x) => x.nome), ['La Braciera Pizzaria - Jardins', 'Margherita Pizzeria', 'Nusa Copacabana']);
+  assert.match(linhaDoCandidato({ nome: 'Refinery', precoDe: 30, precoAte: 90, moeda: 'USD' }, 0), /US\$ 30–90/);
+  assert.match(linhaDoCandidato({ nome: 'Bar', precoDe: 30, moeda: 'BRL' }, 0), /R\$ 30\+/);
+  const t = textoDaConversa([], 'best rooftop in NY', '21 de dezembro de 2026');
+  assert.match(t, /Hoje é 21 de dezembro de 2026/);
+  assert.match(t, /em inglês, tudo em inglês/);
 });

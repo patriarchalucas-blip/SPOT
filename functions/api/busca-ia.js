@@ -83,7 +83,7 @@ export async function onRequestPost(context) {
   // O mesmo pedido na mesma região, nas últimas 24 h, sai do guardado: não
   // gasta IA, nem Google, nem a cota da pessoa.
   const regiao = temPos ? (Math.round(lat * 20) / 20) + ',' + (Math.round(lng * 20) / 20) : normalizar(cidade);
-  const chave = 'buscaia_v2_' + await resumo(pedido + '|' + regiao);
+  const chave = 'buscaia_v3_' + await resumo(pedido + '|' + regiao);
   const guardado = await lerKV(env, chave);
   if (guardado) { try { return json(JSON.parse(guardado)) } catch (e) {} }
 
@@ -248,16 +248,22 @@ export function lugaresDoGoogle(places, ent) {
     const pr = p.priceRange || {};
     const de = pr.startPrice ? Number(pr.startPrice.units) || null : null;
     const ate = pr.endPrice ? Number(pr.endPrice.units) || null : null;
+    const moeda = String((pr.startPrice && pr.startPrice.currencyCode) || (pr.endPrice && pr.endPrice.currencyCode) || '').slice(0, 3);
     const ph = (p.photos || [])[0];
     return {
       id: p.id, nome: p.displayName.text || '', endereco: p.formattedAddress || '',
       lat: p.location ? p.location.latitude : null, lng: p.location ? p.location.longitude : null,
-      nota: Number(p.rating) || null, preco: NIVEL[p.priceLevel] || null, precoDe: de, precoAte: ate,
+      nota: Number(p.rating) || null, preco: NIVEL[p.priceLevel] || null, precoDe: de, precoAte: ate, moeda,
       tipo: p.primaryType || '', maps: p.googleMapsUri || '', site: /^https:\/\//.test(p.websiteUri || '') ? p.websiteUri : '',
       foto: ph && ph.name ? '/api/place-photo?ref=' + encodeURIComponent(ph.name) + '&s=' + idDaFoto(ph) + '&w=400' : '',
       categoria: (ent && ent.categoria) || 'food'
     };
-  }).filter((x) => !max || !x.precoDe || x.precoDe <= max * 1.2);
+  }).filter((x) => !max || !x.precoDe || (x.moeda && x.moeda !== 'BRL') || x.precoDe <= max * 1.2);
+}
+
+// "R$ ", "US$ ", "€ ": o Google dá o preço na moeda do lugar (Nova York em dólar).
+export function simboloDaMoeda(m) {
+  return ({ '': 'R$ ', BRL: 'R$ ', USD: 'US$ ', EUR: '€ ', GBP: '£ ', JPY: '¥ ', ARS: 'AR$ ' })[m || ''] || (m + ' ');
 }
 
 function normalizar(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ').trim() }
