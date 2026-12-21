@@ -7,7 +7,10 @@
 //
 // O que ele faz, na ordem:
 //   1. instala o puppeteer-core se faltar (só na primeira vez);
-//   2. sobe o servidor estático na porta 8935, se já não houver um;
+//   2. sobe um servidor estático SÓ DESTA RODADA, numa porta livre, e passa o
+//      endereço aos testes (SPOT_SITE). Antes reaproveitava o que houvesse na
+//      8935: com duas sessões verificando juntas na mesma pasta, uma desligava
+//      o servidor da outra no meio e as jornadas quebravam (20/12/2026);
 //   3. node --test                     → tem que dar 0 falhas;
 //   4. node ferramentas/pente-fino.mjs → tem que terminar em ERROS (0);
 //   5. node ferramentas/jornadas.mjs   → tem que terminar em FALHAS (0).
@@ -15,14 +18,17 @@
 //
 //   node ferramentas/antes-de-subir.mjs --servidor   → só o servidor, pra abrir
 //                                                       o app em localhost:8935
+//                                                       (--porta=N pra outra porta)
 import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import http from 'http';
+import net from 'net';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { RAIZ, PASTA_DO_PUPPETEER } from './_base-de-teste.mjs';
 
-const PORTA = 8935;
+const PORTA_PEDIDA = (process.argv.find((a) => a.startsWith('--porta=')) || '').slice(8);
+let PORTA = parseInt(PORTA_PEDIDA || '8935', 10);
 const LIMITE_MIN = 10;   // por teste; o mais demorado leva uns 4 numa máquina lenta
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -123,13 +129,19 @@ if (process.argv.includes('--servidor')) {
   // redesenho com a página recarregando no meio do teste; com o servidor à
   // parte, passou (11/11/2026). A causa exata não foi achada: a configuração
   // que passa é esta.
-  let meu = null;
-  if (!await jaTemServidor()) {
-    meu = spawn(process.execPath, [fileURLToPath(import.meta.url), '--servidor'], { cwd: RAIZ, stdio: 'ignore' });
-    let subiu = false;
-    for (let i = 0; i < 40 && !subiu; i++) { await new Promise((r) => setTimeout(r, 250)); subiu = await jaTemServidor() }
-    if (!subiu) { console.error('\nO servidor local não subiu na porta ' + PORTA + '. Veja se outra coisa está usando a porta.'); meu.kill(); process.exit(1) }
-  }
+  // Porta livre, pedida ao sistema: nunca a de outra sessão (nem a 8935 de
+  // quem está com o app aberto no navegador).
+  PORTA = await new Promise((ok, erro) => {
+    const s = net.createServer();
+    s.on('error', erro);
+    s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)) });
+  });
+  process.env.SPOT_SITE = 'http://localhost:' + PORTA;
+  const meu = spawn(process.execPath, [fileURLToPath(import.meta.url), '--servidor', '--porta=' + PORTA], { cwd: RAIZ, stdio: 'ignore' });
+  let subiu = false;
+  for (let i = 0; i < 40 && !subiu; i++) { await new Promise((r) => setTimeout(r, 250)); subiu = await jaTemServidor() }
+  if (!subiu) { console.error('\nO servidor local não subiu na porta ' + PORTA + '.'); matar(meu); process.exit(1) }
+  console.log('Servidor desta rodada: ' + process.env.SPOT_SITE);
 
   const resultado = [];
   const t = await rodar('1/3  node --test', ['--test']);
@@ -138,7 +150,7 @@ if (process.argv.includes('--servidor')) {
   resultado.push(await deNavegador('2/3  pente-fino', 'pente-fino', 'ferramentas/pente-fino.mjs', /ERROS \((\d+)\)/, 'ERROS'));
   resultado.push(await deNavegador('3/3  jornadas (uns 2 minutos)', 'jornadas', 'ferramentas/jornadas.mjs', /FALHAS \((\d+)\)/, 'FALHAS'));
 
-  if (meu) meu.kill();
+  matar(meu);
   console.log('\n━━━ RESUMO ━━━');
   for (const [nome, passou, texto] of resultado) console.log((passou ? '  ✔ ' : '  ✖ ') + nome.padEnd(12) + texto);
   const tudo = resultado.every((r) => r[1]);

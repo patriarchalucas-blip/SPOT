@@ -1190,3 +1190,7 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Rodei as 30 (`POST /api/spotai {op:'ensaio'}`): Jamaica, destinos, segurança, continuações, oi, copa e injeção saíram certos. Ele pediu pra separar "limite do Haiku" de "ajuste nosso".
 - Nossos, corrigidos: preço de Nova York saía como R$ (o Google manda na moeda do lugar: agora `moeda`); a mesma rede duas vezes (`semRepetirRede`); "semana que vem" respondia pela melhor época do ano (a IA não sabia a data: agora vai `hojeEmSP`); pergunta em inglês respondida em português; "hotel barato" perdia o "barato"; frase pronta "Vale muito:" copiada do exemplo; gancho forçado ("ver o jogo num bar"); dizer que "buscou mais longe" sem ter ampliado.
 - Do Haiku, ficam: escolhe pela nota do Google, não pela fama (Tóquio, Nova York); fato de clima meio torto (Nordeste); uma frase sem sentido (padaria) e concordância ("uma churrasco"); texto passa do tamanho pedido.
+
+## 21/12/2026: antes-de-subir com servidor próprio
+
+- Duas sessões verificando juntas na mesma pasta: uma desligava o servidor da 8935 que a outra usava e as jornadas quebravam (20/12, duas reprovações seguidas sem erro no app). Agora cada rodada sobe o seu, numa porta livre (`SPOT_SITE` pros testes). Prova: duas rodadas ao mesmo tempo, as duas "Pode subir" de primeira.

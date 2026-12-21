@@ -110,7 +110,7 @@ pg.on('request', r => {
   if (u.includes('/api/')) return r.respond({ status: 200, contentType: 'application/json', body: '{}' });
   r.continue();
 });
-await pg.goto('http://localhost:8935/index.html');
+await pg.goto((process.env.SPOT_SITE || 'http://localhost:8935') + '/index.html');
 await new Promise(r => setTimeout(r, 2000));
 const passoDe = async (nome, fn, espera) => {
   passo = nome;
