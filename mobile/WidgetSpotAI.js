@@ -15,9 +15,13 @@
 // SÓ CARREGAR POR widgets.js: este arquivo puxa `expo-widgets` e `@expo/ui`,
 // bibliotecas nativas que só existem a partir da build 1.0.6.
 //
-// O que NÃO é igual à prancha, e por quê: a extensão não tem as fontes do app
-// (Archivo, Cinzel), então o texto sai na fonte do iPhone e o "SPOT" na serifa
-// do sistema. O brilho da pilha é o símbolo "sparkle" do sistema.
+// FONTES: a extensão é outro pacote e não tem as fontes que o app carrega. Quem
+// embute Archivo e Cinzel nela é o plugin `plugins/fontes-do-widget.cjs`, e
+// aqui a fonte é chamada pelo nome INTERNO do arquivo (`Archivo-Regular`,
+// `ArchivoExtraCondensed-Bold`, `Cinzel-Medium`: os mesmos nomes do app.json).
+// Nome que o iPhone não achar cai na fonte do sistema, sem quebrar.
+// O que ainda não é igual à prancha: o brilho da pilha é o símbolo "sparkle"
+// do sistema (o widget não desenha caminho livre).
 
 import { createWidget } from 'expo-widgets';
 import { Circle, Ellipse, HStack, Image, Link, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
@@ -95,7 +99,7 @@ function SpotAI(props, ambiente) {
         <VStack alignment="leading" spacing={0}>
           {marcaDoSpotAI(40)}
           <Spacer />
-          <Text modifiers={[font({ size: 22, weight: 'bold' }), foregroundStyle(TINTA)]}>{pergunte}</Text>
+          <Text modifiers={[font({ family: 'ArchivoExtraCondensed-Bold', size: 26 }), foregroundStyle(TINTA)]}>{pergunte}</Text>
         </VStack>
         <Spacer />
       </HStack>
@@ -106,7 +110,7 @@ function SpotAI(props, ambiente) {
     <VStack alignment="leading" spacing={0} modifiers={[containerBackground(FUNDO, 'widget'), widgetURL('spot://spotai')]}>
       <HStack spacing={8} alignment="center">
         {trilha(30)}
-        <Text modifiers={[font({ size: 19, weight: 'semibold', design: 'serif' }), foregroundStyle(CLARO)]}>SPOT</Text>
+        <Text modifiers={[font({ family: 'Cinzel-Medium', size: 19 }), foregroundStyle(CLARO)]}>SPOT</Text>
         <Spacer />
       </HStack>
       <Spacer />
@@ -117,7 +121,7 @@ function SpotAI(props, ambiente) {
             alignment="center"
             modifiers={[padding({ horizontal: 18 }), frame({ height: 52 }), background(SUPERFICIE), clipShape('capsule')]}>
             {marcaDoSpotAI(20)}
-            <Text modifiers={[font({ size: 15 }), foregroundStyle(TINTA)]}>{pergunte}</Text>
+            <Text modifiers={[font({ family: 'Archivo-Regular', size: 15 }), foregroundStyle(TINTA)]}>{pergunte}</Text>
             <Spacer />
           </HStack>
         </Link>

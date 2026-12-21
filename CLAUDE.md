@@ -49,7 +49,11 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   desenho (`mobile/WidgetSpotAI.js`) vira texto e roda na extensão do iPhone,
   sem enxergar nada de fora da função. Toque = `spot://spotai` ou `spot://mais`
   (`widgetLinks.js`); a casca manda o site agir quando ele saiu do login. Só
-  carrega com runtime ≥ 1.0.6 (`widgets.js`). Testes: `tests/widget.test.mjs`.
+  carrega com runtime ≥ 1.0.6 (`widgets.js`). Archivo e Cinzel vão embutidas
+  na extensão por `plugins/fontes-do-widget.cjs` (no `app.json`, antes do
+  `expo-widgets`). Testes: `tests/widget.test.mjs`. **Segunda rodada na mesma
+  prancha (F a I: SpotAI com perguntas, Adicionar, abas do app + Trilha,
+  Hotspot com foto) espera o Lucas escolher.**
 - **Abas e telas principais**: Você (mapa + placar + perfil/`conta`), Hotspots
   (lista da semana por cidade + feed dos amigos), Explorar (mapa de borda a
   borda, `EXM`/`exm*`), Listas (Suas | Compartilhadas, com roteiro por dia e as

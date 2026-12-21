@@ -100,6 +100,17 @@
         }
       ],
       [
+        "./plugins/fontes-do-widget.cjs",
+        {
+          "fontes": {
+            "Archivo-Regular.ttf": "./assets/fontes/Archivo-400.ttf",
+            "Archivo-Bold.ttf": "./assets/fontes/Archivo-700.ttf",
+            "ArchivoExtraCondensed-Bold.ttf": "./assets/fontes/Archivo-Condensada-700.ttf",
+            "Cinzel-Medium.ttf": "./node_modules/@expo-google-fonts/cinzel/500Medium/Cinzel_500Medium.ttf"
+          }
+        }
+      ],
+      [
         "expo-widgets",
         {
           "bundleIdentifier": "app.meuspot.spot.ExpoWidgetsTarget",

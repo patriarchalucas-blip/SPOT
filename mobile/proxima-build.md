@@ -38,15 +38,24 @@ pra "Já compilado".
     identificador da extensão, o grupo e o perfil dela. NÃO SEI se a chave da
     API guardada na Expo basta ou se vai pedir o login da Apple (que esta
     máquina não alcança): conferir no começo da build, antes de gastar a fila.
-  - **Não é igual à prancha:** a extensão não tem Archivo nem Cinzel, então o
-    texto sai na fonte do iPhone e o "SPOT" na serifa do sistema; o brilho é o
-    símbolo "sparkle" do sistema. Se o Lucas quiser as fontes do app, é
-    embutir os .ttf na extensão (o plugin não faz sozinho).
+  - **Fontes do app dentro do widget** (21/12, pedido do Lucas): a extensão é
+    outro pacote e não tinha Archivo nem Cinzel. O plugin
+    `plugins/fontes-do-widget.cjs` (no `app.json`, ANTES do `expo-widgets`)
+    copia os quatro .ttf pra extensão, lista no Info.plist dela (UIAppFonts) e
+    põe na fase "Resources" do alvo. O widget chama pelo nome interno
+    (`ArchivoExtraCondensed-Bold`, `Archivo-Regular`, `Cinzel-Medium`).
+    ENSAIADO nesta máquina numa cópia descartável (montagem do projeto do
+    iPhone com os plugins de verdade): os arquivos, o Info.plist e o projeto
+    do Xcode saem certos, e montar duas vezes não duplica. O que o ensaio NÃO
+    prova é o Xcode compilando e o iPhone achando a fonte: se algum nome não
+    for achado, o texto cai na fonte do sistema (não quebra). O brilho da
+    pilha segue sendo o símbolo "sparkle" do sistema.
   - **Não visto rodando** (Windows, sem simulador). Passou: `eslint`,
     `expo export`, `tests/widget.test.mjs` e um ensaio do desenho com
     componentes de mentira (as duas medidas montam). Conferir no iPhone: o
     widget aparece na galeria com o nome "SpotAI"; a pilha e a Trilha no lugar
-    (são elipses posicionadas à mão); a pílula ocupando a largura; o toque no
+    (são elipses posicionadas à mão); o título em Archivo condensada e o "SPOT"
+    em Cinzel (e não na fonte do iPhone); a pílula ocupando a largura; o toque no
     pequeno, na pílula e no "+" com o app fechado E em segundo plano; o texto
     em inglês; o widget fica vazio até o app abrir uma vez depois de atualizar.
 

@@ -77,3 +77,58 @@ test('a função do widget não usa nada de fora dela', () => {
   assert.ok(corpo.length > 500);
   assert.doesNotMatch(corpo, /\b(t|require|import|useState|useEffect|Platform|Updates)\(/);
 });
+
+// ── as fontes do app dentro do widget (plugins/fontes-do-widget.cjs) ──
+// A extensão é outro pacote: sem embutir, o texto cai na fonte do iPhone.
+import { createRequire } from 'node:module';
+const { comFontesNoPlist } = createRequire(import.meta.url)('../mobile/plugins/fontes-do-widget.cjs');
+const iPlugin = (nome) => config.plugins.findIndex((p) => (Array.isArray(p) ? p[0] : p) === nome);
+const fontes = (config.plugins[iPlugin('./plugins/fontes-do-widget.cjs')] || [])[1]?.fontes || {};
+
+// O nome "PostScript" gravado dentro do .ttf: é por ele que o iPhone acha a fonte.
+function nomeInterno(arquivo) {
+  const b = fs.readFileSync(arquivo);
+  let off = 0;
+  for (let i = 0; i < b.readUInt16BE(4); i++) { const p = 12 + i * 16; if (b.toString('latin1', p, p + 4) === 'name') off = b.readUInt32BE(p + 8); }
+  const n = b.readUInt16BE(off + 2), textos = off + b.readUInt16BE(off + 4);
+  let achado = '';
+  for (let i = 0; i < n; i++) {
+    const p = off + 6 + i * 12;
+    if (b.readUInt16BE(p + 6) !== 6) continue;
+    const cru = b.subarray(textos + b.readUInt16BE(p + 10), textos + b.readUInt16BE(p + 10) + b.readUInt16BE(p + 8));
+    const unicode = b.readUInt16BE(p) !== 1;
+    if (unicode || !achado) achado = unicode ? Buffer.from(cru).swap16().toString('utf16le') : cru.toString('latin1');
+  }
+  return achado;
+}
+
+test('o plugin das fontes vem ANTES do expo-widgets (é assim que roda depois dele)', () => {
+  assert.ok(iPlugin('./plugins/fontes-do-widget.cjs') >= 0, 'plugin das fontes no app.json');
+  assert.ok(iPlugin('./plugins/fontes-do-widget.cjs') < iPlugin('expo-widgets'));
+});
+
+test('toda fonte que o widget chama está embutida, com o nome interno certo', () => {
+  const usadas = [...desenho.matchAll(/family: '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(usadas.length >= 3);
+  for (const f of usadas) assert.ok(fontes[f + '.ttf'], 'falta embutir ' + f);
+  assert.doesNotMatch(desenho.slice(desenho.indexOf("'widget';")), /font\(\{ size:/, 'texto sem fonte do app');
+  let conferidas = 0;
+  for (const [nome, caminho] of Object.entries(fontes)) {
+    const arquivo = path.join('mobile', caminho);
+    // A Cinzel vem do node_modules da casca, que o CI do site não instala.
+    if (!fs.existsSync(arquivo)) { assert.match(caminho, /^\.\/node_modules\//, 'arquivo de fonte sumiu: ' + caminho); continue; }
+    assert.equal(nomeInterno(arquivo) + '.ttf', nome, caminho);
+    conferidas++;
+  }
+  assert.ok(conferidas >= 3);
+});
+
+test('a lista de fontes entra no Info.plist da extensão uma vez só', () => {
+  const base = '<plist version="1.0">\n<dict>\n\t<key>CFBundleVersion</key>\n\t<string>1</string>\n</dict>\n</plist>\n';
+  const um = comFontesNoPlist(base, ['A.ttf', 'B.ttf']);
+  assert.match(um, /<key>UIAppFonts<\/key>\s*<array>\s*<string>A\.ttf<\/string>\s*<string>B\.ttf<\/string>\s*<\/array>\s*<\/dict>\s*<\/plist>/);
+  const dois = comFontesNoPlist(um, ['A.ttf']);
+  assert.equal(dois.match(/UIAppFonts/g).length, 1);
+  assert.doesNotMatch(dois, /B\.ttf/);
+  assert.match(dois, /<key>CFBundleVersion<\/key>/);
+});
