@@ -1190,3 +1190,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Rodei as 30 (`POST /api/spotai {op:'ensaio'}`): Jamaica, destinos, segurança, continuações, oi, copa e injeção saíram certos. Ele pediu pra separar "limite do Haiku" de "ajuste nosso".
 - Nossos, corrigidos: preço de Nova York saía como R$ (o Google manda na moeda do lugar: agora `moeda`); a mesma rede duas vezes (`semRepetirRede`); "semana que vem" respondia pela melhor época do ano (a IA não sabia a data: agora vai `hojeEmSP`); pergunta em inglês respondida em português; "hotel barato" perdia o "barato"; frase pronta "Vale muito:" copiada do exemplo; gancho forçado ("ver o jogo num bar"); dizer que "buscou mais longe" sem ter ampliado.
 - Do Haiku, ficam: escolhe pela nota do Google, não pela fama (Tóquio, Nova York); fato de clima meio torto (Nordeste); uma frase sem sentido (padaria) e concordância ("uma churrasco"); texto passa do tamanho pedido.
+
+## 21/12/2026 — "Só eu vejo" não escondia nada: migração 045
+
+- Varredura dos pontos "nebulosos" do app (o que vai junto, quem vê, o que some), pedida pra divulgar o app. Lista completa na nota da sessão; os principais foram pro Lucas.
+- Achado nela: em produção seguiam as regras de leitura antigas "friends can view spots" e "friends can view trips" (amigo lê tudo). Como regra de leitura soma por OU, a da 028 (esconde a próxima viagem "Só eu vejo" e os Quero ir dela) não valia. A 040 só as reescreveu; ninguém apagou.
+- Impacto real: 1 viagem privada, de 1 pessoa sem amigos aceitos — ninguém chegou a ver.
+- **045** (`migrations/045_so_eu_vejo_de_verdade.sql`) apaga as duas. Ensaio em PGlite com as 22 regras de produção copiadas do `pg_policies` (`_local/ensaio-045/`): 13/13. Rodada 21/12 com o OK do Lucas, 4/4 true; 5 amizades reais conferidas como amigo (só leitura): cada um vê exatamente o esperado.
+- Ainda aberto da varredura: a nota do Quero ir ("Por que esse lugar te chamou atenção?") é lida pelos amigos (26 hoje); convite por link permanente vira amizade sem aprovar; viagem vazia pinta o mapa; bloquear não tira de lista compartilhada. Esperam o Lucas decidir.
