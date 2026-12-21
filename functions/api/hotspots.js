@@ -245,9 +245,10 @@ export async function onRequestPost(context) {
     await gravarKV(env, 'hs_manuais', JSON.stringify(manuais), ANO);
     const semana = await lerJSON(env, 'hs_semana');
     if (semana) {
-      for (const l of semana.listas) if (l.cidade === cidade) l.lugares = comEscolhidos(l.lugares, manuais.filter((m) => m.cidade === cidade));
-      if (!semana.listas.some((l) => l.cidade === cidade)) semana.listas.push({ cidade, lugares: comEscolhidos([], manuais.filter((m) => m.cidade === cidade)) });
       semana.tirados = (semana.tirados || []).filter((t) => t !== 'g:' + g.id);
+      for (const l of semana.listas) if (l.cidade === cidade) l.lugares = comEscolhidos(l.lugares, manuais.filter((m) => m.cidade === cidade), semana.tirados);
+      if (!semana.listas.some((l) => l.cidade === cidade)) semana.listas.push({ cidade, lugares: comEscolhidos([], manuais.filter((m) => m.cidade === cidade), semana.tirados) });
+      await completarListas(env, semana);
       await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
     }
     return json(await estado(env));
@@ -262,12 +263,15 @@ export async function onRequestPost(context) {
     if (op === 'tirar' && manuais.some((m) => m.item.chave === chave)) {
       await gravarKV(env, 'hs_manuais', JSON.stringify(manuais.filter((m) => m.item.chave !== chave)), ANO);
       for (const l of semana.listas) l.lugares = l.lugares.filter((x) => !(x.manual && x.chave === chave));
+      await completarListas(env, semana);
       await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
       return json(await estado(env));
     }
     const t = new Set(semana.tirados || []);
     if (op === 'tirar') t.add(chave); else t.delete(chave);
     semana.tirados = [...t];
+    // Tirou um: o próximo da fila entra, a lista fica em 5 (21/12).
+    if (op === 'tirar') await completarListas(env, semana);
     await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
     return json(await estado(env));
   }
@@ -388,7 +392,7 @@ async function rodar(envDeFora) {
   const jaSaiu = await lerJaSaiu(env);
   const manuais = ((await lerJSON(env, 'hs_manuais')) || []).filter((m) => m.em > Date.now() - ESCOLHIDO_SEMANAS * 7 * 86400000);
   await gravarKV(env, 'hs_manuais', JSON.stringify(manuais), ANO);
-  const listas = CIDADES.map((cidade) => ({ cidade, lugares: comEscolhidos(montarLista(validas, cidade, Date.now(), jaSaiu), manuais.filter((m) => m.cidade === cidade)) }));
+  const listas = CIDADES.map((cidade) => ({ cidade, lugares: comEscolhidos(montarLista(validas, cidade, Date.now(), jaSaiu), manuais.filter((m) => m.cidade === cidade), anterior && anterior.tirados) }));
   // A história de cada lugar pra newsletter (_historia.js): a IA pesquisa e
   // rascunha; o dono lê na página de aprovar. Sem história, o lugar sai sem.
   await emLotes(listas.flatMap((l) => l.lugares.map((x) => [x, l.cidade])), 5, async ([x, cidade]) => {
@@ -756,7 +760,8 @@ export function cidadeDaLista(c) {
 // vez }. Quem estava na ÚLTIMA lista publicada não entra de jeito nenhum; quem
 // saiu há menos de DESCANSO_SEMANAS só volta se faltar lugar novo pra fechar
 // os 5, começando por quem saiu há mais tempo.
-export function montarLista(validas, cidade, agora, jaSaiu) {
+export function montarLista(validas, cidade, agora, jaSaiu, quantos) {
+  const max = quantos || POR_CIDADE, minimo = Math.max(MINIMO_POR_CIDADE, max);
   const saiu = jaSaiu || {};
   const ultimaPub = Math.max(0, ...Object.values(saiu));
   const naUltima = (x) => ultimaPub > 0 && saiu[x.chave] === ultimaPub;
@@ -766,9 +771,9 @@ export function montarLista(validas, cidade, agora, jaSaiu) {
     .map((x) => Object.assign({}, x, { umaVoz: true }));
   const lista = [], ja = new Set();
   const por = (cands, max) => { for (const x of cands) if (lista.length < max && !ja.has(x.chave)) { lista.push(x); ja.add(x.chave) } };
-  por(cruzados.filter((x) => !descansando(x)), POR_CIDADE);
-  por(deUma.filter((x) => !descansando(x)), MINIMO_POR_CIDADE);
-  por(cruzados.concat(deUma).filter(descansando).sort((a, b) => saiu[a.chave] - saiu[b.chave]), MINIMO_POR_CIDADE);
+  por(cruzados.filter((x) => !descansando(x)), max);
+  por(deUma.filter((x) => !descansando(x)), minimo);
+  por(cruzados.concat(deUma).filter(descansando).sort((a, b) => saiu[a.chave] - saiu[b.chave]), minimo);
   return lista.sort(ordemDaLista);
 }
 
@@ -781,11 +786,57 @@ const ESCOLHIDO_SEMANAS = 3;
 export function lugarEscolhido(g) {
   return { chave: 'g:' + g.id, nome: g.nome, g, endereco: g.endereco, bairro: '', n: 0, vozes: [], pontos: 0, manual: true };
 }
-export function comEscolhidos(lugares, manuais) {
+// Onde o escolhido entra (21/12, o Lucas: "não deixaria isso como regra" o
+// 1º lugar): depois dos que o robô cruzou (2+ vozes) e antes dos que só
+// completam a lista com 1 voz. Quem foi tirado continua na lista (pra
+// "Voltar") e não ocupa vaga: o corte conta só os que saem.
+export function comEscolhidos(lugares, manuais, tirados) {
+  const t = new Set(tirados || []);
   const escolhidos = (manuais || []).map((m) => m.item);
   const chaves = new Set(escolhidos.map((x) => x.chave));
   const doRobo = (lugares || []).filter((x) => !chaves.has(x.chave) && !x.manual);
-  return escolhidos.concat(doRobo.slice(0, Math.max(0, POR_CIDADE - escolhidos.length)));
+  const out = [];
+  let vivos = escolhidos.filter((x) => !t.has(x.chave)).length;
+  for (const x of doRobo) {
+    if (t.has(x.chave)) { out.push(x); continue }
+    if (vivos < POR_CIDADE) { out.push(x); vivos++ }
+  }
+  return ordenarComEscolhidos(out.concat(escolhidos));
+}
+export function ordenarComEscolhidos(lugares) {
+  const l = lugares || [];
+  const cruzado = (x) => !x.manual && !x.umaVoz;
+  return l.filter(cruzado).concat(l.filter((x) => x.manual), l.filter((x) => !cruzado(x) && !x.manual));
+}
+
+// Lista com menos de POR_CIDADE (o dono tirou um, ou a lista foi montada antes
+// desta regra) completa com os próximos da fila, sem buscar nada novo: só o que
+// o robô já leu e já achou no Google. A marca da publicação desta mesma semana
+// não conta como "já saiu" (são os lugares que estão nela).
+async function completarListas(env, semana) {
+  const tirados = new Set(semana.tirados || []);
+  const vivos = (l) => l.lugares.filter((x) => !tirados.has(x.chave)).length;
+  const faltam = semana.listas.filter((l) => vivos(l) < POR_CIDADE);
+  if (!faltam.length) return false;
+  const fontes = await lerFontes(env);
+  const citacoes = await citacoesDasFontes(env, fontes, new Map(), new Map(), false);
+  const validas = citacoesValidas(primeiraVezNaPagina(citacoes), Date.now());
+  await juntarAoGoogle(env, validas, 0);
+  const jaSaiu = await lerJaSaiu(env);
+  const pub = await lerJSON(env, 'hs_publicada');
+  if (pub && pub.semana === semana.criada) for (const k of Object.keys(jaSaiu)) if (jaSaiu[k] === pub.em) delete jaSaiu[k];
+  let mudou = false;
+  for (const l of faltam) {
+    const ja = new Set(l.lugares.map((x) => x.chave));
+    const fila = montarLista(validas, l.cidade, Date.now(), jaSaiu, POR_CIDADE * 3).filter((x) => x.g && !ja.has(x.chave) && !tirados.has(x.chave));
+    for (const x of fila) {
+      if (vivos(l) >= POR_CIDADE) break;
+      l.lugares.push(x);
+      mudou = true;
+    }
+    l.lugares = ordenarComEscolhidos(l.lugares);
+  }
+  return mudou;
 }
 async function lugarPeloId(env, id, cidade) {
   if (!env.GOOGLE_PLACES_KEY) return null;
@@ -933,7 +984,7 @@ async function previa(env) {
   const tirados = new Set(semana.tirados || []);
   const listas = [];
   for (const l of semana.listas) {
-    const lugares = l.lugares.filter((x) => !tirados.has(x.chave) && x.g && x.g.id);
+    const lugares = l.lugares.filter((x) => !tirados.has(x.chave) && x.g && x.g.id).slice(0, POR_CIDADE);
     await emLotes(lugares, 6, async (x) => { x.det = await detalheDoLugar(env, x.g.id) });
     listas.push({
       cidade: l.cidade,
@@ -1037,10 +1088,12 @@ async function publicar(env, forcar) {
   if (!env.SUPABASE_SERVICE_KEY_SP) return { ok: false, error: 'sem_chave' };
   const [conta] = await sbGet(env)('/rest/v1/profiles?select=id&username=eq.' + CONTA_FONTE);
   if (!conta) return { ok: false, error: 'sem_conta_fonte' };
+  // Lista que ficou curta (montada antes da regra de 21/12) completa aqui.
+  if (await completarListas(env, semana)) await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO);
   const tirados = new Set(semana.tirados || []);
   const resultado = [];
   for (const lista of semana.listas) {
-    const lugares = lista.lugares.filter((l) => !tirados.has(l.chave) && l.g);
+    const lugares = lista.lugares.filter((l) => !tirados.has(l.chave) && l.g).slice(0, POR_CIDADE);
     const trip = await viagemDaCidade(env, conta.id, lista.cidade);
     if (!trip) { resultado.push({ cidade: lista.cidade, error: 'viagem' }); continue }
     const atuais = await sbGet(env)('/rest/v1/spots?select=id,name,maps_url&trip_id=eq.' + trip.id);
@@ -1060,7 +1113,7 @@ async function publicar(env, forcar) {
   const mesmaSemana = pub && pub.semana === semana.criada ? pub.em : 0;
   const agora = Date.now();
   for (const k of Object.keys(jaSaiu)) if (jaSaiu[k] === mesmaSemana || jaSaiu[k] < agora - JANELA_DIAS * 86400000) delete jaSaiu[k];
-  for (const lista of semana.listas) for (const l of lista.lugares) if (!tirados.has(l.chave) && l.g) jaSaiu[l.chave] = agora;
+  for (const lista of semana.listas) for (const l of lista.lugares.filter((x) => !tirados.has(x.chave) && x.g).slice(0, POR_CIDADE)) jaSaiu[l.chave] = agora;
   await gravarKV(env, 'hs_ja_saiu', JSON.stringify(jaSaiu), ANO);
   await gravarKV(env, 'hs_publicada', JSON.stringify({ semana: semana.criada, em: agora, resultado }), ANO);
   // O que a aba Hotspots mostra até a próxima publicação.

@@ -321,13 +321,15 @@ test('hotspots: o dono põe um lugar que conhece; entra no topo e fica nas rodad
   assert.strictEqual((await outra.json()).error, 'outra_cidade');
   const e = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'lugar_por', id: 'gEscolhidoRio1', cidade: 'Rio de Janeiro' }, true)).json());
   const rio = () => JSON.parse(w.env.SPOT_KV.m.get('hs_semana')).listas.find((l) => l.cidade === 'Rio de Janeiro').lugares;
-  assert.strictEqual(e.semana.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares[0].nome, 'Casa Escolhida', 'o estado devolvido já mostra');
-  assert.strictEqual(rio()[0].chave, 'g:gEscolhidoRio1');
-  assert.strictEqual(rio()[0].manual, true);
+  const pos = () => rio().findIndex((x) => x.chave === 'g:gEscolhidoRio1');
+  assert.ok(e.semana.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares.some((x) => x.nome === 'Casa Escolhida'), 'o estado devolvido já mostra');
+  // Entra depois dos que têm 2+ vozes (21/12: o 1º não é regra).
+  const cruzados = rio().filter((x) => !x.manual && !x.umaVoz).length;
+  assert.strictEqual(pos(), cruzados);
+  assert.strictEqual(rio()[pos()].manual, true);
   assert.ok(rio().length <= 5);
-  // A rodada seguinte mantém o escolhido no topo.
   await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
-  assert.strictEqual(rio()[0].chave, 'g:gEscolhidoRio1', 'continua na rodada seguinte');
+  assert.ok(pos() >= 0, 'continua na rodada seguinte');
   // Publica com texto próprio e sem contagem de vozes.
   const r = await comFetch(w.fetchFalso, async () => (await post(w.env, { op: 'publicar' }, true)).json());
   assert.strictEqual(r.ok, true);
@@ -343,12 +345,38 @@ test('hotspots: o dono põe um lugar que conhece; entra no topo e fica nas rodad
   assert.ok(!rio().some((x) => x.chave === 'g:gEscolhidoRio1'), 'não volta');
 });
 
+test('hotspots: lista que ficou com 4 completa com o próximo da fila ao publicar e ao tirar', async () => {
+  const w = mundo({ logado: DONO, trip: true });
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'rodar' }, true));
+  const sem = () => JSON.parse(w.env.SPOT_KV.m.get('hs_semana'));
+  const rio = () => sem().listas.find((l) => l.cidade === 'Rio de Janeiro');
+  const cheia = rio().lugares.map((x) => x.chave);
+  assert.ok(cheia.length >= 2);
+  // Simula o estrago de 21/12: a lista perdeu um lugar.
+  const s = sem();
+  s.listas.find((l) => l.cidade === 'Rio de Janeiro').lugares.pop();
+  w.env.SPOT_KV.m.set('hs_semana', JSON.stringify(s));
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'publicar' }, true));
+  assert.deepStrictEqual(rio().lugares.map((x) => x.chave).sort(), cheia.slice().sort(), 'publicar completou');
+  // Tirar um puxa quem estiver na fila (aqui não tem mais ninguém: fica o que há).
+  await comFetch(w.fetchFalso, () => post(w.env, { op: 'tirar', chave: cheia[0] }, true));
+  assert.ok(sem().tirados.includes(cheia[0]));
+  assert.ok(rio().lugares.some((x) => x.chave === cheia[0]), 'o tirado fica pra Voltar');
+});
+
 test('hotspots: escolhidos ocupam o topo e a lista fica em 5', () => {
   const robo = [1, 2, 3, 4, 5].map((i) => ({ chave: 'g:r' + i, nome: 'R' + i, n: 2 }));
   const m = [{ cidade: 'São Paulo', item: lugarEscolhido({ id: 'gA', nome: 'A', endereco: 'x' }), em: AGORA },
     { cidade: 'São Paulo', item: lugarEscolhido({ id: 'r3', nome: 'R3 à mão', endereco: 'x' }), em: AGORA }];
-  assert.deepStrictEqual(comEscolhidos(robo, m).map((x) => x.chave), ['g:gA', 'g:r3', 'g:r1', 'g:r2', 'g:r4'], 'sem repetir e sem passar de 5');
+  assert.deepStrictEqual(comEscolhidos(robo, m).map((x) => x.chave), ['g:r1', 'g:r2', 'g:r4', 'g:gA', 'g:r3'], 'depois dos cruzados, sem repetir e sem passar de 5');
   assert.deepStrictEqual(comEscolhidos(robo, []).map((x) => x.chave), robo.map((x) => x.chave));
+  // Antes dos que só completam com 1 voz.
+  const comUma = robo.slice(0, 3).concat([{ chave: 'g:u1', nome: 'U1', n: 1, umaVoz: true }]);
+  assert.deepStrictEqual(comEscolhidos(comUma, m.slice(0, 1)).map((x) => x.chave), ['g:r1', 'g:r2', 'g:r3', 'g:gA', 'g:u1']);
+  // 21/12: pôs um e tirou outro, a lista ficou com 4. Quem foi tirado não ocupa vaga.
+  const v = comEscolhidos(robo, m.slice(0, 1), ['g:r2']);
+  assert.strictEqual(v.filter((x) => x.chave !== 'g:r2').length, 5, 'cinco que saem');
+  assert.ok(v.some((x) => x.chave === 'g:r2'), 'o tirado fica na lista pra Voltar');
 });
 
 test('hotspots: publicar fora de sexta 8h não faz nada; o dono publica e o tirado não entra', async () => {
