@@ -4195,7 +4195,7 @@ button.lp-chip{cursor:pointer}
 <script src="/app/adicionar.js?v=0dba1d5af8"></script>
 <script src="/app/spotai.js?v=002a002703"></script>
 <script src="/app/movimento.js?v=6817be5fc0"></script>
-<script src="/app/onboarding.js?v=357894e69f"></script>
+<script src="/app/onboarding.js?v=dc8a93d2ae"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
@@ -11427,11 +11427,17 @@ async function medirOndeEstou(){
     let coords=null;
     if(naCasca()&&window.cascaTemLocal){
       coords=await new Promise(ok=>{
-        const fim=setTimeout(()=>ok(null),4000);
+        const fim=setTimeout(()=>ok(null),8000);
         window.addEventListener('spot-local-pronto',()=>{clearTimeout(fim);ok(window.__spotLocal||null)},{once:true});
         falarComACasca({tipo:'pedir-local'});
       });
     }
+    // No app, NUNCA cair no navigator.geolocation: o WKWebView não guarda a
+    // resposta e o iPhone pergunta "meuspot.app quer usar sua localização" de
+    // novo (21/12: o Lucas saiu da conta, entrou, e a pergunta voltou — o Sair
+    // apaga a posição guardada, a casca demorou mais de 4 s com o GPS frio e o
+    // site caiu aqui). Sem resposta da casca, segue sem posição.
+    if(!coords&&naCasca())return'';
     if(!coords){
       if(!navigator.geolocation||!navigator.permissions||!navigator.permissions.query)return'';
       const st=await navigator.permissions.query({name:'geolocation'});

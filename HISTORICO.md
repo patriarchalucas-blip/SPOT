@@ -1166,3 +1166,8 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O Lucas pôs o Standing Sushi Bar e tirou o Raccoon em SP: sumiu mais um, ficaram 4. Ao pôr, o 5º do robô era cortado pra caber; ao tirar, ninguém entrava no lugar. Agora quem foi tirado não ocupa vaga, e tirar/pôr/publicar completam até 5 com o próximo da fila (`completarListas`: só o que o robô já leu, sem buscar nada novo; a marca da publicação da mesma semana não conta como "já saiu").
 - "Entrou direto em 1º, nesse caso tudo bem, mas não deixaria como regra": o escolhido entra depois dos que têm 2+ vozes e antes dos que completam com 1 voz.
 - 21/12: "roda a build 1.0.5". Versão 1.0.5 no `app.json`, Expo alinhado (57.0.34), saiu o `splash` solto (o `expo-doctor` reprovava; quem desenha é o plugin). Build 24 de produção pronta no EAS (`3e5c177e`), ainda não enviada: o envio pede o contrato do App Store Connect renovado.
+
+## 21/12/2026 — Pergunta de localização depois de sair e entrar
+
+- O Lucas: saiu da conta, entrou, "trouxe um popup pra ligar a loc, mas ela ja estava ligada". Causa: o Sair apaga a posição guardada (`spot_aqui_v2`); ao entrar, `medirOndeEstou` pede à casca, que tinha 4 s; com o GPS frio passou disso e o site caiu no `navigator.geolocation`, que no WKWebView pergunta de novo a cada abertura (o mesmo problema de 07/10, que só tinha sido fechado em `posicaoSemPerguntar`).
+- Regra agora: dentro do app, localização só pela casca. `medirOndeEstou` espera 8 s e, sem resposta, segue sem posição; o "Usar minha localização" do primeiro acesso passou a usar `pedirLocalComToque` (permissão do app, que o iPhone lembra). Varri: as quatro chamadas diretas de `getCurrentPosition` do site agora só rodam fora do app.

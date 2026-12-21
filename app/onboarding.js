@@ -497,11 +497,16 @@ function onbEscolherCidade(i){
   onbListarCidades('');
   const b=document.getElementById('onbSeguir');if(b)b.disabled=false;
 }
+// No app quem pergunta é a casca (permissão do APP, que o iPhone lembra);
+// pelo navigator.geolocation o WKWebView pergunta de novo a cada abertura.
+// pedirLocalComToque (index.html) escolhe o caminho certo.
 function onbCidadePeloGps(){
   const meta=document.getElementById('onbGpsMeta');
-  if(!navigator.geolocation){if(meta)meta.textContent='Este aparelho não informa a localização';return}
+  if(!podePedirLocal()){if(meta)meta.textContent='Este aparelho não informa a localização';return}
   if(meta)meta.textContent='Procurando...';
-  navigator.geolocation.getCurrentPosition(async function(pos){
+  pedirLocalComToque().then(async function(c){
+    if(!c){if(meta)meta.textContent='Sem acesso à localização. Busca pelo nome.';return}
+    const pos={coords:{latitude:c.lat,longitude:c.lng}};
     ONB.localOk=true;
     try{
       // Cidade = a localidade que CONTÉM o ponto. Raio grande porque o centro
@@ -518,9 +523,7 @@ function onbCidadePeloGps(){
       onbListarCidades('');
       const b=document.getElementById('onbSeguir');if(b)b.disabled=false;
     }catch(e){if(meta)meta.textContent='Não deu agora. Busca pelo nome.'}
-  },function(){
-    if(meta)meta.textContent='Sem acesso à localização. Busca pelo nome.';
-  },{timeout:12000,maximumAge:600000});
+  });
 }
 async function onbSalvarCidade(){
   const c=ONB.cidade;if(!c||ONB.ocupado)return;
