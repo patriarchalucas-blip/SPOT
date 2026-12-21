@@ -1159,3 +1159,4 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O cadastro não pede nome (a prancha tinha um campo Nome na troca; ficou de fora porque o nome vem do Google/Apple ou do primeiro acesso).
 - A troca de modo é imediata e só o texto espera a animação: a 1ª versão trocava o modo depois de 200 ms e a jornada de cadastro (e um dedo rápido) cadastrava no modo errado.
 - A abertura nativa vai por EAS Update (só JS); o site sobe no push.
+- 21/12, com o OK do Lucas ("Pode usar o token"): EAS Update production, 1.0.4, iOS, grupo `854546ee-c1fe-40d0-8046-1f9bab0015a1`, feito a partir do `main` (b4e44f2) numa pasta à parte, pra não levar o mapa com ruas (commit local de outra sessão, que espera a build 1.0.5). Foi junto a saída das luzes piscando do mapa (f619fe3). Não há versão em revisão (a 1.0.5 nunca foi compilada).
