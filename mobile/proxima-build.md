@@ -12,7 +12,7 @@ pra "Já compilado".
 
 ## Na fila
 
-> **21/12/2026: build 24 (1.0.5) no App Store Connect / TestFlight (envio EAS `d0c69120`), ainda NÃO mandada pra revisão** (pedido do Lucas, EAS build
+> **21/12/2026: build 24 (1.0.5) no App Store Connect / TestFlight (envio EAS `d0c69120`), **mandada pra revisão em 21/12 às 14:33** (WAITING_FOR_REVIEW; nada de EAS Update até sair da revisão)** (pedido do Lucas, EAS build
 > `3e5c177e-3fe1-48a4-a16f-b854b94ccb78`, commit `1a41fc1`). Leva TUDO que está
 > no código: ruas da cidade (`react-native-maps`), abertura escura
 > (`expo-splash-screen`), Expo alinhado (57.0.34) e o que já tinha ido por EAS

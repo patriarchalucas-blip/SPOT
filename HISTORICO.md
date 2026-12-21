@@ -1171,7 +1171,7 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 
 - O Lucas: saiu da conta, entrou, "trouxe um popup pra ligar a loc, mas ela ja estava ligada". Causa: o Sair apaga a posição guardada (`spot_aqui_v2`); ao entrar, `medirOndeEstou` pede à casca, que tinha 4 s; com o GPS frio passou disso e o site caiu no `navigator.geolocation`, que no WKWebView pergunta de novo a cada abertura (o mesmo problema de 07/10, que só tinha sido fechado em `posicaoSemPerguntar`).
 - Regra agora: dentro do app, localização só pela casca. `medirOndeEstou` espera 8 s e, sem resposta, segue sem posição; o "Usar minha localização" do primeiro acesso passou a usar `pedirLocalComToque` (permissão do app, que o iPhone lembra). Varri: as quatro chamadas diretas de `getCurrentPosition` do site agora só rodam fora do app.
-- 21/12: o Lucas aceitou o License Agreement novo (developer.apple.com/account) e o Free Apps ficou ativo; a API voltou. Build 24 subiu pro TestFlight. Revisão: esperando ele testar e dar o OK.
+- 21/12: o Lucas aceitou o License Agreement novo (developer.apple.com/account) e o Free Apps ficou ativo; a API voltou. Build 24 subiu pro TestFlight. Revisão: o Lucas preferiu não testar antes ("Manda pra revisão"); a 1.0.5 foi enviada às 14:33 (WAITING_FOR_REVIEW), com as novidades: mapa mais nítido, ruas da cidade com os spots, abertura e entrar novas.
 
 ## 21/12/2026 — SpotAI: pergunta sobre o destino e o ensaio das 30 perguntas
 
