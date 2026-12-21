@@ -12,14 +12,18 @@ pra "Já compilado".
 
 ## Na fila
 
-> **21/12/2026: build 29 (1.0.6) disparada às 19:29** (pedido do Lucas: "dispara a
-> build agora"; EAS build `5489b3b3-817b-446f-bf7c-018d99cf7051`, a partir do
+> **21/12/2026: build 29 (1.0.6) PRONTA: disparada às 19:29, compilou de primeira
+> às 19:35** (pedido do Lucas: "dispara a build agora"; EAS build `5489b3b3-817b-446f-bf7c-018d99cf7051`, a partir do
 > commit `d264464` + a versão). Leva os quatro widgets (SpotAI, Adicionar, Spot,
 > Mapa) e tudo que já estava no código. **O `app.json` agora diz 1.0.6: `eas
 > update` sai só pra runtime 1.0.6.** Pra quem está na 1.0.5 ou na 1.0.4, update
 > precisa ser publicado com a versão de volta no `app.json` (só na hora, sem
 > commit). Ainda NÃO enviada pro TestFlight nem pra revisão: espera o OK do Lucas
 > (a 1.0.5 segue em revisão).
+> - Conferido no registro da compilação: as 4 fontes copiadas pra extensão, o
+>   catálogo de ícones dela compilado (`Assets.car`), o pacote JS do widget
+>   copiado, a extensão assinada com o perfil novo, sem erro. Se o widget
+>   DESENHA certo, só o iPhone mostra.
 > - Os números 25 a 28 foram gastos por tentativas que pararam nas credenciais
 >   (cada tentativa sobe o número antes de conferir). Não atrapalha.
 > - **Como foi a primeira build com extensão (pra não repetir o caminho):**
