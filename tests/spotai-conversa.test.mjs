@@ -175,7 +175,20 @@ test('SpotAI: uma casa por rede, moeda do lugar, data e língua vão pra IA', as
   assert.deepStrictEqual(semRepetirRede(L).map((x) => x.nome), ['La Braciera Pizzaria - Jardins', 'Margherita Pizzeria', 'Nusa Copacabana']);
   assert.match(linhaDoCandidato({ nome: 'Refinery', precoDe: 30, precoAte: 90, moeda: 'USD' }, 0), /US\$ 30–90/);
   assert.match(linhaDoCandidato({ nome: 'Bar', precoDe: 30, moeda: 'BRL' }, 0), /R\$ 30\+/);
-  const t = textoDaConversa([], 'best rooftop in NY', '21 de dezembro de 2026');
+  const t = textoDaConversa([], 'best rooftop in NY', '21 de dezembro de 2026', 'en');
   assert.match(t, /Hoje é 21 de dezembro de 2026/);
-  assert.match(t, /em inglês, tudo em inglês/);
+  assert.match(t, /Write in English/);
+  assert.match(textoDaConversa([], 'e no Rio?', '', 'pt'), /Escreva em português/);
+  assert.strictEqual(lerPlano({ acao: 'buscar', consulta: 'x', lingua: 'fr' }, 'x').lingua, 'pt');
+});
+
+test('SpotAI: IA ocupada (529) espera e tenta de novo', async () => {
+  const conta = instalar({ plano: planoBusca(), google: () => [lugar('a', 'A', -23.56, -46.69), lugar('b', 'B', -23.57, -46.68)] });
+  const real = globalThis.fetch;
+  let ocupadas = 2;
+  globalThis.fetch = async (url, op) => (String(url).includes('anthropic') && ocupadas-- > 0)
+    ? new Response('{}', { status: 529, headers: { 'retry-after': '0' } }) : real(url, op);
+  const r = await chamar({ q: 'restaurante em Pinheiros', cidade: 'São Paulo' });
+  assert.strictEqual(r.tipo, 'indicacao');
+  assert.strictEqual(conta.ia.length, 2);
 });
