@@ -43,6 +43,13 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
+- **Widget da tela de início (21/12, espera a build 1.0.6)**: só o do SpotAI
+  (pequeno e médio; mapa, Hotspots, Quero ir e tela bloqueada foram recusados
+  na prancha claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX). `expo-widgets`: o
+  desenho (`mobile/WidgetSpotAI.js`) vira texto e roda na extensão do iPhone,
+  sem enxergar nada de fora da função. Toque = `spot://spotai` ou `spot://mais`
+  (`widgetLinks.js`); a casca manda o site agir quando ele saiu do login. Só
+  carrega com runtime ≥ 1.0.6 (`widgets.js`). Testes: `tests/widget.test.mjs`.
 - **Abas e telas principais**: Você (mapa + placar + perfil/`conta`), Hotspots
   (lista da semana por cidade + feed dos amigos), Explorar (mapa de borda a
   borda, `EXM`/`exm*`), Listas (Suas | Compartilhadas, com roteiro por dia e as

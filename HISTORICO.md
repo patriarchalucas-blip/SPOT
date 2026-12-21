@@ -1194,3 +1194,9 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 ## 21/12/2026: antes-de-subir com servidor próprio
 
 - Duas sessões verificando juntas na mesma pasta: uma desligava o servidor da 8935 que a outra usava e as jornadas quebravam (20/12, duas reprovações seguidas sem erro no app). Agora cada rodada sobe o seu, numa porta livre (`SPOT_SITE` pros testes). Prova: duas rodadas ao mesmo tempo, as duas "Pode subir" de primeira.
+
+## 21/12/2026 — Widget da tela de início: só o do SpotAI
+
+- O Lucas: "precisamos adicionar uma opção de widget pro spot na tela de início". Prancha com cinco opções no tamanho do iPhone (claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX): Seu mapa, Hotspots da semana, Quero ir, SpotAI e tela bloqueada. Resposta dele: "único que ficou bom foi do Spot AI". **Os outros quatro estão recusados**: não reabrir sem pedido.
+- Feito no código da casca, esperando a build 1.0.6 (a 1.0.5 estava em revisão): `expo-widgets` + `@expo/ui`, `mobile/WidgetSpotAI.js`, `widgets.js`, `widgetLinks.js`, o plugin no `app.json` e a espera no `App.js`. Nada no site: o widget não tem dado da conta, é a porta de entrada (SpotAI e "+"), igual à barra curta do app.
+- Não visto rodando. O que foge da prancha (fonte do sistema no lugar de Archivo/Cinzel) e o que conferir no iPhone estão no `mobile/proxima-build.md`.

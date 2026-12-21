@@ -98,6 +98,24 @@
           "imageWidth": 200,
           "resizeMode": "contain"
         }
+      ],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "app.meuspot.spot.ExpoWidgetsTarget",
+          "groupIdentifier": "group.app.meuspot.spot",
+          "widgets": [
+            {
+              "name": "SpotAI",
+              "displayName": "SpotAI",
+              "description": "Pergunte ao SpotAI e adicione um spot.",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium"
+              ]
+            }
+          ]
+        }
       ]
     ],
     "extra": {

@@ -74,6 +74,8 @@ import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
 import { BASE, INK, INK2, GREEN } from './cores';
 import { t, definirIdioma } from './idioma';
+import { atualizarWidgets } from './widgets';
+import { acaoDoWidget, comandoDoWidget, widgetPodeAgir } from './widgetLinks';
 
 // Para onde o navegador do sistema devolve o login. Tem que ser IGUALZINHO
 // ao que está liberado no banco, senão a volta cai no site e a pessoa fica
@@ -418,8 +420,30 @@ function Conteudo() {
     linkRef.current = '';
     webRef.current.injectJavaScript('location.href=' + JSON.stringify(l) + ';true;');
   }, []);
+  // Toque no widget da tela de início (21/12: spot://spotai e spot://mais).
+  // Não é endereço pra carregar: é uma ação que o SITE executa. App aberto
+  // pelo toque ainda está carregando e logando, então a ação espera o site
+  // dizer (mensagem `tela`) que saiu do login; passou de 30 s, é esquecida.
+  const widgetRef = useRef(null);
+  const siteRef = useRef({ dentro: false, spotai: false });
+  const aplicarWidget = useCallback(() => {
+    const w = widgetRef.current;
+    if (!w || !webRef.current) return;
+    if (Date.now() > w.ate) { widgetRef.current = null; return; }
+    if (!widgetPodeAgir(w.acao, siteRef.current)) return;
+    widgetRef.current = null;
+    webRef.current.injectJavaScript(comandoDoWidget(w.acao));
+  }, []);
+  // O desenho e os textos do widget vão pra extensão quando o app abre.
+  useEffect(() => { atualizarWidgets(t); }, []);
   useEffect(() => {
     const abrir = (url) => {
+      const doWidget = acaoDoWidget(url || '');
+      if (doWidget) {
+        widgetRef.current = { acao: doWidget, ate: Date.now() + 30000 };
+        aplicarWidget();
+        return;
+      }
       const destino = conviteDoLink(url || '');
       if (!destino) return;
       linkRef.current = destino;
@@ -428,7 +452,7 @@ function Conteudo() {
     Linking.getInitialURL().then(abrir).catch(() => {});
     const sub = Linking.addEventListener('url', (e) => abrir(e && e.url));
     return () => sub.remove();
-  }, [aplicarLink]);
+  }, [aplicarLink, aplicarWidget]);
 
   const aplicarToque = useCallback(() => {
     const toque = toqueRef.current;
@@ -628,6 +652,7 @@ function Conteudo() {
     if (dados && dados.tipo === 'idioma') {
       definirIdioma(dados.lang);
       setIdioma(dados.lang);
+      atualizarWidgets(t);
       return;
     }
     if (dados && dados.tipo === 'pedidos') {
@@ -641,6 +666,9 @@ function Conteudo() {
       setBarraNova(!!dados.barraNova);
       // Site de antes não manda `spotai`: vira false e a barra não encurta.
       setTemSpotAI(!!dados.spotai);
+      // O site está de pé e fora do login: toque no widget que esperava, vai.
+      siteRef.current = { dentro: dados.aba !== 'login', spotai: !!dados.spotai };
+      aplicarWidget();
       // Tela nova começa no topo, com a barra inteira.
       setBarraCurta(false);
       // Saiu de Amigos pra uma tela de detalhe (perfil de amigo, ficha de
@@ -674,7 +702,7 @@ function Conteudo() {
         });
       }
     }
-  }, [entregarEndereco]);
+  }, [entregarEndereco, aplicarWidget]);
 
   // Tocar numa aba não navega nada aqui: manda o SITE trocar de tela, que é
   // quem sabe carregar os dados daquela aba. Acender a aba localmente antes
@@ -822,6 +850,7 @@ function Conteudo() {
             onContentProcessDidTerminate={() => webRef.current && webRef.current.reload()}
             onLoadStart={() => {
               paginaProntaRef.current = false;
+              siteRef.current = { dentro: false, spotai: false };
               setCarregando(true);
               // Recarregou: até o site dizer onde está, a barra some. Melhor
               // nenhuma barra que uma barra apontando pra tela errada.

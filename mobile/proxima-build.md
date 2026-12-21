@@ -21,6 +21,35 @@ pra "Já compilado".
 > publicado com a versão 1.0.4 de volta no `app.json` (só na hora, sem commit).
 > Contrato renovado em 21/12 (o License Agreement novo travava a API com 403).
 
+- **Widget do SpotAI na tela de início** (21/12, o Lucas escolheu na prancha
+  claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX). FEITO NO CÓDIGO, **pede BUILD
+  1.0.6**: bibliotecas nativas novas `expo-widgets` 57.0.28 e `@expo/ui`
+  57.0.26, e o plugin no `app.json` cria uma EXTENSÃO no app
+  (`app.meuspot.spot.ExpoWidgetsTarget`) e o grupo `group.app.meuspot.spot`,
+  por onde o app entrega o desenho pra ela. Pequeno: a pilha com brilho e
+  "Pergunte ao SpotAI" (toque abre o SpotAI). Médio: Trilha + SPOT em cima, a
+  pílula "Pergunte ao SpotAI" e o "+" embaixo. Arquivos: `WidgetSpotAI.js` (o
+  desenho), `widgets.js` (a guarda), `widgetLinks.js` (`spot://spotai`,
+  `spot://mais`), `App.js` (a ação espera o site sair do login).
+  - **Guarda da 1.0.5:** o desenho só carrega com runtime ≥ 1.0.6
+    (`temWidgets`), então EAS Update pra 1.0.4/1.0.5 segue seguro.
+  - **Na hora da build:** subir `version` do `app.json` pra 1.0.6 (não antes).
+    É a primeira build com extensão: a EAS precisa criar na Apple o
+    identificador da extensão, o grupo e o perfil dela. NÃO SEI se a chave da
+    API guardada na Expo basta ou se vai pedir o login da Apple (que esta
+    máquina não alcança): conferir no começo da build, antes de gastar a fila.
+  - **Não é igual à prancha:** a extensão não tem Archivo nem Cinzel, então o
+    texto sai na fonte do iPhone e o "SPOT" na serifa do sistema; o brilho é o
+    símbolo "sparkle" do sistema. Se o Lucas quiser as fontes do app, é
+    embutir os .ttf na extensão (o plugin não faz sozinho).
+  - **Não visto rodando** (Windows, sem simulador). Passou: `eslint`,
+    `expo export`, `tests/widget.test.mjs` e um ensaio do desenho com
+    componentes de mentira (as duas medidas montam). Conferir no iPhone: o
+    widget aparece na galeria com o nome "SpotAI"; a pilha e a Trilha no lugar
+    (são elipses posicionadas à mão); a pílula ocupando a largura; o toque no
+    pequeno, na pílula e no "+" com o app fechado E em segundo plano; o texto
+    em inglês; o widget fica vazio até o app abrir uma vez depois de atualizar.
+
 - **Tela de abertura do iPhone escura** (10/12, pedido do Lucas): era branca
   porque no Expo 57 o `splash` do app.json não faz nada sozinho — quem gera a
   tela é o pacote `expo-splash-screen` (instalado agora) e ele SÓ lê o que vai

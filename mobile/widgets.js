@@ -1,0 +1,43 @@
+// WIDGETS DA TELA DE INÍCIO: a porta de entrada da casca (21/12/2026).
+//
+// O widget depende de bibliotecas nativas (`expo-widgets`, `@expo/ui`) que só
+// existem a partir da build 1.0.6. Este código também chega por EAS Update em
+// quem ainda está numa build anterior, e lá carregar essas bibliotecas
+// derrubaria o app. Então, como no mapa de ruas (MapaDeRuas.js), o arquivo do
+// widget só é carregado quando o APARELHO tem a versão certa.
+
+import { Platform } from 'react-native';
+import * as Updates from 'expo-updates';
+
+const VERSAO_COM_WIDGETS = [1, 0, 6];
+function versaoMinima(v, min) {
+  const p = String(v || '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < min.length; i++) {
+    if ((p[i] || 0) !== min[i]) return (p[i] || 0) > min[i];
+  }
+  return true;
+}
+// runtimeVersion é a do APARELHO (a build instalada), não a do update.
+export const temWidgets = Platform.OS === 'ios' &&
+  (Updates.runtimeVersion ? versaoMinima(Updates.runtimeVersion, VERSAO_COM_WIDGETS) : __DEV__);
+
+// Carregado uma vez, e só no aparelho que tem a biblioteca.
+let spotai;
+function carregar() {
+  if (!temWidgets) return null;
+  if (spotai === undefined) {
+    try { spotai = require('./WidgetSpotAI') } catch { spotai = null }
+  }
+  return spotai;
+}
+
+// Chamado quando o app abre e quando a língua muda: sem isto a extensão não
+// tem desenho nenhum pra mostrar (o widget fica vazio até o app abrir uma vez
+// depois de instalado). Nunca derruba o app.
+export function atualizarWidgets(t) {
+  const m = carregar();
+  if (!m) return;
+  try {
+    m.atualizarWidgetSpotAI({ pergunte: t('Pergunte ao SpotAI'), adicionar: t('Adicionar spot') });
+  } catch {}
+}
