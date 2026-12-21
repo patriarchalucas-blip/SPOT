@@ -43,7 +43,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
-- **Widgets da tela de início (21/12, esperam a build 1.0.6)**: SpotAI,
+- **Widgets da tela de início (21/12, na build 29 = 1.0.6, ainda fora da loja)**: SpotAI,
   Adicionar (Spot · Cidade · País), Spot (as abas do app; no pequeno, só a
   Trilha) e Mapa (só o mapa, sem texto: médio o mundo, pequeno o lado do
   mundo onde a pessoa mora), cada um em pequeno e médio. Escolhidos na prancha
@@ -139,7 +139,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 | Site/app | `index.html` (~24.000 linhas) + telas já separadas em `app/` | sem framework, sem build (só o carimbo `?v=`) |
 | Servidor | `functions/` (Cloudflare Pages Functions) | `_` no nome = não é rota |
 | Banco | Supabase `hkbynilmpsfamsqochnk` (São Paulo, plano Pro) | REST direto com `fetch` |
-| Casca | `mobile/` (Expo, runtime 1.0.4) | JS vai por EAS Update; nativo pede build |
+| Casca | `mobile/` (Expo; o `app.json` diz 1.0.6, a loja está na 1.0.4 com a 1.0.5 em revisão) | JS vai por EAS Update, por runtime; nativo pede build |
 | Deploy | push no `main` → Cloudflare Pages, na hora, pra todos | não há staging |
 | Robôs | `.github/workflows/` (`hotspots.yml`, `ronda-fotos.yml`, `ci.yml`) | |
 | Agendador | `ferramentas/agendador/` (Worker `spot-agendador`, Cron Trigger) | chama os Hotspots na hora; o GitHub atrasava até 17 h e fica de reserva. Deploy: `npx wrangler deploy` ali (pede `wrangler login` do Lucas). **Ainda não publicado (12/12)** |

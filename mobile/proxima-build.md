@@ -12,6 +12,35 @@ pra "Já compilado".
 
 ## Na fila
 
+> **21/12/2026: build 29 (1.0.6) disparada às 19:29** (pedido do Lucas: "dispara a
+> build agora"; EAS build `5489b3b3-817b-446f-bf7c-018d99cf7051`, a partir do
+> commit `d264464` + a versão). Leva os quatro widgets (SpotAI, Adicionar, Spot,
+> Mapa) e tudo que já estava no código. **O `app.json` agora diz 1.0.6: `eas
+> update` sai só pra runtime 1.0.6.** Pra quem está na 1.0.5 ou na 1.0.4, update
+> precisa ser publicado com a versão de volta no `app.json` (só na hora, sem
+> commit). Ainda NÃO enviada pro TestFlight nem pra revisão: espera o OK do Lucas
+> (a 1.0.5 segue em revisão).
+> - Os números 25 a 28 foram gastos por tentativas que pararam nas credenciais
+>   (cada tentativa sobe o número antes de conferir). Não atrapalha.
+> - **Como foi a primeira build com extensão (pra não repetir o caminho):**
+>   sem perguntas (`--non-interactive`) NÃO passa na primeira vez de um alvo
+>   novo: a Expo exige confirmar o certificado no alvo. E a chave da App Store
+>   Connect guardada na Expo não consegue criar nem ligar o **App Group**: isso
+>   a Apple só deixa com login da conta. O que funcionou: (1) no site da Apple
+>   (Identifiers), criar o App Group `group.app.meuspot.spot` e marcar nos dois
+>   identificadores, `app.meuspot.spot` e `app.meuspot.spot.ExpoWidgetsTarget`
+>   (o Lucas logou; os cliques fui eu); (2) rodar `eas build` no Terminal COM
+>   perguntas e com a chave no ambiente (`EXPO_ASC_API_KEY_PATH`,
+>   `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`, `EXPO_APPLE_TEAM_ID=JULM2M3YJJ`,
+>   `EXPO_APPLE_TEAM_TYPE=INDIVIDUAL`): sem Apple ID, só "Y" pra refazer o perfil
+>   do app, reusar o certificado e gerar o perfil do widget. As credenciais dos
+>   dois alvos ficaram na Expo: as próximas builds voltam a rodar sem perguntas
+>   (com `EXPO_APPLE_TEAM_ID` no ambiente).
+> - Compilada a partir de uma cópia limpa do GitHub (`git worktree`), porque a
+>   pasta de trabalho tinha mudança aberta de outra sessão no `App.js` (a folha
+>   do site por cima da aba nativa): ela NÃO está nesta build. É só JS: pode ir
+>   por EAS Update pra 1.0.6 depois.
+
 > **21/12/2026: build 24 (1.0.5) no App Store Connect / TestFlight (envio EAS `d0c69120`), **mandada pra revisão em 21/12 às 14:33** (WAITING_FOR_REVIEW; nada de EAS Update até sair da revisão)** (pedido do Lucas, EAS build
 > `3e5c177e-3fe1-48a4-a16f-b854b94ccb78`, commit `1a41fc1`). Leva TUDO que está
 > no código: ruas da cidade (`react-native-maps`), abertura escura
