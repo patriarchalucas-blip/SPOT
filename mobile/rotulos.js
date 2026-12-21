@@ -65,7 +65,38 @@ export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
     if (!lugar) continue;
     // respiro: 8 dos lados (nome colado em nome vira uma palavra só), 3 em cima e embaixo
     ocupado.push({ x: lugar.x - 8, y: lugar.y - 3, w: w + 16, h: ALTO + 6 });
-    saida.push({ n: c.n, px: c.px, py: c.py, lx: lugar.x, ly: lugar.y, w });
+    saida.push({ n: c.n, id: c.id, px: c.px, py: c.py, lx: lugar.x, ly: lugar.y, w });
   }
   return saida;
+}
+
+// ── AS RUAS DA CIDADE (20/12, MapaDeRuas.js): contas puras, testadas no Node ──
+// Área de abertura: a caixa dos spots da cidade com folga; sem spot, um
+// bairro em volta do centro. Delta em graus.
+const DELTA_MIN = 0.025, DELTA_MAX = 0.6, DELTA_SEM_SPOT = 0.08;
+export function regiaoDaCidade(cidade, spots) {
+  const meus = (spots || []).filter((s) => s.c === cidade.n && isFinite(s.lat) && isFinite(s.lng));
+  if (!meus.length) return { latitude: cidade.lat, longitude: cidade.lng, latitudeDelta: DELTA_SEM_SPOT, longitudeDelta: DELTA_SEM_SPOT };
+  const la = meus.map((s) => s.lat), lo = meus.map((s) => s.lng);
+  const [a, b, c, d] = [Math.min(...la), Math.max(...la), Math.min(...lo), Math.max(...lo)];
+  const lim = (v) => Math.max(DELTA_MIN, Math.min(DELTA_MAX, v));
+  return { latitude: (a + b) / 2, longitude: (c + d) / 2, latitudeDelta: lim((b - a) * 1.4), longitudeDelta: lim((d - c) * 1.4) };
+}
+
+// Ponto na tela pela região (Mercator; o mapa não gira nem inclina).
+const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-85, Math.min(85, lat)) * Math.PI) / 360));
+export function noQuadro(lat, lng, r, caixa) {
+  const topo = merc(r.latitude + r.latitudeDelta / 2), base = merc(r.latitude - r.latitudeDelta / 2);
+  const x = caixa.w / 2 + ((lng - r.longitude) / r.longitudeDelta) * caixa.w;
+  const y = caixa.h / 2 - ((merc(lat) - merc(r.latitude)) / (topo - base || 1)) * caixa.h;
+  return [x, y];
+}
+
+export function nomesDosSpots(spots, r, caixa) {
+  if (!r || !caixa || !caixa.w) return [];
+  const pts = (spots || []).filter((s) => isFinite(s.lat) && isFinite(s.lng) && s.n).map((s) => {
+    const [x, y] = noQuadro(s.lat, s.lng, r, caixa);
+    return { id: s.id, n: String(s.n), x, y, p: Number(s.nota) || 0 };
+  });
+  return posicionarRotulos(pts, (x, y) => [x, y], caixa, ZOOM_DOS_NOMES);
 }

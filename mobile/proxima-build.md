@@ -52,18 +52,26 @@ pra "Já compilado".
   group `ad0704ec-94c4-4f26-acd0-00d82d65d123`), com o OK do Lucas. A próxima
   BUILD leva junto (já está no código). NÃO foi visto rodando antes.
   20/12: as luzes das cidades saíram (o Lucas não gostou); fica o halo.
-- **Spots no mapa da Você, no zoom extremo, com mapa de ruas** (17/12, o
-  Lucas deu o OK: "aplica"; NÃO FEITO, pede BUILD). O mapa-múndi de
-  hoje é desenho nosso (`mundo.js`) e vai só até zoom 6: a cidade nunca toma a
-  tela e não há rua nenhuma. Rua de verdade, que arrasta e amplia, é mapa
-  nativo: `react-native-maps` (Apple Maps no iPhone, sem chave e sem custo por
-  vista; estilo escuro com `userInterfaceStyle="dark"`). Plano: passando do
-  zoom máximo em cima de uma cidade com Fui, o mapa-múndi dá lugar a um
-  `MapView` centrado nela, com os spots de Fui como pinos (o site passa a
-  mandar `spotsNoMapa`: id, lat, lng, nome, só das cidades com Fui) e o toque
-  no pino abre a ficha (`acao('spot', id)`); pinça pra fora volta pro mundo.
-  O caminho sem build (imagem do `/api/mapa`, Static Maps) foi descartado: é
-  foto parada, sem arrastar, e custa a cada cidade aberta.
+- **Ruas da cidade no mapa da Você** (20/12, o Lucas escolheu "Ruas, com
+  build"). FEITO NO CÓDIGO, **pede BUILD**: biblioteca nativa nova
+  `react-native-maps` 1.27.2 (Apple Maps, sem chave nem custo; nada no
+  `app.json`, sem plugin). `MapaDeRuas.js`: tocar no nome da cidade (zoom ≥
+  1,8) ou pinçar além do zoom máximo em cima dela abre o Apple Maps escuro,
+  sem ponto de interesse, com os NOMES dos spots de Fui (sem ponto, nota maior
+  escolhe lugar primeiro); tocar no nome abre a ficha (`acao('spot')` →
+  `openPlace`); pinçar pra fora volta pro mundo. O site manda `spotsNoMapa`.
+  - **Guarda da 1.0.4:** o módulo só carrega com runtime ≥ 1.0.5
+    (`temMapaDeRuas`, `Updates.runtimeVersion`), então EAS Update pra 1.0.4
+    segue seguro: lá nada aparece.
+  - **Na hora da build:** subir `version` do `app.json` pra 1.0.5 (o runtime
+    segue a versão). NÃO subir antes: todo EAS Update iria só pra 1.0.5 e quem
+    está na 1.0.4 deixaria de receber. Depois da build, update vai pros dois
+    runtimes enquanto houver gente na 1.0.4.
+  - `npx expo install --check` acusa expo-location, expo-notifications e
+    expo-updates atrás da versão esperada (de antes): alinhar antes da build.
+  - Não visto rodando (Windows, sem simulador). Conferir no iPhone: a pinça
+    além do máximo, o toque no nome da cidade, os nomes não se sobrepondo e a
+    volta pinçando pra fora.
 
 ## Já foi na build 23 (08/10, 1.0.4)
 

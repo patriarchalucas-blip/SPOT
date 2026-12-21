@@ -579,7 +579,7 @@ export default function TelaViagens({ dados, ocupado, acao, aoRolar, visivel }) 
         </View>
         {/* 18/11 (V3): o mapa se move aqui mesmo; tocar num país abre o resumo dele. */}
         <View style={e.mapa} accessibilityLabel={t("Seu mapa")}>
-          <MapaNavegavel visitados={d.mapa} cidades={d.cidadesNoMapa} aoTocarPais={(n) => acao('pais', n)} aoSegurar={setTravado} ativo={visivel !== false} />
+          <MapaNavegavel visitados={d.mapa} cidades={d.cidadesNoMapa} spots={d.spotsNoMapa} aoTocarPais={(n) => acao('pais', n)} aoTocarSpot={(id) => acao('spot', id)} aoSegurar={setTravado} ativo={visivel !== false} />
         </View>
       </View>
 

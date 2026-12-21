@@ -7912,6 +7912,20 @@ function cidadesVisitadas(){
 // cada uma no meio dos seus spots (a mediana, pra um spot fora da cidade não
 // puxar o ponto). Cidade marcada sem spot não tem coordenada: fica sem nome.
 // p = quantos spots, pra a cidade mais vivida escolher lugar primeiro.
+// Spots de Fui com coordenada, pras ruas da cidade no mapa nativo da Você
+// (20/12, mobile/MapaDeRuas.js): só das cidades que estão no mapa, os de nota
+// maior primeiro (escolhem lugar primeiro na tela), até 600 pra a mensagem
+// não pesar. Casa conta mesmo sem Fui, como em cidadesNoMapa.
+function spotsNoMapa(){
+  const vis=cidadesVisitadas(),out=[];
+  for(const t of (S.trips||[]))(t._spots||[]).forEach(sp=>{
+    if(sp.status!=='been'&&!(ehCasa(t)&&sp.status==='want'))return;
+    const c=cityOf(sp);if(!c||!vis.has(c))return;
+    const la=Number(sp.lat),lo=Number(sp.lng);if(sp.lat==null||sp.lng==null||!isFinite(la)||!isFinite(lo))return;
+    out.push({id:sp.id,n:String(sp.name||''),c,lat:la,lng:lo,nota:Number(sp.my_rating)||0});
+  });
+  return out.filter(x=>x.n).sort((a,b)=>b.nota-a.nota).slice(0,600);
+}
 function cidadesNoMapa(){
   const vis=cidadesVisitadas(),casa=normName(cidadeDeCasa()||''),por={};
   for(const t of (S.trips||[]))(t._spots||[]).forEach(sp=>{
@@ -9084,6 +9098,7 @@ function darDadosDeViagens(){
     // de pintar o país errado.
     mapa:visitedCountryNames().map(geoFor).filter(Boolean),
     cidadesNoMapa:cidadesNoMapa(),
+    spotsNoMapa:spotsNoMapa(),
     regiao:regiao||'',
     regioes:[{nome:'Todas',n:visiveis.length}].concat(ordem.map(r=>({nome:r,n:groups[r].length}))),
     viagensDaRegiao:daRegiao.map(t=>{
@@ -9139,6 +9154,8 @@ window.acaoDeViagens=function(acao,valor){
   if(acao==='mapa'){abrirMapaMundi('dashboard');return}
   // Toque num país do mapa nativo da Você (18/11): o nome vem no padrão do mapa.
   if(acao==='pais'){tocouNoPais(String(valor||''));return}
+  // Toque no nome de um spot nas ruas da cidade (20/12): abre a ficha; voltar volta pra Você.
+  if(acao==='spot'){openPlace(String(valor||''),'dashboard');return}
   if(acao==='recarregar'){loadDashboard();return}
   if(acao==='casa'){abrirCasa();return}
   if(acao==='marcarPaises'){openVisitedCountryPicker();return}

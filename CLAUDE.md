@@ -68,8 +68,11 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   nomes dos territórios com o `geo` do site), fronteira em fio da cor do fundo,
   e o "vivo": países visitados respiram (halo, driver nativo, parado com
   "Reduzir movimento"). As cidades piscando saíram em 20/12 ("não gostei dos
-  pontinhos vivos"): ponto em cima do mapa, nunca. Spots no mapa (zoom extremo, ruas): pede
-  `react-native-maps` = build; plano em `mobile/proxima-build.md`.
+  pontinhos vivos"): ponto em cima do mapa, nunca. **Ruas da cidade**
+  (`MapaDeRuas.js`, 20/12, espera a build 1.0.5): tocar no nome da cidade ou
+  pinçar além do máximo abre o Apple Maps escuro (`react-native-maps`) com os
+  NOMES dos spots de Fui (`spotsNoMapa` do site; toque → ficha). Só carrega com
+  runtime ≥ 1.0.5, então EAS Update pra 1.0.4 segue seguro.
 - **Explorar, leva 1 (12/12/2026; o Lucas: "não acho o que quero", "mapa
   confuso", "lento")**, sem mudar o visual: o campo separa o QUÊ do ONDE
   (`lerPedidoDoExplorar`: "japonês em Pinheiros" → cozinha + lugar; "bar"

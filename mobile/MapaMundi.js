@@ -20,6 +20,7 @@ import { LARGURA, ALTURA, PAISES } from './mundo';
 import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE } from './cores';
 import { paisNoPonto, telaParaMapa, mapaParaTela } from './acharPais';
 import { projetar, posicionarRotulos } from './rotulos';
+import MapaDeRuas, { temMapaDeRuas } from './MapaDeRuas';
 
 // .wm-country e .wm-country.visited do site. As três cores estavam ESCRITAS
 // aqui (terra azul-escura, visitado verde-água, contorno mais escuro ainda) e
@@ -171,7 +172,12 @@ function useMovimentoReduzido() {
   return r;
 }
 
-export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativo = true }) {
+// 20/12 (o Lucas escolheu "Ruas, com build"): além do zoom máximo, a cidade
+// vira o Apple Maps com as ruas e os nomes dos seus spots (MapaDeRuas.js).
+// Entra tocando no nome da cidade ou pinçando além do máximo em cima dela.
+// Na versão sem a biblioteca (1.0.4) nada disso aparece.
+const PINCA_ALEM = 1.3, PERTO_DA_PINCA = 70;
+export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, aoSegurar, ativo = true }) {
   const tam = React.useRef({ w: 0, h: 0 });
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
   const ini = React.useRef(null);
@@ -184,7 +190,7 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
   const [opNomes] = React.useState(() => new Animated.Value(0));
   const pontos = React.useMemo(() => (Array.isArray(cidades) ? cidades : [])
     .filter((c) => c && isFinite(c.lat) && isFinite(c.lng) && c.n)
-    .map((c) => { const [x, y] = projetar(Number(c.lng), Number(c.lat)); return { n: String(c.n), x, y, p: Number(c.p) || 0, casa: !!c.casa } }), [cidades]);
+    .map((c) => { const [x, y] = projetar(Number(c.lng), Number(c.lat)); return { n: String(c.n), x, y, lat: Number(c.lat), lng: Number(c.lng), p: Number(c.p) || 0, casa: !!c.casa } }), [cidades]);
   const pontosRef = React.useRef(pontos);
   // O vivo: o halo dos países visitados respira.
   const quieto = useMovimentoReduzido();
@@ -200,9 +206,22 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
     respira.start();
     return () => respira.stop();
   }, [ativo, quieto, temVisitado, halo]);
+  const [aberta, setAberta] = React.useState(null);
+  const abertaRef = React.useRef(null);
+  const nomesRef = React.useRef([]);
+  const abrirCidade = React.useCallback((n) => {
+    if (!temMapaDeRuas || abertaRef.current) return;
+    const c = pontosRef.current.find((x) => x.n === n);
+    if (!c) return;
+    abertaRef.current = c; setAberta(c);
+  }, []);
+  const abrirRef = React.useRef(abrirCidade);
+  const spotsDaAberta = React.useMemo(() => (aberta && Array.isArray(spots) ? spots.filter((s) => s && s.c === aberta.n) : []), [aberta, spots]);
+  React.useEffect(() => { abrirRef.current = abrirCidade });
   const recalcular = React.useCallback(() => {
     const c = tam.current, p = pos.current;
     const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k);
+    nomesRef.current = l;
     setNomes(l);
     Animated.timing(opNomes, { toValue: l.length ? 1 : 0, duration: 220, useNativeDriver: true }).start();
   }, [opNomes]);
@@ -225,9 +244,15 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
   const fimDoToque = (e) => {
     if (cb.current.aoSegurar) cb.current.aoSegurar(false);
     const t = toque.current; toque.current = null;
-    if (!t || t.varios || t.moveu || t.ox == null) return;
+    if (!t || t.varios || t.moveu || t.ox == null || abertaRef.current) return;
     const ex = e.nativeEvent.pageX, ey = e.nativeEvent.pageY;
     if (Math.abs(ex - t.x) > 8 || Math.abs(ey - t.y) > 8) return;
+    // Tocou no nome de uma cidade: abre as ruas dela (com folga de 6 pontos).
+    if (temMapaDeRuas) {
+      const bx = ex - t.ox, by = ey - t.oy;
+      const nome = nomesRef.current.find((r) => bx >= r.lx - 6 && bx <= r.lx + r.w + 6 && by >= r.ly - 6 && by <= r.ly + 21);
+      if (nome) { abrirRef.current(nome.n); return }
+    }
     const m = telaParaMapa(ex - t.ox, ey - t.oy, tam.current, QUADRO, pos.current);
     const n = paisNoPonto(PAISES, m.x, m.y, FOLGA_TOQUE / m.escala);
     if (n && cb.current.aoTocarPais) cb.current.aoTocarPais(n);
@@ -247,7 +272,7 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
   const [pr] = React.useState(() => PanResponder.create({
     // O toque simples passa pro país; só o movimento (ou dois dedos) é do mapa.
     onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (e, g) => g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6,
+    onMoveShouldSetPanResponder: (e, g) => !abertaRef.current && (g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6),
     onPanResponderGrant: (e, g) => {
       if (toque.current) toque.current.moveu = true;
       opNomes.setValue(0);
@@ -261,7 +286,19 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
         const d = distancia(ts);
         // Segundo dedo chegou no meio do gesto: a medida começa agora.
         if (!i.d) { i.d = d; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy }
-        k = limitar((i.k * d) / i.d, 1, ZOOM_MAX);
+        const pedido = (i.k * d) / i.d;
+        k = limitar(pedido, 1, ZOOM_MAX);
+        // Pinçou além do máximo: a cidade mais perto do meio dos dedos abre em ruas.
+        if (temMapaDeRuas && pedido > ZOOM_MAX * PINCA_ALEM && toque.current && toque.current.ox != null) {
+          const mx = (ts[0].pageX + ts[1].pageX) / 2 - toque.current.ox, my = (ts[0].pageY + ts[1].pageY) / 2 - toque.current.oy;
+          let perto = null, melhor = PERTO_DA_PINCA;
+          for (const c of pontosRef.current) {
+            const [px, py] = mapaParaTela(c.x, c.y, tam.current, QUADRO, pos.current);
+            const dd = Math.hypot(px - mx, py - my);
+            if (dd < melhor) { melhor = dd; perto = c }
+          }
+          if (perto) { abrirRef.current(perto.n); ini.current = null; return }
+        }
       } else if (i.d) {
         // Voltou a um dedo: continua arrastando de onde parou.
         i.d = 0; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy;
@@ -302,6 +339,14 @@ export function MapaNavegavel({ visitados, cidades, aoTocarPais, aoSegurar, ativ
           <Text key={r.n} numberOfLines={1} allowFontScaling={false} style={[est.nome, { left: r.lx, top: r.ly, width: r.w + 6 }]}>{r.n}</Text>
         ))}
       </Animated.View>
+      {aberta ? (
+        <MapaDeRuas
+          cidade={aberta}
+          spots={spotsDaAberta}
+          aoTocarSpot={aoTocarSpot}
+          aoSair={() => { abertaRef.current = null; setAberta(null) }}
+        />
+      ) : null}
     </View>
   );
 }
