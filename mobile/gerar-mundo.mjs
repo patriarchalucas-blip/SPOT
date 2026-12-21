@@ -6,7 +6,7 @@
 //   node gerar-mundo.mjs countries-50m.json   (arquivo ja baixado: o fetch do
 //                                        Node falha por TLS na rede do trabalho; curl passa)
 import fs from 'fs';
-import {geoNaturalEarth1, geoPath} from 'd3-geo';
+import {geoNaturalEarth1, geoPath, geoCentroid} from 'd3-geo';
 import {feature} from 'topojson-client';
 import {presimplify, simplify, quantile} from 'topojson-simplify';
 
@@ -68,11 +68,49 @@ const NOME_DO_SITE={
   'Faeroe Is.':'Faroe Islands','Antigua and Barb.':'Antigua and Barbuda','Sint Maarten':'Sint Maarten (Dutch part)',
 };
 
+// A Natural Earth desenha territorio ultramarino DENTRO do pais-sede (a
+// Guiana Francesa e um pedaco da "France"): quem foi a Paris via a Guiana
+// acender e, ao tocar nela, abria a Franca. O site trata esses lugares como
+// pais proprio (lista COUNTRIES), entao cada pedaco cujo centro cai na caixa
+// do territorio sai do sede e vira o territorio. Caixa = [oeste,sul,leste,norte].
+const TERRITORIOS={
+  'France':[['French Guiana',[-55,1.5,-51,6.5]],['Guadeloupe',[-62,15.7,-60.8,16.7]],
+    ['Martinique',[-61.4,14.2,-60.7,15]],['Réunion',[55,-21.6,56,-20.7]],['Mayotte',[44.8,-13.2,45.5,-12.4]]],
+  'Netherlands':[['Bonaire, Sint Eustatius and Saba',[-69,11.5,-62.5,18]]],
+  'Norway':[['Svalbard and Jan Mayen',[-10,70.5,36,82]]],
+  'New Zealand':[['Tokelau',[-173,-10,-171,-8]]],
+};
+const naCaixa=([lon,lat],[o,s,l,n])=>lon>=o&&lon<=l&&lat>=s&&lat<=n;
+// Devolve [{n, f}]: o sede sem os territorios e um feature por territorio.
+function separar(f){
+  const lista=TERRITORIOS[f.properties.name];
+  if(!lista||f.geometry?.type!=='MultiPolygon')return [{n:f.properties.name,f}];
+  const grupos=new Map([[f.properties.name,[]]]);
+  for(const poli of f.geometry.coordinates){
+    const c=geoCentroid({type:'Polygon',coordinates:poli});
+    const t=lista.find(([,caixa])=>naCaixa(c,caixa));
+    const n=t?t[0]:f.properties.name;
+    if(!grupos.has(n))grupos.set(n,[]);
+    grupos.get(n).push(poli);
+  }
+  return [...grupos].filter(([,p])=>p.length).map(([n,p])=>({n,f:{type:'Feature',properties:{name:n},geometry:{type:'MultiPolygon',coordinates:p}}}));
+}
+
 mundo.features.forEach((f,i)=>{
-  let r=arredonda(caminho(f)||'');
-  if(!r)r=arredonda(caminho(cru.features[i])||'');
-  const n=f.properties.name;
-  if(r)paises.push({n:NOME_DO_SITE[n]||n,d:r});
+  const crus=separar(cru.features[i]);
+  for(const {n,f:parte} of separar(f)){
+    let r=arredonda(caminho(parte)||'');
+    if(!r){const c=crus.find(x=>x.n===n);if(c)r=arredonda(caminho(c.f)||'');}
+    if(r)paises.push({n:NOME_DO_SITE[n]||n,d:r});
+  }
+});
+// Territorio que sumiu inteiro na simplificacao (Tokelau, Saba...) volta cru.
+cru.features.forEach(f=>{
+  for(const {n,f:parte} of separar(f)){
+    if(paises.some(p=>p.n===(NOME_DO_SITE[n]||n)))continue;
+    const r=arredonda(caminho(parte)||'');
+    if(r)paises.push({n:NOME_DO_SITE[n]||n,d:r});
+  }
 });
 
 // A projecao vai junto: rotulos.js poe o nome das cidades com a MESMA conta.
