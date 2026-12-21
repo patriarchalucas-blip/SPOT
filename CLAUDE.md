@@ -202,6 +202,9 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   em todo grupo de botões com um aceso (`.on`/`.active`/`aria-pressed`...):
   seletor novo ganha de graça. Ação sem volta no `confirmar()` = segurar 0,8 s.
   Botão que grava: `progressoNoBotao(b,'enche'|'feito')`.
+  21/12: ícone tocado troca saindo do desfoque; faixa de foto com elástico;
+  entrar em cidade/lista/ficha abre em círculo do dedo; folha aberta encolhe a
+  tela de trás. Tudo sozinho, a partir do toque.
 - Texto: títulos sem frase informal ("Amigos", não "Quem foi"); foto de cidade sem
   legenda; nada cobre o mapa-múndi; usar os nomes do app (Gastronomia/Hospedagem/
   Experiência), sem contagem e sem textão.

@@ -165,8 +165,72 @@ function revelarFoto(e){
   setTimeout(()=>img.classList.remove('foto-revela'),900);
 }
 
+// ── 7 · ÍCONE QUE TROCA COM DESFOQUE (21/12) ──
+// Tocou num botão de ícone (o + do SpotAI, o coração da curtida, o Quero ir da
+// ficha) e o ícone mudou: o novo nasce do desfoque em vez de trocar seco.
+// Vale pra qualquer botão de ícone, sem mexer em quem desenha: guarda como o
+// botão estava no toque e olha por 1,5 s se ele (ou o que nasceu no lugar,
+// quando a tela redesenha) mudou. Abrir uma tela não anima: só depois de um toque.
+let icToque=null;
+function icAntesDoToque(e){
+  const b=e.target&&e.target.closest&&e.target.closest('button');
+  if(!b||movQuieto()||!(b.querySelector('svg')||b.hasAttribute('data-ic'))||b.offsetWidth>120)return;
+  const svg=b.querySelector('svg');
+  icToque={el:b,chave:b.getAttribute('onclick')||'',html:svg?svg.outerHTML:'',aceso:b.matches(SEG_ACESO),x:e.clientX,y:e.clientY};
+}
+function icDepoisDoToque(e){
+  const t=icToque;icToque=null;
+  if(!t||!e.target||!t.el.contains(e.target))return;
+  let n=0;
+  const olhar=()=>{
+    let b=t.el.isConnected?t.el:null;
+    if(!b&&t.chave)b=Array.prototype.find.call(document.querySelectorAll('button[onclick]'),x=>x.getAttribute('onclick')===t.chave)||null;
+    let alvo=null;
+    if(b){
+      const s=b.querySelector('svg');
+      if((s?s.outerHTML:'')!==t.html||b.matches(SEG_ACESO)!==t.aceso)alvo=s||b;
+    }else{
+      // Sumiu e nasceu outra coisa no lugar (o + do SpotAI vira o selo 'Quero ir').
+      const no=document.elementFromPoint(t.x,t.y);
+      if(no&&no!==document.body&&no.offsetWidth<=160)alvo=no;
+    }
+    if(alvo){alvo.classList.remove('ic-troca');void alvo.getBoundingClientRect();alvo.classList.add('ic-troca');setTimeout(()=>alvo.classList.remove('ic-troca'),400);return}
+    if(++n<30)setTimeout(olhar,50);
+  };
+  setTimeout(olhar,0);
+}
+
+// ── 8 · REVELAR A PARTIR DO TOQUE (21/12) ──
+// Entrar numa cidade, numa lista ou numa ficha a partir de um toque: a tela
+// nova abre num círculo que nasce do ponto tocado. Volta e troca de aba
+// seguem como antes. Olha o data-mov que o goTo() põe no body.
+const REVELA_TELAS={city:1,list:1,lista:1,place:1,trip:1,friendCity:1};
+let movUltimoToque={x:0,y:0,t:0};
+function revelarDoToque(){
+  const b=document.body;
+  if(b.dataset.mov!=='ida'||movQuieto()||Date.now()-movUltimoToque.t>900)return;
+  const tela=document.querySelector('.screen.active');
+  if(!tela||!REVELA_TELAS[tela.id])return;
+  b.style.setProperty('--rx',movUltimoToque.x+'px');
+  b.style.setProperty('--ry',(movUltimoToque.y+window.scrollY)+'px');
+  b.dataset.revela='1';
+  clearTimeout(revelarDoToque.t);revelarDoToque.t=setTimeout(()=>{delete b.dataset.revela},520);
+}
+
+// ── 9 · FUNDO QUE AFUNDA (21/12) ──
+// Folha aberta (html.tem-janela, que o avisarSeTemJanela já marca): a tela de
+// trás encolhe um pouco, como as folhas do iPhone. Só CSS; aqui, o ponto da
+// tela em volta do qual ela encolhe (o meio do que está à vista).
+function palcoMarcarCentro(){
+  if(!document.documentElement.classList.contains('tem-janela'))
+    document.documentElement.style.setProperty('--palco-y',(window.scrollY+window.innerHeight/2)+'px');
+}
+
 function movimentoLigar(){
   document.addEventListener('click',segAntesDoToque,true);
   document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('.star-btn'))movToqueEstrela=Date.now()},true);
   document.addEventListener('load',revelarFoto,true);
+  document.addEventListener('pointerdown',e=>{movUltimoToque={x:e.clientX,y:e.clientY,t:Date.now()};palcoMarcarCentro();icAntesDoToque(e)},true);
+  document.addEventListener('click',icDepoisDoToque,true);
+  try{new MutationObserver(revelarDoToque).observe(document.body,{attributes:true,attributeFilter:['data-mov']})}catch(e){}
 }

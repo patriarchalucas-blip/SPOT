@@ -52,3 +52,31 @@
 .foto-revela{animation:fotoRevela .75s cubic-bezier(.2,.7,.2,1)}
 @keyframes fotoRevela{from{filter:blur(14px);scale:1.06}}
 @media (prefers-reduced-motion:reduce){.esq i::after,.esq b::after,.esq s::after{animation:none;display:none}.foto-revela{animation:none}}
+
+/* 7 · ícone que troca com desfoque (21/12): o ícone novo nasce do desfoque. */
+.ic-troca{animation:icTroca .26s cubic-bezier(.3,.7,.2,1)}
+@keyframes icTroca{from{opacity:0;filter:blur(5px);scale:.45}}
+
+/* Elástico na última foto (21/12): as faixas de foto da ficha e do
+   visualizador estavam com overscroll-behavior-x:none, que no iPhone desliga
+   o elástico do fim. contain devolve o elástico e continua sem puxar o
+   "voltar" da página. (Vem depois do index, então vence.) */
+.fi-faixa,.fi-ver-faixa{overscroll-behavior-x:contain}
+
+/* 8 · revelar a partir do toque (21/12): a tela nova abre num círculo que
+   nasce do ponto tocado (--rx/--ry, em movimento.js). */
+@media (prefers-reduced-motion:no-preference){
+  body[data-revela] .screen.active{animation:telaRevela .46s cubic-bezier(.55,0,.2,1)}
+  body[data-revela] .screen.active>*{animation:none!important}
+}
+@keyframes telaRevela{from{clip-path:circle(0 at var(--rx) var(--ry))}to{clip-path:circle(150vmax at var(--rx) var(--ry))}}
+
+/* 9 · fundo que afunda (21/12): folha aberta, a tela de trás encolhe e
+   arredonda, como no iPhone. Só enquanto a folha está aberta: scale na .screen
+   tira os fixos do lugar (ver .screen no index), e atrás da folha isso não
+   aparece. Sobre aba nativa a tela do site fica escondida, então nada muda. */
+@media (prefers-reduced-motion:no-preference){
+  .screen{transition:scale .4s cubic-bezier(.3,.7,.2,1),border-radius .4s}
+  html.tem-janela:not(:has(.tour-ov.show)) body{background:#000}
+  html.tem-janela:not(:has(.tour-ov.show)) .screen.active{scale:.93;border-radius:24px;overflow:clip;background:var(--base) var(--grad-topo) no-repeat;transform-origin:50% var(--palco-y,50vh)}
+}
