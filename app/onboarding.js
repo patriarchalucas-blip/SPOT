@@ -159,6 +159,7 @@ function onbDesenhar(){
   }else if(n===1){
     // D: escolheu a cidade, o país dela acende no mapa e o mapa chega perto.
     corpo.innerHTML='<h1 class="onb-titulo">Onde você mora</h1>'
+      +'<p class="onb-sub onb-sub-curta">Aparece no seu perfil pros amigos.</p>'
       +'<label class="onb-campo">'+icon('search')+'<input id="onbCidade" type="text" placeholder="Buscar cidade" autocomplete="off" oninput="onbBuscarCidade(this.value)"></label>'
       +'<div id="onbCidadeRes"></div>'
       +'<div class="onb-mapa onb-mapa-largo onb-mapa-casa" id="onbMapa"></div>';
@@ -197,7 +198,7 @@ function onbDesenhar(){
     // D: a lista colada vira spot na frente da pessoa — a leitura começa no
     // toque e os lugares vão aparecendo aqui mesmo, um a um.
     corpo.innerHTML='<h1 class="onb-titulo">Lugares anotados</h1>'
-      +'<p class="onb-sub onb-sub-curta">Cole a lista do Notas ou do WhatsApp: cada linha vira um spot.</p>';
+      +'<p class="onb-sub onb-sub-curta">Cole a lista do Notas ou do WhatsApp: a gente acha cada lugar e você confere antes de salvar.</p>';
     if(ONB.vendoLista&&ONB.impIniciado){
       corpo.innerHTML+='<div class="onb-chegando" id="onbChegando"></div><div class="onb-cheg-info" id="onbChegInfo"></div>'
         +'<button class="onb-link onb-link-esq" onclick="onbEditarLista()">Editar a lista</button>';
@@ -293,7 +294,8 @@ function onbPintarChegados(){
   else info.textContent='Não deu pra ler agora. Edite a lista e tente de novo.';
 }
 function onbPular(){
-  if(ONB.passo===2)return onbIr(3);
+  // 21/12: "Pular" com países marcados jogava fora a marcação (até a de casa).
+  if(ONB.passo===2){if(ONB.paises&&ONB.paises.size){ONB.pulando=true;return onbSalvarPaises()}return onbIr(3)}
   if(ONB.passo===6){cvTeclado(false);return onbIr(3)}
   if(ONB.passo===3){ONB.textoImportar='';ONB.vendoLista=false;return onbSeguirImportar()}
   if(ONB.passo===4)return onbIr(5);
@@ -614,6 +616,7 @@ function onbPePaises(){
 }
 async function onbSalvarPaises(){
   if(ONB.ocupado)return;
+  const pulando=!!ONB.pulando;ONB.pulando=false;
   // Voltou e desmarcou um país que ESTE primeiro acesso já tinha gravado: sai.
   // Só os daqui — país marcado antes, por outro caminho, não é mexido.
   ONB.paisesGravados=ONB.paisesGravados||{};
@@ -628,7 +631,7 @@ async function onbSalvarPaises(){
   const jaTem=new Set(visitedCountryNames());
   const nomes=[...ONB.paises].filter(n=>!jaTem.has(n));
   // Marcou país: o passo opcional das cidades (9f) vem antes do Colar.
-  if(!nomes.length)return onbIr(onbTemCidades()?6:3);
+  if(!nomes.length)return onbIr(!pulando&&onbTemCidades()?6:3);
   ONB.ocupado=true;
   const b=document.getElementById('onbSeguir');if(b){b.disabled=true;b.textContent='Marcando...'}
   // Mesma linha escondida do "marcar país visitado": um POST só pra todos.
@@ -641,7 +644,7 @@ async function onbSalvarPaises(){
     return;
   }
   data.forEach(t=>{t._spots=[];S.trips.unshift(t);ONB.paisesGravados[t.name]=t.id});
-  onbIr(onbTemCidades()?6:3);
+  onbIr(!pulando&&onbTemCidades()?6:3);
 }
 
 // ── 3 · um lugar ──

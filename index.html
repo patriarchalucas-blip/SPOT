@@ -4060,7 +4060,7 @@ button.lp-chip{cursor:pointer}
 <div class="nv-status" id="adStatus" data-v="want"><span class="nv-ind"></span><button class="active" id="stWant" onclick="setSpotStatus('want')">Quero ir</button><button id="stBeen" onclick="setSpotStatus('been')">Fui</button></div>
 <div id="subcatRow" style="display:none"><div class="note-label">Que tipo de experiência?</div><div class="subcat-row" id="subcatChips"></div></div>
 <div id="ratingRow" style="display:none"><div class="note-label">Sua avaliação</div><div class="stars-row" id="addStars"><button class="star-btn" onclick="setAddRating(1,event)" aria-label="Dar nota 1"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(2,event)" aria-label="Dar nota 2"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(3,event)" aria-label="Dar nota 3"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(4,event)" aria-label="Dar nota 4"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button><button class="star-btn" onclick="setAddRating(5,event)" aria-label="Dar nota 5"><span class="st-base" data-ic="star"></span><span class="st-fill" data-ic="star"></span></button></div></div>
-<div class="note-wrap nv-nota"><textarea class="note-input" id="noteField" rows="2" aria-label="Sua nota (opcional)" placeholder="Por que esse lugar te chamou atenção?"></textarea></div>
+<div class="note-wrap nv-nota"><textarea class="note-input" id="noteField" rows="2" aria-label="Sua nota (opcional)" placeholder="Por que esse lugar te chamou atenção? Seus amigos leem."></textarea></div>
 <button class="sheet-cta" id="saveSpotBtn" onclick="saveSpot(false)">Salvar spot</button><button class="secondary-link" id="saveAndAddBtn" onclick="saveSpot(true)">Salvar e adicionar outro</button></div></div>
 
 <div class="overlay" id="ov-mismatch" onclick="closeOut(event,'ov-mismatch')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-mismatch')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">País diferente</div><div class="cm-text" id="cmText"></div><button class="sheet-cta" id="cmMoveBtn">Mover</button><button class="delete-link" style="color:var(--ink3)" onclick="keepInThisTripAnyway()">Adicionar nesta viagem mesmo assim</button></div></div>
@@ -4157,7 +4157,7 @@ button.lp-chip{cursor:pointer}
 <div class="lista-rolante" id="hsLista"></div>
 <div class="hs-pe" id="hsPe"></div></div></div>
 
-<div class="overlay" id="ov-excluir" onclick="closeOut(event,'ov-excluir')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-excluir')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Excluir minha conta</div><div class="ex-corpo" style="padding:0 24px 4px"><div class="nt-label" style="margin-bottom:10px">Isso apaga de vez, e não tem como desfazer:</div><ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--ink2)"><li>suas viagens e todos os seus spots</li><li>suas notas, avaliações e comentários</li><li>suas fotos de perfil e de spots</li><li>seus amigos e os links de convite que você criou</li></ul><div class="nt-label">Para confirmar, digite <b>EXCLUIR</b></div><input class="nt-input" autocomplete="off" autocorrect="off" spellcheck="false" id="confirmaExcluir" placeholder="digite aqui" autocapitalize="characters" oninput="atualizarBotaoExcluir()"></div><button class="sheet-cta" id="btnExcluirConta" style="background:var(--red);box-shadow:none;opacity:.4;pointer-events:none" onclick="excluirConta()">Excluir minha conta</button></div></div>
+<div class="overlay" id="ov-excluir" onclick="closeOut(event,'ov-excluir')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-excluir')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Excluir minha conta</div><div class="ex-corpo" style="padding:0 24px 4px"><div class="nt-label" style="margin-bottom:10px">Isso apaga de vez, e não tem como desfazer:</div><ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.7;color:var(--ink2)"><li>suas viagens e todos os seus spots</li><li>suas notas, avaliações e comentários</li><li>suas fotos de perfil e de spots</li><li>seus amigos e os links de convite que você criou</li><li>as listas que você criou, pra todo mundo que está nelas</li></ul><div class="nt-label">Para confirmar, digite <b>EXCLUIR</b></div><input class="nt-input" autocomplete="off" autocorrect="off" spellcheck="false" id="confirmaExcluir" placeholder="digite aqui" autocapitalize="characters" oninput="atualizarBotaoExcluir()"></div><button class="sheet-cta" id="btnExcluirConta" style="background:var(--red);box-shadow:none;opacity:.4;pointer-events:none" onclick="excluirConta()">Excluir minha conta</button></div></div>
 
 <!-- O X virou "Fechar" escrito: num alvo de 36 no canto, o X é o controle que
      mais gente erra, e aqui a folha tem uma ação só. O divisor "ou" saiu — era
@@ -4165,7 +4165,7 @@ button.lp-chip{cursor:pointer}
 <div class="overlay" id="ov-addfriend" onclick="closeOut(event,'ov-addfriend')"><div class="sheet"><div class="sheet-handle"></div>
 <button class="sheet-close" onclick="closeOv('ov-addfriend')" data-ic="close" aria-label="Fechar"></button><div class="af-topo"><span class="af-titulo">Adicionar amigo</span></div>
 <div class="nt-wrap"><div class="af-campo"><span class="af-lupa" data-ic="search"></span><input class="af-input" id="friendUsernameInput" type="text" placeholder="Buscar pelo nome ou @" autocapitalize="none" autocomplete="off" oninput="buscarPessoas(this.value)"></div><div class="auth-error" id="friendAddErr"></div><div class="busca-res" id="buscaPessoasRes"></div></div>
-<div class="af-rodape"><div class="af-rodape-txt">Quem você quer chamar ainda não está no Spot?</div><button class="af-convite" id="convidarBtn" onclick="compartilharConvite()">Compartilhar convite</button></div></div></div>
+<div class="af-rodape"><div class="af-rodape-txt">Quem você quer chamar ainda não está no Spot? O link vale 14 dias.</div><button class="af-convite" id="convidarBtn" onclick="compartilharConvite()">Compartilhar convite</button></div></div></div>
 
 <div class="overlay" id="ov-novasenha"><div class="sheet"><div class="sheet-handle"></div><div class="sheet-title">Escolha uma senha nova</div><div class="den-sobre">Você chegou pelo link de recuperação. Defina a nova senha para entrar.</div><div class="nt-label" style="padding:0 24px">Nova senha</div><input class="nt-input" autocomplete="off" autocorrect="off" spellcheck="false" id="novaSenha" type="password" autocomplete="new-password" placeholder="8+ caracteres, com letras e números"><div class="auth-error show" id="erroNovaSenha" style="padding:0 24px;min-height:18px;background:none;border:none"></div><button class="sheet-cta" id="btnNovaSenha" onclick="salvarNovaSenha()">Salvar e entrar</button><button class="ns-agora-nao" onclick="pularNovaSenha()">Agora não</button></div></div>
 
@@ -4195,7 +4195,7 @@ button.lp-chip{cursor:pointer}
 <script src="/app/adicionar.js?v=0dba1d5af8"></script>
 <script src="/app/spotai.js?v=2503a8ed49"></script>
 <script src="/app/movimento.js?v=744433ac8f"></script>
-<script src="/app/onboarding.js?v=dc8a93d2ae"></script>
+<script src="/app/onboarding.js?v=37c7767fe0"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
@@ -7120,7 +7120,7 @@ function pintarAtividade(){
   // Pedidos no topo, como linhas (até 3); mais que isso, uma linha que abre.
   if(inc.length||out.length){
     const linhasPed=inc.map(r=>{const p=pmap[r.follower_id],det=detalheDoPedido(p);
-        return '<div class="ig">'+rosto([r.follower_id])+'<span class="ig-txt">'+nomeB(r.follower_id)+' <span>quer adicionar você</span>'+(det?'<span class="ig-sub">'+esc(det)+'</span>':'')+'</span>'
+        return '<div class="ig">'+rosto([r.follower_id])+'<span class="ig-txt">'+nomeB(r.follower_id)+' <span>quer adicionar você</span>'+'<span class="ig-sub">'+(det?esc(det)+' · ':'')+'Aceitando, um vê os spots do outro</span>'+'</span>'
           +'<span class="ig-bts"><button class="at-aceitar" onclick="respondRequest(\''+esc(r.id)+'\',true)">Aceitar</button><button class="atp-x" onclick="respondRequest(\''+esc(r.id)+'\',false)" aria-label="Recusar">'+icon('close')+'</button></span></div>'})
       .concat(out.map(r=>'<div class="ig">'+rosto([r.following_id])+'<span class="ig-txt">'+nomeB(r.following_id)+'<span class="ig-sub">Pedido enviado</span></span>'
           +'<span class="ig-bts"><button class="at-recusar atp-cancelar ig-bt" onclick="cancelRequest(\''+esc(r.id)+'\')">Cancelar</button></span></div>'));
@@ -7719,7 +7719,8 @@ function mostrarErroAmigo(m){
 }
 function hideAuthErr(){document.getElementById('authError').classList.remove('show')}
 async function signOut(){
-  if(!await confirmar('Sair do Spot?','','Sair'))return;
+  // Sair tem volta (é só entrar de novo): confirma num toque, sem segurar.
+  if(!await confirmar('Sair do Spot?','','Sair',true))return;
   // Antes do signOut, enquanto S.user ainda existe pra montar a chave: o
   // cache local guarda viagens e notas, e num aparelho emprestado isso não
   // pode sobrar pra quem entrar depois.
@@ -9384,7 +9385,7 @@ async function deleteTrip(){
   if(!S.curTrip)return;
   if(ehCasa(S.curTrip))return;   // a cidade onde mora não se exclui por aqui
   if(!await confirmar('Excluir esta viagem?',
-    '"'+S.curTrip.name+'" e todos os spots dela somem. Não tem como desfazer.',
+    '"'+S.curTrip.name+'" e todos os spots dela somem, também das listas compartilhadas. Não tem como desfazer.',
     'Excluir viagem'))return;
   const id=S.curTrip.id;
   // ORDEM, e por que ela é essa: não existe `on delete cascade` em
@@ -9419,14 +9420,36 @@ async function deleteTrip(){
 async function deleteSpot(){
   if(!S.curPlace)return;
   if(!await confirmar('Excluir este spot?',
-    '"'+S.curPlace.name+'" sai da sua lista, com a sua nota e a sua avaliação. Não tem como desfazer.',
+    '"'+S.curPlace.name+'" sai dos seus spots e das listas compartilhadas, com a sua nota e os comentários. Não tem como desfazer.',
     'Excluir spot'))return;
   const id=S.curPlace.id,tripId=S.curPlace.trip_id;
   const{error}=await dbDelete('spots',id);
   if(!error){
     (S.trips||[]).forEach(t=>{if(t._spots)t._spots=t._spots.filter(s=>s.id!==id)});
     try{Object.keys(LS2.spots||{}).forEach(k=>{LS2.spots[k]=LS2.spots[k].filter(x=>x.spot_id!==id)})}catch(e){}
+    // 21/12: era o último spot de uma viagem que não é "feita"? Vazia, ela
+    // pintava o país (o Quero ir apagado deixava o Japão no mapa). Não dá pra
+    // saber se a pessoa foi (viagem antiga, de antes de 06/10, nasce igual),
+    // então pergunta — e confere no banco, não na memória.
+    let viagemSaiu=false;
+    const daqui=(S.trips||[]).find(t=>t.id===tripId);
+    if(daqui&&viagemSoDeSpots(daqui)){
+      const resto=await dbGet('spots','trip_id=eq.'+encodeURIComponent(tripId)+'&select=id&limit=1');
+      const paisesDela=((daqui.destinations&&daqui.destinations.length)?daqui.destinations:[daqui.name]).filter(Boolean);
+      if(Array.isArray(resto)&&!resto.length&&await perguntar('Era o último spot de '+daqui.name+'.','Tirar '+paisesDela.join(' e ')+' do seu mapa?',
+        Object.assign([{rotulo:'Tirar do mapa',valor:true}],{cancelar:'Deixar no mapa'}))===true){
+        const r=await dbDelete('trips',tripId);
+        if(!r||!r.error){
+          viagemSaiu=true;S.trips=S.trips.filter(t=>t.id!==tripId);
+          try{await limparCidadesDePaisQueSaiu(paisesDela)}catch(e){}
+        }
+      }else if(Array.isArray(resto)&&!resto.length&&daqui.status!=='done'){
+        // Ficou: a pessoa disse que foi. Vira viagem feita e não pergunta mais.
+        const r=await dbUpdate('trips',tripId,{status:'done'});if(!r||!r.error)daqui.status='done';
+      }
+    }
     atualizarPlacar();
+    if(viagemSaiu){S.curTrip=null;goTo('dashboard');loadDashboard();toast('Spot excluído','','trash');return}
     // Volta pra onde a pessoa estava. Antes ia sempre pra tela da viagem — e
     // spot da cidade onde mora caía na linha escondida da casa, numa tela com
     // "Excluir viagem" que apagaria todos os spots da cidade.
@@ -9560,7 +9583,7 @@ async function viagemMais(){
   const ops=[{rotulo:'Adicionar spot',valor:'spot'}];
   if(CV_LIGADO&&!ehCasa(t)&&!viagemPlanejada(t))ops.push({rotulo:'Marcar cidade',valor:'cidade'});
   const del=document.getElementById('tripDeleteBtn');
-  if(del&&del.style.display!=='none')ops.push({rotulo:'Excluir viagem',valor:'excluir',tom:'perigo'});
+  if(del&&del.style.display!=='none')ops.push({rotulo:'Excluir viagem',valor:'excluir',tom:'perigo',segurar:false});
   const v=await perguntar(t.name||'','',ops);
   if(v==='spot')addSpotToCurrentTrip();
   else if(v==='cidade')cvMarcarNaViagem();
@@ -10129,9 +10152,9 @@ function pintarStatus(s){
 // TEXTO: o que você escreveu antes de ir continua em my_note e reaparece
 // embaixo, pequeno, como "Antes de ir".
 const FICHA_PERGUNTA={
-  want:'Por que esse lugar te chamou atenção?',
+  want:'Por que esse lugar te chamou atenção? Seus amigos leem.',
   been:'O que você achou?',
-  skip:'O que deu errado?'
+  skip:'O que deu errado? Seus amigos leem.'
 };
 function campoDaFicha(status){return status==='want'?'my_note':'my_review'}
 function pintarCampoDaFicha(status){
@@ -10300,9 +10323,11 @@ function abrirMenuDoLugar(){
 }
 async function compartilharLugar(){
   const s=S.curPlace;if(!s)return;
-  const nota=Number(s.my_rating)>0?' ('+fmtRating(s.my_rating)+'★)':'';
+  const nota=s.status==='been'&&Number(s.my_rating)>0?' ('+fmtRating(s.my_rating)+'★)':'';
   const rev=String(s.my_review||'').trim();
-  const linhas=[s.name+nota];
+  // 21/12: Não recomendo saía igual indicação, e Quero ir parecia que foi.
+  const como=s.status==='want'?' · quero ir':s.status==='skip'?' · não recomendo':'';
+  const linhas=[s.name+nota+como];
   if(rev)linhas.push(rev);
   if(s.address)linhas.push(s.address);
   linhas.push('');
@@ -10334,7 +10359,10 @@ async function trocarCategoriaDoLugar(cat){
   desenharFichaDoLugar(s);
   const naCidade=()=>{if(document.getElementById('city').classList.contains('active')){renderCitySubcatFilter();renderCityBody()}};
   naCidade();
-  const{error}=await dbUpdate('spots',s.id,{category:cat,place_type:catLabel(cat)});
+  // Subcategoria é só de Experiência: saindo dela, sai junto (21/12).
+  const patchCat={category:cat,place_type:catLabel(cat)};
+  if(cat!=='experience'&&s.subcategory){patchCat.subcategory=null;s.subcategory=null}
+  const{error}=await dbUpdate('spots',s.id,patchCat);
   if(error){
     s.category=anterior;s.place_type=tipoAntes;
     if(S.curPlace===s)desenharFichaDoLugar(s);
@@ -12768,6 +12796,7 @@ async function exmSalvar(i){
 }
 async function exmDesfazerSalvo(sp){
   if(!sp||!sp.id)return;
+  if(sp._jaExistia){toast('Já estava nos seus spots','Nada foi apagado.','check');return}
   const{error}=await dbDelete('spots',sp.id);
   if(error){toast('Não deu pra desfazer','Confere a conexão e tenta de novo.','alert');return}
   const t=(S.trips||[]).find(x=>(x._spots||[]).some(s=>s.id===sp.id))||(S.trips||[]).find(x=>x.id===sp.trip_id);
@@ -14266,8 +14295,8 @@ async function garantirViagem(cidade,pais,semCriar,status){
     // (09/10, auditoria — as cidades marcadas apareciam nas duas).
     const marcado=(S.trips||[]).find(t=>t.dates==='__quickvisit__'&&(mesmoLugar(t.name,pais)||(t.destinations||[]).some(d=>mesmoLugar(d,pais))));
     if(marcado){
-      const r=await dbUpdate('trips',marcado.id,{dates:''});
-      if(!r||!r.error){marcado.dates='';if(!marcado._spots)marcado._spots=[];marcado._spotsLoaded=true;return marcado}
+      const r=await dbUpdate('trips',marcado.id,{dates:'',status:'done'});
+      if(!r||!r.error){marcado.dates='';marcado.status='done';if(!marcado._spots)marcado._spots=[];marcado._spotsLoaded=true;return marcado}
     }
     const{data,error}=await dbInsert('trips',Object.assign({user_id:S.user.id,name:pais,
       destinations:[pais],dates:'',status:'planning',initial_city:cidade||null},privadaSeMontando()));
@@ -14711,6 +14740,9 @@ async function salvarSpotDireto(p,cat,status,avaliacao){
   const ja=meuSpotIgual(p.name,cidade,{lat:p.lat,lng:p.lng,address:p.address});
   if(ja){
     if(status==='been'&&ja.status==='want'){const{error}=await dbUpdate('spots',ja.id,{status:'been'});if(!error)ja.status='been'}
+    // Marca: o Desfazer do Explorar/SpotAI apagava o que devolvesse — e aqui
+    // é um spot antigo, com nota e texto (21/12).
+    ja._jaExistia=true;
     return ja;
   }
   cat=catSegura(cat); // categoria vinda de lista pública/amigo não escapa dos 3 valores (pen test 16/10)
@@ -15678,7 +15710,7 @@ function renderComentarios(spotId,alvo,donoDoSpot){
     :'Comentários');
   box.innerHTML=(titulo?'<div class="coment-titulo">'+titulo+'</div>':'')+linhas
     +'<div class="coment-escrever">'
-    +'<textarea class="coment-campo" id="campo-'+esc(alvo)+'" rows="1" maxlength="1000" placeholder="'+(meuSpot?'Responda quem comentou...':'Escreva algo sobre esse spot...')+'"></textarea>'
+    +'<textarea class="coment-campo" id="campo-'+esc(alvo)+'" rows="1" maxlength="1000" placeholder="'+(meuSpot?'Responda quem comentou...':'Escreva algo. Os amigos de quem salvou também leem.')+'"></textarea>'
     +'<button class="coment-enviar" onclick="enviarComentario(\''+esc(spotId)+'\',\''+esc(alvo)+'\',\''+esc(donoDoSpot||'')+'\')">Enviar</button>'
     +'</div>';
   hydrateIcons(box);
@@ -16524,14 +16556,16 @@ async function lsMais(){
   if(dono)ops.push({rotulo:'Renomear',valor:'nome'});
   if(rot&&dono&&l.roteiro_dias<30)ops.push({rotulo:'Adicionar dia',valor:'mais'});
   if(rot&&dono&&l.roteiro_dias>1)ops.push({rotulo:'Tirar um dia',valor:'tirar'});
-  if(rot&&dono)ops.push({rotulo:'Apagar roteiro',valor:'roteiro',tom:'perigo'});
-  ops.push(dono?{rotulo:'Apagar lista',valor:'apagar',tom:'perigo'}:{rotulo:'Sair da lista',valor:'sair',tom:'perigo'});
+  if(rot&&dono)ops.push({rotulo:'Apagar roteiro',valor:'roteiro',tom:'perigo',segurar:false});
+  if(dono&&(LS2.membros[l.id]||[]).some(m=>m.papel==='membro'))ops.push({rotulo:'Tirar alguém da lista',valor:'tirar_membro'});
+  ops.push(dono?{rotulo:'Apagar lista',valor:'apagar',tom:'perigo',segurar:false}:{rotulo:'Sair da lista',valor:'sair',tom:'perigo',segurar:false});
   const v=await perguntar(l.nome||'','',ops);
   if(v==='mais')lsDiaMais();
   else if(v==='nome')lsRenomear();
   else if(v==='roteiro')lsApagarRoteiro();
   else if(v==='apagar')lsApagar();
   else if(v==='sair')lsSair();
+  else if(v==='tirar_membro')lsTirarMembro();
   else if(v==='tirar'){
     const dias=[];for(let d=1;d<=l.roteiro_dias;d++)dias.push({rotulo:'Dia '+d,valor:d});
     const d=await perguntar('Tirar qual dia?','',dias);
@@ -16622,7 +16656,7 @@ function lsPintarNova(){
   box.innerHTML='<div class="sheet-title">'+(n.tipo==='viagem'?'Uma viagem':'Uma lista')+'</div>'
     +'<label class="nt-label">'+(n.tipo==='viagem'?'Para onde':'Nome')+'</label>'
     +'<input class="nt-input" id="lsNome" maxlength="80" placeholder="'+(n.tipo==='viagem'?'Portugal':'Pra ir com a Nati')+'" value="'+esc(n.nome)+'" oninput="LS2.nova.nome=this.value">'
-    +(amigos.length?'<label class="nt-label">Com quem</label><div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa'+(n.com.has(p.id)?' on':'')+'" onclick="lsMarcar(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>':'')
+    +(amigos.length?'<label class="nt-label">Com quem (recebem um aviso e já entram)</label><div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa'+(n.com.has(p.id)?' on':'')+'" onclick="lsMarcar(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>':'')
     +'<button class="sheet-cta" id="lsCriarBt" onclick="lsCriar()">Criar</button>';
   hydrateIcons(box);
 }
@@ -16728,17 +16762,30 @@ async function lsTirar(id){
 }
 async function lsApagar(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
-  if(!await perguntar('Apagar "'+l.nome+'"?','Some pra todo mundo que está nela.',[{rotulo:'Apagar',valor:'sim',tom:'perigo'}]))return;
+  if(!await perguntar('Apagar "'+l.nome+'"?','Some pra todo mundo que está nela. Seus spots continuam salvos.',[{rotulo:'Apagar',valor:'sim',tom:'perigo'}]))return;
   const{error}=await dbDelete('listas',l.id);
   if(error){toast('Não apagou','Tenta de novo em alguns segundos.','alert');return}
   lsAbrir();
 }
 async function lsSair(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
-  if(!await perguntar('Sair de "'+l.nome+'"?','Você deixa de ver a lista.',[{rotulo:'Sair da lista',valor:'sim',tom:'perigo'}]))return;
+  if(!await perguntar('Sair de "'+l.nome+'"?','Você deixa de ver a lista. Os spots que você pôs continuam lá.',[{rotulo:'Sair da lista',valor:'sim',tom:'perigo'}]))return;
   const{error}=await dbDeleteOnde('lista_membros','lista_id=eq.'+encodeURIComponent(l.id)+'&user_id=eq.'+encodeURIComponent(S.user.id));
   if(error){toast('Não saiu','Tenta de novo em alguns segundos.','alert');return}
   lsAbrir();
+}
+// 21/12: o dono não tinha como tirar quem chamou por engano (só apagando a
+// lista inteira). A política "sair ou tirar da lista" (038) já deixava.
+async function lsTirarMembro(){
+  const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l||l.dono_id!==S.user.id)return;
+  const ms=(LS2.membros[l.id]||[]).filter(m=>m.papel==='membro');if(!ms.length)return;
+  const perfis=PLN_AMIGOS.perfis||{};
+  const quem=await perguntar('Tirar quem da lista?','A pessoa deixa de ver a lista. Os spots que ela pôs continuam.',
+    ms.map(m=>({rotulo:String(friendName(perfis[m.user_id])||'Alguém').split(' ')[0],valor:m.user_id})));
+  if(!quem)return;
+  const{error}=await dbDeleteOnde('lista_membros','lista_id=eq.'+encodeURIComponent(l.id)+'&user_id=eq.'+encodeURIComponent(quem));
+  if(error){toast('Não tirou','Tenta de novo em alguns segundos.','alert');return}
+  await lsCarregar();lsPintarDetalhe();
 }
 // ═══ CURTIR SPOT (038) ═══ {n, meu} por spot. Curte quem enxerga o spot.
 const CURT_SPOT={};
@@ -16811,6 +16858,13 @@ async function enviarComentario(spotId,alvo,donoDoSpot){
     // Só o id do spot: o nome sai do banco, no servidor (texto livre vindo
     // do app virava mensagem de golpe na tela de bloqueio de outra pessoa).
     avisar('comentario',donoDoSpot,'',spotId);
+    // "Responder Nati" (21/12): a Nati não sabia da resposta — só o dono.
+    const r=resp&&(COMENTARIOS[spotId]||[]).find(c=>c&&c.id===resp);
+    if(r&&r.user_id&&r.user_id!==S.user.id&&r.user_id!==donoDoSpot&&!estaBloqueado(r.user_id))avisar('comentario',r.user_id,'',spotId);
+  }else if(donoDoSpot===S.user.id&&resp){
+    // O dono respondendo UM comentário: avisa quem foi respondido, não o fio todo.
+    const r=(COMENTARIOS[spotId]||[]).find(c=>c&&c.id===resp);
+    if(r&&r.user_id&&r.user_id!==S.user.id&&!estaBloqueado(r.user_id))avisar('comentario',r.user_id,'',spotId);
   }else if(donoDoSpot===S.user.id){
     // O dono respondendo no próprio spot (06/10): quem comentou antes não
     // ficava sabendo da resposta. Avisa cada autor do fio (menos você), no
@@ -16862,7 +16916,7 @@ async function bloquearUsuario(userId,nome){
   if(!userId||userId===S.user.id)return;
   const quem=nome||'essa pessoa';
   if(!await confirmar('Bloquear '+quem+'?',
-    'Vocês deixam de ser amigos e você não vê mais o conteúdo dessa pessoa. Ela não é avisada.',
+    'Vocês deixam de ser amigos e saem das listas um do outro. Os comentários dela nos seus spots somem. Ela não é avisada.',
     'Bloquear'))return;
   const{error}=await dbInsert('bloqueios',{bloqueador_id:S.user.id,bloqueado_id:userId});
   // Chave duplicada significa que já estava bloqueado — não é falha.
@@ -16895,7 +16949,7 @@ async function apagarVinculosCom(userId){
 async function desfazerAmizade(userId,nome){
   if(!userId||userId===S.user.id)return;
   if(!await confirmar('Desfazer amizade com '+(nome||'essa pessoa')+'?',
-    'Vocês deixam de ver os spots um do outro. A pessoa não é avisada.',
+    'Vocês deixam de ver os spots um do outro e saem das listas um do outro. A pessoa não é avisada.',
     'Desfazer amizade'))return;
   if(!await apagarVinculosCom(userId)){toast('Não desfez','Confere a conexão e tenta de novo.','alert');return}
   esquecerAmigosGuardados();
@@ -16987,7 +17041,7 @@ async function abrirAcoesDoAmigo(){
   const escolha=await perguntar('O que fazer com '+nome+'?','',[
     ...(ehAmigo?[{rotulo:'Desfazer amizade',valor:'3'}]:[]),
     {rotulo:'Denunciar o perfil',valor:'1'},
-    {rotulo:'Bloquear',valor:'2',tom:'perigo'}
+    {rotulo:'Bloquear',valor:'2',tom:'perigo',segurar:false}
   ]);
   if(escolha==='3'){
     desfazerAmizade(id,nome);
@@ -17888,6 +17942,11 @@ function viagemConta(t){
   if(!sp||!sp.length)return true;
   return sp.some(x=>x.status!=='want');
 }
+// A viagem que pode ter nascido só pra guardar spot: não é casa, não é país
+// marcado, não é feita nem próxima (21/12, ver deleteSpot).
+function viagemSoDeSpots(t){
+  return !!t&&!ehCasa(t)&&t.dates!=='__quickvisit__'&&t.status!=='done'&&!t.proxima&&!viagemPlanejada(t);
+}
 // PRÓXIMA VIAGEM (05/10): SÓ a que a pessoa criou como próxima — "Nova
 // viagem" no Perfil ou "Montar minha viagem" no Planejar (coluna `proxima` da
 // 028) — e enquanto não tem nenhum Fui. "Só Quero ir" sozinho não basta (o
@@ -18239,7 +18298,7 @@ async function limparCidadesDePaisQueSaiu(paises){
 async function desmarcarPais(c,ev){
   if(ev){ev.stopPropagation();ev.preventDefault()}
   if(!paisSoMarcado(c))return;
-  if(!await confirmar('Tirar '+c+' do seu mapa?','','Tirar do mapa'))return;
+  if(!await confirmar('Tirar '+c+' do seu mapa?',cvCidadesNoPais(c)?'As cidades marcadas nele saem junto.':'','Tirar do mapa'))return;
   const alvos=(S.trips||[]).filter(t=>((t.destinations&&t.destinations[0])||t.name)===c&&isQuickVisit(t));
   for(const t of alvos){
     const{error}=await dbDelete('trips',t.id);
@@ -19155,11 +19214,13 @@ function mpCidadesHTML(pais,pi){
     if(!x.spot)return '<span class="mp-cid sem">'+esc(x.nome)+'</span>';
     MP_CIDS.push(x.nome);
     return '<button class="mp-cid" onclick="mpAbrirCidade('+(MP_CIDS.length-1)+')">'+esc(x.nome)+'</button>';
-  }).join('')+'<button class="mp-cid mp-tudo" onclick="abrirPaisNaViagem(MP_PAISES['+pi+'])">Ver tudo</button></div>';
+  }).join('')+'<button class="mp-cid mp-tudo" onclick="abrirPaisNaViagem(MP_PAISES['+pi+'])">Ver tudo</button>'
+    // 21/12: país só marcado, mas com cidades marcadas, não tinha como sair.
+    +(paisSoMarcado(pais)?'<button class="mp-cid mp-tudo" onclick="desmarcarPais(MP_PAISES['+pi+'],event)">Tirar do mapa</button>':'')+'</div>';
 }
 async function mpSoMarcado(pi){
   const c=MP_PAISES[pi];if(!c)return;
-  const v=await perguntar(c,'Marcado no seu mapa, sem spot ainda.',[{rotulo:'Ver o país',valor:'ver'},{rotulo:'Tirar do mapa',valor:'tirar',tom:'perigo'}]);
+  const v=await perguntar(c,'Marcado no seu mapa, sem spot ainda.',[{rotulo:'Ver o país',valor:'ver'},{rotulo:'Tirar do mapa',valor:'tirar',tom:'perigo',segurar:false}]);
   if(v==='ver')abrirPaisNaViagem(c);
   else if(v==='tirar')desmarcarPais(c);
 }
@@ -19638,7 +19699,7 @@ function depoisDeMudarCidades(paisesNovos){
 // Sem spot nenhum, vai direto pro spot.
 // ADD_PELO_MAIS: veio do + da barra nativa → a folha nasce do canto do +.
 let ADD_PELO_MAIS=false;
-function adicionarDoTopo(){if(allSpotsFlat().length)abrirFolhaAdicionar();else{ADD_PELO_MAIS=false;comecarSpotSemViagem()}}
+function adicionarDoTopo(){abrirFolhaAdicionar()}
 function abrirFolhaAdicionar(){
   folhaAdicionarDoMais(ADD_PELO_MAIS&&naCasca());ADD_PELO_MAIS=false;
   if(!CV_LIGADO||!S.user){comecarSpotSemViagem();return}
@@ -20343,7 +20404,7 @@ function perguntar(titulo,texto,acoes){
       const perigo=a.tom==='perigo'?' data-tom="perigo"':'';
       if(acoes.linhas){const p=String(a.rotulo).split(' · ');return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')"><span>'+esc(p[0])+'</span>'+(p[1]?'<b>'+esc(p[1])+'</b>':'')+'<i>›</i></button>'}
       // Ação sem volta: só confirma segurando (prepararSegurar, 20/12).
-      if(perigo)return'<button class="sheet-cta segurar"'+perigo+' data-i="'+i+'"><span class="sg-enche" aria-hidden="true"></span><span class="sg-rot">'+esc(a.rotulo)+'</span></button>';
+      if(perigo&&a.segurar!==false)return'<button class="sheet-cta segurar"'+perigo+' data-i="'+i+'"><span class="sg-enche" aria-hidden="true"></span><span class="sg-rot">'+esc(a.rotulo)+'</span></button>';
       return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')">'+esc(a.rotulo)+'</button>';
     }).join('')+'<button class="secondary-link" onclick="responderPergunta(-1)">'+esc(acoes.cancelar||'Cancelar')+'</button>';
     document.querySelectorAll('#perguntaAcoes .segurar').forEach(b=>{const i=Number(b.dataset.i);prepararSegurar(b,()=>window.responderPergunta(i))});
@@ -20365,8 +20426,8 @@ async function pedirTexto(titulo,atual,rotulo){
   return await perguntar(titulo,'',acoes)==='ok'?String(window.PG_CAMPO||''):null;
 }
 // Caso mais comum: confirmar uma ação que não dá pra desfazer.
-async function confirmar(titulo,texto,rotulo){
-  return await perguntar(titulo,texto,[{rotulo:rotulo||'Confirmar',valor:true,tom:'perigo'}])===true;
+async function confirmar(titulo,texto,rotulo,semSegurar){
+  return await perguntar(titulo,texto,[{rotulo:rotulo||'Confirmar',valor:true,tom:'perigo',segurar:semSegurar?false:undefined}])===true;
 }
 
 // 06/10: a faixa "desmarcada · Desfazer" (z-index 900) ficava por cima da folha.
@@ -20914,7 +20975,7 @@ function darDadosDeAmigos(){
       cores:coresDoGradiente(sp.name||cidade),
       // O feed só tem "Fui": o texto de quem foi mora em my_review (my_note é
       // o "Antes de ir"). Mostrava my_note, e o comentário sumia do feed.
-      nota:String(sp.my_review||sp.my_note||'').trim(),
+      nota:String(sp.my_review||'').trim(),
       // Sem arredondar: a nota vai de meia em meia desde a migração 020, e
       // arredondar aqui fazia o mesmo spot aparecer com 5 no app e 4,5 no site.
       estrelas:Number(sp.my_rating)||0,
@@ -21054,7 +21115,8 @@ function cardDeVisita(it,i,nome){
       +(urgente?' fetchpriority="high"':' loading="lazy"')
       +' decoding="async" onload="this.style.opacity=1" onerror="fotoDoFeedFalhou(this,'+i+')">'
     : '';
-  const nota=String(sp.my_review||sp.my_note||'').trim();
+  // Fui sem texto: a frase de ANTES de ir não vira a opinião (21/12).
+  const nota=String(sp.my_review||'').trim();
   const estrelas=estrelasHTML(sp.my_rating,14);
   const salvo=jaNaMinhaLista(sp);
   // Corpo só existe se houver nota OU estrelas OU o botão — senão o card fica
@@ -22104,9 +22166,11 @@ function textoDoConvite(nome){
   return (nome||'Uma pessoa amiga')+' te convidou pro Spot, o app pra guardar os lugares onde você foi e ver os que os amigos recomendam. Baixe no iPhone e toque no link pra virar amigo lá dentro:';
 }
 // Reaproveita o convite ativo se já existir — o link que você já mandou pros
-// outros continua valendo em vez de virar lixo a cada toque no botão.
+// outros continua valendo em vez de virar lixo a cada toque no botão. Desde
+// 21/12 (046) cada link vale 14 dias: com menos de 7 pela frente, nasce outro.
 async function obterOuCriarConvite(){
-  const meus=await dbGet('invites','user_id=eq.'+encodeURIComponent(S.user.id)+'&revoked=is.false&order=created_at.desc&limit=1');
+  const folga=new Date(Date.now()+7*864e5).toISOString();
+  const meus=await dbGet('invites','user_id=eq.'+encodeURIComponent(S.user.id)+'&revoked=is.false&expira_em=gt.'+encodeURIComponent(folga)+'&order=created_at.desc&limit=1');
   if(meus&&meus.length)return meus[0].code;
   const codigo=novoCodigoConvite();
   const{error}=await dbInsert('invites',{code:codigo,user_id:S.user.id});
@@ -22308,10 +22372,24 @@ async function mostrarQuemConvidou(){
   faixa.style.display='flex';
 }
 // Chamado depois do login. Silencioso quando não há convite guardado.
-async function resgatarConvitePendente(){
+async function resgatarConvitePendente(jaPerguntou){
   let c=null;
   try{c=localStorage.getItem(CONVITE_GUARDADO)}catch(e){}
   if(!c)return;
+  // 21/12: abrir o link com a conta já aberta fazia virar amigo calado, e um
+  // link repassado num grupo fazia todo mundo virar. Agora quem abre confirma,
+  // vendo de quem é (a pergunta da conexão já perguntou: jaPerguntou). Sem
+  // dono na resposta (vencido, ou rede fora), segue pro resgate, que decide.
+  if(!jaPerguntou){
+    const dono=await dbRpc('invite_owner',{invite_code:c});
+    const p=Array.isArray(dono)&&dono[0];
+    if(p&&!(p.username&&S.profile&&p.username===S.profile.username)){
+      const nome=p.display_name||(p.username?'@'+p.username:'Alguém');
+      const sim=await perguntar(nome+' te convidou pro Spot','Adicionar como amigo? Vocês passam a ver os spots um do outro.',
+        Object.assign([{rotulo:'Adicionar',valor:true}],{cancelar:'Agora não'}));
+      if(sim!==true){try{localStorage.removeItem(CONVITE_GUARDADO)}catch(e){}return}
+    }
+  }
   // Os amigos ANTES do resgate: o novo é quem convidou (redeem_invite só
   // devolve 'ok'), e é pra ele que vai o aviso (08/10).
   const uid=S.user&&S.user.id;
@@ -22393,7 +22471,7 @@ async function perguntarConviteDaConexao(codigo){
     Object.assign([{rotulo:'Adicionar',valor:true}],{cancelar:'Agora não'}));
   if(sim!==true)return false;
   try{localStorage.setItem(CONVITE_GUARDADO,codigo)}catch(e){}
-  await resgatarConvitePendente();
+  await resgatarConvitePendente(true);
   return true;
 }
 // A lista que a pessoa abriu no Safari: salvar tudo em Quero ir (com quem

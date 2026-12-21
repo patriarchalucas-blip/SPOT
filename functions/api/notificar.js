@@ -253,7 +253,13 @@ async function nomeDoSpotComentado(env, spotId, de, para) {
       + '&user_id=eq.' + de + '&created_at=gte.' + encodeURIComponent(desde) + '&limit=1', { headers: h })).json();
     if (!c) return { nome: '', resposta: false };
     const [sp] = await (await fetch(SB_URL + '/rest/v1/spots?select=name,user_id,status,trip_id&id=eq.' + spotId, { headers: h })).json();
-    if (!sp || (sp.user_id !== para && sp.user_id !== de)) return { nome: '', resposta: false };
+    if (!sp) return { nome: '', resposta: false };
+    // Quem recebe não é dono nem quem comentou: só vale se ELA comentou nesse
+    // spot (alguém respondeu o comentário dela, 21/12). Aí é "respondeu".
+    if (sp.user_id !== para && sp.user_id !== de) {
+      const [dela] = await (await fetch(SB_URL + '/rest/v1/spot_comments?select=id&spot_id=eq.' + spotId + '&user_id=eq.' + para + '&limit=1', { headers: h })).json();
+      if (!dela) return { nome: '', resposta: false };
+    }
     let nome = sp.name ? String(sp.name).replace(/\s+/g, ' ').trim().slice(0, 60) : '';
     // Quero ir de viagem "Só eu vejo" (11/10, auditoria): quem recebe a
     // resposta e não é o dono não vê mais esse spot — o nome não vai junto.

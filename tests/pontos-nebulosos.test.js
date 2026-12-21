@@ -1,0 +1,78 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { app, trocar } = require('./_ajuda.js');
+
+const A = app();
+
+// Pontos "nebulosos" (21/12/2026): onde a pessoa tocava sem saber o que ia
+// acontecer. Aqui, as regras que mudaram comportamento (não só texto).
+
+test('apagar o último spot só pergunta do mapa em viagem que não é feita', () => {
+  assert.strictEqual(A.viagemSoDeSpots({ dates: '', status: 'planning' }), true);
+  assert.strictEqual(A.viagemSoDeSpots({ dates: '', status: 'done' }), false);
+  assert.strictEqual(A.viagemSoDeSpots({ dates: '__quickvisit__', status: 'done' }), false);
+  assert.strictEqual(A.viagemSoDeSpots({ dates: '__casa__', status: 'planning' }), false);
+  assert.strictEqual(A.viagemSoDeSpots({ dates: '', status: 'planning', proxima: true }), false);
+});
+
+test('país marcado que vira viagem continua contando como ida', async () => {
+  A.avaliar("S.user={id:'eu',email:'l@x.z'}");
+  A.avaliar("S.profile={home_city:'São Paulo',home_country:'Brasil'}");
+  A.avaliar("S.trips=[{id:'m1',name:'Japão',destinations:['Japão'],dates:'__quickvisit__',status:'done'}]");
+  const patches = [];
+  const volta = trocar(A, 'dbUpdate', async (t, id, patch) => { patches.push(patch); return { error: null } });
+  try {
+    const v = await A.garantirViagem('Tóquio', 'Japão', false, 'want');
+    assert.strictEqual(v.id, 'm1');
+    assert.strictEqual(JSON.stringify(patches[0]), JSON.stringify({ dates: '', status: 'done' }));
+    assert.strictEqual(v.status, 'done');
+  } finally { volta() }
+});
+
+test('Desfazer não apaga um spot que já existia', async () => {
+  const apagados = [];
+  const volta = trocar(A, 'dbDelete', async (t, id) => { apagados.push(id); return { error: null } });
+  const voltaToast = trocar(A, 'toast', () => {});
+  try {
+    await A.exmDesfazerSalvo({ id: 'antigo', _jaExistia: true });
+    assert.strictEqual(apagados.length, 0);
+  } finally { volta(); voltaToast() }
+});
+
+test('compartilhar spot diz se é Quero ir ou Não recomendo', async () => {
+  const enviados = [];
+  const volta = trocar(A, 'mandarTextoPraFora', async (txt) => { enviados.push(txt) });
+  try {
+    A.avaliar("S.curPlace={name:'Maní',status:'want',my_rating:4}");
+    await A.compartilharLugar();
+    A.avaliar("S.curPlace={name:'Bar X',status:'skip',my_rating:3,my_review:'demorou'}");
+    await A.compartilharLugar();
+    A.avaliar("S.curPlace={name:'Mocotó',status:'been',my_rating:5}");
+    await A.compartilharLugar();
+    assert.match(enviados[0].split('\n')[0], /^Maní · quero ir$/);
+    assert.match(enviados[1].split('\n')[0], /^Bar X · não recomendo$/);
+    assert.match(enviados[2].split('\n')[0], /^Mocotó \(5★\)$/);
+  } finally { volta() }
+});
+
+test('apagar o último spot pergunta se tira o país do mapa', async () => {
+  A.avaliar("S.user={id:'eu',email:'l@x.z'}");
+  A.avaliar("S.trips=[{id:'jp',name:'Japão',destinations:['Japão'],dates:'',status:'planning',_spots:[{id:'s1',trip_id:'jp',status:'want'}]}]");
+  A.avaliar("S.curPlace={id:'s1',trip_id:'jp',name:'Sushi'};S.placeOrigin='trip';S.curTrip=S.trips[0]");
+  const apagados = [], perguntas = [];
+  const v = [
+    trocar(A, 'confirmar', async () => true),
+    trocar(A, 'perguntar', async (tit, txt) => { perguntas.push(tit + ' / ' + txt); return true }),
+    trocar(A, 'dbDelete', async (t, id) => { apagados.push(t + ':' + id); return { error: null } }),
+    trocar(A, 'dbGet', async () => []),
+    trocar(A, 'limparCidadesDePaisQueSaiu', async () => {}),
+    trocar(A, 'goTo', () => {}), trocar(A, 'loadDashboard', async () => {}), trocar(A, 'loadTrip', async () => {}),
+    trocar(A, 'toast', () => {}), trocar(A, 'atualizarPlacar', () => {}),
+  ];
+  try {
+    await A.deleteSpot();
+    assert.strictEqual(apagados.join(), 'spots:s1,trips:jp');
+    assert.match(perguntas[0], /Era o último spot de Japão\. \/ Tirar Japão do seu mapa\?/);
+    assert.strictEqual(A.avaliar('S.trips.length'), 0);
+  } finally { v.forEach(f => f()) }
+});
