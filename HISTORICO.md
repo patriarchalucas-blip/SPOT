@@ -1173,6 +1173,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Regra agora: dentro do app, localização só pela casca. `medirOndeEstou` espera 8 s e, sem resposta, segue sem posição; o "Usar minha localização" do primeiro acesso passou a usar `pedirLocalComToque` (permissão do app, que o iPhone lembra). Varri: as quatro chamadas diretas de `getCurrentPosition` do site agora só rodam fora do app.
 - 21/12: o Lucas aceitou o License Agreement novo (developer.apple.com/account) e o Free Apps ficou ativo; a API voltou. Build 24 subiu pro TestFlight. Revisão: esperando ele testar e dar o OK.
 
+## 21/12/2026 — SpotAI: pergunta sobre o destino e o ensaio das 30 perguntas
+
+- O Lucas: "estou pensando em ir pra Jamaica, o que acha?" trouxe hospedagem e não falou da Jamaica; ele teve que forçar ("não, estou falando sobre o país mesmo"). "Isso deve estar bem amarrado." Causa: o plano só sabia perguntar ou buscar, e "ir pra X" virava hotel. Agora há "responder": fala do lugar em si e mostra o que ver lá; hotel só quando a pessoa fala em ficar.
+- Ensaio (etapa 4): 30 conversas fixas rodam no servidor de verdade (`_spotai-ensaio.js`), pra ler as respostas antes de quem usa.
+
 ## 21/12/2026 — Movimento: os 4 da prancha do vídeo de dicas de UI
 
 - O Lucas trouxe um vídeo com 10 dicas de UI; separei 4 que o app não tinha. Prancha claude.ai/artifact/JHKM9DgP9tomj9v6gxySuW (Hoje | Novo lado a lado). Ele não viu muita diferença na prancha ("são de dedo, não de olho") e mandou aplicar os 4 pra sentir no iPhone.

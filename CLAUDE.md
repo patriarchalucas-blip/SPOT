@@ -50,14 +50,18 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   conversa, `BIA`/`bia*`, `/api/busca-ia`, histórico em `spotai_conversas`).
 - **SpotAI que conversa (15/12; pra todos desde 16/12)**:
   `/api/spotai` (GET diz se a conta usa; o app troca sozinho, `BIA.novo`). Duas
-  chamadas de Haiku: o PLANO (perguntar ou buscar) e o TEXTO (indica com
-  opinião, nome em **negrito**, só fato dos dados). Regras no código, não na
+  chamadas de Haiku: o PLANO (responder, perguntar ou buscar) e o TEXTO
+  (indica com opinião, nome em **negrito**, só fato dos dados). "Responder"
+  (17/12) = pergunta SOBRE o destino ("vou pra Jamaica, o que acha?"): fala do
+  lugar (prompt `SOBRE`) e mostra o que ver lá; "ir pra X" nunca vira hotel. Regras no código, não na
   IA: pergunta no máximo uma vez por conversa, nunca repete lugar mostrado,
   amplia (`lugar_amplo`) só quando sobra <3 e avisa, indicado (`indicacoes`)
   vem antes do Google. Tela "mistura": fala, cards com + (Quero ir) e "seus
   salvos que combinam" (mesma cidade e tipo, Quero ir ou Fui nota 4+).
-  Testes: `tests/spotai-conversa.test.mjs`. Subiu pra todos sem a fase dos
-  sócios: o teste com ~30 perguntas reais ainda não foi feito.
+  Testes: `tests/spotai-conversa.test.mjs`. **Ensaio** com 30 conversas reais
+  fixas (`functions/api/_spotai-ensaio.js`): `POST /api/spotai {op:'ensaio',parte:N}`
+  roda no ar com IA e Google de verdade (sem login, lista fixa, teto 15/dia);
+  `GET /api/spotai?ensaio=N` lê o último. Caso novo que falhou = conversa nova lá.
 - **Mapa da Você (nativo, `mobile/MapaMundi.js`, 14–15/12)**: o toque acha o país
   pela conta (`acharPais.js`, não o onPress do svg); quadro da terra inteira
   (Alasca à Nova Zelândia); ao aproximar (zoom ≥ 1,8) aparece o nome das cidades

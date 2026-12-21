@@ -121,3 +121,44 @@ test('SpotAI novo: puras', () => {
   assert.deepStrictEqual(ordenarPelaIndicacao([{ id: 'a' }, { id: 'b' }, { id: 'a' }], new Map([['b', 1]])).map((x) => x.id), ['b', 'a']);
   assert.deepStrictEqual(indicacoesQueCabem([{ place_id: 'x', tipo: 't', lat: 0, lng: 0 }], [{ id: 'a', tipo: 't', lat: 0, lng: 0 }], 'food', new Set()), []);
 });
+
+// 17/12, o Lucas: "estou pensando em ir pra Jamaica, o que acha?" trouxe hotel
+// e não falou da Jamaica. Pergunta sobre o lugar = resposta sobre o lugar.
+test('SpotAI novo: pergunta sobre o destino responde do destino, com o que ver junto', async () => {
+  const conta = instalar({
+    plano: planoBusca({ acao: 'responder', consulta: 'pontos turísticos', lugar: 'Jamaica', lugar_amplo: '', categoria: 'experience' }),
+    google: () => [lugar('dunn', "Dunn's River Falls", 18.41, -77.13, 'tourist_attraction', 'Ocho Rios, Jamaica')],
+    texto: { texto: 'Vale muito: praia, reggae e comida. Não deixa de ver **Dunn\'s River Falls**.', escolhidos: [1] }
+  });
+  const r = await chamar({ q: 'estou pensando em ir pra jamaica. o que acha?' });
+  assert.strictEqual(r.tipo, 'resposta');
+  assert.match(r.texto, /^Vale muito/);
+  assert.deepStrictEqual(r.lugares.map((x) => x.id), ['dunn']);
+  assert.ok(conta.ia.at(-1).leu.includes('LUGARES ACHADOS'));
+  assert.deepStrictEqual(conta.google, ['pontos turísticos em Jamaica']);
+});
+
+test('SpotAI novo: assunto que não é lugar não busca nada', async () => {
+  const conta = instalar({
+    plano: planoBusca({ acao: 'responder', consulta: '', lugar: '' }),
+    google: () => { throw new Error('não devia buscar') },
+    texto: { texto: 'Sou do Spot, ajudo com lugares pra ir.', escolhidos: [3] }
+  });
+  const r = await chamar({ q: 'quem ganhou a copa de 2002?' });
+  assert.strictEqual(r.tipo, 'resposta');
+  assert.deepStrictEqual(r.lugares, []);
+  assert.strictEqual(conta.google.length, 0);
+});
+
+test('SpotAI novo: o ensaio roda a lista fixa, guarda e tem teto por dia', async () => {
+  instalar({ plano: planoBusca({ acao: 'responder', consulta: '' }), google: () => [], texto: { texto: 'ok', escolhidos: [] } });
+  const e = env();
+  const r = await (await onRequestPost({ request: new Request('https://x/api/spotai', { method: 'POST', body: JSON.stringify({ op: 'ensaio', parte: 0, q: 'texto que não vale' }) }), env: e })).json();
+  assert.ok(r.conversas.length > 0 && r.partes > 1);
+  assert.strictEqual(r.conversas[0][0].q, 'estou pensando em ir pra jamaica. o que acha?');
+  const guardado = await (await onRequestGet({ request: new Request('https://x/api/spotai?ensaio=0'), env: e })).json();
+  assert.strictEqual(guardado.quando, r.quando);
+  for (let i = 1; i < 15; i++) await onRequestPost({ request: new Request('https://x/api/spotai', { method: 'POST', body: JSON.stringify({ op: 'ensaio', parte: 1 }) }), env: e });
+  const teto = await (await onRequestPost({ request: new Request('https://x/api/spotai', { method: 'POST', body: JSON.stringify({ op: 'ensaio', parte: 0 }) }), env: e })).json();
+  assert.strictEqual(teto.capped, 'dia');
+});
