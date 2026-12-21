@@ -100,14 +100,15 @@
         }
       ],
       [
-        "./plugins/fontes-do-widget.cjs",
+        "./plugins/recursos-do-widget.cjs",
         {
           "fontes": {
             "Archivo-Regular.ttf": "./assets/fontes/Archivo-400.ttf",
             "Archivo-Bold.ttf": "./assets/fontes/Archivo-700.ttf",
             "ArchivoExtraCondensed-Bold.ttf": "./assets/fontes/Archivo-Condensada-700.ttf",
             "Cinzel-Medium.ttf": "./node_modules/@expo-google-fonts/cinzel/500Medium/Cinzel_500Medium.ttf"
-          }
+          },
+          "imagens": "./assets/widget"
         }
       ],
       [
@@ -120,6 +121,24 @@
               "name": "SpotAI",
               "displayName": "SpotAI",
               "description": "Pergunte ao SpotAI e adicione um spot.",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium"
+              ]
+            },
+            {
+              "name": "Adicionar",
+              "displayName": "Adicionar",
+              "description": "Um spot, uma cidade ou um país, direto da tela de início.",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium"
+              ]
+            },
+            {
+              "name": "Abas",
+              "displayName": "Spot",
+              "description": "A Trilha, ou as abas do app: Você, Hotspots, Explorar e Listas.",
               "supportedFamilies": [
                 "systemSmall",
                 "systemMedium"

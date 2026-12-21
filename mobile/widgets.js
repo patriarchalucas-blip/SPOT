@@ -3,8 +3,8 @@
 // O widget depende de bibliotecas nativas (`expo-widgets`, `@expo/ui`) que só
 // existem a partir da build 1.0.6. Este código também chega por EAS Update em
 // quem ainda está numa build anterior, e lá carregar essas bibliotecas
-// derrubaria o app. Então, como no mapa de ruas (MapaDeRuas.js), o arquivo do
-// widget só é carregado quando o APARELHO tem a versão certa.
+// derrubaria o app. Então, como no mapa de ruas (MapaDeRuas.js), o arquivo dos
+// desenhos (widgetDesenhos.js) só é carregado quando o APARELHO tem a versão certa.
 
 import { Platform } from 'react-native';
 import * as Updates from 'expo-updates';
@@ -22,13 +22,13 @@ export const temWidgets = Platform.OS === 'ios' &&
   (Updates.runtimeVersion ? versaoMinima(Updates.runtimeVersion, VERSAO_COM_WIDGETS) : __DEV__);
 
 // Carregado uma vez, e só no aparelho que tem a biblioteca.
-let spotai;
+let desenhos;
 function carregar() {
   if (!temWidgets) return null;
-  if (spotai === undefined) {
-    try { spotai = require('./WidgetSpotAI') } catch { spotai = null }
+  if (desenhos === undefined) {
+    try { desenhos = require('./widgetDesenhos') } catch { desenhos = null }
   }
-  return spotai;
+  return desenhos;
 }
 
 // Chamado quando o app abre e quando a língua muda: sem isto a extensão não
@@ -38,6 +38,14 @@ export function atualizarWidgets(t) {
   const m = carregar();
   if (!m) return;
   try {
-    m.atualizarWidgetSpotAI({ pergunte: t('Pergunte ao SpotAI'), adicionar: t('Adicionar spot') });
+    m.atualizarDesenhos({
+      pergunte: t('Pergunte ao SpotAI'),
+      adicionar: t('Adicionar'),
+      adicionarSpot: t('Adicionar spot'),
+      spot: t('Spot'), spotSub: t('Um lugar'),
+      cidade: t('Cidade'), cidadeSub: t('Onde já foi'),
+      pais: t('País'), paisSub: t('Pinta o mapa'),
+      voce: t('Você'), hotspots: t('Hotspots'), explorar: t('Explorar'), listas: t('Listas'),
+    });
   } catch {}
 }

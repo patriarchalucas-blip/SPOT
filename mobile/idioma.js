@@ -25,6 +25,8 @@ const EN = {
   Viagens: 'Trips', Explorar: 'Explore', Amigos: 'Friends', Perfil: 'Profile',
   // barra nova: os nomes só são lidos pelo leitor de tela; o do SpotAI aparece
   'Você': 'You', Listas: 'Lists', 'Pergunte ao SpotAI': 'Ask SpotAI',
+  // widgets da tela de início (os mesmos textos da folha do "+", i18n/en.js)
+  Cidade: 'City', 'País': 'Country', 'Um lugar': 'A place', 'Onde já foi': "Where you've been", 'Pinta o mapa': 'Fills your map',
   // casca
   'Sem conexão': 'No connection', 'Tentar de novo': 'Try again',
   // Viagens

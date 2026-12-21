@@ -43,17 +43,20 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
-- **Widget da tela de início (21/12, espera a build 1.0.6)**: só o do SpotAI
-  (pequeno e médio; mapa, Hotspots, Quero ir e tela bloqueada foram recusados
-  na prancha claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX). `expo-widgets`: o
-  desenho (`mobile/WidgetSpotAI.js`) vira texto e roda na extensão do iPhone,
-  sem enxergar nada de fora da função. Toque = `spot://spotai` ou `spot://mais`
-  (`widgetLinks.js`); a casca manda o site agir quando ele saiu do login. Só
-  carrega com runtime ≥ 1.0.6 (`widgets.js`). Archivo e Cinzel vão embutidas
-  na extensão por `plugins/fontes-do-widget.cjs` (no `app.json`, antes do
-  `expo-widgets`). Testes: `tests/widget.test.mjs`. **Segunda rodada na mesma
-  prancha (F a I: SpotAI com perguntas, Adicionar, abas do app + Trilha,
-  Hotspot com foto) espera o Lucas escolher.**
+- **Widgets da tela de início (21/12, esperam a build 1.0.6)**: SpotAI,
+  Adicionar (Spot · Cidade · País) e Spot (as abas do app; no pequeno, só a
+  Trilha), cada um em pequeno e médio. Escolhidos na prancha
+  claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX (D, G, H); recusados: Hotspots em
+  lista, Quero ir, tela bloqueada, SpotAI com perguntas. **O do mapa espera o
+  Lucas escolher (J só o mapa, K mapa e placar); o Hotspot com foto (I) ficou
+  sem resposta.** `expo-widgets`: os desenhos (`mobile/widgetDesenhos.js`)
+  viram texto e rodam na extensão do iPhone, sem enxergar nada de fora; o que
+  dividem fica no `kit`, juntado por `comKit`. Toque = `spot://...`
+  (`widgetLinks.js`, lista fixa); a casca manda o site agir quando ele saiu
+  do login. Só carregam com runtime ≥ 1.0.6 (`widgets.js`). Archivo, Cinzel e
+  os ícones do app (PNG de `ferramentas/icones-do-widget.mjs`, lidos do
+  `ICONS`) vão embutidos por `plugins/recursos-do-widget.cjs` (no
+  `app.json`, antes do `expo-widgets`). Testes: `tests/widget.test.mjs`.
 - **Abas e telas principais**: Você (mapa + placar + perfil/`conta`), Hotspots
   (lista da semana por cidade + feed dos amigos), Explorar (mapa de borda a
   borda, `EXM`/`exm*`), Listas (Suas | Compartilhadas, com roteiro por dia e as

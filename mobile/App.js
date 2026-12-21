@@ -75,7 +75,7 @@ import Constants from 'expo-constants';
 import { BASE, INK, INK2, GREEN } from './cores';
 import { t, definirIdioma } from './idioma';
 import { atualizarWidgets } from './widgets';
-import { acaoDoWidget, comandoDoWidget, widgetPodeAgir } from './widgetLinks';
+import { abaDoWidget, acaoDoWidget, comandoDoWidget, widgetPodeAgir } from './widgetLinks';
 
 // Para onde o navegador do sistema devolve o login. Tem que ser IGUALZINHO
 // ao que está liberado no banco, senão a volta cai no site e a pessoa fica
@@ -426,13 +426,18 @@ function Conteudo() {
   // dizer (mensagem `tela`) que saiu do login; passou de 30 s, é esquecida.
   const widgetRef = useRef(null);
   const siteRef = useRef({ dentro: false, spotai: false });
+  // A troca de aba é da casca (trocarDeAba, mais abaixo: acende a aba e pede
+  // os dados da tela nativa). Por referência, porque ela nasce depois daqui.
+  const trocarDeAbaRef = useRef(null);
   const aplicarWidget = useCallback(() => {
     const w = widgetRef.current;
     if (!w || !webRef.current) return;
     if (Date.now() > w.ate) { widgetRef.current = null; return; }
     if (!widgetPodeAgir(w.acao, siteRef.current)) return;
     widgetRef.current = null;
-    webRef.current.injectJavaScript(comandoDoWidget(w.acao));
+    const aba = abaDoWidget(w.acao);
+    if (aba && trocarDeAbaRef.current) trocarDeAbaRef.current(aba);
+    else webRef.current.injectJavaScript(comandoDoWidget(w.acao));
   }, []);
   // O desenho e os textos do widget vão pra extensão quando o app abre.
   useEffect(() => { atualizarWidgets(t); }, []);
@@ -730,6 +735,7 @@ function Conteudo() {
       'window.irParaAba && window.irParaAba(' + JSON.stringify(tela) + ');true;'
     );
   }, []);
+  useEffect(() => { trocarDeAbaRef.current = trocarDeAba; }, [trocarDeAba]);
 
   const acaoDaTela = useCallback((aba) => (acao, valor) => {
     if (acao === 'recarregar' || acao === 'buscar') setOcupada(aba);

@@ -21,43 +21,53 @@ pra "Já compilado".
 > publicado com a versão 1.0.4 de volta no `app.json` (só na hora, sem commit).
 > Contrato renovado em 21/12 (o License Agreement novo travava a API com 403).
 
-- **Widget do SpotAI na tela de início** (21/12, o Lucas escolheu na prancha
-  claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX). FEITO NO CÓDIGO, **pede BUILD
-  1.0.6**: bibliotecas nativas novas `expo-widgets` 57.0.28 e `@expo/ui`
-  57.0.26, e o plugin no `app.json` cria uma EXTENSÃO no app
-  (`app.meuspot.spot.ExpoWidgetsTarget`) e o grupo `group.app.meuspot.spot`,
-  por onde o app entrega o desenho pra ela. Pequeno: a pilha com brilho e
-  "Pergunte ao SpotAI" (toque abre o SpotAI). Médio: Trilha + SPOT em cima, a
-  pílula "Pergunte ao SpotAI" e o "+" embaixo. Arquivos: `WidgetSpotAI.js` (o
-  desenho), `widgets.js` (a guarda), `widgetLinks.js` (`spot://spotai`,
-  `spot://mais`), `App.js` (a ação espera o site sair do login).
-  - **Guarda da 1.0.5:** o desenho só carrega com runtime ≥ 1.0.6
+- **Widgets da tela de início: SpotAI, Adicionar e Spot (abas + Trilha)** (21/12,
+  o Lucas escolheu na prancha claude.ai/artifact/VaGWBEeq8sPkhYDHMrNKjX: D, G
+  e H). FEITO NO CÓDIGO, **pede BUILD 1.0.6**: bibliotecas nativas novas
+  `expo-widgets` 57.0.28 e `@expo/ui` 57.0.26, e o plugin no `app.json` cria
+  uma EXTENSÃO no app (`app.meuspot.spot.ExpoWidgetsTarget`) e o grupo
+  `group.app.meuspot.spot`, por onde o app entrega os desenhos pra ela.
+  - **SpotAI**: pequeno, a pilha com brilho e "Pergunte ao SpotAI"; médio,
+    Trilha + SPOT, a pílula e o "+".
+  - **Adicionar**: pequeno, o "+" e "Adicionar spot"; médio, Spot · Cidade ·
+    País (cada um abre direto o seu caminho da folha do "+").
+  - **Spot** (nome `Abas` no código): pequeno, só a Trilha; médio, Trilha +
+    SPOT, Você · Hotspots · Explorar · Listas e o "+".
+  - Arquivos: `widgetDesenhos.js` (o kit que os três dividem + os desenhos),
+    `widgets.js` (a guarda), `widgetLinks.js` (`spot://spotai`, `mais`,
+    `novo/<spot|cidades|paises>`, `aba/<aba>`), `App.js` (a ação espera o
+    site sair do login; aba troca pela casca), `idioma.js` (inglês).
+  - **Guarda da 1.0.5:** os desenhos só carregam com runtime ≥ 1.0.6
     (`temWidgets`), então EAS Update pra 1.0.4/1.0.5 segue seguro.
   - **Na hora da build:** subir `version` do `app.json` pra 1.0.6 (não antes).
     É a primeira build com extensão: a EAS precisa criar na Apple o
     identificador da extensão, o grupo e o perfil dela. NÃO SEI se a chave da
     API guardada na Expo basta ou se vai pedir o login da Apple (que esta
     máquina não alcança): conferir no começo da build, antes de gastar a fila.
-  - **Fontes do app dentro do widget** (21/12, pedido do Lucas): a extensão é
-    outro pacote e não tinha Archivo nem Cinzel. O plugin
-    `plugins/fontes-do-widget.cjs` (no `app.json`, ANTES do `expo-widgets`)
-    copia os quatro .ttf pra extensão, lista no Info.plist dela (UIAppFonts) e
-    põe na fase "Resources" do alvo. O widget chama pelo nome interno
-    (`ArchivoExtraCondensed-Bold`, `Archivo-Regular`, `Cinzel-Medium`).
-    ENSAIADO nesta máquina numa cópia descartável (montagem do projeto do
-    iPhone com os plugins de verdade): os arquivos, o Info.plist e o projeto
-    do Xcode saem certos, e montar duas vezes não duplica. O que o ensaio NÃO
-    prova é o Xcode compilando e o iPhone achando a fonte: se algum nome não
-    for achado, o texto cai na fonte do sistema (não quebra). O brilho da
-    pilha segue sendo o símbolo "sparkle" do sistema.
+  - **Fontes e ícones do app dentro do widget**: a extensão é outro pacote e
+    não tinha Archivo, Cinzel nem os ícones. O plugin
+    `plugins/recursos-do-widget.cjs` (no `app.json`, ANTES do `expo-widgets`)
+    copia os quatro .ttf (UIAppFonts no Info.plist dela), monta o catálogo
+    `Assets.xcassets` com os PNG de `assets/widget/` e põe tudo na fase
+    "Resources" do alvo. Os PNG saem de `node ferramentas/icones-do-widget.mjs`,
+    que lê os caminhos do `ICONS` do site (mudou ícone ou a cor do destaque:
+    rodar de novo). ENSAIADO nesta máquina numa cópia descartável (montagem
+    do projeto do iPhone com os plugins de verdade): arquivos, Info.plist,
+    catálogo e projeto do Xcode saem certos, e montar duas vezes não duplica.
+    O que o ensaio NÃO prova é o Xcode compilando e o iPhone achando fonte e
+    imagem: fonte não achada cai na do sistema, imagem não achada fica em
+    branco (não quebra). O "+" e o brilho da pilha são símbolos do sistema.
   - **Não visto rodando** (Windows, sem simulador). Passou: `eslint`,
-    `expo export`, `tests/widget.test.mjs` e um ensaio do desenho com
-    componentes de mentira (as duas medidas montam). Conferir no iPhone: o
-    widget aparece na galeria com o nome "SpotAI"; a pilha e a Trilha no lugar
-    (são elipses posicionadas à mão); o título em Archivo condensada e o "SPOT"
-    em Cinzel (e não na fonte do iPhone); a pílula ocupando a largura; o toque no
-    pequeno, na pílula e no "+" com o app fechado E em segundo plano; o texto
-    em inglês; o widget fica vazio até o app abrir uma vez depois de atualizar.
+    `expo export`, `tests/widget.test.mjs` e um ensaio dos desenhos com
+    componentes de mentira (os três montam nas duas medidas, em português e
+    inglês). Conferir no iPhone: os três aparecem na galeria ("SpotAI",
+    "Adicionar", "Spot"); a pilha e a Trilha no lugar (são elipses
+    posicionadas à mão); título em Archivo condensada e "SPOT" em Cinzel (e
+    não na fonte do iPhone); os sete ícones aparecem; a pílula, os três
+    cartões e as quatro abas dividindo a largura por igual; cada toque
+    (pequeno inteiro, pílula, "+", Spot/Cidade/País, cada aba) com o app
+    fechado E em segundo plano; o texto em inglês; os widgets ficam vazios
+    até o app abrir uma vez depois de atualizar.
 
 - **Tela de abertura do iPhone escura** (10/12, pedido do Lucas): era branca
   porque no Expo 57 o `splash` do app.json não faz nada sozinho — quem gera a
