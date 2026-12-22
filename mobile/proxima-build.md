@@ -18,8 +18,9 @@ pra "Já compilado".
 > Mapa) e tudo que já estava no código. **O `app.json` agora diz 1.0.6: `eas
 > update` sai só pra runtime 1.0.6.** Pra quem está na 1.0.5 ou na 1.0.4, update
 > precisa ser publicado com a versão de volta no `app.json` (só na hora, sem
-> commit). Ainda NÃO enviada pro TestFlight nem pra revisão: espera o OK do Lucas
-> (a 1.0.5 segue em revisão).
+> commit). **No TestFlight desde 21/12 às 22:51** (o Lucas: "Manda pro TestFlight";
+> envio EAS `3b7e283d`; a Apple processou em 3 minutos: VALID, liberada pros
+> testadores internos). NÃO enviada pra revisão: a 1.0.5 segue na fila da Apple.
 > - Conferido no registro da compilação: as 4 fontes copiadas pra extensão, o
 >   catálogo de ícones dela compilado (`Assets.car`), o pacote JS do widget
 >   copiado, a extensão assinada com o perfil novo, sem erro. Se o widget
