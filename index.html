@@ -8271,12 +8271,18 @@ window.aoTocarNotificacao=async function(d){
         if(s.user_id===S.user.id){await openPlace(s.id,'notificacao');return}
         telaAntesDaFicha='dashboard';abrirFichaDoSpotDeAmigo(s,true);return;
       }
+      if(Array.isArray(l))toast('Esse spot não está mais à vista','Foi apagado ou ficou só pra quem salvou.','alert');
     }catch(e){}
   }
   // 19/11: a aba antiga de Amigos saiu da navegação. Pedido abre a Atividade
   // (onde os pedidos ficam); o resto, a tela de Amigos.
   if(d.tipo==='pedido'){abrirAtividade();return}
-  if(d.tipo==='lista'&&/^[0-9a-f-]{36}$/i.test(String(d.lista||''))){try{await lsCarregar()}catch(e){}if(LS2.listas.some(l=>l.id===d.lista)){window.irParaAba('listas');lsVer(d.lista);return}}
+  // A casca instalada (até a 1.0.6) só repassa tipo/de/spot: o servidor manda o
+  // id da lista também em 'spot' (21/12).
+  const idLista=String(d.lista||(d.tipo==='lista'?d.spot:'')||'');
+  if(d.tipo==='lista'&&/^[0-9a-f-]{36}$/i.test(idLista)){try{await lsCarregar()}catch(e){}if(LS2.listas.some(l=>l.id===idLista)){window.irParaAba('listas');lsVer(idLista);return}}
+  // Amizade aceita / entrou pelo convite: abre o perfil de quem, não a lista de amigos.
+  if(d.tipo==='aceite'&&/^[0-9a-f-]{36}$/i.test(String(d.de||''))){try{await openFriend(d.de);return}catch(e){}}
   abrirAmigos();
 };
 window.irParaAba=function(id){
@@ -9647,7 +9653,7 @@ function pendurarCapaDasCidades(byCity,country,prefixoId){
 function textoDaCidadePraCompartilhar(){
   const t=S.curTrip, cidade=S.curCity;
   if(!t||!cidade)return'';
-  const lista=spotsDaViagem(t).filter(sp=>cityOf(sp)===cidade);
+  const lista=semQueroIrPrivadoAqui(spotsDaViagem(t).filter(sp=>cityOf(sp)===cidade));
   if(!lista.length)return'';
   const fui=lista.filter(sp=>sp.status==='been')
     .sort((a,b)=>(Number(b.my_rating)||0)-(Number(a.my_rating)||0)
@@ -9687,15 +9693,35 @@ function textoDaCidadePraCompartilhar(){
 const LISTA_PUBLICA_LIGADA=true;
 // O que vai pra lista pública: a CIDADE aberta, ou o PAÍS inteiro (pedido do
 // Lucas, 30/09: "Os spots de Lucas em Portugal", com a cidade em cada linha).
+// Quero ir de viagem "Só eu vejo" não sai em lista nem em texto (21/12): o
+// servidor já tirava da página, mas o app mandava a lista de uma próxima
+// viagem privada (que saía vazia, ou com spots de outra viagem) e, sem rede,
+// o texto levava esses Quero ir. A mesma regra de functions/api/_privada.js.
+function semQueroIrPrivadoAqui(spots){
+  const privadas=new Set((S.trips||[]).filter(t=>t&&t.privada===true).map(t=>t.id));
+  return (spots||[]).filter(sp=>!(sp&&sp.status==='want'&&sp.trip_id!=null&&privadas.has(sp.trip_id)));
+}
+// Sobrou nada pra mandar só porque era tudo Quero ir de viagem "Só eu vejo".
+function soSobrouPrivado(todos,sobra){
+  return !sobra.some(sp=>sp.status==='been'||sp.status==='want')&&todos.some(sp=>sp.status==='want');
+}
+function avisarListaSoEuVejo(){
+  toast('Esta viagem é "Só eu vejo"','Troque pra "Amigos veem" pra mandar os Quero ir dela.','lock');
+  return null;
+}
 function alvoDaListaDaCidade(){
   const t=S.curTrip,cidade=S.curCity;if(!t||!cidade)return null;
-  return{spots:spotsDaViagem(t).filter(sp=>cityOf(sp)===cidade),titulo:cidade,pais:paisDaViagem(t)||'',botao:'cityShareBtn'};
+  const todos=spotsDaViagem(t).filter(sp=>cityOf(sp)===cidade),spots=semQueroIrPrivadoAqui(todos);
+  if(soSobrouPrivado(todos,spots))return avisarListaSoEuVejo();
+  return{spots,titulo:cidade,pais:paisDaViagem(t)||'',botao:'cityShareBtn'};
 }
 function alvoDaListaDoPais(){
   const t=S.curTrip;if(!t)return null;
   const pais=paisDaViagem(t)||t.name||'';
   // Na linha de casa o "país" é a cidade onde mora: o título é a cidade.
-  return{spots:spotsDaViagem(t),titulo:ehCasa(t)?t.name:pais,pais:ehCasa(t)?pais:'',botao:'tripShareBtn'};
+  const todos=spotsDaViagem(t),spots=semQueroIrPrivadoAqui(todos);
+  if(soSobrouPrivado(todos,spots))return avisarListaSoEuVejo();
+  return{spots,titulo:ehCasa(t)?t.name:pais,pais:ehCasa(t)?pais:'',botao:'tripShareBtn'};
 }
 async function pedirLista(op,alvo){
   if(!alvo)return null;
@@ -9737,7 +9763,8 @@ function abrirJanelaDeCompartilhar(codigo,alvo){
   showOv('ov-compartilhar');
 }
 async function compartilharLista(alvo,textoReserva){
-  if(!alvo||!alvo.spots.some(sp=>sp.status==='been'||sp.status==='want')){toast('Nada pra compartilhar','Salve um spot aqui primeiro.');return}
+  if(!alvo)return;
+  if(!alvo.spots.some(sp=>sp.status==='been'||sp.status==='want')){toast('Nada pra compartilhar','Salve um spot aqui primeiro.');return}
   const btn=document.getElementById(alvo.botao);if(btn)btn.style.opacity='.5';
   const estado=LISTA_PUBLICA_LIGADA?await pedirLista('estado',alvo):null;
   if(estado&&estado.codigo){
@@ -22409,6 +22436,8 @@ async function resgatarConvitePendente(jaPerguntou){
   if(houveResposta&&status!=='sem_sessao'){
     try{localStorage.removeItem(CONVITE_GUARDADO)}catch(e){}
   }
+  // Vencido (14 dias, 046) ou de quem bloqueou: o mesmo 'invalido', de propósito.
+  if(status==='invalido')toast('Esse convite não vale mais','Peça um link novo pra quem te convidou.','alert');
   if(status==='ok'){
     esquecerAmigosGuardados();toast('Vocês são amigos','Já dá pra ver as viagens um do outro.','users');
     // Quem convidou: o amigo novo (depois − antes). Se a lista de ANTES não

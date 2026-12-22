@@ -33,8 +33,11 @@ export async function onRequestGet(context) {
   if (!dado || dado.revogado || !Array.isArray(dado.cidades)) return padrao();
 
   const lista = dado.cidades.map((c) => '"' + String(c).replace(/["\\]/g, '') + '"').join(',');
+  // Link de só Fui ou só Quero ir (dado.so, 21/12): a foto vem do que o link
+  // mostra — num "Quero ir em Lisboa" não pode aparecer a foto de um Fui.
+  const status = dado.so === 'fui' ? 'eq.been' : dado.so === 'quero' ? 'eq.want' : 'in.(been,want)';
   const [r, privadas] = await Promise.all([fetch(SB_URL + '/rest/v1/spots?select=photo_url,status,my_rating,trip_id&user_id=eq.' + dado.uid
-    + '&status=in.(been,want)&photo_url=not.is.null&city=in.(' + encodeURIComponent(lista) + ')&limit=40',
+    + '&status=' + status + '&photo_url=not.is.null&city=in.(' + encodeURIComponent(lista) + ')&limit=40',
     { headers: { apikey: env.SUPABASE_SERVICE_KEY_SP, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY_SP } }),
     viagensPrivadas(env, dado.uid)]);
   const spots = semQueroIrPrivado(r.ok ? await r.json() : [], privadas);

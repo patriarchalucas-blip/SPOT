@@ -212,7 +212,7 @@ async function tratar(context) {
     // o app usa isso pra abrir na tela certa quando a pessoa toca
     // spot (09/10): o toque num comentário abre o spot comentado. Só o id,
     // e só o que já foi conferido acima (formato de uuid).
-    data: Object.assign({ tipo, de: quem.uid }, tipo === 'comentario' && /^[0-9a-f-]{36}$/i.test(spotId) ? { spot: spotId } : {}, tipo === 'lista' ? { lista: listaId } : {})
+    data: Object.assign({ tipo, de: quem.uid }, tipo === 'comentario' && /^[0-9a-f-]{36}$/i.test(spotId) ? { spot: spotId } : {}, tipo === 'lista' ? { lista: listaId, spot: listaId } : {})
   }));
 
   try {

@@ -497,7 +497,7 @@ function Conteudo() {
       // O pacote inteiro vai pro site (09/10): ele decide o que abrir — o
       // comentário abre o spot comentado. Mudar isso depois não pede build.
       const d = resp?.notification?.request?.content?.data || {};
-      toqueRef.current = { tipo: String(d.tipo || 'amigos'), de: String(d.de || ''), spot: String(d.spot || '') };
+      toqueRef.current = { tipo: String(d.tipo || 'amigos'), de: String(d.de || ''), spot: String(d.spot || ''), lista: String(d.lista || '') };
       aplicarToque();
     };
     const sub = Notifications.addNotificationResponseReceivedListener(aoTocar);

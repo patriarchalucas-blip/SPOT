@@ -76,3 +76,32 @@ test('apagar o último spot pergunta se tira o país do mapa', async () => {
     assert.strictEqual(A.avaliar('S.trips.length'), 0);
   } finally { v.forEach(f => f()) }
 });
+
+// Compartilhar (21/12, noite): Quero ir de viagem "Só eu vejo" não sai nem na
+// lista nem no texto de reserva; a viagem só com eles avisa em vez de mandar vazio.
+function cenarioPrivado() {
+  A.avaliar(`S.trips=[
+    {id:'jp',name:'Japão',destinations:['Japão'],dates:'',status:'planning',privada:true,proxima:true,_spots:[{id:'a',trip_id:'jp',name:'Sushi Saito',city:'Tóquio',status:'want'}]},
+    {id:'pt',name:'Portugal',destinations:['Portugal'],dates:'',status:'done',privada:true,_spots:[
+      {id:'b',trip_id:'pt',name:'Taberna',city:'Lisboa',status:'been',my_rating:4},
+      {id:'c',trip_id:'pt',name:'Majestic',city:'Lisboa',status:'want'}]}]`);
+}
+test('próxima viagem "Só eu vejo" avisa em vez de mandar lista vazia', () => {
+  cenarioPrivado();
+  const avisos = [];
+  const volta = trocar(A, 'toast', (t) => avisos.push(t));
+  try {
+    A.avaliar("S.curTrip=S.trips[0];S.curCity='Tóquio'");
+    assert.strictEqual(A.avaliar('alvoDaListaDoPais()'), null);
+    assert.strictEqual(A.avaliar('alvoDaListaDaCidade()'), null);
+    assert.match(avisos[0], /Só eu vejo/);
+  } finally { volta() }
+});
+test('viagem privada com Fui manda só os Fui, na lista e no texto sem rede', () => {
+  cenarioPrivado();
+  A.avaliar("S.curTrip=S.trips[1];S.curCity='Lisboa'");
+  assert.strictEqual(A.avaliar("alvoDaListaDaCidade().spots.map(s=>s.name).join()"), 'Taberna');
+  const txt = A.avaliar('textoDaCidadePraCompartilhar()');
+  assert.match(txt, /Taberna/);
+  assert.doesNotMatch(txt, /Majestic/);
+});
