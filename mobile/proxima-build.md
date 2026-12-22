@@ -12,6 +12,10 @@ pra "Já compilado".
 
 ## Na fila
 
+- **22/12/2026, pedidos de permissão do iOS em inglês** (`app.json` → `locales`,
+  `mobile/locales/en.json` e `pt.json`): câmera, fotos e localização apareciam em
+  português pra quem usa o iPhone em inglês. Só vale com build nova.
+
 > **21/12/2026: build 29 (1.0.6) PRONTA: disparada às 19:29, compilou de primeira
 > às 19:35** (pedido do Lucas: "dispara a build agora"; EAS build `5489b3b3-817b-446f-bf7c-018d99cf7051`, a partir do
 > commit `d264464` + a versão). Leva os quatro widgets (SpotAI, Adicionar, Spot,

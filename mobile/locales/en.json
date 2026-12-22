@@ -1,0 +1,6 @@
+{
+  "NSLocationWhenInUseUsageDescription": "Spot uses your location to suggest places near you and to check in at places you visit.",
+  "NSCameraUsageDescription": "Spot uses the camera so you can take a photo of a place you saved.",
+  "NSPhotoLibraryUsageDescription": "Spot accesses your photos so you can pick an image for a place or your profile.",
+  "NSPhotoLibraryAddUsageDescription": "Spot saves to your library the images you download from the app."
+}

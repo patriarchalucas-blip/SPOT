@@ -81,14 +81,14 @@ lá — e salva em dois toques, sem digitar nada.
 SEUS AMIGOS, NÃO A INTERNET INTEIRA
 
 Amizade é por pedido aceito, ou por link de convite. Não existe perfil público
-nem feed aberto.
+nem feed aberto: fora do app, só sai o link de uma cidade que você escolher mandar.
 
 No feed você vê os lugares que seus amigos marcaram como visitados, com a foto
 e a nota que eles escreveram — e salva na sua lista em um toque. Dá para
 comentar no lugar de um amigo e perguntar o que ele achou.
 
-Lugares marcados como "quero ir" ficam só com você. Lista de desejo não vira
-mural.
+O feed mostra só onde seus amigos foram: o "quero ir" não vira mural. E a
+próxima viagem pode ficar "Só eu vejo".
 
 O MAPA E O SEU PLACAR
 
@@ -221,7 +221,9 @@ A conta já vem com viagens e lugares, para a revisão não
 esbarrar num app vazio.
 
 SOBRE O GRAFO SOCIAL
-Não existe perfil público nem feed aberto. Só é possível ver o conteúdo de
+Não existe perfil público nem feed aberto. Fora do app, só sai o que a pessoa
+escolhe mandar: o link de uma cidade (meuspot.app/l/...), que ela mesma cria e
+pode desligar. No app, só é possível ver o conteúdo de
 alguém depois de um pedido de amizade aceito pelas duas partes, e essa regra
 está no banco (RLS do Postgres), não só na interface. Por isso respondemos
 "não" à pergunta de redistribuição de conteúdo para públicos amplos.

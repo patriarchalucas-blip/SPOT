@@ -68,7 +68,8 @@ export function paginaDoQuiz(p, proxima) {
     // Responder é NO APP (o Lucas, 09/12: "pra pessoa responder, ela precisa
     // baixar o app"). Dentro da casca vota; no navegador, o toque leva pro app
     // (spot://q/...) ou pra loja. Em localhost vota, pros testes.
-    + 'var NOAPP=!!window.ReactNativeWebView||/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname);'
+    // Android (22/12): não há app pra abrir nem loja; vota aqui mesmo.
+    + 'var NOAPP=!!window.ReactNativeWebView||/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname)||/Android/i.test(navigator.userAgent);'
     + 'var qs=new URLSearchParams(location.search),tst=qs.get("teste")||"";'
     + 'if(NOAPP&&window.ReactNativeWebView){document.getElementById("voltar").hidden=false;document.getElementById("logo").hidden=true}'
     // No navegador: anota a conexão, e o app abre este quiz na 1ª entrada
@@ -90,10 +91,10 @@ export function paginaDoQuiz(p, proxima) {
     + '})()</script></body></html>';
 }
 
-export function paginaFechada() {
+export function paginaFechada(existe = true) {
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz da sexta · Spot</title><meta name="robots" content="noindex"></head>'
     + '<body style="margin:0;background:#072019;color:#F5F5F3;font-family:system-ui,sans-serif"><div style="max-width:440px;margin:0 auto;padding:60px 20px">'
-    + '<p style="font-size:24px;font-weight:700">Esta pergunta ainda não saiu.</p><p style="margin-top:10px;color:#9BA4A0;line-height:1.5">O quiz sai toda sexta às 8h, junto com os Hotspots. Volta na sexta.</p></div></body></html>';
+    + '<p style="font-size:24px;font-weight:700">' + (existe ? 'Esta pergunta ainda não saiu.' : 'Não achei essa pergunta.') + '</p><p style="margin-top:10px;color:#9BA4A0;line-height:1.5">O quiz sai toda sexta às 8h, junto com os Hotspots. Volta na sexta.</p></div></body></html>';
 }
 
 export async function onRequestGet(context) {
@@ -105,7 +106,7 @@ export async function onRequestGet(context) {
     const teste = new URL(context.request.url).searchParams.get('teste');
     if (teste) { p = await perguntaDoTeste(context.env || {}, id, teste); h['Cache-Control'] = 'no-store' }
   }
-  if (!p) return new Response(paginaFechada(), { status: 404, headers: h });
+  if (!p) return new Response(paginaFechada(!!perguntaAberta(id, Date.now() + 400 * 864e5)), { status: 404, headers: h });
   const proxima = PERGUNTAS.find((x) => x.id > p.id) || null;
   return new Response(paginaDoQuiz(p, proxima), { headers: h });
 }

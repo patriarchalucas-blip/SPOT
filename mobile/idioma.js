@@ -29,6 +29,7 @@ const EN = {
   Cidade: 'City', 'País': 'Country', 'Um lugar': 'A place', 'Onde já foi': "Where you've been", 'Pinta o mapa': 'Fills your map',
   // casca
   'Sem conexão': 'No connection', 'Tentar de novo': 'Try again',
+  'O Spot precisa de internet para carregar seus lugares. Confere a conexão e tenta de novo.': 'Spot needs the internet to load your places. Check your connection and try again.',
   // Viagens
   Adicionar: 'Add', Ignorar: 'Ignore', 'Abrir seu perfil': 'Open your profile', 'Abrir o mapa-múndi': 'Open the world map',
   'Marcar países que já visitei': "Mark countries I've visited", 'o mapa pinta na hora': 'the map fills in right away',

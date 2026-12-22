@@ -105,3 +105,10 @@ test('viagem privada com Fui manda só os Fui, na lista e no texto sem rede', ()
   assert.match(txt, /Taberna/);
   assert.doesNotMatch(txt, /Majestic/);
 });
+
+// 2ª varredura (22/12).
+test('foto que a pessoa subiu não vai pro spot de outra conta; a do Google vai', () => {
+  assert.strictEqual(A.fotoQueViaja('https://hkbynilmpsfamsqochnk.supabase.co/storage/v1/object/public/uploads/u1/spot-1.jpg'), '');
+  assert.strictEqual(A.fotoQueViaja('/api/foto?ref=places%2Fabc'), '/api/foto?ref=places%2Fabc');
+  assert.strictEqual(A.fotoQueViaja(''), '');
+});

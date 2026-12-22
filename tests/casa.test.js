@@ -74,7 +74,7 @@ test('mudar de cidade transforma a casa antiga em viagem comum, sem perder spots
   const voltas = [
     trocar(A, 'dbUpdate', async (t, id, obj) => { mudou.push([t, id, obj]); return { error: null } }),
     trocar(A, 'loadProfile', () => {}), trocar(A, 'loadDashboard', () => {}),
-    trocar(A, 'toast', () => {}), trocar(A, 'closeOv', () => {}), trocar(A, 'showOv', () => {}),
+    trocar(A, 'toast', () => {}), trocar(A, 'closeOv', () => {}), trocar(A, 'showOv', () => {}), trocar(A, 'confirmar', async () => true),
   ];
   try {
     A.abrirCidadeDeCasa();
@@ -97,7 +97,7 @@ test('mudar de cidade junta os spots da casa antiga na viagem do pais, sem card 
     trocar(A, 'dbUpdate', async (t, id, obj) => { movidos.push([t, id, obj]); return { error: null } }),
     trocar(A, 'dbDelete', async (t, id) => { apagados.push([t, id]); return { error: null } }),
     trocar(A, 'loadProfile', () => {}), trocar(A, 'loadDashboard', () => {}),
-    trocar(A, 'toast', () => {}), trocar(A, 'closeOv', () => {}), trocar(A, 'showOv', () => {}),
+    trocar(A, 'toast', () => {}), trocar(A, 'closeOv', () => {}), trocar(A, 'showOv', () => {}), trocar(A, 'confirmar', async () => true),
   ];
   try {
     A.abrirCidadeDeCasa();

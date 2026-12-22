@@ -1,0 +1,6 @@
+{
+  "NSLocationWhenInUseUsageDescription": "O Spot usa sua localização para sugerir lugares perto de você e registrar check-in nos lugares que você visitou.",
+  "NSCameraUsageDescription": "O Spot usa a câmera para você tirar foto de um lugar que salvou.",
+  "NSPhotoLibraryUsageDescription": "O Spot acessa suas fotos para você escolher a imagem de um lugar ou do seu perfil.",
+  "NSPhotoLibraryAddUsageDescription": "O Spot salva na sua galeria as imagens que você baixar do app."
+}

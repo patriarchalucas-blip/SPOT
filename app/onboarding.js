@@ -539,6 +539,11 @@ async function onbSalvarCidade(){
   // linha de casa ainda na velha — e a velha virava a casa da nova.
   if(ONB.soCidade){
     const casaVelha=(S.trips||[]).find(ehCasa);
+    // 22/12: trocava calado, e os spots da casa antiga viravam viagem sem volta.
+    if(casaVelha&&antesDeTudo&&!mesmoLugar(antesDeTudo,c.nome)&&(casaVelha._spots||[]).length
+      &&!await confirmar('Mudar de '+antesDeTudo+' pra '+c.nome+'?','Seus spots de '+antesDeTudo+' viram uma viagem pra lá. Os de '+c.nome+' passam a ser da sua casa.','Mudar',true)){
+      ONB.ocupado=false;if(b){b.disabled=false;b.textContent='Continuar'}return;
+    }
     if(casaVelha&&antesDeTudo&&!mesmoLugar(antesDeTudo,c.nome)&&!await desfazerCasa(casaVelha)){
       ONB.ocupado=false;
       if(b){b.disabled=false;b.textContent='Continuar'}

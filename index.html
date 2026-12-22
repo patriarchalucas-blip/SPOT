@@ -4117,7 +4117,7 @@ button.lp-chip{cursor:pointer}
 <div class="overlay" id="ov-aba" onclick="if(event.target===this)fecharExplicaAba()"><div class="sheet"><div class="sheet-handle"></div><div id="abaExCorpo"></div><button class="btn-primario btn-largo" onclick="fecharExplicaAba()">Entendi</button></div></div>
 <div class="overlay" id="ov-local" onclick="closeOut(event,'ov-local')"><div class="sheet"><div class="sheet-handle"></div>
 <div class="lc-mapa" aria-hidden="true"><i></i><i></i><span id="lcEu"></span></div>
-<h2 class="lc-tit">Ligue sua localização</h2><p class="lc-txt">Adicione spots ao se aproximar deles.</p>
+<h2 class="lc-tit">Ligue sua localização</h2><p class="lc-txt">Pra ver o que está perto e salvar o lugar onde você está.</p>
 <button class="btn-primario btn-largo" onclick="localAtivar()">Ativar</button><button class="lc-nao" onclick="closeOv('ov-local')">Agora não</button></div></div>
 <div class="topo-curto" id="topoCurto"><button id="tcVolta" data-ic="back" aria-label="Voltar" onclick="topoCurtoToca('back')"></button><b id="topoCurtoTit"></b><button id="tcMais" data-ic="mais" aria-label="Mais opções" onclick="topoCurtoToca('mais')"></button><button id="topoCurtoAcao" data-ic="plus" aria-label="Nova lista" onclick="lsAbrirNova()"></button></div>
 <div class="overlay" id="ov-hscid" onclick="closeOut(event,'ov-hscid')"><div class="sheet"><div class="sheet-handle"></div><div id="hsCidCorpo" style="padding:4px 20px 20px"></div></div></div>
@@ -4193,9 +4193,9 @@ button.lp-chip{cursor:pointer}
 
 <script src="/app/cidade.js?v=f80744d9c4"></script>
 <script src="/app/adicionar.js?v=0dba1d5af8"></script>
-<script src="/app/spotai.js?v=2503a8ed49"></script>
+<script src="/app/spotai.js?v=83dc4900a7"></script>
 <script src="/app/movimento.js?v=744433ac8f"></script>
-<script src="/app/onboarding.js?v=37c7767fe0"></script>
+<script src="/app/onboarding.js?v=efe9f05d42"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
@@ -4226,6 +4226,20 @@ button.lp-chip{cursor:pointer}
     if(/^redesenho\./.test(host))return;
     if(window.ReactNativeWebView||window.enderecoDeVoltaDoLogin)return;
     const h=String(location.hash||''),q=String(location.search||'');
+    // E-mail confirmado (22/12): o link do e-mail abre no Safari, não no app, e
+    // o site inteiro rodava ali, com o app do celular ainda sem conta. A conta
+    // já está confirmada quando o link chega aqui: só falta voltar pro app.
+    if(/type=signup/.test(h+q)&&!/error_description=/.test(h+q)){
+      const en=!/^pt/i.test(String((navigator&&navigator.language)||'pt'));
+      document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spot</title>'
+        +'<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F5F3;color:#111;font-family:"Archivo",system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box}'
+        +'img{width:88px;height:88px;border-radius:20px}h1{margin:20px 0 8px;font-size:26px;letter-spacing:-.03em}p{margin:0 0 24px;color:#6B6B67;font-size:16px;line-height:1.45}'
+        +'a{display:inline-block;padding:14px 22px;border-radius:10px;background:#0B3D2E;color:#F5F5F3;font-weight:600;text-decoration:none}</style></head>'
+        +'<body><div><img src="/icon-192.png" alt=""><h1>'+(en?'Email confirmed':'E-mail confirmado')+'</h1><p>'
+        +(en?'Go back to the Spot app and log in with your email and password.':'Volte pro app do Spot e entre com seu e-mail e senha.')+'</p>'
+        +'<a href="spot://">'+(en?'Open Spot':'Abrir o Spot')+'</a></div></body>';
+      throw new Error('__so_no_app__');
+    }
     if(/type=(recovery|signup|invite|magiclink|email_change)|access_token=|error_description=/.test(h+q))return;
     window.__soNoApp=true;
     // Nada "fica esperando" (06/10): o Safari e o app não dividem memória. O
@@ -5459,11 +5473,15 @@ function plnComecarMontagem(){
   plnPintarLista();window.scrollTo(0,0);
 }
 function plnMarcarSpot(i){const g=(PLN.vis||[])[i];if(!g||g.meu)return;PLN.marcados.has(g.chave)?PLN.marcados.delete(g.chave):PLN.marcados.add(g.chave);plnPintarLista()}
+// Foto que a PESSOA subiu (Storage do Spot) não viaja pra conta de outro
+// (22/12): salvar o lugar de um amigo levava a selfie dele como capa. Fica
+// sem capa, e a ronda das fotos põe a do Google.
+function fotoQueViaja(u){return /\/storage\/v1\/object\//.test(String(u||''))?'':(u||'')}
 function plnLugarDoGrupo(g){
   const s=g.base;
   const dica=g.foram.concat(g.querem).find(x=>x.user_id!==S.user.id);
   return{name:s.name,meta:s.address||'',address:s.address||'',city:cityOf(s)||s.city||'',country:s._pais||paisDoEndereco(s.address)||'',
-    subcat:s.subcategory||'',phone:s.phone||'',photo_url:s.photo_url||'',
+    subcat:s.subcategory||'',phone:s.phone||'',photo_url:fotoQueViaja(s.photo_url),
     photo_author:{nome:s.photo_author||'',url:s.photo_author_url||''},
     rating_google:s.rating_google||'',website_url:s.website_url||'',maps_url:s.maps_url||'',
     lat:s.lat!=null?Number(s.lat):null,lng:s.lng!=null?Number(s.lng):null,
@@ -6018,7 +6036,7 @@ async function trocarQuemVe(privada){
   t.privada=privada;renderTripBody();
   const{error}=await dbUpdate('trips',t.id,{privada:privada});
   if(error){t.privada=antes;renderTripBody();toast('Não salvou','Confere a conexão e tenta de novo.','alert');return}
-  toast(privada?'Só você vê esta viagem':'Seus amigos veem esta viagem','','check');
+  toast(privada?'Só você vê esta viagem':'Seus amigos veem esta viagem',privada?'Até o primeiro Fui: aí ela vira viagem feita e os amigos veem.':'','check');
 }
 
 // ── Viagem criada sozinha pelo "Montar minha viagem" ──
@@ -6797,6 +6815,10 @@ async function tirarFotoDoSpot(fotoId,url){
   if(!await confirmar('Tirar esta foto?','','Tirar foto'))return;
   const{error}=await dbDelete('spot_fotos',fotoId);
   if(error){toast('Não tirou','Confere a conexão e tenta de novo.','alert');return}
+  // O arquivo também sai (22/12): a pasta é pública e o link continuava
+  // abrindo. Só da sua pasta (a regra do Storage, 003, só deixa essa).
+  {const cam=(String(url||'').split('/storage/v1/object/public/uploads/')[1]||'').split('?')[0];
+   if(cam&&S.user&&cam.indexOf(S.user.id+'/')===0)sbFetch('/storage/v1/object/uploads/'+cam,{method:'DELETE'}).catch(()=>{})}
   const resto=(await fotosSuasDoSpot(sp.id,true)).filter(f=>f.id!==fotoId);
   // Era a capa: a próxima sua vira capa. Sem nenhuma sua (06/10), volta a
   // 1ª do Google — ou fica sem capa. Antes a foto tirada continuava na capa.
@@ -7558,7 +7580,8 @@ async function pedirRecuperacao(){
     erro=r&&r.error;
   }catch(e){erro=e}
   link.innerHTML=antes;link.style.pointerEvents='';
-  if(erro){showAuthErr('Não consegui enviar agora. Tenta de novo em alguns minutos.');return}
+  // Teto diário de e-mail (22/12): "alguns minutos" não resolve; diz o caminho.
+  if(erro){showAuthErr(/error sending|rate limit/i.test(String((erro&&erro.message)||''))?ERRO_ENVIO_EMAIL:'Não consegui enviar agora. Tenta de novo em alguns minutos.');return}
   hideAuthErr();
   // Resposta igual exista ou não a conta: dizer "esse e-mail não tem conta"
   // entrega pra qualquer um quem está cadastrado.
@@ -7590,7 +7613,12 @@ async function salvarNovaSenha(){
   if(erro){erroEl.textContent=(erro.message?traduzirErroAuth(erro.message):'Não consegui salvar. Tenta de novo.');return}
   emRecuperacao=false;
   closeOv('ov-novasenha');
-  toast('Senha trocada','Você já está dentro.','check');
+  // Fora do app (o link do e-mail abre no Safari, 22/12): a senha nova vale,
+  // mas quem está no iPhone precisa voltar pro app e entrar com ela.
+  if(!window.ReactNativeWebView&&/iPhone|iPad|iPod/i.test(String(navigator.userAgent||''))){
+    perguntar('Senha trocada','Volte pro app do Spot e entre com o seu e-mail e a senha nova.',Object.assign([{rotulo:'Abrir o Spot',valor:'abrir'}],{cancelar:'Fechar'}))
+      .then(v=>{if(v==='abrir')location.href='spot://'});
+  }else toast('Senha trocada','Você já está dentro.','check');
   await entrarComSessaoDaRecuperacao();
 }
 // A sessão de recuperação vira sessão normal depois da troca — ou depois do
@@ -7652,7 +7680,7 @@ async function handleAuth(){
     // de confirmação que nunca vai chegar, porque não há nada a confirmar.
     const u=r.data&&r.data.user;
     if(u&&Array.isArray(u.identities)&&u.identities.length===0){
-      showAuthErr('Esse email já tem conta. Toque em "Entrar".');
+      showAuthErr('Esse email já tem conta. Entre com ele, ou com a Apple ou o Google se foi assim que você criou.');
       btn.disabled=false;btn.textContent='Criar conta';
       return;
     }
@@ -7731,6 +7759,7 @@ async function signOut(){
   // da conta anterior — e não conseguia gravar o próprio endereço.
   if(ENDERECO_PUSH){try{await dbDeleteOnde('push_tokens','token=eq.'+encodeURIComponent(ENDERECO_PUSH))}catch(e){}}
   try{await sb.auth.signOut()}catch(e){}
+  try{falarComACasca({tipo:'saiu'})}catch(e){}   // o widget do mapa não fica com esta conta (22/12)
   S.user=null;S.token=null;S.trips=[];location.reload();
 }
 
@@ -7857,6 +7886,7 @@ async function excluirConta(){
   // Conta apagada: o token não vale mais nada. Encerra a sessão local e
   // recarrega — não dá pra "voltar pro app", não existe mais app pra voltar.
   try{await sb.auth.signOut()}catch(e){}
+  try{falarComACasca({tipo:'saiu'})}catch(e){}
   try{localStorage.clear()}catch(e){}
   S.user=null;S.token=null;S.trips=[];
   alert('Sua conta foi excluída. Obrigado por ter usado o Spot.');
@@ -9793,6 +9823,7 @@ async function compartilharPais(){return compartilharLista(alvoDaListaDoPais(),'
 // Dentro do app NATIVO nao existe navigator.share: quem abre a folha do
 // sistema e a casca, pela ponte `compartilhar` que o App.js ja escuta.
 async function mandarTextoPraFora(texto,titulo){
+  window.__compartilhouEm=Date.now();
   if(window.ReactNativeWebView&&window.ReactNativeWebView.postMessage){
     window.ReactNativeWebView.postMessage(JSON.stringify({tipo:'compartilhar',texto:texto}));
     return;
@@ -11290,7 +11321,7 @@ async function adicionarSpotAbertoDoAmigo(btn){
   const lugar={
     name:s.name,meta:s.address||'',icon:catIcon(s.category),
     city:cidade,country:pais,address:s.address||'',
-    subcat:s.subcategory||'',phone:s.phone||'',photo_url:s.photo_url||'',
+    subcat:s.subcategory||'',phone:s.phone||'',photo_url:fotoQueViaja(s.photo_url),
     photo_author:{nome:s.photo_author||'',url:s.photo_author_url||''},
     rating_google:s.rating_google||'',website_url:s.website_url||'',maps_url:s.maps_url||'',
     lat:s.lat!=null?Number(s.lat):null,lng:s.lng!=null?Number(s.lng):null,
@@ -12550,6 +12581,8 @@ function exmFrase(l){
   if(g)return{av:'',txt:g+(g===1?' spot bem avaliado':' spots bem avaliados')+' por aqui'};
   if(m)return{av:'',txt:'Você tem '+m+(m===1?' spot':' spots')+' por aqui'};
   if(!EXPLORE.city&&!window.__spotAqui)return{av:'',txt:'Comece por uma cidade'};
+  // 22/12: com filtro ligado, o vazio é dele, não do mapa.
+  if(EXM.filtros&&(EXM.filtros.amigos||EXM.filtros.quero||EXM.filtros.aberto))return{av:'',txt:'Nada com esses filtros',sub:'Tire um pra ver mais'};
   // Diz POR QUE não veio nada (12/12): a busca sozinha não roda longe demais
   // nem depois do teto da visita, e a pessoa ficava sem saber.
   const z=(EXM.mapa&&EXM.mapa.getZoom&&EXM.mapa.getZoom())||0;
@@ -12803,7 +12836,7 @@ function exmIndiceParaSalvar(it){
   const s=it.g.capa;
   EXPLORE.avulso={name:s.name||'',address:s.address||'',city:cityOf(s)||s.city||'',
     country:s._pais||paisDoEndereco(s.address||'')||'',subcat:s.subcategory||'',phone:s.phone||'',
-    photo_url:it.foto||s.photo_url||'',photo_author:{nome:s.photo_author||'',url:s.photo_author_url||''},
+    photo_url:fotoQueViaja(it.foto)||fotoQueViaja(s.photo_url),photo_author:{nome:s.photo_author||'',url:s.photo_author_url||''},
     rating:Number(s.rating_google)>0?String(s.rating_google):'',website_url:s.website_url||'',maps_url:s.maps_url||'',
     lat:it.lat,lng:it.lng,price_level:s.price_level!=null?s.price_level:null,from_user_id:s.user_id||null,
     tipo:s.tipo||'',_cat:s.category||EXPLORE.cat};
@@ -14940,6 +14973,8 @@ const LOCAL_POP_DIAS=30,LOCAL_POP_VEZES=2;
 function chaveDoPopLocal(){return 'spot_pop_local_'+resumoDaConta()}
 async function talvezPedirLocal(){
   if(!S.user||telaAtual()!=='dashboard'||!podePedirLocal()||window.__spotAqui)return;
+  // A folha de compartilhar do iPhone não é .overlay: o pedido subia por cima (22/12).
+  if(Date.now()-(window.__compartilhouEm||0)<120000)return;
   if(document.querySelector('.overlay.show,.cropper-overlay.show'))return;
   if(!allSpotsFlat().some(s=>!ehSoACidade(s)))return;
   let g={n:0,t:0};
@@ -16027,7 +16062,7 @@ function hsIndicado(s){
 function hsPintarIndicado(s){
   const el=document.getElementById('fiIndic');if(!el)return;
   const n=hsIndicado(s);
-  el.innerHTML=n>0?'<span data-ic="fire"></span>Indicado por '+n+(n===1?' perfil':' perfis'):'';
+  el.innerHTML=n>0?'<span data-ic="fire"></span>Indicado por '+n+(n===1?' perfil de dicas':' perfis de dicas'):'';
   if(n>0)hydrateIcons(el);
 }
 function hsAbrirLugar(i){
@@ -16203,7 +16238,8 @@ function lsPintar(){
   }
   const eu=S.user.id,viagem=l=>l.tipo==='viagem';
   const base=LS2.listas.filter(l=>LS2.aba==='suas'?l.dono_id===eu:l.dono_id!==eu);
-  const ativas=base.filter(l=>!l.feita_em);
+  // 22/12: fechava sozinha e sumia pros membros sem explicação. Fica 7 dias.
+  const ativas=base.filter(l=>!l.feita_em||Date.now()-Date.parse(l.feita_em)<7*864e5);
   const porFiltro=ls=>LS2.filtro==='viagens'?ls.filter(viagem):LS2.filtro==='listas'?ls.filter(l=>!viagem(l)):ls;
   // As próximas viagens entram como itens a mais, na frente (são o que vem).
   const pxs=(com)=>com?px.map(t=>lsItemPx(t)).join(''):'';
@@ -16364,7 +16400,8 @@ async function lsFui(id){
   }
   // dentro da lista, a folha "X agora é uma viagem" (da viagem antiga com os
   // mesmos spots) não sobe por cima: o aviso da lista basta.
-  try{conferirViagensQueViraram(true);atualizarPlacar()}catch(e){}
+  // 22/12: o aviso "seus amigos passam a ver" ficava desligado aqui.
+  try{conferirViagensQueViraram(false);atualizarPlacar()}catch(e){}
 }
 // A viagem pode fechar (virar feita e sair de Listas)? Com data: só depois do
 // último dia. Sem data e com roteiro: não sozinha. Sem data nem roteiro: sim.
@@ -18182,7 +18219,9 @@ async function hsRodar(){
   else toast('Pronto',r.novosVideos+' vídeos e páginas novos lidos.','check');
 }
 async function hsPublicar(){
-  if(HS.ocupado)return;HS.ocupado=true;
+  if(HS.ocupado)return;
+  if(!await confirmar('Publicar agora?','A lista entra na aba Hotspots de todo mundo na hora.','Publicar',true))return;
+  HS.ocupado=true;
   const b=document.getElementById('hsPublicar');if(b){b.disabled=true;b.textContent='Publicando...'}
   const r=await hsPedir('POST',{op:'publicar'},60000);
   HS.ocupado=false;
@@ -18225,6 +18264,7 @@ async function hsPorFonte(){
   else toast('Não reconheci','Cole o link de um canal do YouTube ou de uma página.','alert');
 }
 async function hsTirarFonte(id){
+  if(!await confirmar('Tirar esta fonte?','Ela para de ser lida nas próximas rodadas.','Tirar'))return;
   const e=await hsPedir('POST',{op:'fonte_tirar',id});
   if(e&&!e.error){HS.estado=e;pintarHotspots()}
 }
@@ -22305,7 +22345,7 @@ async function lugarDaListaPublica(r,doUid){
   const daLista=normalizeCountry(r.pais||'');
   const pais=paisDoEndereco(s.address)||(COUNTRIES.some(c=>c.name===daLista)?daLista:'')||await comPrazo(paisPeloGoogle(s),4000,'');
   const lugar={name:s.name,meta:s.address||'',address:s.address||'',city:s.city||'',country:pais,
-    subcat:s.subcategory||'',phone:s.phone||'',photo_url:s.photo_url||'',
+    subcat:s.subcategory||'',phone:s.phone||'',photo_url:fotoQueViaja(s.photo_url),
     photo_author:{nome:s.photo_author||'',url:s.photo_author_url||''},
     rating_google:s.rating_google||'',website_url:s.website_url||'',maps_url:s.maps_url||'',
     lat:s.lat!=null?Number(s.lat):null,lng:s.lng!=null?Number(s.lng):null,
@@ -22806,6 +22846,8 @@ async function salvarPerfil(){
         statusEl.textContent='Esse username já está em uso';
         return;
       }
+      // 22/12: o antigo fica livre na hora pra qualquer um.
+      if(atual&&!await confirmar('Trocar @'+atual+' por @'+raw+'?','O @'+atual+' fica livre pra outra pessoa usar.','Trocar',true))return;
     }
     patch.username=raw;
     if(!patch.display_name&&nomeEhAutomatico((S.profile||{}).display_name))patch.display_name=raw;

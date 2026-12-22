@@ -128,7 +128,7 @@ async function buscarComIA(texto,continua){
       if(d&&d.tipo==='pergunta')d.lugares=[];
     }catch(e){}
     if(biaAtual()!==turno)return;
-    if(d&&d.capped)turno.estado='teto';
+    if(d&&d.capped){turno.estado='teto';turno.teto=d.capped}
     else if(!ok||!d||!d.tipo)turno.estado='erro';
     else{turno.d=d;turno.estado='pronto';turno.anima=true}
     biaPintar();
@@ -142,7 +142,7 @@ async function buscarComIA(texto,continua){
     d=await r.json().catch(()=>null);ok=r.ok;
   }catch(e){}
   if(biaAtual()!==turno)return;          // a conversa mudou enquanto esperava
-  if(d&&d.capped)turno.estado='teto';
+  if(d&&d.capped){turno.estado='teto';turno.teto=d.capped}
   else if(!ok||!d||!Array.isArray(d.lugares))turno.estado='erro';
   else{turno.d=d;turno.estado='pronto'}
   biaPintar();
@@ -205,7 +205,8 @@ function biaTurnoHTML(t,k,ultimo){
   const resp=m=>'<div class="bia-resp">'+biaPilha()+'<p>'+m+'</p></div>';
   let h='<div class="bia-turno"><div class="bia-eu"><span>'+esc(t.q)+'</span></div>';
   if(t.estado==='buscando')return h+'<div class="bia-resp" role="status" aria-label="Entendendo o pedido…">'+biaLogo('anda')+'</div></div>';
-  if(t.estado==='teto')return h+resp('<span>Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.</span>')+'</div>';
+  // 22/12: o teto do app inteiro (capped:'mes') não é culpa de quem pergunta.
+  if(t.estado==='teto')return h+resp('<span>'+(t.teto==='mes'?'O SpotAI chegou no limite do mês. A busca normal continua funcionando.':'Você usou todas as buscas com IA deste mês. A busca normal continua funcionando.')+'</span>')+'</div>';
   if(t.estado==='erro')return h+resp('<span>Não deu pra buscar agora. Confere a conexão e tenta de novo.</span>')+'<button class="btn-primario bia-de-novo" onclick="biaDeNovo()">Tentar de novo</button></div>';
   if(t.d&&t.d.tipo)return h+biaConversaHTML(t,k,ultimo)+'</div>';
   const d=t.d||{lugares:[],etiquetas:[]},ordem=biaOrdem(d);
@@ -373,7 +374,9 @@ function biaFundo(){
 function biaInicioHTML(){
   BIA.sug=biaSugestoes();
   return '<div class="bia-ola"><span class="bia-marca">'+biaLogo()+'</span><h2>Onde você quer ir?</h2>'
-    +'<div class="bia-sugs">'+BIA.sug.map((s,i)=>'<button onclick="biaSugerida('+i+')">'+icon('curva')+'<span>'+esc(s)+'</span>'+icon('vai')+'</button>').join('')+'</div></div>';
+    +'<div class="bia-sugs">'+BIA.sug.map((s,i)=>'<button onclick="biaSugerida('+i+')">'+icon('curva')+'<span>'+esc(s)+'</span>'+icon('vai')+'</button>').join('')+'</div>'
+    // 22/12: quem responde é uma IA, e a conversa fica guardada (no relógio).
+    +'<p style="margin:20px 0 0;font-size:13px;line-height:1.4;color:var(--ink3);text-align:center">Quem responde é uma IA. As conversas ficam no relógio, lá em cima.</p></div>';
 }
 function biaSugerida(i){const s=(BIA.sug||[])[i];if(s)biaPerguntar(s)}
 function biaEnviar(){

@@ -39,6 +39,14 @@ function carregarGerador() {
 }
 export const GeradorDoMapa = carregarGerador();
 
+// Sair ou excluir a conta (22/12): o widget do mapa não pode ficar com os
+// países da conta anterior num celular emprestado. Sem mapa, ele volta à Trilha.
+export function limparMapaDoWidget() {
+  const m = carregar();
+  if (!m) return;
+  try { m.mostrarMapaNoWidget({}); } catch {}
+}
+
 // Chamado quando o app abre e quando a língua muda: sem isto a extensão não
 // tem desenho nenhum pra mostrar (o widget fica vazio até o app abrir uma vez
 // depois de instalado). Nunca derruba o app.

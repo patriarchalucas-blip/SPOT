@@ -135,7 +135,7 @@ export function linkDoMapa(s) {
   if (/^https:\/\/(maps\.google\.com|www\.google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)\//.test(m)) return m;
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.name, s.address || s.city].filter(Boolean).join(', '));
 }
-export function paginaDaLista({ nome, avatar, titulo, pais, spots, origem, codigo }) {
+export function paginaDaLista({ nome, avatar, titulo, pais, spots, origem, codigo, android }) {
   const fui = spots.filter((s) => s.status === 'been')
     .sort((a, b) => (Number(b.my_rating) || 0) - (Number(a.my_rating) || 0) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
   const quero = spots.filter((s) => s.status === 'want');
@@ -194,7 +194,8 @@ lista.querySelectorAll('li').forEach(function(li){li.style.display=!ligar||li.da
     + '<main class="w"><div>' + av + '</div><div><h1>' + esc(h1) + '</h1><p class="sub">' + esc(sub.filter(Boolean).join(' · ')) + '</p></div>'
     + corpo
     + '<div class="convite"><b>' + esc(primeiro) + ' guarda os spots no Spot.</b><p>Salve os seus e veja onde seus amigos foram.</p>'
-    + '<a class="btn" href="' + esc(LOJA + (LOJA.includes('apple.com') ? '?ct=l_' : '?ref=l_') + codigo) + '">Conhecer o Spot</a></div>'
+    // Android (22/12): a App Store não abre lá; /sobre diz que é só pra iPhone.
+    + '<a class="btn" href="' + esc(android ? '/sobre' : LOJA + (LOJA.includes('apple.com') ? '?ct=l_' : '?ref=l_') + codigo) + '">Conhecer o Spot</a></div>'
     + '</main>' + folha(codigo, primeiro) + js + '</body></html>';
 }
 
@@ -259,12 +260,16 @@ export async function onRequestGet(context) {
     viagensPrivadas(env, dado.uid)
   ]);
   const spots = semQueroIrPrivado(rs.ok ? await rs.json() : [], privadas);
-  const perfil = rp.ok ? ((await rp.json())[0] || {}) : {};
+  const perfis = rp.ok ? await rp.json() : null;
+  // Conta apagada (22/12): os spots somem com ela, mas o link guardava o nome
+  // e a página seguia no ar com "Os spots de Fulano · 0 spots". Sem perfil, sumiu.
+  if (Array.isArray(perfis) && !perfis.length) return paginaQueSumiu(origem, 410);
+  const perfil = (perfis && perfis[0]) || {};
   const avatar = /^https:\/\/hkbynilmpsfamsqochnk\.supabase\.co\/storage\//.test(String(perfil.avatar_url || '')) ? perfil.avatar_url : '';
   // O nome: o do perfil; senão o que o app mandou ao criar o link (o do login
   // do Google — o perfil de muita gente só tem o username, e a prévia saía
   // 'Os spots de patriarchalucas'); o username só em último caso.
   const html = paginaDaLista({ nome: perfil.display_name || dado.nome || perfil.username || '', avatar, titulo: dado.titulo || dado.cidades[0],
-    pais: dado.pais || '', spots, origem, codigo });
+    pais: dado.pais || '', spots, origem, codigo, android: /Android/i.test(request.headers.get('User-Agent') || '') });
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
 }

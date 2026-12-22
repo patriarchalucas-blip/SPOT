@@ -11,6 +11,10 @@
     "assetBundlePatterns": [
       "**/*"
     ],
+    "locales": {
+      "en": "./locales/en.json",
+      "pt": "./locales/pt.json"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.meuspot.spot",

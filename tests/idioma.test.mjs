@@ -77,7 +77,7 @@ test('/l/ sai com o carregador do inglês escapado; /c/ em inglês pela língua 
   const pede = (lingua) => c.onRequestGet({ params: { codigo: 'abcd1234' }, request: new Request('https://meuspot.app/c/abcd1234', { headers: lingua ? { 'Accept-Language': lingua, 'User-Agent': 'WhatsApp/2' } : { 'User-Agent': 'WhatsApp/2' } }), env: {} });
   const en = await (await pede('en-US,en;q=0.9')).text();
   assert.match(en, /Ana Ribeiro invited you to Spot/);
-  assert.match(en, /See the 3 spots Ana recommends/);
+  assert.match(en, /See the 3 places Ana has been/);
   const pt = await (await pede('pt-BR')).text();
   assert.match(pt, /Ana Ribeiro te convidou pro Spot/);
   const sem = await (await pede('')).text();

@@ -87,9 +87,9 @@ export async function onRequestGet(context) {
   // convidava ninguém. Diz o que a pessoa ganha e onde baixar.
   const primeiro = nome ? nome.replace(/^@/, '').split(/\s+/)[0] : '';
   const descricao = en
-    ? (n && primeiro ? ('See ' + (n === 1 ? 'the spot' : 'the ' + n + ' spots') + ' ' + primeiro + ' recommends and keep your own. Free on iPhone.') : 'See the spots your friends recommend and keep your own. Free on iPhone.')
+    ? (n && primeiro ? ('See the ' + (n === 1 ? 'place' : n + ' places') + ' ' + primeiro + ' has been, with a rating for each, and keep your own. Free on iPhone.') : 'See the spots your friends recommend and keep your own. Free on iPhone.')
     : n && primeiro
-    ? ('Veja ' + (n === 1 ? 'o spot' : 'os ' + n + ' spots') + ' que ' + primeiro + ' recomenda e guarde os seus. Grátis no iPhone.')
+    ? ('Veja ' + (n === 1 ? 'o lugar' : 'os ' + n + ' lugares') + ' onde ' + primeiro + ' já foi, com a nota de cada um, e guarde os seus. Grátis no iPhone.')
     : 'Veja os spots que seus amigos recomendam e guarde os seus. Grátis no iPhone.';
   // A foto de um lugar da pessoa, quando houver — é o que faz a prévia
   // parecer o convite dela e não um cartaz do app.

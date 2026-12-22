@@ -74,7 +74,7 @@ import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
 import { BASE, INK, INK2, GREEN } from './cores';
 import { t, definirIdioma } from './idioma';
-import { atualizarWidgets, GeradorDoMapa } from './widgets';
+import { atualizarWidgets, GeradorDoMapa, limparMapaDoWidget } from './widgets';
 import { abaDoWidget, acaoDoWidget, comandoDoWidget, widgetPodeAgir } from './widgetLinks';
 
 // Para onde o navegador do sistema devolve o login. Tem que ser IGUALZINHO
@@ -648,6 +648,11 @@ function Conteudo() {
       BackHandler.exitApp();
       return;
     }
+    // O site saiu da conta (Sair ou Excluir conta): o widget do mapa esquece ela.
+    if (dados && dados.tipo === 'saiu') {
+      limparMapaDoWidget();
+      return;
+    }
     if (dados && dados.tipo === 'voltar-historico') {
       webRef.current?.goBack();
       return;
@@ -796,7 +801,7 @@ function Conteudo() {
           >
             <Text style={estilo.titulo}>{t("Sem conexão")}</Text>
             <Text style={estilo.texto}>
-              O Spot precisa de internet para carregar seus lugares. Confere a conexão e tenta de novo.
+              {t("O Spot precisa de internet para carregar seus lugares. Confere a conexão e tenta de novo.")}
             </Text>
             <Pressable onPress={tentarDeNovo} style={estilo.botao} accessibilityRole="button">
               <Text style={estilo.botaoTexto}>{t("Tentar de novo")}</Text>
