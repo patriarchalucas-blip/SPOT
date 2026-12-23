@@ -3,14 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { HORARIOS, chamar, ALVO } from '../ferramentas/agendador/worker.mjs';
+import { HORARIOS, VIGIA, chamar, ALVO } from '../ferramentas/agendador/worker.mjs';
 
 const raiz = new URL('../', import.meta.url);
 
 test('agendador: os horários do worker são os do wrangler.toml', () => {
   const toml = readFileSync(new URL('ferramentas/agendador/wrangler.toml', raiz), 'utf8');
   const crons = JSON.parse(toml.match(/crons\s*=\s*(\[[^\]]*\])/)[1]);
-  assert.deepStrictEqual(crons.sort(), Object.keys(HORARIOS).sort());
+  assert.deepStrictEqual(crons.sort(), [...Object.keys(HORARIOS), VIGIA.cron].sort());
 });
 
 test('agendador: cada horário do worker existe no GitHub com a mesma operação', () => {
@@ -34,4 +34,14 @@ test('agendador: chama o robô com a operação do horário', async () => {
   } finally { console.log = log }
   assert.deepStrictEqual(pedidos.map((p) => p[1].op), ['rodar', 'publicar', 'newsletter_resto']);
   assert.ok(pedidos.every((p) => p[0] === ALVO));
+});
+
+test('agendador: o relógio dos robôs chama o painel, e o GitHub tem a reserva', async () => {
+  const pedidos = [];
+  const falso = async (u, init) => { pedidos.push([u, JSON.parse(init.body)]); return new Response('{"ok":true}', { status: 200 }) };
+  const log = console.log; console.log = () => {};
+  try { assert.deepStrictEqual(await chamar(VIGIA.cron, falso), { ok: true, op: 'vigiar', status: 200 }) } finally { console.log = log }
+  assert.deepStrictEqual(pedidos, [[VIGIA.alvo, { op: 'vigiar' }]]);
+  const yml = readFileSync(new URL('.github/workflows/vigia.yml', raiz), 'utf8');
+  assert.ok(yml.includes(VIGIA.alvo) && yml.includes('"op":"vigiar"'));
 });

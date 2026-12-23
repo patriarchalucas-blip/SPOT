@@ -4,6 +4,7 @@ import { lerKV, gravarKV } from './_kv.js';
 import { idDaFoto } from './place-photo.js';
 import { enviarNewsletter, enviarRestoDaNewsletter } from './_newsletter.js';
 import { escreverHistoria } from './_historia.js';
+import { comRegistro, textoDoErro } from './_robos.js';
 
 // Cloudflare Pages Function — O ROBÔ DOS HOTSPOTS: /api/hotspots (26/10/2026).
 //
@@ -178,7 +179,8 @@ export async function onRequestPost(context) {
       const ja = (await lerKV(env, 'hs_rodada_auto')) === semanaDe(Date.now());
       if (vazia ? Date.now() - ultima < 3600 * 1000 : ja) return json({ ok: true, pulou: 'cedo' });
     }
-    const r = await rodar(env);
+    // Bate o ponto no painel dos robôs (_robos.js), dando certo ou não.
+    const r = await comRegistro(env, 'hotspots-leitura', () => rodar(env), resumoDaLeitura);
     if (!dono && r.ok) await gravarKV(env, 'hs_rodada_auto', semanaDe(Date.now()), ANO);
     if (dono || !r.ok) return json(r);
     const n = (r.listas || []).reduce((a, l) => a + l.lugares.length, 0);
@@ -193,11 +195,16 @@ export async function onRequestPost(context) {
   if (op === 'vitrine') return json(await vitrine(env));
   if (op === 'publicar') {
     if (!dono && !ehHoraDePublicar(new Date())) return json({ ok: true, pulou: 'fora_da_hora' });
-    const r = await publicar(env, !!dono);
+    // "Já estava publicada" só conta uma vez (o agendador chama três vezes).
+    const r = await comRegistro(env, 'hotspots-publicacao', () => publicar(env, !!dono), (p) => ({
+      ok: !!p.ok, resumo: !p.ok ? textoDoErro(p.error) : p.pulou ? 'A lista da semana já estava no ar' : resumoDaPublicacao(p),
+      seNaoHouve: p.ok && p.pulou ? 3 * 86400000 : 0 }));
     // A newsletter sai com a publicação do agendador (não com o "Publicar
     // agora" do dono no meio da semana). Chamar de novo não repete o envio.
     if (!dono && r.ok) {
-      const n = await enviarNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now(), false);
+      const vitrineDeAgora = await lerJSON(env, 'hs_vitrine');
+      const n = await comRegistro(env, 'newsletter', () => enviarNewsletter(env, vitrineDeAgora, Date.now(), false),
+        (e) => ({ ok: !!e.ok, resumo: resumoDaNewsletter(e), seNaoHouve: e.ok ? 12 * 3600000 : 0 }));
       r.newsletter = { ok: n.ok, error: n.error, envios: n.envios, falhas: n.falhas, quiz: n.quiz };
     }
     return json(r);
@@ -206,7 +213,9 @@ export async function onRequestPost(context) {
   // login, _newsletter.js). O agendador chama todo dia; sem pendência não faz
   // nada, e quem recebeu não recebe de novo — por isso dispensa login.
   if (op === 'newsletter_resto') {
-    const n = await enviarRestoDaNewsletter(env, await lerJSON(env, 'hs_vitrine'), Date.now());
+    const vitrineDeAgora = await lerJSON(env, 'hs_vitrine');
+    const n = await comRegistro(env, 'newsletter-resto', () => enviarRestoDaNewsletter(env, vitrineDeAgora, Date.now()),
+      (e) => ({ ok: !!e.ok, resumo: e.pulou === 'nada_pendente' ? 'Nada pendente' : e.pulou === 'vencida' ? 'A edição pendente venceu' : resumoDaNewsletter(e) }));
     return json({ ok: n.ok, pulou: n.pulou, error: n.error, envios: n.envios, falhas: n.falhas, adiados: n.adiados });
   }
   if (!dono) return json({ error: 'so_o_dono' }, 403);
@@ -289,6 +298,26 @@ export async function onRequestPost(context) {
     return json(await estado(env));
   }
   return json({ error: 'op' }, 400);
+}
+
+// O que cada rodada diz no painel dos robôs: uma frase, só números.
+const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+export function resumoDaLeitura(r) {
+  if (!r.ok) return { ok: false, resumo: textoDoErro(r.error) };
+  const comLugar = (r.listas || []).filter((l) => l.lugares.length);
+  const n = comLugar.reduce((a, l) => a + l.lugares.length, 0);
+  return { ok: true, resumo: plural(n, 'lugar', 'lugares') + ' em ' + plural(comLugar.length, 'cidade', 'cidades') + ' · ' + plural(r.novosVideos || 0, 'vídeo novo', 'vídeos novos') };
+}
+export function resumoDaPublicacao(p) {
+  const feitas = (p.resultado || []).filter((c) => !c.error);
+  const entraram = feitas.reduce((a, c) => a + (c.entraram || 0), 0);
+  const falhas = (p.resultado || []).length - feitas.length;
+  return plural(feitas.length, 'cidade', 'cidades') + ' no ar · ' + plural(entraram, 'lugar novo', 'lugares novos') + (falhas ? ' · ' + plural(falhas, 'cidade falhou', 'cidades falharam') : '');
+}
+export function resumoDaNewsletter(e) {
+  if (e.error) return textoDoErro(e.error);
+  return plural(e.envios || 0, 'e-mail', 'e-mails') + ' em ' + plural((e.edicoes || []).length, 'cidade', 'cidades')
+    + (e.falhas ? ' · ' + plural(e.falhas, 'falhou', 'falharam') : '') + (e.adiados ? ' · ' + plural(e.adiados, 'ficou', 'ficaram') + ' pra amanhã' : '');
 }
 
 // Quem pode mexer: qualquer moderador (18/12, o Lucas liberou o Jezler). O

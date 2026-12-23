@@ -141,8 +141,8 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 | Banco | Supabase `hkbynilmpsfamsqochnk` (São Paulo, plano Pro) | REST direto com `fetch` |
 | Casca | `mobile/` (Expo; o `app.json` diz 1.0.6, a loja está na 1.0.4 com a 1.0.5 em revisão) | JS vai por EAS Update, por runtime; nativo pede build |
 | Deploy | push no `main` → Cloudflare Pages, na hora, pra todos | não há staging |
-| Robôs | `.github/workflows/` (`hotspots.yml`, `ronda-fotos.yml`, `ci.yml`) | |
-| Agendador | `ferramentas/agendador/` (Worker `spot-agendador`, Cron Trigger) | chama os Hotspots na hora; o GitHub atrasava até 17 h e fica de reserva. Deploy: `npx wrangler deploy` ali (pede `wrangler login` do Lucas). **Ainda não publicado (12/12)** |
+| Robôs | `.github/workflows/` (`hotspots.yml`, `ronda-fotos.yml`, `vigia.yml`, `ci.yml`) | cada um bate o ponto no painel `/robos` (ver "Fora do app") |
+| Agendador | `ferramentas/agendador/` (Worker `spot-agendador`, Cron Trigger) | chama os Hotspots na hora e o relógio dos robôs a cada 15 min; o GitHub atrasa 5–10 h todo dia e fica de reserva. Deploy: `npx wrangler deploy` ali (pede `wrangler login` do Lucas). **Ainda não publicado (12/12)** |
 
 - Repo `github.com/patriarchalucas-blip/SPOT` (**público**: nada de segredo).
   Push por SSH; `~/.ssh/config` manda `github.com` pela porta 443. Remote HTTPS não
@@ -163,7 +163,7 @@ Autocomplete barato), `places` (busca de texto, cota mensal), `busca-ia` (SpotAI
 `importar` (colar notas → lugares). Outros: `mapa`, `mapa-chave`, `climate`,
 `find-instagram` (Brave, pago), `pais`, `posicao`, `lista` (link `/l/`),
 `convite-conexao`, `notificar`, `denuncia-aviso`, `apple`, `erro`, `versao` (a
-casca recarrega quando o site muda), `hotspots`, `quiz`. Páginas: `functions/l/`,
+casca recarrega quando o site muda), `hotspots`, `quiz`, `robos`. Páginas: `functions/l/`,
 `functions/c/`, `functions/q/`, `entrar.js` (login Google no iPhone).
 **Toda rota que gasta cota pede login** (`_auth.js`) e grava no KV por `_kv.js`
 (nunca derruba a resposta).
@@ -271,6 +271,16 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   por gasto, o que o Jezler já pagou (transferência paga o mais antigo primeiro).
   Os **Próximos passos** do `/socios` os dois editam na página: vão cifrados pro
   KV por `/api/socios-passos`.
+- **`/robos`: o painel dos robôs** (23/12; `robos.html`, `functions/api/robos.js`,
+  registro em `_robos.js`), com a senha do `/socios`. Todo robô bate o ponto ao
+  terminar (`comRegistro`/`registrarRodada`; uma chave `robo_<id>` por robô no
+  KV, pra um não apagar o outro). O relógio (`op:'vigiar'`, `vigia.yml` de hora
+  em hora) avisa no celular quando um para ou falha e quando volta; se o próprio
+  relógio parar, não sai aviso. Robô novo = uma linha em `ROBOS` + bater o
+  ponto; o que roda fora do Cloudflare (ronda das fotos) bate por POST assinado
+  (`assinaturaDoPonto`). A folga antes de "parado" é larga por causa do atraso
+  do GitHub: apertar quando o `spot-agendador` for publicado. Ver local:
+  `node ferramentas/robos-local.mjs`. Testes: `tests/robos.test.mjs`.
 - App Store: textos em `mobile/app-store/`; enviar pela API em
   `_local/app-store-connect/`. Nada de EAS Update com versão em revisão.
 

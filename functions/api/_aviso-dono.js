@@ -4,6 +4,8 @@
 // manda pela Expo. Texto sempre montado aqui no servidor, nunca vindo do app.
 //
 // Nunca derruba quem chamou: qualquer falha devolve false e pronto.
+import { registrarRodada } from './_robos.js';
+
 const SB_URL = 'https://hkbynilmpsfamsqochnk.supabase.co';
 const EXPO = 'https://exp.host/--/api/v2/push/send';
 const DONO_PADRAO = 'patriarchalucas@gmail.com';
@@ -35,11 +37,14 @@ export async function avisarDono(env, title, corpo, tipo) {
     const tokens = (await sb('/rest/v1/push_tokens?select=token&user_id=eq.' + dono.id))
       .map((x) => x && x.token).filter(Boolean).slice(0, 10);
     if (!tokens.length) return false;
+    const t0 = Date.now();
     const r = await fetch(EXPO, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'accept-encoding': 'gzip, deflate' },
       body: JSON.stringify(tokens.map((to) => ({ to, title, body: corpo, sound: 'default', data: { tipo: tipo || 'operacao' } })))
     });
+    // Ponto no painel dos robôs: o título é montado aqui no servidor.
+    await registrarRodada(env, 'avisos', { ok: r.ok, ms: Date.now() - t0, resumo: title });
     return r.ok;
   } catch (e) { return false }
 }

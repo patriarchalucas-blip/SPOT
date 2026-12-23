@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B3D2E">
+<title>Robôs do Spot</title>
+<link rel="icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Archivo:wdth,wght@62..125,400..700&display=swap">
+<!--
+  PAINEL DOS ROBÔS (meuspot.app/robos, 23/12/2026). Mostra se cada robô do Spot
+  rodou no horário: quem lê é /api/robos (functions/api/robos.js), quem escreve
+  é cada robô ao terminar (functions/api/_robos.js). Aqui não há dado nenhum:
+  sem a senha dos sócios (a mesma da /socios) a página não recebe nada.
+  Visual: a noite verde do app (um destaque só, sem borda, sem caixa-alta).
+-->
+<style>
+:root {
+  --base: #072019; --surface: #1A312A; --ink: #F5F5F3; --ink2: #9BA4A0; --ink3: #61716C;
+  --green: #F2EDE3; --on-green: #0C1714; --fio: rgba(245, 245, 243, .15);
+  --r-photo: 18px; --r-card: 14px; --r-btn: 10px;
+  --f: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--base); }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--ink); font-family: var(--f); -webkit-font-smoothing: antialiased;
+  background: var(--base) linear-gradient(180deg, #0B3D2E 0, #0A3528 200px, #092D22 420px, #08261D 640px, #072019 900px) no-repeat;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+h1, h2, h3, p { margin: 0; }
+button { font-family: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.rb { max-width: 880px; margin-inline: auto; padding: 20px 20px 56px; display: grid; gap: 32px; }
+.rb-marca { display: flex; align-items: center; gap: 12px; }
+.rb-marca img { width: 40px; height: 40px; border-radius: 11px; display: block; }
+.rb-marca svg { height: 22px; width: auto; display: block; }
+.rb-marca nav { margin-left: auto; display: flex; gap: 20px; align-items: center; }
+.rb-marca a, .rb-marca button { appearance: none; background: none; border: 0; padding: 8px 0; font: 400 14px var(--f); color: var(--ink2); text-decoration: none; cursor: pointer; }
+.rb-marca button { color: var(--ink3); }
+
+/* O topo: a pilha de pedras do logo. Inteira = tudo de pé. */
+.topo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; align-items: center; }
+.selo { width: 76px; height: 76px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; grid-row: span 2; align-self: start; }
+.selo svg { width: 44px; height: 40px; overflow: visible; }
+.selo ellipse { fill: var(--green); transform-box: fill-box; transform-origin: center; animation: respira 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.selo.ruim ellipse { animation: none; }
+.selo.ruim ellipse:nth-child(3) { fill: none; stroke: var(--green); stroke-width: 4; transform: translate(34px, 58px) rotate(14deg); }
+.selo.espera ellipse { fill: var(--ink3); animation: none; }
+@keyframes respira { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+.vivo { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); }
+.vivo i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pisca 2.4s ease-in-out infinite; }
+@keyframes pisca { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+.topo h1 { font-size: clamp(31px, 8.4vw, 46px); font-weight: 700; font-stretch: 68%; line-height: 1.02; letter-spacing: -.01em; }
+.topo .sub { grid-column: 1 / -1; font-size: 16px; line-height: 1.4; color: var(--ink2); margin-top: 8px; }
+
+/* Batimento do relógio */
+.bat { display: grid; gap: 10px; }
+.bat-leg { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-size: 14px; color: var(--ink2); }
+.bat-leg b { color: var(--ink); font-weight: 600; font-size: 15px; }
+.bat-fita { display: flex; gap: 2px; height: 26px; }
+.bat-fita i { flex: 1; border-radius: 3px; background: var(--surface); transform-origin: bottom; }
+.bat-fita i.on { background: var(--green); animation: sobe .5s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(var(--n) * 12ms); }
+.bat-fita i.agora { animation: sobe .5s backwards, pisca 2.4s ease-in-out .8s infinite; }
+@keyframes sobe { from { transform: scaleY(.15); opacity: 0; } }
+.bat-pes { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); }
+
+/* O mapa: de onde vem, quem trabalha, pra onde vai */
+.mp { position: relative; display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1.12fr) minmax(0, .74fr); grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 12px; }
+.mp h2 { font-size: 13px; font-weight: 400; font-stretch: 76%; white-space: nowrap; color: var(--ink3); }
+.mp h2:nth-of-type(3) { text-align: right; }
+.mp-col { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; position: relative; z-index: 1; }
+.no { appearance: none; border: 0; margin: 0; width: 100%; text-align: left; background: var(--surface); color: var(--ink); border-radius: var(--r-btn); padding: 9px 10px; font: 600 13px/1.2 var(--f); font-stretch: 74%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; align-items: center; }
+button.no { cursor: pointer; }
+button.no:active { transform: scale(.97); }
+.no small { grid-column: 1 / -1; font-weight: 400; font-size: 11px; color: var(--ink2); }
+.no .pt { grid-row: 1; }
+.no.so { grid-template-columns: minmax(0, 1fr); }
+.no.ruim { background: var(--green); color: var(--on-green); }
+.no.ruim .pt { background: var(--on-green); animation: none; }
+.no.espera { color: var(--ink2); }
+.mp-fios { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mp-fios path { fill: none; stroke: var(--fio); stroke-width: 1.2; }
+.mp-fios path.vivo-fio { stroke: rgba(245, 245, 243, .3); }
+.mp-fios circle { fill: var(--green); }
+.mp-nota { font-size: 13px; line-height: 1.45; color: var(--ink3); margin-top: 14px; }
+.mp-nota b { color: var(--ink2); font-weight: 600; }
+
+.pt { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.pt.ok { animation: pisca 2.4s ease-in-out infinite; }
+.pt.espera { background: var(--ink3); }
+.pt.ruim { background: none; box-shadow: inset 0 0 0 2px var(--ink2); }
+
+/* Os cartões */
+.cs { display: grid; gap: 14px; }
+.abas { display: flex; gap: 22px; }
+.aba { appearance: none; background: none; border: 0; padding: 0 0 6px; font: 600 19px var(--f); font-stretch: 68%; color: var(--ink3); cursor: pointer; }
+.aba[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--green); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.cr { background: var(--surface); border-radius: var(--r-card); padding: 16px; display: grid; gap: 10px; align-content: start; scroll-margin-top: 20px; animation: chega .45s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(var(--n) * 45ms); }
+@keyframes chega { from { opacity: 0; transform: translateY(10px); } }
+.cr.alvo { animation: alvo 1.2s ease-out; }
+@keyframes alvo { 0% { box-shadow: 0 0 0 2px var(--green); } 100% { box-shadow: 0 0 0 2px transparent; } }
+.cr-topo { display: flex; align-items: center; gap: 9px; }
+.cr-topo h3 { font-size: 17px; font-weight: 600; font-stretch: 82%; line-height: 1.15; min-width: 0; }
+.st { margin-left: auto; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.st.ruim { background: var(--green); color: var(--on-green); font-weight: 600; padding: 3px 10px; border-radius: 100px; }
+.st.espera { color: var(--ink3); }
+.faz { font-size: 14px; line-height: 1.4; color: var(--ink2); }
+.barras { display: flex; align-items: flex-end; gap: 2px; height: 30px; }
+.barras i { flex: 1; min-width: 0; max-width: 7px; border-radius: 2px; background: rgba(245, 245, 243, .38); height: var(--h, 3px); }
+.barras i.vazio { height: 2px; background: rgba(245, 245, 243, .1); }
+.barras i.ult { background: var(--green); }
+.barras i.falha { background: none; box-shadow: inset 0 0 0 1.5px var(--ink2); }
+.meta { font-size: 13px; line-height: 1.4; color: var(--ink2); }
+.meta b { color: var(--ink); font-weight: 600; }
+.cr details { font-size: 13px; color: var(--ink2); }
+.cr summary { cursor: pointer; list-style: none; color: var(--ink3); display: flex; align-items: center; gap: 6px; }
+.cr summary::-webkit-details-marker { display: none; }
+.cr summary::before { content: ''; width: 0; height: 0; border-left: 5px solid currentColor; border-block: 4px solid transparent; transition: transform .2s; }
+.cr details[open] summary::before { transform: rotate(90deg); }
+.cr details p { margin-top: 6px; line-height: 1.4; color: var(--ink); }
+.vazio-msg { font-size: 15px; color: var(--ink2); padding: 4px 0 12px; }
+.rodape { font-size: 13px; color: var(--ink3); }
+
+/* Senha (mesma da Central dos sócios) */
+.tranca { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 20px; }
+.tranca form { width: 100%; max-width: 360px; display: grid; gap: 16px; }
+.tranca .rb-marca { justify-content: center; margin-bottom: 8px; }
+.tranca h1 { font-size: 30px; font-weight: 700; font-stretch: 68%; text-align: center; }
+.tranca p { font-size: 15px; color: var(--ink2); text-align: center; }
+.tranca input[type=password] { width: 100%; font: 400 17px var(--f); padding: 14px 16px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--ink); }
+.tranca label { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink2); justify-content: center; }
+.tranca button { font: 600 17px var(--f); padding: 14px; border: 0; border-radius: var(--r-btn); background: var(--green); color: var(--on-green); cursor: pointer; }
+.tranca button:disabled { opacity: .6; cursor: default; }
+.tranca .erro { color: var(--ink2); min-height: 1.4em; font-size: 15px; text-align: center; }
+
+@media (min-width: 700px) {
+  .rb { gap: 40px; padding-top: 28px; }
+  .mp { column-gap: 72px; grid-template-columns: minmax(0, .82fr) minmax(0, 1.25fr) minmax(0, .82fr); }
+  .no { font-size: 15px; padding: 11px 14px; font-stretch: 90%; }
+  .no small { font-size: 12px; }
+  .mp h2 { font-size: 14px; font-stretch: 100%; }
+  .selo { width: 92px; height: 92px; }
+  .selo svg { width: 54px; height: 49px; }
+  .topo .sub { grid-column: 2; margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="tranca" id="tranca">
+  <form id="form-senha" autocomplete="on">
+    <div class="rb-marca">
+      <img src="/icon-180.png" alt="">
+      <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#F5F5F3">SPOT</text></svg>
+    </div>
+    <h1>Robôs do Spot</h1>
+    <p>Só pros sócios. A senha é a da Central.</p>
+    <input type="text" name="username" value="socios" autocomplete="username" hidden>
+    <input type="password" id="senha" name="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required>
+    <label><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+    <button type="submit" id="abrir">Abrir</button>
+    <div class="erro" id="erro" role="status"></div>
+  </form>
+</div>
+
+<main class="rb" id="painel" hidden>
+  <div class="rb-marca">
+    <img src="/icon-180.png" alt="">
+    <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#F5F5F3">SPOT</text></svg>
+    <nav><a href="/socios">Central</a><button type="button" id="sair">Sair</button></nav>
+  </div>
+
+  <header class="topo">
+    <div class="selo espera" id="selo"><svg viewBox="8 8 104 94" aria-hidden="true"><ellipse cx="60" cy="84" rx="50" ry="17" style="--i:0"/><ellipse cx="60" cy="50" rx="35" ry="14" style="--i:1"/><ellipse cx="62" cy="21" rx="20" ry="11" style="--i:2"/></svg></div>
+    <div class="vivo"><i></i><span id="vivo">Abrindo</span></div>
+    <h1 id="titulo">Robôs do Spot</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <section class="bat" aria-label="Batimento do relógio">
+    <div class="bat-leg"><b>Batimento do relógio</b><span>um traço por hora, dois dias</span></div>
+    <div class="bat-fita" id="fita" role="img"></div>
+    <div class="bat-pes"><span>anteontem</span><span>ontem</span><span>agora</span></div>
+  </section>
+
+  <section aria-label="Mapa dos robôs">
+    <div class="mp" id="mapa">
+      <h2>De onde vem</h2><h2>Quem trabalha</h2><h2>Pra onde vai</h2>
+      <div class="mp-col" id="col-de"></div>
+      <div class="mp-col" id="col-robos"></div>
+      <div class="mp-col" id="col-para"></div>
+      <svg class="mp-fios" id="fios" aria-hidden="true"></svg>
+    </div>
+    <p class="mp-nota">Os pontos correm onde houve trabalho nas últimas 24 horas. <b>Aviso no celular ligado:</b> quando um robô para, chega um aviso; quando volta, outro.</p>
+  </section>
+
+  <section class="cs" aria-label="Robôs">
+    <div class="abas"><button type="button" class="aba" id="aba-todos" aria-pressed="true">Todos</button><button type="button" class="aba" id="aba-ruins" aria-pressed="false">Com problema</button></div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <p class="rodape">Só pros sócios. Esta página não é indexada.</p>
+</main>
+
+<script>
+(() => {
+  const CHAVE = 'spot_socios_senha';   // a mesma da /socios: quem já entrou lá entra aqui
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const svg = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const lerSalva = () => { try { return localStorage.getItem(CHAVE) || ''; } catch (e) { return ''; } };
+  const salvar = (s) => { try { s ? localStorage.setItem(CHAVE, s) : localStorage.removeItem(CHAVE); } catch (e) {} };
+  const PARADO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const H = 3600 * 1000;
+  let PASSE = '', DADOS = null, ABA = 'todos', CHEGOU = 0, RELOGIO = 0, PRIMEIRA = true;
+
+  // ---------- senha: igual à Central (PBKDF2 → chave AES + passe) ----------
+  async function abrir(senha) {
+    const r = await fetch('/socios-dados.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('rede');
+    const c = await r.json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(c.salt), iterations: c.iter }, base, 512));
+    // Senha errada = não decifra: é assim que a página sabe, sem perguntar ao servidor.
+    const chave = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(c.iv) }, chave, b64(c.dados));
+    return hex(bits.slice(32));
+  }
+  async function tentar(senha, lembrar) {
+    $('abrir').disabled = true; $('erro').textContent = 'Abrindo…';
+    try {
+      PASSE = await abrir(senha);
+      if (lembrar) salvar(senha);
+      $('tranca').hidden = true; $('painel').hidden = false; $('erro').textContent = '';
+      await carregar();
+      clearInterval(RELOGIO);
+      RELOGIO = setInterval(() => { if (!document.hidden) carregar(); }, 60000);
+    } catch (e) {
+      $('erro').textContent = e && e.message === 'rede' ? 'Sem conexão. Tente de novo.' : 'Senha errada.';
+      salvar('');
+    } finally { $('abrir').disabled = false; }
+  }
+  function sair() {
+    salvar(''); PASSE = ''; DADOS = null; clearInterval(RELOGIO);
+    $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false;
+  }
+  $('form-senha').addEventListener('submit', (ev) => { ev.preventDefault(); tentar($('senha').value.trim(), $('lembrar').checked); });
+  $('sair').addEventListener('click', sair);
+
+  // ---------- dados ----------
+  async function carregar() {
+    try {
+      const r = await fetch('/api/robos', { cache: 'no-store', headers: { 'x-passe': PASSE } });
+      if (r.status === 403) return sair();
+      if (!r.ok) throw new Error(String(r.status));
+      DADOS = await r.json(); CHEGOU = Date.now();
+      desenhar();
+    } catch (e) { $('vivo').textContent = 'Sem resposta agora. Tentando de novo em um minuto.'; }
+  }
+  const agora = () => (DADOS ? DADOS.agora + (Date.now() - CHEGOU) : Date.now());
+
+  // ---------- textos ----------
+  const num = (n, casas) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  function ha(ms) {
+    const d = Math.max(0, agora() - ms);
+    if (d < 90 * 1000) return 'agora';
+    if (d < H) return 'há ' + Math.round(d / 60000) + ' min';
+    if (d < 36 * H) return 'há ' + Math.round(d / H) + ' h';
+    return 'há ' + Math.round(d / (24 * H)) + ' dias';
+  }
+  function levou(ms) {
+    if (ms < 1000) return ms + '\u00a0ms';
+    if (ms < 60000) return num(ms / 1000, ms < 10000 ? 1 : 0) + '\u00a0s';
+    const s = Math.round(ms / 1000);
+    return Math.floor(s / 60) + '\u00a0min' + (s % 60 ? '\u00a0' + (s % 60) + '\u00a0s' : '');
+  }
+  const ruim = (r) => r.estado === 'parado' || r.estado === 'falhou';
+  const classe = (r) => (ruim(r) ? 'ruim' : r.estado === 'novo' ? 'espera' : 'ok');
+  const palavra = (r) => ({ ok: 'Funcionando', parado: 'Parado', falhou: 'Falhou' }[r.estado] || (r.cada ? 'Esperando a vez' : 'Ainda não precisou'));
+  const trabalhouHoje = (r) => !!(r.ult && r.ult.ok && agora() - r.ult.em < 24 * H);
+  const lista = (nomes) => (nomes.length < 2 ? nomes.join('') : nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1]);
+
+  // ---------- desenho ----------
+  function desenhar() {
+    const rs = DADOS.robos, ruins = rs.filter(ruim), novos = rs.filter((r) => r.estado === 'novo' && r.cada);
+    $('vivo').textContent = 'Ao vivo';
+    $('selo').className = 'selo' + (ruins.length ? ' ruim' : '');
+    $('titulo').textContent = !ruins.length ? 'Todos os robôs funcionando' : ruins.length === 1 ? 'Um robô com problema' : ruins.length + ' robôs com problema';
+    $('sub').textContent = ruins.length
+      ? lista(ruins.map((r) => r.nome + (r.estado === 'falhou' ? ' falhou' : ' parou'))) + '. Os outros ' + (rs.length - ruins.length) + ' seguem no horário.'
+      : rs.length + ' robôs trabalhando sozinhos, sem ninguém apertar botão.' + (novos.length ? ' ' + (novos.length === 1 ? 'Um ainda espera' : novos.length + ' ainda esperam') + ' a primeira rodada.' : '');
+    document.title = (ruins.length ? '(' + ruins.length + ') ' : '') + 'Robôs do Spot';
+    fita(rs.find((r) => r.id === 'relogio'));
+    mapa();
+    cartoes();
+    PRIMEIRA = false;
+  }
+
+  // 48 traços: aceso = o relógio conferiu os robôs naquela hora.
+  function fita(rel) {
+    const box = $('fita'); box.replaceChildren();
+    const fim = Math.ceil(agora() / H) * H, hist = (rel && rel.hist) || [];
+    let acesos = 0;
+    for (let i = 0; i < 48; i++) {
+      const de = fim - (48 - i) * H, on = hist.some((x) => x[0] >= de && x[0] < de + H);
+      const t = el('i', on ? 'on' + (i === 47 ? ' agora' : '') : '');
+      t.style.setProperty('--n', i);
+      if (!PRIMEIRA) t.style.animationDelay = '0s';
+      if (on) acesos++;
+      box.appendChild(t);
+    }
+    box.setAttribute('aria-label', 'O relógio conferiu os robôs em ' + acesos + ' das últimas 48 horas');
+  }
+
+  function no(tag, nome, sub, cls) {
+    const n = el(tag, 'no ' + (cls || ''));
+    if (tag === 'button') n.type = 'button';
+    if (cls) n.appendChild(el('span', 'pt ' + cls)); else n.classList.add('so');
+    n.appendChild(el('span', null, nome));
+    if (sub) n.appendChild(el('small', null, sub));
+    return n;
+  }
+  function mapa() {
+    const de = $('col-de'), meio = $('col-robos'), para = $('col-para');
+    de.replaceChildren(); meio.replaceChildren(); para.replaceChildren();
+    const nos = { de: {}, robo: {}, para: {} };
+    for (const k in DADOS.origens) de.appendChild(nos.de[k] = no('div', DADOS.origens[k].nome, DADOS.origens[k].sub));
+    for (const k in DADOS.destinos) para.appendChild(nos.para[k] = no('div', DADOS.destinos[k].nome, DADOS.destinos[k].sub));
+    DADOS.robos.forEach((r) => {
+      const n = nos.robo[r.id] = no('button', r.nome, '', classe(r));
+      n.setAttribute('aria-label', r.nome + ': ' + palavra(r) + '. Ver o cartão.');
+      n.addEventListener('click', () => irPara(r.id));
+      meio.appendChild(n);
+    });
+    MAPA = nos;
+    fios();
+  }
+  let MAPA = null;
+  function fios() {
+    if (!MAPA || !DADOS) return;
+    const s = $('fios'), cx = $('mapa').getBoundingClientRect();
+    s.replaceChildren();
+    s.setAttribute('viewBox', '0 0 ' + cx.width + ' ' + cx.height);
+    const ponta = (n, lado) => { const b = n.getBoundingClientRect(); return [(lado === 'd' ? b.right : b.left) - cx.left, b.top + b.height / 2 - cx.top]; };
+    let n = 0;
+    const fio = (a, b, vivo) => {
+      const [x1, y1] = ponta(a, 'd'), [x2, y2] = ponta(b, 'e'), m = (x2 - x1) / 2;
+      const d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'C' + (x1 + m).toFixed(1) + ' ' + y1.toFixed(1) + ' ' + (x2 - m).toFixed(1) + ' ' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+      s.appendChild(svg('path', vivo ? { d, class: 'vivo-fio' } : { d }));
+      if (!vivo || PARADO) return;
+      const c = svg('circle', { r: 2.6 }), dur = 2.6 + (n % 4) * .45;
+      c.appendChild(svg('animateMotion', { dur: dur + 's', begin: '-' + ((n * .83) % dur).toFixed(2) + 's', repeatCount: 'indefinite', path: d, calcMode: 'spline', keyTimes: '0;1', keySplines: '.4 0 .6 1' }));
+      s.appendChild(c); n++;
+    };
+    DADOS.robos.forEach((r) => {
+      const vivo = trabalhouHoje(r);
+      r.de.forEach((k) => MAPA.de[k] && fio(MAPA.de[k], MAPA.robo[r.id], vivo));
+      r.para.forEach((k) => MAPA.para[k] && fio(MAPA.robo[r.id], MAPA.para[k], vivo));
+    });
+  }
+  new ResizeObserver(() => fios()).observe($('mapa'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fios);
+
+  function barras(r) {
+    const box = el('div', 'barras'), VAGAS = 36, hist = r.hist.slice(-VAGAS);
+    const maior = Math.max(1, ...hist.map((x) => x[2]));
+    for (let i = hist.length; i < VAGAS; i++) box.appendChild(el('i', 'vazio'));
+    hist.forEach((x, i) => {
+      const b = el('i', (x[1] ? '' : 'falha') + (i === hist.length - 1 && x[1] ? ' ult' : ''));
+      b.style.setProperty('--h', Math.round(6 + 24 * Math.sqrt(x[2] / maior)) + 'px');
+      box.appendChild(b);
+    });
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', hist.length ? hist.length + ' rodadas, ' + hist.filter((x) => !x[1]).length + ' com falha' : 'Sem rodadas ainda');
+    return box;
+  }
+  function cartao(r, i) {
+    const c = el('article', 'cr'); c.id = 'robo-' + r.id; c.style.setProperty('--n', i);
+    if (!PRIMEIRA) c.style.animation = 'none';
+    const topo = el('div', 'cr-topo');
+    topo.appendChild(el('span', 'pt ' + classe(r)));
+    topo.appendChild(el('h3', null, r.nome));
+    topo.appendChild(el('span', 'st ' + classe(r), palavra(r)));
+    c.appendChild(topo);
+    c.appendChild(el('p', 'faz', r.faz));
+    c.appendChild(barras(r));
+    const meta = el('p', 'meta');
+    if (r.ult) { meta.appendChild(document.createTextNode('Última vez ')); meta.appendChild(el('b', null, ha(r.ult.em))); }
+    else meta.appendChild(document.createTextNode(r.estado === 'parado' ? 'Nunca rodou' : r.cada ? 'Sem rodada ainda' : 'Nenhum aviso ainda'));
+    meta.appendChild(document.createTextNode(' · ' + (r.estado === 'parado' ? 'era pra rodar ' : '') + r.quando + (r.ult ? ' · levou ' + levou(r.ult.ms) : '')));
+    c.appendChild(meta);
+    if (r.ult && r.ult.resumo) {
+      const d = el('details'); d.open = ruim(r);
+      d.appendChild(el('summary', null, 'Última resposta'));
+      d.appendChild(el('p', null, r.ult.resumo));
+      c.appendChild(d);
+    }
+    return c;
+  }
+  function cartoes() {
+    const abertos = new Set([...document.querySelectorAll('.cr details[open]')].map((d) => d.closest('.cr').id));
+    const g = $('grade'); g.replaceChildren();
+    const ruins = DADOS.robos.filter(ruim);
+    const quais = ABA === 'ruins' ? ruins : [...ruins, ...DADOS.robos.filter((r) => !ruim(r))];
+    $('aba-todos').setAttribute('aria-pressed', String(ABA === 'todos'));
+    $('aba-ruins').setAttribute('aria-pressed', String(ABA === 'ruins'));
+    if (!quais.length) g.appendChild(el('p', 'vazio-msg', 'Nenhum robô com problema.'));
+    quais.forEach((r, i) => {
+      const c = cartao(r, i);
+      if (abertos.has(c.id)) { const d = c.querySelector('details'); if (d) d.open = true; }
+      g.appendChild(c);
+    });
+  }
+  function irPara(id) {
+    if (ABA !== 'todos') { ABA = 'todos'; cartoes(); }
+    const c = $('robo-' + id); if (!c) return;
+    c.scrollIntoView({ behavior: PARADO ? 'auto' : 'smooth', block: 'center' });
+    c.classList.remove('alvo'); void c.offsetWidth; c.classList.add('alvo');
+  }
+  $('aba-todos').addEventListener('click', () => { ABA = 'todos'; cartoes(); });
+  $('aba-ruins').addEventListener('click', () => { ABA = 'ruins'; cartoes(); });
+
+  const salva = lerSalva();
+  if (salva) { $('senha').value = salva; tentar(salva, true); }
+})();
+</script>
+</body>
+</html>

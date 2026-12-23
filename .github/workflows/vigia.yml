@@ -1,0 +1,31 @@
+# O relógio dos robôs (23/12/2026): de hora em hora manda o painel conferir se
+# cada robô rodou no horário (functions/api/robos.js, op "vigiar"). Se um parou
+# ou falhou, o Lucas recebe aviso no celular; quando volta, outro. O painel é
+# meuspot.app/robos.
+#
+# Não precisa de segredo: quem chama só dispara, a conferência é do servidor e
+# não repete em menos de 4 minutos.
+#
+# O GitHub atrasa (e às vezes pula) o agendamento. Aqui isso só deixa um traço
+# apagado no painel. Quem dispara na hora é o Worker spot-agendador
+# (ferramentas/agendador/, a cada 15 min), quando estiver publicado; este fica
+# de reserva. tests/agendador.test.mjs confere que os dois chamam o mesmo lugar.
+
+name: Relógio dos robôs
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir os robôs
+        run: |
+          curl -sS --max-time 60 -X POST https://meuspot.app/api/robos \
+            -H 'Content-Type: application/json' -d '{"op":"vigiar"}'

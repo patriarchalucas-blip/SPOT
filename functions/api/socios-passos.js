@@ -31,7 +31,7 @@ export async function passeConfere(passe, esperado) {
   return dif === 0;
 }
 
-async function autorizado(request, env) {
+export async function autorizado(request, env) {
   try {
     const r = await env.ASSETS.fetch(new Request(new URL('/socios-dados.json', request.url)));
     if (!r.ok) return false;

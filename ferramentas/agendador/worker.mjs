@@ -25,10 +25,15 @@ export const HORARIOS = {
   '10 12 * * *': 'newsletter_resto' // todo dia 9h10: o que parou no teto
 };
 
+// O RELÓGIO DOS ROBÔS (23/12/2026): a cada 15 minutos manda o painel conferir
+// quem atrasou (functions/api/robos.js, op "vigiar"). No GitHub ele roda de
+// hora em hora, de reserva (.github/workflows/vigia.yml).
+export const VIGIA = { cron: '*/15 * * * *', alvo: 'https://meuspot.app/api/robos', op: 'vigiar' };
+
 export async function chamar(cron, buscar = fetch) {
-  const op = HORARIOS[cron];
+  const op = cron === VIGIA.cron ? VIGIA.op : HORARIOS[cron];
   if (!op) return { ok: false, erro: 'horario_desconhecido', cron };
-  const r = await buscar(ALVO, {
+  const r = await buscar(cron === VIGIA.cron ? VIGIA.alvo : ALVO, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'User-Agent': 'spot-agendador' },
     body: JSON.stringify({ op })

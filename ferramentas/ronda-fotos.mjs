@@ -12,11 +12,32 @@
 // (no daqui, não). Regravar o arquivo no mesmo lugar (upsert) limpa o cache
 // em toda região.
 //
+// No fim bate o ponto no painel dos robôs (/robos, functions/api/_robos.js):
+// deu certo ou não, quanto levou e os mesmos números do log.
+//
 // Uso: SUPABASE_SERVICE_KEY_SP=... node ferramentas/ronda-fotos.mjs
+import { assinaturaDoPonto, diaUTC } from '../functions/api/_robos.js';
+
 const SB = 'https://hkbynilmpsfamsqochnk.supabase.co';
 const SITE = 'https://meuspot.app';
 const K = process.env.SUPABASE_SERVICE_KEY_SP;
 if (!K) { console.log('sem SUPABASE_SERVICE_KEY_SP'); process.exit(1); }
+const COMECOU = Date.now();
+
+// Só no GitHub (rodando na mão, no computador, não conta como rodada). Nunca
+// derruba a ronda: se o painel não responder, a ronda vale do mesmo jeito.
+async function baterPonto(ok, resumo) {
+  if (!process.env.GITHUB_ACTIONS) return;
+  try {
+    const r = await fetch(SITE + '/api/robos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Ponto': await assinaturaDoPonto(K, 'ronda-fotos', diaUTC(Date.now())) },
+      body: JSON.stringify({ op: 'ponto', id: 'ronda-fotos', ok, ms: Date.now() - COMECOU, resumo }),
+    });
+    console.log('ponto no painel: ' + r.status);
+  } catch (e) { console.log('ponto no painel: sem resposta'); }
+}
+
 
 async function lista(caminho) {
   const out = [];
@@ -65,7 +86,10 @@ const [spots, perfis, fotos] = await Promise.all([
   lista('/rest/v1/spots?select=photo_url&photo_url=not.is.null'),
   lista('/rest/v1/profiles?select=avatar_url&avatar_url=not.is.null'),
   lista('/rest/v1/spot_fotos?select=url'),
-]);
+]).catch(async (e) => {
+  await baterPonto(false, 'Não conseguiu ler a lista de fotos');
+  throw e;
+});
 const todas = [...new Set([
   ...spots.map((x) => x.photo_url), ...perfis.map((x) => x.avatar_url), ...fotos.map((x) => x.url),
 ].map(comoOAppAbre).filter(Boolean))];
@@ -95,4 +119,5 @@ const resumo = `fotos: ${todas.length} · abriram ${ok + curadas} · curadas na 
 console.log(resumo);
 // Aparece no resumo da execução (público, só números) — dá pra ler sem login.
 if (process.env.GITHUB_ACTIONS) console.log((quebradas ? '::error::' : '::notice::') + resumo);
+await baterPonto(!quebradas, `${todas.length} fotos abertas · ${curadas} curadas` + (quebradas ? ` · ${quebradas} quebradas` : ''));
 if (quebradas) process.exit(1);
