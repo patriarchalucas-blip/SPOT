@@ -1255,3 +1255,14 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O Lucas, entre os dois jeitos (os Quero ir do Montar caem na viagem do país que já existe, visível aos amigos, ou numa próxima viagem nova): "acho que o 2 é o ideal".
 - `plnSalvarMontagemDeVerdade`: o país dos spots marcados que ainda não tem próxima viagem ganha UMA, "Só eu vejo" (`proxima`, `privada`), com todos os países que faltam, como no "Seguir sem amigos"; o salvar acha ela primeiro (`viagemQueCobre` procura a planejada antes). O que é da cidade onde a pessoa mora continua indo pra casa. Não duplica: com próxima viagem do país já existente, usa ela.
 - A jornada 3 garantia o contrário ("Pastéis cai na MESMA viagem Portugal de B"); virou "cai numa próxima viagem nova, Só eu vejo", e a de duplicadas conta separado viagem feita e próxima. Teste em `tests/pontos-nebulosos.test.js`.
+
+## 24/12/2026 — A Central dos sócios mostra o Spot vivo
+
+- O Lucas, sobre o painel dos robôs: "ficou ótimo, mas inútil kkkkk"; depois: "acho que eu gostei da ideia, mas não vi muita utilidade. vamos pensar em construir algo pra nós sócios? BONITO dessa forma". Propus a Central responder "como o Spot está hoje?" e desenhei três variantes com os números reais (prancha claude.ai/artifact/4rvfjjtcRYZ7V8t6rwMQmx): A · Trilha, B · Mapa, C · Painel. Ele: "A com o mapa do B".
+- Ficou: a trilha (o S do logo como caminho das pessoas, com quantos pararam antes de cada passo), o mapa-múndi de todo mundo com o placar e a linha da semana, e as linhas Dinheiro, Loja e Robôs. Os Próximos passos e os links seguem embaixo, agora na noite verde. O painel /robos virou uma linha aqui e continua na página dele.
+- A rota `/api/socios-pulso` só devolve contagem (nenhum nome, e-mail ou id), com o passe dos sócios. Soma no servidor a partir do REST; se o volume crescer muito, vira função no banco.
+- Ficaram de fora, por não ter de onde ler ainda: quanto de cada cota foi no mês e downloads. "Em revisão" na loja também não aparece (a consulta pública da Apple só diz a versão no ar).
+- O que os números mostraram no dia: 52 contas, 33 disseram onde moram, 25 salvaram o 1º spot, 11 passaram de cinco, 9 voltaram noutra semana, 4 salvaram no mês. A maior perda é antes de dizer onde mora (19).
+- A loja já estava na 1.0.5 desde 22/12 (o CLAUDE.md dizia "em revisão").
+- Achado no dia seguinte ao painel dos robôs: o agendamento "de hora em hora" do GitHub rodou 3 vezes em 21 h. A folga do Relógio foi pra 11 h pra ele não aparecer "com problema" à toa; o conserto de verdade é publicar o `spot-agendador`.
+- Dado errado visto e não mexido: viagens com cidade no lugar do país (Dubrovnik, Zagrebe, Split, Hvar) e "EUA" separado de "Estados Unidos". O mapa da Central ignora o que não está na tabela de países do app.

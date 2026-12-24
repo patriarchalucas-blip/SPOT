@@ -28,7 +28,10 @@ const VALE = 60 * 60 * 24 * 400; // segundos: some sozinho se o robô for aposen
 // `cada: 0` = robô que só trabalha quando precisa: não tem hora pra atrasar.
 // `deFora` = roda fora do Cloudflare e bate ponto por POST assinado.
 export const ROBOS = [
-  { id: 'relogio', nome: 'Relógio', quando: 'de hora em hora', cada: H, folga: 5 * H,
+  // O relógio: no GitHub o agendamento 'de hora em hora' roda de fato a cada 7–8 h
+  // (medido em 24/12: 3 rodadas em 21 h). A folga cobre isso até o spot-agendador
+  // ser publicado; aí volta pra 1 h.
+  { id: 'relogio', nome: 'Relógio', quando: 'de hora em hora', cada: H, folga: 11 * H,
     faz: 'Confere se cada robô rodou no horário e avisa no celular quando um para.',
     de: ['relogio'], para: ['celular'] },
   { id: 'hotspots-leitura', nome: 'Leitura dos Hotspots', quando: 'quarta às 23h', cada: 7 * D, folga: D,

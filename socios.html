@@ -8,7 +8,7 @@
 <link rel="icon" href="/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Inter+Tight:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Archivo:wdth,wght@62..125,400..700&display=swap">
 <!--
   CENTRAL DOS SÓCIOS (meuspot.app/socios, 23/10/2026). Os links NÃO estão
   neste arquivo: ficam em /socios-dados.json, cifrados (AES-GCM, chave da senha
@@ -16,16 +16,27 @@
   público; sem a senha o arquivo é ilegível. Quem gera é
   ferramentas/socios-cifrar.mjs, a partir de _local/socios/ (fora do git).
   Pra mudar os links: editar _local/socios/dados.json, rodar o script, push.
+
+  O PULSO (24/12/2026): em cima dos links, a página mostra o Spot vivo — a
+  trilha (até onde as pessoas chegaram), o mapa de todo mundo junto com o
+  placar, e as linhas de dinheiro, loja e robôs. Os números vêm de
+  /api/socios-pulso (só contagens, com o passe dos sócios); o dinheiro sai do
+  /gastos-dados.json, aberto aqui mesmo com a mesma senha; os contornos do
+  mapa, de /socios-mundo.json (ferramentas/socios-mundo.mjs).
+  Visual: a noite verde do app (um destaque só, sem borda, sem caixa-alta).
 -->
 <style>
 :root {
-  --base: #F5F5F3; --surface: #E9E9E6; --ink: #111111; --ink2: #6B6B67; --ink3: #9A9A96;
-  --green: #0B3D2E; --on-green: #F5F5F3; --r-card: 14px; --r-btn: 10px;
-  --f: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color-scheme: light;
+  --base: #072019; --surface: #1A312A; --ink: #F5F5F3; --ink2: #9BA4A0; --ink3: #61716C;
+  --green: #F2EDE3; --on-green: #0C1714; --mapa: #0B2A21; --terra: #1D4035; --r-photo: 18px; --r-card: 14px; --r-btn: 10px;
+  --f: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t: 700 1em var(--f);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--base); color: var(--ink); font-family: var(--f); -webkit-font-smoothing: antialiased; }
+html { background: var(--base); }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--ink); font-family: var(--f); -webkit-font-smoothing: antialiased;
+  background: var(--base) linear-gradient(180deg, #0B3D2E 0, #0A3528 200px, #092D22 420px, #08261D 640px, #072019 900px) no-repeat; }
 body { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
 h1, h2, p { margin: 0; }
 .sp { padding-block: 24px 48px; padding-inline: 20px; display: grid; gap: 32px; max-width: 720px; margin-inline: auto; }
@@ -33,16 +44,67 @@ h1, h2, p { margin: 0; }
 .sp-brand { display: flex; align-items: center; gap: 12px; }
 .sp-brand img { width: 44px; height: 44px; border-radius: 12px; display: block; }
 .sp-brand svg { height: 26px; width: auto; display: block; }
-.sp-brand .robos { margin-left: auto; font: 400 13px var(--f); color: var(--ink2); text-decoration: none; padding: 8px 0; }
-.sp-brand .robos + .sair { margin-left: 8px; }
-.sp-brand .sair { margin-left: auto; appearance: none; background: none; border: 0; font: 400 13px var(--f); color: var(--ink3); cursor: pointer; padding: 8px 0; }
+.sp-brand .sair { margin-left: auto; appearance: none; background: none; border: 0; font: 400 14px var(--f); color: var(--ink2); cursor: pointer; padding: 8px 0; }
 .sp-tit { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
-.sp-tit h1 { font-size: clamp(26px, 5vw, 32px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.sp-tit { align-items: center; justify-content: flex-start; flex-wrap: nowrap; }
+.sp-tit svg { width: 30px; height: 27px; flex: none; }
+.sp-tit svg ellipse { fill: var(--green); }
+.sp-tit h1 { font-size: clamp(28px, 5vw, 34px); font-weight: 700; font-stretch: 68%; letter-spacing: -0.01em; line-height: 1; }
+.sp-quando { margin-left: auto; white-space: nowrap; }
+h2.tit { font-size: 22px; font-weight: 700; font-stretch: 68%; letter-spacing: -0.01em; line-height: 1; }
+
+/* TRILHA: o S do logo como o caminho das pessoas. Pedra mais acesa = mais gente chegou ali. */
+.tr { display: grid; gap: 6px; }
+.tr-frase { font-size: 15px; line-height: 1.4; color: var(--ink2); min-height: 1.4em; }
+.tr-corpo { display: grid; gap: 8px; }
+.tr-des { position: relative; width: 330px; max-width: 100%; height: 414px; margin: 10px auto 0; }
+.tr-des svg { position: absolute; left: 0; top: 34px; width: 330px; height: 380px; overflow: visible; }
+.tr-des ellipse { fill: var(--green); stroke: var(--green); stroke-opacity: .3; stroke-width: 4; transition: fill-opacity .9s ease; }
+.tr-des.chegou ellipse { animation: surge .5s both; animation-delay: calc(var(--i) * 70ms); }
+.tr-n { position: absolute; width: 56px; text-align: center; font-size: 24px; font-weight: 700; font-stretch: 68%; line-height: 1; }
+.tr-lista { display: grid; gap: 2px; align-content: center; }
+.tr-l { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 9px 0; }
+.tr-l i { width: 18px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 1.5px rgba(242, 237, 227, .3); }
+.tr-l b { font-size: 16px; font-weight: 600; }
+.tr-l strong { grid-row: span 2; font-size: 26px; font-weight: 700; font-stretch: 68%; line-height: 1; min-width: 1.2em; text-align: right; }
+.tr-l small { grid-column: 2; font-size: 13px; color: var(--ink2); min-height: 1.2em; }
+.tr-l small.maior { color: var(--green); font-weight: 600; }
+@keyframes surge { from { opacity: 0; transform: translateY(6px); } }
+
+/* MAPA: o mundo de todo mundo junto, de borda a borda. Nada por cima dele. */
+.mp { display: grid; gap: 18px; }
+.mp-fundo { background: var(--mapa); margin-inline: -20px; padding: 26px 0; }
+.mp-fundo svg { display: block; width: 100%; height: auto; max-height: 360px; }
+.mp-fundo path { fill: var(--terra); stroke: var(--base); stroke-width: .5; stroke-linejoin: round; }
+.mp-fundo path.on { fill: var(--green); animation: surge .8s both; }
+.mp-placar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mp-placar div { display: grid; gap: 2px; }
+.mp-placar b { font-size: 34px; font-weight: 700; font-stretch: 68%; line-height: 1; min-height: 1em; }
+.mp-placar span { font-size: 13px; color: var(--ink2); }
+.mp-semana { font-size: 14px; line-height: 1.4; color: var(--ink2); min-height: 1.4em; }
+
+/* LINHAS: dinheiro, loja, robôs */
+.ln { display: grid; gap: 10px; }
+.ln a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; background: var(--surface); border-radius: var(--r-card); padding: 14px 16px; text-decoration: none; color: var(--ink); }
+.ln a:active { opacity: .7; }
+.ln .r { font-size: 14px; color: var(--ink2); }
+.ln .s { grid-row: span 2; font-size: 20px; color: var(--ink2); }
+.ln .v { font-size: 19px; font-weight: 600; font-stretch: 82%; min-height: 1.2em; }
+.ln .d { grid-column: 1; font-size: 13px; color: var(--ink2); }
+.ln .d:empty { display: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (min-width: 760px) {
+  .tr-corpo { grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: center; }
+  .tr-des { margin: 10px 0 0; }
+  .mp-fundo { margin-inline: 0; border-radius: var(--r-photo); padding: 30px 20px; }
+  .ln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 .sp-quando { font-size: 15px; color: var(--ink2); }
 
 .sp-grupos { display: grid; gap: 28px; }
 .sp-sec { display: grid; gap: 8px; min-width: 0; }
-.sp-sec h2 { font-size: 15px; font-weight: 600; color: var(--ink3); letter-spacing: 0; }
+.sp-sec h2 { font-size: 15px; font-weight: 600; color: var(--ink2); letter-spacing: 0; }
 .sp-lista { display: grid; gap: 4px; }
 .sp-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; color: inherit; text-decoration: none; }
 .sp-item:active { opacity: .6; }
@@ -50,13 +112,13 @@ h1, h2, p { margin: 0; }
 .sp-nome { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-meta { font-size: 13px; color: var(--ink2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-seta { font-size: 18px; color: var(--ink3); }
-.sp-rodape { font-size: 13px; color: var(--ink3); }
+.sp-rodape { font-size: 13px; color: var(--ink2); }
 
 /* Senha */
 .tranca { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 20px; }
 .tranca form { width: 100%; max-width: 360px; display: grid; gap: 16px; }
 .tranca .sp-brand { justify-content: center; margin-bottom: 8px; }
-.tranca h1 { font-size: 22px; font-weight: 600; text-align: center; letter-spacing: -0.01em; }
+.tranca h1 { font-size: 30px; font-weight: 700; font-stretch: 68%; text-align: center; }
 .tranca p { font-size: 15px; color: var(--ink2); text-align: center; }
 .tranca input[type=password] { width: 100%; font: 400 17px var(--f); padding: 14px 16px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--ink); }
 .tranca input[type=password]:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -70,20 +132,20 @@ h1, h2, p { margin: 0; }
    cifrada pro servidor (functions/api/socios-passos.js). */
 .ps { display: grid; gap: 4px; }
 .ps-abas { display: flex; gap: 20px; margin-bottom: 4px; }
-.ps-aba { appearance: none; background: none; border: 0; padding: 0 0 6px; font: 600 17px var(--f); color: var(--ink3); cursor: pointer; }
-.ps-aba[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.ps-aba { appearance: none; background: none; border: 0; padding: 0 0 6px; font: 700 22px var(--f); font-stretch: 68%; color: var(--ink3); cursor: pointer; }
+.ps-aba[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--green); }
 .ps-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; }
 .ps-caixa { appearance: none; border: 0; width: 26px; height: 26px; border-radius: 8px; background: var(--surface); cursor: pointer; display: grid; place-items: center; font: 700 14px var(--f); color: var(--on-green); padding: 0; margin-top: 1px; }
 .ps-caixa.f { background: var(--green); }
 .ps-caixa:focus-visible, .ps-quem:focus-visible, .ps-aba:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .ps-txt { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
-.ps-item.feito .ps-txt { font-weight: 400; color: var(--ink3); text-decoration: line-through; }
+.ps-item.feito .ps-txt { font-weight: 400; color: var(--ink2); text-decoration: line-through; }
 .ps-desc { font-size: 13px; color: var(--ink2); margin-top: 2px; }
 .ps-dir { display: flex; align-items: center; gap: 12px; }
 .ps-quem { appearance: none; border: 0; background: none; padding: 0; display: flex; gap: 4px; cursor: pointer; }
-.ps-quem span { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font: 700 11px var(--f); color: var(--green); }
-.ps-quem span.j { background: #D5E0DB; }
-.ps-apagar { appearance: none; border: 0; background: none; padding: 4px 0; font: 400 13px var(--f); color: var(--ink3); cursor: pointer; }
+.ps-quem span { width: 30px; height: 30px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font: 700 11px var(--f); color: var(--ink); }
+.ps-quem span.j { background: #2F5C4C; }
+.ps-apagar { appearance: none; border: 0; background: none; padding: 4px 0; font: 400 13px var(--f); color: var(--ink2); cursor: pointer; }
 .ps-novo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
 .ps-novo input { width: 100%; font: 400 16px var(--f); padding: 12px 14px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--ink); }
 .ps-novo input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -98,7 +160,7 @@ h1, h2, p { margin: 0; }
   <form id="form-senha" autocomplete="on">
     <div class="sp-brand">
       <img src="/icon-180.png" alt="">
-      <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#0B3D2E">SPOT</text></svg>
+      <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#F5F5F3">SPOT</text></svg>
     </div>
     <h1>Central dos sócios</h1>
     <p>Só pros sócios. Digite a senha pra abrir.</p>
@@ -114,15 +176,41 @@ h1, h2, p { margin: 0; }
   <header class="sp-top">
     <div class="sp-brand">
       <img src="/icon-180.png" alt="">
-      <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#0B3D2E">SPOT</text></svg>
-      <a class="robos" href="/robos">Robôs</a>
+      <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#F5F5F3">SPOT</text></svg>
       <button class="sair" type="button" id="sair">Sair</button>
     </div>
     <div class="sp-tit">
+      <svg viewBox="8 8 104 94" aria-hidden="true"><ellipse cx="60" cy="84" rx="50" ry="17"/><ellipse cx="60" cy="50" rx="35" ry="14"/><ellipse cx="62" cy="21" rx="20" ry="11"/></svg>
       <h1>Central dos sócios</h1>
       <span class="sp-quando" id="sp-quando"></span>
     </div>
   </header>
+
+  <section class="tr" aria-label="Trilha">
+    <h2 class="tit">Trilha</h2>
+    <p class="tr-frase" id="tr-frase" role="status"></p>
+    <div class="tr-corpo">
+      <div class="tr-des" id="tr-des"></div>
+      <div class="tr-lista" id="tr-lista"></div>
+    </div>
+  </section>
+
+  <section class="mp" aria-label="Mapa">
+    <div class="mp-fundo" id="mp-fundo"></div>
+    <div class="mp-placar">
+      <div><b id="pl-pessoas"></b><span>pessoas</span></div>
+      <div><b id="pl-spots"></b><span>spots</span></div>
+      <div><b id="pl-cidades"></b><span>cidades</span></div>
+      <div><b id="pl-paises"></b><span>países</span></div>
+    </div>
+    <p class="mp-semana" id="mp-semana"></p>
+  </section>
+
+  <section class="ln" aria-label="Dinheiro, loja e robôs">
+    <a href="/gastos"><span class="r">Dinheiro</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-dinheiro">Abrir os gastos</span><span class="d" id="ln-dinheiro-d"></span></a>
+    <a href="https://apps.apple.com/br/app/id6814856044" target="_blank" rel="noopener"><span class="r">Loja</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-loja">Abrir na App Store</span><span class="d" id="ln-loja-d"></span></a>
+    <a href="/robos"><span class="r">Robôs</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-robos">Abrir o painel</span><span class="d" id="ln-robos-d"></span></a>
+  </section>
 
   <section class="ps" id="passos" aria-label="Próximos passos">
     <div class="ps-abas"><button type="button" class="ps-aba" id="ps-aba-a" aria-pressed="true">Próximos passos</button><button type="button" class="ps-aba" id="ps-aba-f" aria-pressed="false">Feitos</button></div>
@@ -131,7 +219,7 @@ h1, h2, p { margin: 0; }
     <div class="ps-aviso" id="ps-aviso" role="status"></div>
   </section>
   <div class="sp-grupos" id="grupos"></div>
-  <p class="sp-rodape">Links privados dos sócios. Esta página não é indexada.</p>
+  <p class="sp-rodape" id="sp-rodape">Só pros sócios. Esta página não é indexada.</p>
 </main>
 
 <script>
@@ -142,7 +230,7 @@ h1, h2, p { margin: 0; }
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const lerSalva = () => { try { return localStorage.getItem(CHAVE) || ''; } catch (e) { return ''; } };
   const salvar = (s) => { try { s ? localStorage.setItem(CHAVE, s) : localStorage.removeItem(CHAVE); } catch (e) {} };
-  let CIFRADO = null, DADOS = null, CHAVE_AES = null, PASSE = '';
+  let CIFRADO = null, DADOS = null, CHAVE_AES = null, PASSE = '', SENHA = '';
   const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
   const b64de = (u8) => btoa(String.fromCharCode(...u8));
 
@@ -162,7 +250,7 @@ h1, h2, p { margin: 0; }
     const chave = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt', 'encrypt']);
     const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(c.iv) }, chave, b64(c.dados));
     const d = JSON.parse(new TextDecoder().decode(claro));
-    CHAVE_AES = chave; PASSE = hex(bits.slice(32));
+    CHAVE_AES = chave; PASSE = hex(bits.slice(32)); SENHA = senha;
     return d;
   }
   async function tentar(senha, lembrar) {
@@ -178,7 +266,7 @@ h1, h2, p { margin: 0; }
     } finally { $('abrir').disabled = false; }
   }
   $('form-senha').addEventListener('submit', (ev) => { ev.preventDefault(); tentar($('senha').value.trim(), $('lembrar').checked); });
-  $('sair').addEventListener('click', () => { salvar(''); DADOS = null; CHAVE_AES = null; PASSE = ''; PS = null; $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false; });
+  $('sair').addEventListener('click', () => { salvar(''); DADOS = null; CHAVE_AES = null; PASSE = ''; SENHA = ''; PS = null; $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false; });
 
   // ---------- PRÓXIMOS PASSOS ----------
   // PS = { v, itens:[{ id, txt, desc, quem:'LP'|'LJ'|'LP+LJ', feito, feito_em }] }
@@ -269,10 +357,107 @@ h1, h2, p { margin: 0; }
     psMudar((xs) => xs.concat([novo]));
   });
 
+  // ---------- O PULSO: trilha, mapa com placar e as linhas ----------
+  // As pedras são as do logo (mesmos números do app/onboarding.js): 10 no S,
+  // duas por passo, e a pilha no fim é o último passo.
+  const TRILHA = [[283, 797, 60, 55], [430, 822, 55, 50], [571, 792, 54, 47], [674, 720, 51, 44], [624, 620, 49, 43],
+    [500, 569, 51, 45], [375, 513, 51, 44], [368, 410, 49, 41], [474, 341, 46, 40], [585, 302, 40, 33]];
+  const PILHA = [[745, 302, 95, 34], [742, 230, 66, 28], [743, 170, 38, 24]];
+  const PASSOS = ['Criaram conta', 'Disseram onde moram', 'Salvaram o primeiro spot', 'Passaram de cinco spots', 'Voltaram noutra semana', 'Salvaram neste mês'];
+  const ONDE = [[50, 392], [262, 312], [238, 236], [-2, 188], [136, 66], [244, 4]];   // o número de cada passo no desenho
+  const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const num = (n) => Number(n).toLocaleString('pt-BR');
+  const tantos = (n, um, varios, nenhum) => (n ? num(n) + ' ' + (n === 1 ? um : varios) : nenhum);
+  const luz = (n, total) => (total ? 0.1 + 0.9 * Math.min(1, n / total) : 0.1).toFixed(2);
+
+  // p = o que /api/socios-pulso devolveu; sem p, só a silhueta.
+  function trilhaDesenhar(p) {
+    const des = $('tr-des'), lista = $('tr-lista');
+    const total = p ? p.contas : 0, ns = p ? p.trilha.map((x) => x.n) : PASSOS.map(() => 0);
+    des.replaceChildren(); lista.replaceChildren();
+    const s = svgEl('svg', { viewBox: '200 130 660 760', 'aria-hidden': 'true' });
+    const pedra = (c, passo, i) => { const e = svgEl('ellipse', { cx: c[0], cy: c[1], rx: c[2], ry: c[3], 'fill-opacity': p ? luz(ns[passo], total) : 0.06 }); e.style.setProperty('--i', i); s.appendChild(e); };
+    TRILHA.forEach((c, i) => pedra(c, Math.floor(i / 2), i));
+    PILHA.forEach((c, i) => pedra(c, 5, 10 + i));
+    des.appendChild(s);
+    des.classList.toggle('chegou', !!p);
+    const quedas = ns.map((n, i) => (i && p ? Math.max(0, ns[i - 1] - n) : 0)), maior = Math.max(...quedas);
+    PASSOS.forEach((nome, i) => {
+      if (p) { const n = el('span', 'tr-n', num(ns[i])); n.style.left = ONDE[i][0] + 'px'; n.style.top = ONDE[i][1] + 'px'; n.setAttribute('aria-hidden', 'true'); des.appendChild(n); }
+      const l = el('div', 'tr-l'), bola = el('i');
+      bola.style.opacity = p ? luz(ns[i], total) : 0.1;
+      l.appendChild(bola); l.appendChild(el('b', null, nome)); l.appendChild(el('strong', null, p ? num(ns[i]) : ''));
+      l.appendChild(el('small', quedas[i] && quedas[i] === maior ? 'maior' : '', !p ? '' : !i ? 'ao todo' : tantos(quedas[i], 'parou antes', 'pararam antes', 'ninguém parou antes')));
+      lista.appendChild(l);
+    });
+    $('tr-frase').textContent = !p ? '' : 'De ' + tantos(total, 'conta', 'contas', 'nenhuma conta') + ', ' + (ns[5] === 1 ? '1 salvou' : num(ns[5]) + ' salvaram') + ' um spot neste mês.';
+  }
+
+  let MUNDO = null;
+  async function mapaDesenhar(p) {
+    try { if (!MUNDO) { const r = await fetch('/socios-mundo.json'); if (!r.ok) return; MUNDO = await r.json(); } } catch (e) { return; }
+    // País fora da tabela do app (cidade gravada no lugar do país) não conta nem acende.
+    const acesos = new Map(); let paises = 0;
+    for (const [nome, gente] of (p ? p.paises : [])) { const geo = MUNDO.nomes[nome]; if (!geo) continue; paises++; acesos.set(geo, Math.max(acesos.get(geo) || 0, gente)); }
+    const maior = Math.max(1, ...acesos.values());
+    const s = svgEl('svg', { viewBox: MUNDO.quadro, role: 'img', 'aria-label': p ? 'Mapa-múndi com os ' + num(paises) + ' países onde as pessoas do Spot já foram' : 'Mapa-múndi' });
+    for (const geo in MUNDO.contornos) {
+      const c = svgEl('path', { d: MUNDO.contornos[geo] }), v = acesos.get(geo);
+      if (v) { c.setAttribute('class', 'on'); c.setAttribute('fill-opacity', (0.38 + 0.62 * Math.sqrt(v / maior)).toFixed(2)); }
+      s.appendChild(c);
+    }
+    $('mp-fundo').replaceChildren(s);
+    if (p) $('pl-paises').textContent = num(paises);
+  }
+
+  // O dinheiro está no /gastos-dados.json, cifrado com a MESMA senha (outro sal).
+  async function gastosCarregar(p) {
+    try {
+      const c = await fetch('/gastos-dados.json', { cache: 'no-cache' }).then((r) => r.json());
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(SENHA), 'PBKDF2', false, ['deriveKey']);
+      const chave = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(c.salt), iterations: c.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(c.iv) }, chave, b64(c.dados))));
+      const porMes = {}; let total = 0;
+      for (const g of d.gastos || []) { const v = (g.moeda === 'USD' ? g.valor * (g.cambio || d.cambio || 0) : g.valor) || 0; total += v; porMes[g.mes] = (porMes[g.mes] || 0) + v; }
+      const meses = Object.keys(porMes).sort(); if (!meses.length) return;
+      const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
+      const nomeDoMes = (m) => new Date(m + '-15T12:00:00Z').toLocaleDateString('pt-BR', { month: 'long', timeZone: 'UTC' });
+      const rs = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+      $('ln-dinheiro').textContent = rs(porMes[hoje] || 0) + ' em ' + nomeDoMes(hoje);
+      // "Por pessoa ativa" = o último mês fechado dividido por quem salvou spot nos últimos 30 dias.
+      const fechado = meses.filter((m) => m < hoje).pop(), ativos = p ? p.trilha[5].n : 0;
+      $('ln-dinheiro-d').textContent = rs(total) + ' desde ' + nomeDoMes(meses[0]) + (fechado && ativos ? ' · ' + rs(porMes[fechado] / ativos) + ' por pessoa ativa' : '');
+    } catch (e) {}
+  }
+
+  async function pulsoCarregar() {
+    trilhaDesenhar(null); mapaDesenhar(null);
+    let p = null;
+    try { const r = await fetch('/api/socios-pulso', { cache: 'no-store', headers: { 'x-passe': PASSE } }); if (r.ok) p = await r.json(); } catch (e) {}
+    if (!p || !p.trilha) { $('tr-frase').textContent = 'Não deu pra contar agora.'; gastosCarregar(null); return; }
+    trilhaDesenhar(p); mapaDesenhar(p);
+    $('pl-pessoas').textContent = num(p.placar.pessoas); $('pl-spots').textContent = num(p.placar.spots); $('pl-cidades').textContent = num(p.placar.cidades);
+    const s = p.semana;
+    $('mp-semana').textContent = 'Nesta semana: ' + (s.spots ? tantos(s.spots, 'spot', 'spots') + ' de ' + tantos(s.pessoas, 'pessoa', 'pessoas') : 'nenhum spot') + ', ' + tantos(s.contas_novas, 'conta nova', 'contas novas', 'nenhuma conta nova') + '.';
+    if (p.loja) {
+      $('ln-loja').textContent = p.loja.versao + ' na loja';
+      const desde = p.loja.desde ? new Date(p.loja.desde).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+      $('ln-loja-d').textContent = [desde && 'desde ' + desde, tantos(p.loja.avaliacoes, 'avaliação', 'avaliações', '')].filter(Boolean).join(' · ');
+    }
+    if (p.robos) {
+      const r = p.robos.ruins || [];
+      $('ln-robos').textContent = r.length ? (r.length === 1 ? 'Um com problema' : r.length + ' com problema') : p.robos.total + ' de pé';
+      $('ln-robos-d').textContent = r.join(', ');
+    }
+    gastosCarregar(p);
+  }
+
   function desenhar() {
     psCarregar();
-    if (DADOS.atualizado) { const [a, m, d] = DADOS.atualizado.split('-'); $('sp-quando').textContent = 'Atualizado ' + d + '/' + m + '/' + a; }
-    const cont = $('grupos'); cont.innerHTML = '';
+    pulsoCarregar();
+    $('sp-quando').textContent = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', timeZone: 'America/Sao_Paulo' }).replace(' de ', ' ').replace('.', '');
+    if (DADOS.atualizado) { const [a, m, d] = DADOS.atualizado.split('-'); $('sp-rodape').textContent = 'Só pros sócios. Links atualizados em ' + d + '/' + m + '/' + a + '.'; }
+    const cont = $('grupos'); cont.replaceChildren();
     (DADOS.grupos || []).forEach((g) => {
       const sec = el('section', 'sp-sec');
       sec.appendChild(el('h2', null, g.nome));
