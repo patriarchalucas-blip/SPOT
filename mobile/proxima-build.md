@@ -24,7 +24,9 @@ pra "Já compilado".
 > precisa ser publicado com a versão de volta no `app.json` (só na hora, sem
 > commit). **No TestFlight desde 21/12 às 22:51** (o Lucas: "Manda pro TestFlight";
 > envio EAS `3b7e283d`; a Apple processou em 3 minutos: VALID, liberada pros
-> testadores internos). NÃO enviada pra revisão: a 1.0.5 segue na fila da Apple.
+> testadores internos). **24/12: o Lucas instalou pelo TestFlight e os quatro
+> widgets "apareceram certo" no iPhone** (mapa, fontes e ícones incluídos; os
+> toques um a um ele não detalhou). NÃO enviada pra revisão ainda.
 > - Conferido no registro da compilação: as 4 fontes copiadas pra extensão, o
 >   catálogo de ícones dela compilado (`Assets.car`), o pacote JS do widget
 >   copiado, a extensão assinada com o perfil novo, sem erro. Se o widget
