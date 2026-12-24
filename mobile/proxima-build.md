@@ -12,7 +12,10 @@ pra "Já compilado".
 
 ## Na fila
 
-> **24/12/2026: build 30 (1.0.6) no TestFlight** (o Lucas: "Build nova e revisão";
+> **24/12/2026: build 30 (1.0.6) MANDADA PRA REVISÃO às 19:20** (o Lucas: "Manda pra
+> revisão"; WAITING_FOR_REVIEW; lançamento automático ao aprovar). **Nada de EAS
+> Update pra 1.0.6 até sair da revisão.** Novidades: widgets na tela de início
+> e o mapa na tela de início. No TestFlight desde a mesma tarde (o Lucas: "Build nova e revisão";
 > EAS build `a9d4bc53-d454-41dd-9bde-afb922dc0f0e`, commit `915324d`, envio
 > `d4250252`; a Apple processou em 2 minutos, VALID). Rodou SEM perguntas
 > (`--non-interactive` com `EXPO_APPLE_TEAM_ID` e `EXPO_APPLE_TEAM_TYPE` no

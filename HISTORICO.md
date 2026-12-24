@@ -1207,6 +1207,7 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - 21/12, 22:51: "Manda pro TestFlight". Build 29 (1.0.6) compilou de primeira (7 min) e a Apple aceitou e processou (VALID, testadores internos). No registro da compilação: fontes e catálogo de ícones dentro da extensão, extensão assinada. Falta o Lucas instalar pelo TestFlight e ver os quatro widgets; não foi pra revisão.
 - 24/12: o Lucas instalou a 1.0.6 (29) pelo TestFlight: "Apareceram certo". O caminho inteiro funcionou no iPhone de primeira (desenho em texto com o kit, fontes e ícones embutidos pelo plugin, mapa gerado pelo app e entregue por arquivo). Falta decidir o envio pra revisão.
 - 24/12: "Build nova e revisão". Desde a 29 tinham entrado os pedidos de permissão em inglês (só com build) e o widget que esquece a conta ao sair. Build 30 (1.0.6) compilou sem perguntas e está no TestFlight. O envio pra revisão espera o OK dele no texto de novidades.
+- 24/12, 19:20: "Manda pra revisão". A 1.0.6 (build 30) foi enviada (WAITING_FOR_REVIEW), com as novidades: widgets na tela de início (SpotAI, adicionar, abas) e o mapa na tela de início. Lançamento automático ao aprovar. Nada de EAS Update pra 1.0.6 até a Apple responder.
 
 
 ## 21/12/2026 — "Só eu vejo" não escondia nada: migração 045

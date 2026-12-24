@@ -43,7 +43,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
-- **Widgets da tela de início (21/12, na build 29 = 1.0.6, ainda fora da loja)**: SpotAI,
+- **Widgets da tela de início (21/12; vistos no iPhone; a 1.0.6, build 30, está em revisão desde 24/12)**: SpotAI,
   Adicionar (Spot · Cidade · País), Spot (as abas do app; no pequeno, só a
   Trilha) e Mapa (só o mapa, sem texto: médio o mundo, pequeno o lado do
   mundo onde a pessoa mora), cada um em pequeno e médio. Escolhidos na prancha
