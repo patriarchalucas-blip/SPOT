@@ -12,6 +12,16 @@ pra "Já compilado".
 
 ## Na fila
 
+> **24/12/2026: build 30 (1.0.6) no TestFlight** (o Lucas: "Build nova e revisão";
+> EAS build `a9d4bc53-d454-41dd-9bde-afb922dc0f0e`, commit `915324d`, envio
+> `d4250252`; a Apple processou em 2 minutos, VALID). Rodou SEM perguntas
+> (`--non-interactive` com `EXPO_APPLE_TEAM_ID` e `EXPO_APPLE_TEAM_TYPE` no
+> ambiente): as credenciais do app e do widget já estavam na Expo. É a build 29
+> mais o que entrou depois: os pedidos de permissão em inglês (item abaixo) e
+> o widget que esquece a conta ao sair. **É esta que vai pra revisão**, depois
+> do OK do Lucas no texto de novidades (`_local/app-store-connect/enviar-1.0.6.cjs`,
+> preparado e não rodado). Depois do envio: nada de EAS Update até sair.
+
 - **22/12/2026, pedidos de permissão do iOS em inglês** (`app.json` → `locales`,
   `mobile/locales/en.json` e `pt.json`): câmera, fotos e localização apareciam em
   português pra quem usa o iPhone em inglês. Só vale com build nova.
