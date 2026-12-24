@@ -1,0 +1,12 @@
+{
+  "name": "spot-captura-com-a-casca",
+  "private": true,
+  "description": "Só pra captura da loja: desenha a aba Você e a barra nativas no Chrome. Separado do pacote de cima de propósito (aquele o CI instala; este pede --legacy-peer-deps). Instalar: npm install --legacy-peer-deps --prefix ferramentas/capturas-loja/casca",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native-svg": "15.15.4",
+    "react-native-web": "0.22.0"
+  }
+}

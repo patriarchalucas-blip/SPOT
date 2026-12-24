@@ -25,7 +25,37 @@ mesmas telas: `viagens.jpg` = Você, `ficha.jpg` = Ficha,
 substituem `/landing/`. As legendas da /sobre ("Perfil: seus spots em Fui,
 Quero ir...") precisam acompanhar a troca.
 
-## Como gerar de novo
+## Como gerar de novo (24/12/2026: com a casca)
+
+As cinco de `capturas/` saem do `capturar-casca.cjs`, não mais do
+`capturar.cjs`. Motivo: no iPhone a aba Você e a barra de baixo são nativas
+(`mobile/TelaViagens.js`, `BarraDeAbas.js`) e não se parecem com o que o site
+desenha no navegador. A foto do site sozinho o Lucas recusou: "não está com a
+versão atual". O `capturar-casca.cjs` empilha como o `App.js`: faixa do relógio,
+o site (avisado de que está na casca) e, por cima, a aba Você e a barra de
+verdade, o mesmo arquivo do aparelho desenhado pelo react-native-web.
+
+```
+npm install --prefix ferramentas/capturas-loja
+npm install --legacy-peer-deps --prefix ferramentas/capturas-loja/casca
+node ferramentas/capturas-loja/casca/montar.mjs      # imprime a pasta montada
+node ferramentas/capturas-loja/srv.js <pasta> . 8796
+node ferramentas/capturas-loja/capturar-casca.cjs    # as cinco (SO=01: só uma)
+```
+
+- `casca/montar.mjs` tira do git o que está NO AR (`origin/main`, site e
+  `mobile/`; `REF=` troca) e compila a casca pro navegador. Não usa a pasta de
+  trabalho: ela costuma ter mudança aberta de outra sessão.
+- `casca/stubs/` troca o que só existe no iPhone (área segura de 59/34 pt do
+  iPhone de 6,7", desfoque, mapa de ruas). `casca/index.html` é a página que
+  empilha e desenha o relógio.
+- Bandeira: o Chrome do Windows não tem o emoji (sairia "BR"); a captura põe o
+  Noto Color Emoji só nesses textos.
+- Tela nativa nova (ou mudança na `TelaViagens`): a foto acompanha sozinha,
+  porque compila o arquivo de verdade. Biblioteca nativa nova importada por
+  ela = um arquivo a mais em `casca/stubs/`.
+
+## A receita de antes: só o site (landing, Android)
 
 Da raiz do projeto:
 

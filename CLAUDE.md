@@ -303,6 +303,10 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   `node ferramentas/socios-local.mjs`. Testes: `tests/robos.test.mjs`.
 - App Store: textos em `mobile/app-store/`; enviar pela API em
   `_local/app-store-connect/`. Nada de EAS Update com versão em revisão.
+  **Fotos da loja** (24/12): `ferramentas/capturas-loja/capturar-casca.cjs`, que
+  fotografa o site COM a aba Você e a barra nativas por cima (o site sozinho
+  não é o que o iPhone mostra); as de `mobile/app-store/capturas/` são as
+  brancas de setembro. Foto só troca com a versão fora da revisão.
 
 ## Dívida técnica e pendências (conferir no código antes de repetir)
 

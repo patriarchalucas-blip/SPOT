@@ -430,7 +430,9 @@ window.prepararDemo = async function () {
   window.cidadeOndeEstou = async () => 'São Paulo';
   // Cópias guardadas no aparelho e avisos que só fazem sentido com conta real.
   ['guardarDadosLocais', 'usarDadosLocais', 'maybeShowCheckin', 'buscarFotosQueFaltam',
-    'autoBackfillPlaceLinks', 'corrigirPaisesDesconhecidos', 'avisarPedidosEsperando'
+    'autoBackfillPlaceLinks', 'corrigirPaisesDesconhecidos', 'avisarPedidosEsperando',
+    // Folhas de primeira vez (pedido de localização, 08/12): não são a tela.
+    'talvezPedirLocal'
   ].forEach(n => { if (typeof window[n] === 'function') window[n] = nada; });
   // Capa de viagem/cidade: a do Commons, não a do Unsplash/Google.
   window.fetchCityPhoto = async c => (CAPA[c] ? P(CAPA[c]) : '');
@@ -440,6 +442,9 @@ window.prepararDemo = async function () {
   S.profile = Object.assign({}, PERFIS[0]);
   if (typeof fetchOwnProfile === 'function') { try { await fetchOwnProfile(true); } catch (e) {} }
   S.profile = Object.assign({}, PERFIS[0], S.profile || {});
+  // 'O que cada aba faz' (04/12) sobe na primeira vez de cada aba: a conta
+  // da captura já viu todas.
+  if (typeof chaveDaAba === 'function') ['dashboard', 'hotspots', 'explore', 'listas'].forEach(id => { try { localStorage.setItem(chaveDaAba(id), '1'); } catch (e) {} });
 
   return {
     viagens: DB.trips.filter(t => t.user_id === EU).length,
