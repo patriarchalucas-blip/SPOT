@@ -15233,7 +15233,39 @@ function normalizeCountry(country){
   const c=COUNTRIES.find(x=>x.name===country);
   if(c)return c.name;
   const map={'Brazil':'Brasil','Croatia':'Croácia','Italy':'Itália','France':'França','Spain':'Espanha','Greece':'Grécia','Japan':'Japão','Thailand':'Tailândia','Indonesia':'Indonésia','Morocco':'Marrocos','United States':'Estados Unidos','Germany':'Alemanha','United Kingdom':'Reino Unido','Mexico':'México','Colombia':'Colômbia','Turkey':'Turquia','Türkiye':'Turquia','Egypt':'Egito','India':'Índia','China':'China','Australia':'Austrália','Canada':'Canadá','Switzerland':'Suíça','Austria':'Áustria','Netherlands':'Holanda','Belgium':'Bélgica','Czechia':'República Tcheca','Hungary':'Hungria','Poland':'Polônia','Norway':'Noruega','Sweden':'Suécia','Denmark':'Dinamarca','Ireland':'Irlanda','South Africa':'África do Sul','South Korea':'Coreia do Sul','Singapore':'Singapura','Vietnam':'Vietnã','Philippines':'Filipinas','Bosnia and Herzegovina':'Bósnia e Herzegovina','Jordan':'Jordânia','New Zealand':'Nova Zelândia','Peru':'Peru','Argentina':'Argentina','Chile':'Chile','Portugal':'Portugal','Montenegro':'Montenegro'};
-  return map[country]||country;
+  return map[country]||paisPeloNome(country)||country;
+}
+// O NOME QUE O GOOGLE ESCREVE (24/12/2026). A busca de cidade só recebe texto
+// ("Nova York, NY, EUA"), sem o código do país, e o Google em português diz
+// "EUA", "Tchéquia", "Países Baixos", "Emirados Árabes Unidos": nomes que não
+// são os do COUNTRIES. Passavam direto e viravam país desconhecido: a pessoa
+// marcava Nova York e os Estados Unidos não acendiam no mapa, e "EUA" foi
+// parar em onde ela mora (achado no banco: 16 cidades e 1 perfil).
+//
+// Em vez de uma lista de apelidos pra manter, o índice sai do que já existe:
+// cada país do COUNTRIES tem o código na bandeira (PAIS_POR_CODIGO), e o
+// próprio aparelho sabe como esse código se chama em cada língua, por extenso
+// e abreviado (Intl.DisplayNames). País novo na lista entra sozinho.
+let PAIS_POR_NOME=null;
+function paisPeloNome(nome){
+  const k=normName(nome);
+  if(!k)return'';
+  if(!PAIS_POR_NOME){
+    PAIS_POR_NOME={};
+    for(const c of COUNTRIES)PAIS_POR_NOME[normName(c.name)]=c.name;
+    try{
+      for(const[lingua,estilo] of [['pt-BR','long'],['pt-BR','short'],['pt-PT','long'],['en','long'],['en','short'],['es','long']]){
+        const dn=new Intl.DisplayNames([lingua],{type:'region',style:estilo});
+        for(const cc in PAIS_POR_CODIGO){
+          const n=normName(dn.of(cc)||'');
+          // O nome do próprio app ganha sempre; e sigla de duas letras ("US")
+          // não entra: num endereço ela é estado ou província tão fácil quanto país.
+          if(n.length>2&&!PAIS_POR_NOME[n])PAIS_POR_NOME[n]=PAIS_POR_CODIGO[cc].name;
+        }
+      }
+    }catch(e){}
+  }
+  return PAIS_POR_NOME[k]||'';
 }
 // ═══ PAÍS PELO CÓDIGO ISO, NÃO PELO NOME ═══
 //

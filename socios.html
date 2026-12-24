@@ -77,6 +77,11 @@ h2.tit { font-size: 22px; font-weight: 700; font-stretch: 68%; letter-spacing: -
 .mp-fundo svg { display: block; width: 100%; height: auto; max-height: 360px; }
 .mp-fundo path { fill: var(--terra); stroke: var(--base); stroke-width: .5; stroke-linejoin: round; }
 .mp-fundo path.on { fill: var(--green); animation: surge .8s both; }
+/* O nome do país aparece EMBAIXO do mapa (nada por cima dele): passar o mouse ou tocar. */
+.mp-fundo path[data-pt] { cursor: pointer; }
+.mp-fundo path.alvo { fill: none; stroke: var(--green); stroke-width: 1.3; pointer-events: none; animation: none; }
+.mp-nome { margin: 14px 20px 0; min-height: 1.4em; font-size: 15px; line-height: 1.4; text-align: center; color: var(--ink2); }
+.mp-nome b { color: var(--ink); font-weight: 600; }
 .mp-placar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .mp-placar div { display: grid; gap: 2px; }
 .mp-placar b { font-size: 34px; font-weight: 700; font-stretch: 68%; line-height: 1; min-height: 1em; }
@@ -196,7 +201,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
   </section>
 
   <section class="mp" aria-label="Mapa">
-    <div class="mp-fundo" id="mp-fundo"></div>
+    <div class="mp-fundo"><div id="mp-fundo"></div><p class="mp-nome" id="mp-nome" role="status"></p></div>
     <div class="mp-placar">
       <div><b id="pl-pessoas"></b><span>pessoas</span></div>
       <div><b id="pl-spots"></b><span>spots</span></div>
@@ -402,10 +407,34 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
     const maior = Math.max(1, ...acesos.values());
     const s = svgEl('svg', { viewBox: MUNDO.quadro, role: 'img', 'aria-label': p ? 'Mapa-múndi com os ' + num(paises) + ' países onde as pessoas do Spot já foram' : 'Mapa-múndi' });
     for (const geo in MUNDO.contornos) {
-      const c = svgEl('path', { d: MUNDO.contornos[geo] }), v = acesos.get(geo);
+      const c = svgEl('path', { d: MUNDO.contornos[geo], 'data-geo': geo }), v = acesos.get(geo);
       if (v) { c.setAttribute('class', 'on'); c.setAttribute('fill-opacity', (0.38 + 0.62 * Math.sqrt(v / maior)).toFixed(2)); }
       s.appendChild(c);
     }
+    // Passar o mouse (ou tocar) num país diz o nome dele e de quantas pessoas é.
+    // O contorno aceso é um desenho à parte, por cima, que não recebe o mouse.
+    const nomeDe = {};
+    for (const pt in MUNDO.nomes) if (!nomeDe[MUNDO.nomes[pt]]) nomeDe[MUNDO.nomes[pt]] = pt;
+    for (const c of s.querySelectorAll('path')) {
+      const geo = c.getAttribute('data-geo');
+      if (nomeDe[geo]) { c.dataset.pt = nomeDe[geo]; c.dataset.n = acesos.get(geo) || 0; }
+    }
+    const aro = svgEl('path', { class: 'alvo' }), linha = $('mp-nome');
+    const dica = matchMedia('(hover: hover)').matches ? 'Passe o mouse num país' : 'Toque num país';
+    let fixo = null;
+    const dizer = (alvo) => {
+      linha.replaceChildren();
+      if (!alvo) { aro.removeAttribute('d'); linha.textContent = dica; return; }
+      aro.setAttribute('d', alvo.getAttribute('d'));
+      linha.appendChild(el('b', null, alvo.dataset.pt));
+      if (p) linha.appendChild(document.createTextNode(' · ' + tantos(Number(alvo.dataset.n), 'pessoa', 'pessoas', 'ninguém ainda')));
+    };
+    const pais = (ev) => (ev.target && ev.target.dataset && ev.target.dataset.pt ? ev.target : null);
+    s.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'mouse') dizer(pais(ev) || fixo); });
+    s.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') dizer(fixo); });
+    s.addEventListener('click', (ev) => { const a = pais(ev); fixo = a && a !== fixo ? a : null; dizer(fixo); });
+    s.appendChild(aro);
+    dizer(null);
     $('mp-fundo').replaceChildren(s);
     if (p) $('pl-paises').textContent = num(paises);
   }

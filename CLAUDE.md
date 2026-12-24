@@ -200,6 +200,13 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 - Conferir coluna sem SQL: `GET /rest/v1/<tabela>?select=<coluna>&limit=1` com a
   anon key → 400 `42703` = não existe; 200 `[]` = existe. Tabela inexistente =
   404 `PGRST205`.
+- **País é sempre o nome do `COUNTRIES`** (em `trips.destinations`,
+  `profiles.home_country` e `cidades_visitadas.pais`). O Google escreve "EUA",
+  "Tchéquia", "Países Baixos": tudo que vem dele passa por `normalizeCountry`,
+  que reconhece esses nomes pelo código da bandeira + `Intl.DisplayNames`
+  (`paisPeloNome`, sem lista de apelidos). Em 24/12 o banco foi varrido e
+  corrigido; a Central ignora país fora da lista. Testes:
+  `tests/pais-do-google.test.js`.
 - Oregon (`kzidnilsyrvauzgelsqd`), o banco antigo, foi **apagado em 10/12/2026** com o OK do Lucas. A cópia dele está em `_local/migracao/`.
 
 ## Design atual: a "noite verde" (desde 18/11/2026)
@@ -280,6 +287,8 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   da consulta pública da Apple; o dinheiro, do `/gastos-dados.json` aberto na
   página com a mesma senha; os contornos, do `/socios-mundo.json`
   (`node ferramentas/socios-mundo.mjs`, a rodar quando entrar país no app).
+  No mapa, passar o mouse ou tocar num país diz o nome e de quantas pessoas
+  ele é, embaixo do mapa (nada por cima dele).
   Testes: `tests/socios-pulso.test.mjs`.
 - **`/robos`: o painel dos robôs** (23/12; `robos.html`, `functions/api/robos.js`,
   registro em `_robos.js`), com a senha do `/socios`. Todo robô bate o ponto ao

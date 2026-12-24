@@ -1268,3 +1268,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - A loja já estava na 1.0.5 desde 22/12 (o CLAUDE.md dizia "em revisão").
 - Achado no dia seguinte ao painel dos robôs: o agendamento "de hora em hora" do GitHub rodou 3 vezes em 21 h. A folga do Relógio foi pra 11 h pra ele não aparecer "com problema" à toa; o conserto de verdade é publicar o `spot-agendador`.
 - Dado errado visto e não mexido: viagens com cidade no lugar do país (Dubrovnik, Zagrebe, Split, Hvar) e "EUA" separado de "Estados Unidos". O mapa da Central ignora o que não está na tabela de países do app.
+
+## 24/12/2026 — País com o nome do Google ("EUA") e o mapa da Central que responde
+
+- A Central mostrou viagens com cidade no lugar do país; o Lucas: "Arruma". Varrendo, a causa era outra: `buscarCidades` recebe do Google só texto ("Nova York, NY, EUA") e gravava o país com o nome que o Google usa em português. "EUA" e "Tchéquia" não são nomes do `COUNTRIES`, passavam direto, e o país da cidade marcada não acendia no mapa. Acontecia até hoje.
+- Conserto no app: `normalizeCountry` passa a reconhecer esses nomes por `paisPeloNome`, um índice que sai do código de país da bandeira de cada `COUNTRIES` + `Intl.DisplayNames` (pt-BR por extenso e abreviado, pt-PT, inglês, espanhol). Sem lista de apelidos; sigla de duas letras não entra (num endereço é estado tanto quanto país).
+- Banco, com o OK dele ("Roda e sobe"), um script só em transação, conferindo a contagem de cada passo: 1 perfil que morava em "EUA"; 16 cidades com "EUA" e 1 com "Tchéquia"; 1 país marcado como "EUA"; 1 linha de país criada pra quem marcou cidade na Tchéquia e ficou sem o país no mapa; e a viagem de junho (formato antigo) que tinha Dubrovnik, Split, Hvar e Zagrebe no campo do país, agora "Croácia". Varrido de novo depois: nenhum país fora da lista nas três tabelas. O antes das linhas está em `_local/banco/antes-pais-do-google-2026-12-24.json`.
+- O Lucas, vendo a Central no ar: "aqui vale ser interativo, passar o mouse em cima e ver o nome dos países". Feito: o nome e de quantas pessoas o país é aparecem embaixo do mapa (nada por cima dele), com o contorno aceso; no iPhone é tocar.
+- Ele também: "vamos falar sobre melhorar muito essa central ai, ela precisa ser uau". Fica pro próximo passo: ideias em prancha, se mexendo, pra decidir vendo.
