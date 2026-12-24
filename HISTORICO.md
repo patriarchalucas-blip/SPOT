@@ -1249,3 +1249,9 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Achado: o agendamento do GitHub atrasa TODO DIA, não só em 10–12/12. A ronda "das 5h" tem rodado entre 10h40 e 15h30 (histórico público das execuções). Por isso a folga antes de "parado" é larga (diário: 42 h). O relógio no GitHub é de hora em hora; no `spot-agendador` (ainda sem publicar, pede o `wrangler login` do Lucas) já está a cada 15 min.
 - Ponto cego assumido: se o relógio parar, ninguém avisa; aparece só nos traços apagados do painel.
 - A página nasce com os robôs "esperando a vez" e enche sozinha: não importei o histórico do GitHub (a prévia local usou ele; `ferramentas/robos-local.mjs` aceita um arquivo de rodadas).
+
+## 23/12/2026 — "Montar minha viagem" vai pra próxima viagem "Só eu vejo"
+
+- O Lucas, entre os dois jeitos (os Quero ir do Montar caem na viagem do país que já existe, visível aos amigos, ou numa próxima viagem nova): "acho que o 2 é o ideal".
+- `plnSalvarMontagemDeVerdade`: o país dos spots marcados que ainda não tem próxima viagem ganha UMA, "Só eu vejo" (`proxima`, `privada`), com todos os países que faltam, como no "Seguir sem amigos"; o salvar acha ela primeiro (`viagemQueCobre` procura a planejada antes). O que é da cidade onde a pessoa mora continua indo pra casa. Não duplica: com próxima viagem do país já existente, usa ela.
+- A jornada 3 garantia o contrário ("Pastéis cai na MESMA viagem Portugal de B"); virou "cai numa próxima viagem nova, Só eu vejo", e a de duplicadas conta separado viagem feita e próxima. Teste em `tests/pontos-nebulosos.test.js`.

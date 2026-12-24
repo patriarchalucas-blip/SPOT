@@ -771,11 +771,15 @@ confere(new Set(dupB).size === dupB.length, 'Montar minha viagem não duplica o 
 const pasB = DB.spots.find(s => s.user_id === (B || {}).id && s.name === 'Pastéis de Belém');
 const brB = DB.spots.find(s => s.user_id === (B || {}).id && s.name === 'Bar Brahma');
 confere(pasB && pasB.status === 'want' && pasB.from_user_id === A.id, 'Montar: Pastéis vira Quero ir de B com a dica de A', pasB);
-confere(pasB && salvoB && pasB.trip_id === salvoB.trip_id, 'Montar: Pastéis cai na MESMA viagem Portugal de B (sem criar outra)', { pas: pasB && pasB.trip_id, taberna: salvoB && salvoB.trip_id, viagensB: DB.trips.filter(t => t.user_id === B.id).map(t => t.name + '/' + t.dates) });
+const tripPas = pasB && DB.trips.find(t => t.id === pasB.trip_id);
+// 23/12 (o Lucas escolheu): Montar vai pra uma PRÓXIMA viagem "Só eu vejo", não
+// pra viagem de Portugal que B já tinha (que os amigos veem).
+confere(pasB && salvoB && pasB.trip_id !== salvoB.trip_id && tripPas && tripPas.proxima === true && tripPas.privada === true, 'Montar: Pastéis cai numa próxima viagem nova, "Só eu vejo" (não na viagem que os amigos veem)', { pas: pasB && pasB.trip_id, taberna: salvoB && salvoB.trip_id, viagensB: DB.trips.filter(t => t.user_id === B.id).map(t => t.name + '/' + t.dates) });
 const tripBr = brB && DB.trips.find(t => t.id === brB.trip_id);
 confere(tripBr && (tripBr.destinations || []).includes('Brasil'), 'Montar: Bar Brahma cai numa viagem do Brasil de B', tripBr);
 const viagensB = DB.trips.filter(t => t.user_id === B.id);
-confere(viagensB.filter(t => t.name === 'Portugal' && t.dates !== '__quickvisit__').length <= 1 && viagensB.filter(t => t.name === 'Brasil' && t.dates !== '__quickvisit__').length <= 1, 'B não fica com viagem duplicada de Portugal/Brasil', viagensB.map(t => t.name + '/' + (t.dates || '-') + '/prox=' + t.proxima));
+const umaSo = (pais, prox) => viagensB.filter(t => t.dates !== '__quickvisit__' && !!t.proxima === prox && (t.destinations || [t.name]).includes(pais)).length <= 1;
+confere(umaSo('Portugal', false) && umaSo('Portugal', true) && umaSo('Brasil', false) && umaSo('Brasil', true), 'B não fica com viagem duplicada de Portugal/Brasil', viagensB.map(t => t.name + '/' + (t.dates || '-') + '/prox=' + t.proxima));
 const naAba = await ev(pb, id => { const t = S.trips.find(x => x.id === id); return t ? { nonTrip: isNonTrip(t), planejada: typeof viagemPlanejada === 'function' ? viagemPlanejada(t) : null, abaViagens: typeof naAbaViagens === 'function' ? naAbaViagens(t) : null } : null }, tripBr && tripBr.id);
 confere(naAba && (!naAba.nonTrip), 'Bar Brahma montado aparece em alguma lista de viagens de B (não some no "país marcado")', naAba);
 // Mandar pro grupo: primeiro o que foi montado, depois a lista inteira

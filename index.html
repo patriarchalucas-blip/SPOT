@@ -5497,6 +5497,24 @@ async function plnSalvarMontagem(btn){
 }
 async function plnSalvarMontagemDeVerdade(btn,lista){
   const salvos=[];let falhou=0,semPais=0,i=0;
+  // 23/12 (o Lucas: "o 2 é o ideal"): os Quero ir caíam em qualquer viagem do
+  // país, até numa de 2019 que os amigos veem, e nada aparecia em Listas. Agora
+  // o país que ainda não tem próxima viagem ganha UMA, "Só eu vejo", com todos
+  // os países que faltam (como no "Seguir sem amigos"), e o salvar acha ela
+  // primeiro (viagemQueCobre procura a planejada antes). O que é da cidade onde
+  // a pessoa mora continua indo pra casa.
+  try{
+    const paises=[...new Set(lista.map(g=>{
+      const s=g.base||{},p=s._pais||paisDoEndereco(s.address)||'';
+      return p&&!ehDaCasa(cityOf(s)||s.city||'',p)?(normalizeCountry(p)||p):'';
+    }).filter(Boolean))];
+    const faltam=paises.filter(p=>!(S.trips||[]).some(t=>viagemPlanejada(t)&&[t.name,...(t.destinations||[])].some(d=>mesmoLugar(d,p))));
+    if(faltam.length&&bancoTemPrivacidade()!==false){
+      const cidade=((PLN.destinos||[]).find(d=>d.tipo==='cidade')||{}).nome||null;
+      const{data}=await dbInsert('trips',{user_id:S.user.id,name:plnJuntar(faltam),destinations:faltam,dates:'',status:'planning',initial_city:cidade,proxima:true,privada:true});
+      if(data){data._spots=[];data._spotsLoaded=true;S.trips.unshift(data)}
+    }
+  }catch(e){}
   // Um de cada vez: o primeiro spot de um país cria a viagem dele, e o
   // segundo tem que encontrar essa viagem em vez de criar outra.
   for(const g of lista){

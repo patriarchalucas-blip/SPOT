@@ -112,3 +112,26 @@ test('foto que a pessoa subiu não vai pro spot de outra conta; a do Google vai'
   assert.strictEqual(A.fotoQueViaja('/api/foto?ref=places%2Fabc'), '/api/foto?ref=places%2Fabc');
   assert.strictEqual(A.fotoQueViaja(''), '');
 });
+
+// "Montar minha viagem" (23/12, o Lucas escolheu): próxima viagem "Só eu vejo".
+test('Montar cria a próxima viagem "Só eu vejo" do país, não usa a viagem antiga', async () => {
+  A.avaliar("S.user={id:'eu',email:'l@x.z'};S.profile={home_city:'São Paulo',home_country:'Brasil'}");
+  A.avaliar("S.trips=[{id:'v19',name:'Japão',destinations:['Japão'],dates:'',status:'done',privada:false,_spots:[{status:'been'}]}]");
+  A.avaliar("PLN.destinos=[{tipo:'pais',nome:'Japão'}]");
+  const criadas = [];
+  const v = [
+    trocar(A, 'dbInsert', async (t, obj) => { criadas.push(obj); return { error: null, data: Object.assign({ id: 'nova' }, obj) } }),
+    trocar(A, 'salvarSpotDireto', async () => 'sem_pais'),
+    trocar(A, 'toast', () => {}), trocar(A, 'plnPintarLista', () => {}),
+  ];
+  try {
+    await A.plnSalvarMontagemDeVerdade(null, [
+      { base: { name: 'Sushi', city: 'Tóquio', _pais: 'Japão' }, foram: [], querem: [] },
+      { base: { name: 'Mocotó', city: 'São Paulo', _pais: 'Brasil' }, foram: [], querem: [] }]);
+    assert.strictEqual(criadas.length, 1);
+    assert.strictEqual(criadas[0].privada, true);
+    assert.strictEqual(criadas[0].proxima, true);
+    // O spot da cidade onde mora vai pra casa: o Brasil não entra na viagem.
+    assert.strictEqual(JSON.stringify(criadas[0].destinations), JSON.stringify(['Japão']));
+  } finally { v.forEach(f => f()) }
+});
