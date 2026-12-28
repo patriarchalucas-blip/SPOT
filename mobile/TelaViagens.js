@@ -39,6 +39,7 @@ import { MapaNavegavel, MapaCheio } from './MapaMundi';
 import { BASE, SURFACE, INK, INK2, INK3, GREEN, ON_GREEN, PHOTO_EMPTY, DISPLAY, CORPO, NEGRITO } from './cores';
 import { folgaDeRolagem } from './BarraDeAbas';
 import { t } from './idioma';
+import { quantasCabem, bandeirasQueCabem } from './cabe';
 
 // Mesmo denominador do site. Ver a nota de PAISES_NO_MUNDO no index.html:
 // não é o tamanho de COUNTRIES (243), que inclui território não soberano.
@@ -387,9 +388,10 @@ function Ficha({ estilo, i, rodada, animar, children }) {
 
 // Três fotos empilhadas que abrem em leque.
 const GIRO = [-8, 4, -3];
-function Leque({ fotos, abre }) {
-  // 09/12 (placar compacto): duas fotos de 28.
-  const lista = (fotos || []).slice(0, 2);
+function Leque({ fotos, abre, quantas }) {
+  // 09/12 (placar compacto): duas fotos de 28. 28/12: menos, se o texto do
+  // cartão precisar do lugar (quantas vem da medida, ver useSobra).
+  const lista = (fotos || []).slice(0, Math.min(2, quantas == null ? 2 : quantas));
   if (!lista.length) return null;
   return (
     <View style={{ width: 30 + (lista.length - 1) * 16, height: 32 }}>
@@ -402,6 +404,36 @@ function Leque({ fotos, abre }) {
         );
       })}
     </View>
+  );
+}
+
+// As medidas das peças dos cartões, as mesmas do estilo lá embaixo.
+const LEQUE = { primeira: 30, cadaOutra: 16 };   // Leque: 30 + 16 por foto a mais
+const FICHA = { primeira: 20, cadaOutra: 14, reserva: 36 }; // ficha de 20 que entra 6 na vizinha; o "+12"
+
+// Quanto sobra na fileira de um cartão depois do que é fixo (ícone e vãos) e
+// do TEXTO INTEIRO. O texto é medido numa cópia invisível com o valor final
+// (não o da contagem, que vai crescendo), pra as peças não saírem no meio da
+// animação. Antes da primeira medida devolve null: vale o desenho cheio.
+function useSobra(fixo) {
+  const [m, setM] = React.useState({ caixa: 0, texto: 0 });
+  const [medir] = React.useState(() => (qual) => (ev) => {
+    // A favor do texto: a caixa arredonda pra baixo e o texto pra cima. Com os
+    // dois pra cima, meio ponto bastava pra "spots" virar "sp…" em 360.
+    const l = ev.nativeEvent.layout.width;
+    const w = qual === 'caixa' ? Math.floor(l) : Math.ceil(l);
+    setM((a) => (a[qual] === w ? a : { ...a, [qual]: w }));
+  });
+  const [aoMedirCaixa] = React.useState(() => medir('caixa'));
+  const [aoMedirTexto] = React.useState(() => medir('texto'));
+  // -1: a medida chega arredondada (no navegador das capturas, pro inteiro
+  // mais perto), e 29,45 lido como 29 já cortava a palavra. Um ponto de folga.
+  return { aoMedirCaixa, aoMedirTexto, sobra: m.caixa && m.texto ? m.caixa - fixo - m.texto - 1 : null };
+}
+function Medida({ aoMedir, children }) {
+  return (
+    <View style={e.medida} onLayout={aoMedir} pointerEvents="none"
+      accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{children}</View>
   );
 }
 
@@ -436,11 +468,20 @@ function Placar({ d, acao, visivel }) {
   const arco = (d.paises > 0 ? Math.max(f * volta, 3) : 0) * avanco;
   const selo = (n) => (n > 0 ? <Text style={e.novo}>{' +' + n}</Text> : null);
   const band = c.bandeiras || [];
+  // O texto manda; fotos e bandeiras ocupam o que sobrar.
+  const sp = useSobra(48 + 12 + 12), sc = useSobra(32 + 10 + 10), ss = useSobra(32 + 10 + 10);
+  const fotosQueCabem = (s) => (s.sobra == null ? 2 : quantasCabem(s.sobra, LEQUE.primeira, LEQUE.cadaOutra, 2));
+  const fichas = sp.sobra == null ? { mostra: band.length, mais: c.maisPaises || 0 }
+    : bandeirasQueCabem(sp.sobra, band.length, c.maisPaises || 0, FICHA.reserva, FICHA.primeira, FICHA.cadaOutra);
   return (
     <View style={e.cartoes}>
       <Cartao id="cp" cor="#7FD3A6" luz={luz} entrada={ent[0]} brilho={brilho} onPress={() => acao('mapa')}
         falado={d.paises + ' ' + t('países')} estilo={null}>
-        <View style={e.cartaoLargo}>
+        <View style={e.cartaoLargo} onLayout={sp.aoMedirCaixa}>
+          <Medida aoMedir={sp.aoMedirTexto}>
+            <Text style={e.cartaoV}>{(Number(d.paises) || 0) + ' ' + t('países')}</Text>
+            <Text style={e.cartaoR}>{fracaoDoMundo(Number(d.paises) || 0) + ' ' + t('do mundo')}</Text>
+          </Medida>
           <View style={e.anelP}>
             <Svg width={48} height={48} viewBox="0 0 52 52" style={StyleSheet.absoluteFill}>
               <Defs>
@@ -460,14 +501,14 @@ function Placar({ d, acao, visivel }) {
             <Text style={e.cartaoR}>{fracaoDoMundo(paises) + ' ' + t('do mundo')}</Text>
           </View>
           <View style={e.fichas}>
-              {band.map((b, i) => (
+              {band.slice(0, fichas.mostra).map((b, i) => (
                 <Ficha key={i} i={i} rodada={rodada} animar={animar} estilo={[e.ficha, i ? e.fichaJunta : null]}>
                   <Text style={e.fichaTx}>{b}</Text>
                 </Ficha>
               ))}
-              {c.maisPaises > 0 ? (
-                <Ficha i={band.length} rodada={rodada} animar={animar} estilo={null}>
-                  <Text style={e.fichaMais}>{'+' + c.maisPaises}</Text>
+              {fichas.mais > 0 ? (
+                <Ficha i={fichas.mostra} rodada={rodada} animar={animar} estilo={null}>
+                  <Text style={e.fichaMais}>{'+' + fichas.mais}</Text>
                 </Ficha>
               ) : null}
           </View>
@@ -476,18 +517,20 @@ function Placar({ d, acao, visivel }) {
       <View style={e.cartoesLinha}>
         <Cartao id="cc" cor="#5AAAC8" entrada={ent[1]} brilho={brilho} onPress={() => acao('lista', 'cities')}
           falado={d.cidades + ' ' + t('cidades')} estilo={e.metade}>
-          <View style={e.cartaoBase}>
+          <View style={e.cartaoBase} onLayout={sc.aoMedirCaixa}>
+            <Medida aoMedir={sc.aoMedirTexto}><Text style={e.cartaoV}>{Number(d.cidades) || 0}</Text><Text style={e.cartaoR}>{t('cidades')}{selo(c.novasCidades)}</Text></Medida>
             <View style={e.icChip32}><Icone nome="cidade" tam={15} /></View>
             <View style={e.cartaoMeio}><Text style={e.cartaoV}>{contado(d.cidades, avanco)}</Text><Text style={e.cartaoR} numberOfLines={1}>{t('cidades')}{selo(c.novasCidades)}</Text></View>
-            <Leque fotos={c.fotosCidades} abre={leque} />
+            <Leque fotos={c.fotosCidades} abre={leque} quantas={fotosQueCabem(sc)} />
           </View>
         </Cartao>
         <Cartao id="cs" cor="#F2EDE3" entrada={ent[2]} brilho={brilho} onPress={() => acao('lista', 'spots')}
           falado={d.spots + ' ' + t('spots')} estilo={e.metade}>
-          <View style={e.cartaoBase}>
+          <View style={e.cartaoBase} onLayout={ss.aoMedirCaixa}>
+            <Medida aoMedir={ss.aoMedirTexto}><Text style={e.cartaoV}>{Number(d.spots) || 0}</Text><Text style={e.cartaoR}>{t('spots')}{selo(c.novosSpots)}</Text></Medida>
             <View style={e.icChip32}><Icone nome="pino" tam={15} /></View>
             <View style={e.cartaoMeio}><Text style={e.cartaoV}>{contado(d.spots, avanco)}</Text><Text style={e.cartaoR} numberOfLines={1}>{t('spots')}{selo(c.novosSpots)}</Text></View>
-            <Leque fotos={c.fotosSpots} abre={leque} />
+            <Leque fotos={c.fotosSpots} abre={leque} quantas={fotosQueCabem(ss)} />
           </View>
         </Cartao>
       </View>
@@ -802,6 +845,8 @@ const e = StyleSheet.create({
   cartaoR: { fontFamily: CORPO, fontSize: 12, color: INK2 },
   cartaoTopo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
   cartaoBase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // Cópia invisível do texto do cartão, só pra medir a largura dele inteiro.
+  medida: { position: 'absolute', left: 0, top: 0, opacity: 0 },
   selo: { fontFamily: NEGRITO, fontSize: 11, color: '#9BE3BC', backgroundColor: 'rgba(127,211,166,0.12)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
   fichas: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' },
   ficha: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#0E2D24', borderWidth: 2, borderColor: '#10342A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
