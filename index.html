@@ -12638,7 +12638,7 @@ async function usarLocalNaBusca(){
   const si=document.getElementById('placeSearch');
   if(si&&si.value.trim())return;
   if(aq)showNearbySuggestions();
-  else if(r){AV_PERTO_HTML='<div class="search-loading">Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.</div>';addVazio()}
+  else if(r){AV_PERTO_HTML='<div class="search-loading">'+(/Android/i.test(navigator.userAgent)?'Sem acesso à localização. Dá pra ligar nas Configurações do celular → Apps → Spot → Permissões.':'Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.')+'</div>';addVazio()}
 }
 // ── Adicionar spot: o vazio (09/12) ──
 // "Perto de você" (a lista já buscada, ou a pílula) + "Dos seus amigos". Nunca

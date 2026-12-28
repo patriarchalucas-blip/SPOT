@@ -466,6 +466,8 @@ window.SPOT_EN = {
   'Usar minha localização': 'Use my location', 'Acha a sua cidade pelo GPS': 'Finds your city by GPS', 'Usar “': 'Use “', 'Do jeito que você escreveu': 'As you typed it',
   'Este aparelho não informa a localização': "This device doesn't share location", 'Não achei a cidade daqui. Busca pelo nome.': "Couldn't find this city. Search by name.",
   'Não deu agora. Busca pelo nome.': "Didn't work now. Search by name.", 'Sem acesso à localização. Busca pelo nome.': 'No location access. Search by name.',
+  'Sem acesso à localização. Dá pra ligar nos Ajustes do iPhone → Spot → Localização.': 'No location access. You can turn it on in iPhone Settings → Spot → Location.',
+  'Sem acesso à localização. Dá pra ligar nas Configurações do celular → Apps → Spot → Permissões.': 'No location access. You can turn it on in your phone Settings → Apps → Spot → Permissions.',
   'Continuar ·': 'Continue ·', 'Qual lugar você indicaria pra qualquer amigo?': "Which place would you recommend to any friend?",
   'Um restaurante, um bar, um hotel, um passeio. Só um, por enquanto.': 'A restaurant, a bar, a hotel, a tour. Just one, for now.',
   'O que você diria pra um amigo? Ex: pede o prato da casa, vale a fila.': "What would you tell a friend? E.g. get the house special, worth the line.",
