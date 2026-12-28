@@ -105,3 +105,18 @@ export function zoomNoFoco(ini, foco, k, dx, dy) {
   const r = k / (ini.k || 1), fx = foco ? foco.x : 0, fy = foco ? foco.y : 0;
   return { x: fx * (1 - r) + ini.x * r + dx, y: fy * (1 - r) + ini.y * r + dy };
 }
+
+// O MAPA NUMA CAIXA MAIS ALTA QUE ELE (28/12, a tela cheia). O mundo tem
+// sempre a largura da caixa e a altura que a proporção dele dá; numa caixa
+// mais alta ele fica no meio, com mar em cima e embaixo. miolo = o retângulo
+// do mundo dentro da caixa: {w, h, topo}. Na caixa da Você (que já tem a
+// proporção do mundo) o miolo é a própria caixa e topo é zero.
+export function mioloDaCaixa(caixa, proporcao) {
+  const h = caixa.w / proporcao;
+  return { w: caixa.w, h, topo: (caixa.h - h) / 2 };
+}
+// Até onde o arrasto vai com zoom k: o mundo não descola da borda da caixa.
+// Enquanto ele não enche a altura (tela cheia, zoom baixo), não sobe nem desce.
+export function folgaDoArrasto(caixa, miolo, k) {
+  return { x: Math.max(0, (k * miolo.w - caixa.w) / 2), y: Math.max(0, (k * miolo.h - caixa.h) / 2) };
+}

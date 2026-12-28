@@ -14,11 +14,12 @@
 // os países mudam, não quando o pai redesenha.
 
 import React from 'react';
-import { AccessibilityInfo, Animated, Easing, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
 import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE, PHOTO_EMPTY } from './cores';
-import { paisNoPonto, telaParaMapa, mapaParaTela, zoomNoFoco } from './acharPais';
+import { paisNoPonto, telaParaMapa, mapaParaTela, zoomNoFoco, mioloDaCaixa, folgaDoArrasto } from './acharPais';
 import { t } from './idioma';
 import { projetar, posicionarRotulos, spotsDaCidade, PILULA } from './rotulos';
 import MapaDeRuas, { temMapaDeRuas } from './MapaDeRuas';
@@ -128,6 +129,20 @@ const FOLGA_DO_NOME = 10;
 // quando o mundo já está inteiro. VOLTA: o círculo e a folga até a borda;
 // AREA_DA_VOLTA: o canto que vale como toque nele e onde nome nenhum entra.
 const PERTO = 1.05, VOLTA = 34, BORDA_DA_VOLTA = 8, AREA_DA_VOLTA = 50;
+// 28/12 (o Lucas: "o mapa está pequeno, eu quase não consigo dar zoom"; das
+// saídas, escolheu "Tela cheia"): parada, a Você fica como é; um botão no
+// canto de baixo, à ESQUERDA (o único canto que é só mar com o mundo inteiro:
+// à direita está a Nova Zelândia), abre o mesmo mapa na tela inteira, com x
+// pra fechar. Lá o mundo fica no meio, com mar em cima e embaixo, e o zoom
+// tem a tela toda. Os cantos dos botões, em pontos da caixa: é onde o toque
+// vale pra eles e onde nome de cidade não entra.
+function cantosDosBotoes(c, o) {
+  const volta = { x: c.w - AREA_DA_VOLTA, y: c.h - AREA_DA_VOLTA - o.folgaBaixo, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA + o.folgaBaixo };
+  if (!o.cheio) return { volta, abrir: { x: 0, y: c.h - AREA_DA_VOLTA, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA }, topo: null };
+  // Na tela cheia: a faixa do relógio e o x do canto de cima.
+  return { volta, abrir: null, topo: [{ x: 0, y: 0, w: c.w, h: o.folgaCima }, { x: c.w - 76, y: 0, w: 76, h: o.folgaCima + 58 }] };
+}
+const dentro = (r, x, y) => !!r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 const VISTA = `${QUADRO.x} ${QUADRO.y} ${QUADRO.w} ${QUADRO.h}`;
 const mesmosVisitados = (a, b) => (a.visitados || []).join('|') === (b.visitados || []).join('|');
 const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados }) {
@@ -185,8 +200,15 @@ function useMovimentoReduzido() {
 // horrível"): entra SÓ tocando no nome da cidade, e abre em tela cheia a
 // partir do toque. A pinça além do máximo saiu: trocava de mapa embaixo dos
 // dedos e o gesto morria. Na versão sem a biblioteca (1.0.4) nada disso aparece.
-export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, aoSegurar, ativo = true }) {
+export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, aoSegurar, ativo = true, cheio = false, inicio = null, folgaBaixo = 0, folgaCima = 0 }) {
   const tam = React.useRef({ w: 0, h: 0 });
+  // cheio: esta é a cópia em tela cheia (MapaCheio). A da Você guarda aqui se a
+  // tela cheia está aberta, e com que vista ela abre (a que estava na Você).
+  const opc = React.useRef({ cheio, folgaBaixo, folgaCima });
+  React.useEffect(() => { opc.current = { cheio, folgaBaixo, folgaCima } });
+  const [vistaCheia, setVistaCheia] = React.useState(null);
+  const cheiaRef = React.useRef(false);
+  const comecou = React.useRef(false);
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
   const ini = React.useRef(null);
   const [tx] = React.useState(() => new Animated.Value(0));
@@ -205,7 +227,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const [halo] = React.useState(() => new Animated.Value(0.6));
   const temVisitado = Array.isArray(visitados) && visitados.length > 0;
   React.useEffect(() => {
-    if (!ativo || quieto || !temVisitado) { halo.setValue(0.6); return undefined }
+    if (!ativo || vistaCheia || quieto || !temVisitado) { halo.setValue(0.6); return undefined }
     const suave = Easing.inOut(Easing.sin);
     const respira = Animated.loop(Animated.sequence([
       Animated.timing(halo, { toValue: 1, duration: 2200, easing: suave, useNativeDriver: true }),
@@ -213,7 +235,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     ]));
     respira.start();
     return () => respira.stop();
-  }, [ativo, quieto, temVisitado, halo]);
+  }, [ativo, vistaCheia, quieto, temVisitado, halo]);
   const [aberta, setAberta] = React.useState(null);
   const abertaRef = React.useRef(null);
   const nomesRef = React.useRef([]);
@@ -228,9 +250,10 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const spotsDaAberta = React.useMemo(() => spotsDaCidade(spots, aberta), [aberta, spots]);
   React.useEffect(() => { abrirRef.current = abrirCidade });
   const recalcular = React.useCallback(() => {
-    const c = tam.current, p = pos.current;
-    const canto = [{ x: c.w - AREA_DA_VOLTA, y: c.h - AREA_DA_VOLTA, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA }];
-    const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k, temMapaDeRuas ? PILULA : null, canto);
+    const c = tam.current, p = pos.current, m = mioloDaCaixa(c, PROPORCAO_VOCE), b = cantosDosBotoes(c, opc.current);
+    const reservado = [b.volta, b.abrir, ...(b.topo || [])].filter(Boolean);
+    const naCaixa = (x, y) => { const [px, py] = mapaParaTela(x, y, m, QUADRO, p); return [px, py + m.topo] };
+    const l = posicionarRotulos(pontosRef.current, naCaixa, c, p.k, temMapaDeRuas ? PILULA : null, reservado);
     nomesRef.current = l;
     setNomes(l);
     Animated.timing(opNomes, { toValue: l.length ? 1 : 0, duration: 220, useNativeDriver: true }).start();
@@ -254,11 +277,15 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const fimDoToque = (e) => {
     if (cb.current.aoSegurar) cb.current.aoSegurar(false);
     const t = toque.current; toque.current = null;
-    if (!t || t.varios || t.moveu || t.ox == null || abertaRef.current) return;
+    // Com a tela cheia aberta, o toque de lá sobe até aqui: não é desta caixa.
+    if (!t || t.varios || t.moveu || t.ox == null || abertaRef.current || cheiaRef.current) return;
     const ex = e.nativeEvent.pageX, ey = e.nativeEvent.pageY;
     if (Math.abs(ex - t.x) > 8 || Math.abs(ey - t.y) > 8) return;
+    const cantos = cantosDosBotoes(tam.current, opc.current);
     // Tocou no canto do botão (só existe com o mapa aproximado): volta ao mundo.
-    if (pertoRef.current && ex - t.ox >= tam.current.w - AREA_DA_VOLTA && ey - t.oy >= tam.current.h - AREA_DA_VOLTA) { voltarAoMundo(); return }
+    if (pertoRef.current && dentro(cantos.volta, ex - t.ox, ey - t.oy)) { voltarAoMundo(); return }
+    // Tocou no botão de abrir: o mesmo mapa, na tela inteira, com a vista de agora.
+    if (dentro(cantos.abrir, ex - t.ox, ey - t.oy)) { abrirCheio(); return }
     // Tocou no nome de uma cidade: abre as ruas dela, crescendo do dedo. O
     // nome tem 15 pontos de altura: a folga de 10 em volta é o que dá pra
     // acertar com o dedo; se dois nomes disputam o toque, vale o mais perto.
@@ -272,7 +299,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
       }
       if (nome) { abrirRef.current(nome.n, { x: ex, y: ey }); return }
     }
-    const m = telaParaMapa(ex - t.ox, ey - t.oy, tam.current, QUADRO, pos.current);
+    const miolo = mioloDaCaixa(tam.current, PROPORCAO_VOCE);
+    const m = telaParaMapa(ex - t.ox, ey - t.oy - miolo.topo, miolo, QUADRO, pos.current);
     const n = paisNoPonto(PAISES, m.x, m.y, FOLGA_TOQUE / m.escala);
     if (n && cb.current.aoTocarPais) cb.current.aoTocarPais(n);
   };
@@ -289,9 +317,9 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   };
 
   const aplicar = (x, y, k) => {
-    // Com k, sobra (k-1)/2 da largura pra cada lado: o mapa não sai da caixa.
-    const mx = ((k - 1) * tam.current.w) / 2, my = ((k - 1) * tam.current.h) / 2;
-    const nx = limitar(x, -mx, mx), ny = limitar(y, -my, my);
+    // O mapa não descola da borda da caixa (folgaDoArrasto, em acharPais.js).
+    const f = folgaDoArrasto(tam.current, mioloDaCaixa(tam.current, PROPORCAO_VOCE), k);
+    const nx = limitar(x, -f.x, f.x), ny = limitar(y, -f.y, f.y);
     pos.current = { x: nx, y: ny, k };
     tx.setValue(nx); ty.setValue(ny); ks.setValue(k);
     marcarPerto(k);
@@ -316,6 +344,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
       voltando.current = false; aplicar(0, 0, 1); recalcRef.current();
     });
   };
+  const abrirCheio = () => { cheiaRef.current = true; setVistaCheia({ ...pos.current }) };
+  const fecharCheio = () => { cheiaRef.current = false; setVistaCheia(null) };
   // O meio dos dedos, em pontos a partir do centro da caixa (zoomNoFoco).
   const focoDosDedos = (ts) => {
     const o = toque.current;
@@ -329,7 +359,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const [pr] = React.useState(() => PanResponder.create({
     // O toque simples passa pro país; só o movimento (ou dois dedos) é do mapa.
     onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (e, g) => !abertaRef.current && (g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6),
+    onMoveShouldSetPanResponder: (e, g) => !abertaRef.current && !cheiaRef.current && (g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6),
     onPanResponderGrant: (e, g) => {
       if (toque.current) toque.current.moveu = true;
       opNomes.setValue(0);
@@ -368,14 +398,19 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   return (
     <View
       ref={caixa}
-      style={{ width: '100%', aspectRatio: PROPORCAO_VOCE, overflow: 'hidden' }}
-      onLayout={(ev) => { tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height }; recalcular() }}
+      style={cheio ? est.caixaCheia : est.caixa}
+      onLayout={(ev) => {
+        tam.current = { w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height };
+        // A tela cheia abre com a vista que estava na Você.
+        if (inicio && !comecou.current) { comecou.current = true; aplicar(inicio.x, inicio.y, inicio.k) }
+        recalcular();
+      }}
       onTouchStart={inicioDoToque}
       onTouchEnd={fimDoToque}
       onTouchCancel={() => { toque.current = null; if (cb.current.aoSegurar) cb.current.aoSegurar(false) }}
       {...pr.panHandlers}
     >
-      <Animated.View style={{ width: '100%', height: '100%', transform: [{ translateX: tx }, { translateY: ty }, { scale: ks }] }}>
+      <Animated.View style={{ width: '100%', aspectRatio: PROPORCAO_VOCE, transform: [{ translateX: tx }, { translateY: ty }, { scale: ks }] }}>
         <PaisesTocaveis visitados={visitados} />
         {temVisitado ? (
           <>
@@ -405,13 +440,33 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
         accessibilityRole="button"
         accessibilityLabel={t("Ver o mundo inteiro")}
         onAccessibilityTap={voltarAoMundo}
-        style={[est.volta, { opacity: opVolta, transform: [{ scale: opVolta.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}
+        style={[est.volta, { bottom: BORDA_DA_VOLTA + folgaBaixo, opacity: opVolta, transform: [{ scale: opVolta.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}
       >
         {/* Quatro cantos apontando pra dentro: "cabe tudo na tela". */}
         <Svg width={18} height={18} viewBox="0 0 24 24">
           <Path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke={GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </Svg>
       </Animated.View>
+      {cheio ? null : (
+        <View pointerEvents="none" accessible accessibilityRole="button" accessibilityLabel={t("Abrir o mapa em tela cheia")} onAccessibilityTap={abrirCheio} style={est.abrir}>
+          {/* Quatro cantos apontando pra fora: "abre na tela inteira". */}
+          <Svg width={18} height={18} viewBox="0 0 24 24">
+            <Path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke={GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </Svg>
+        </View>
+      )}
+      {vistaCheia ? (
+        <MapaCheio
+          visitados={visitados}
+          cidades={cidades}
+          spots={spots}
+          aoTocarPais={aoTocarPais}
+          aoTocarSpot={aoTocarSpot}
+          inicio={vistaCheia}
+          quieto={quieto}
+          aoFechar={fecharCheio}
+        />
+      ) : null}
       {aberta ? (
         <MapaDeRuas
           cidade={aberta}
@@ -426,6 +481,53 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   );
 }
 
+// O MAPA-MÚNDI NA TELA INTEIRA (28/12): a mesma peça, numa caixa do tamanho da
+// tela. Tocar num país (ou num spot, pelas ruas) fecha a tela cheia antes de
+// abrir o que é do site, que fica embaixo dela.
+function MapaCheio({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, inicio, quieto, aoFechar }) {
+  const margem = useSafeAreaInsets();
+  const [entrada] = React.useState(() => new Animated.Value(0));
+  React.useEffect(() => {
+    Animated.timing(entrada, { toValue: 1, duration: quieto ? 140 : 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [entrada, quieto]);
+  const saiu = React.useRef(false);
+  const sair = (depois) => {
+    if (saiu.current) return; saiu.current = true;
+    Animated.timing(entrada, { toValue: 0, duration: 160, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
+      aoFechar();
+      if (typeof depois === 'function') depois();
+    });
+  };
+  return (
+    <Modal visible transparent statusBarTranslucent animationType="none" onRequestClose={() => sair()}>
+      <Animated.View style={[est.cheio, { opacity: entrada, transform: quieto ? [] : [{ scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>
+        <MapaNavegavel
+          cheio
+          visitados={visitados}
+          cidades={cidades}
+          spots={spots}
+          inicio={inicio}
+          folgaBaixo={margem.bottom}
+          folgaCima={margem.top}
+          aoTocarPais={(n) => sair(() => aoTocarPais && aoTocarPais(n))}
+          aoTocarSpot={(id) => sair(() => aoTocarSpot && aoTocarSpot(id))}
+        />
+        <Pressable
+          onPress={() => sair()}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t("Fechar")}
+          style={({ pressed }) => [est.xis, { top: margem.top + 10 }, pressed && { opacity: 0.6 }]}
+        >
+          <Svg width={18} height={18} viewBox="0 0 24 24">
+            <Path d="M6 6l12 12M18 6L6 18" stroke={GREEN} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+          </Svg>
+        </Pressable>
+      </Animated.View>
+    </Modal>
+  );
+}
+
 // Sem ponto: o nome é o marcador. Escuro, com um halo do creme: lê em cima do país aceso, do
 // apagado e do mar. Mesmo tamanho e largura que rotulos.js usa na conta.
 // 28/12: onde o nome abre as ruas (temMapaDeRuas) ele é uma PÍLULA, pra ler
@@ -435,6 +537,13 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
 // do fundo parecia uma mordida no país, visto na prévia). O verde médio
 // aparece nos dois. Tamanho e almofada são os de rotulos.js (PILULA).
 const est = StyleSheet.create({
+  // A caixa da Você tem a proporção do mundo; a da tela cheia é a tela, com o
+  // mundo no meio.
+  caixa: { width: '100%', aspectRatio: PROPORCAO_VOCE, overflow: 'hidden', justifyContent: 'center' },
+  caixaCheia: { flex: 1, overflow: 'hidden', justifyContent: 'center' },
+  cheio: { flex: 1, backgroundColor: BASE },
+  abrir: { position: 'absolute', left: BORDA_DA_VOLTA, bottom: BORDA_DA_VOLTA, width: VOLTA, height: VOLTA, borderRadius: VOLTA / 2, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },
+  xis: { position: 'absolute', right: 20, width: 40, height: 40, borderRadius: 20, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },
   // O botão de voltar ao mundo: mesmo verde das pílulas (lê no país e no mar).
   volta: { position: 'absolute', right: BORDA_DA_VOLTA, bottom: BORDA_DA_VOLTA, width: VOLTA, height: VOLTA, borderRadius: VOLTA / 2, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },
   pilula: { position: 'absolute', borderRadius: 10, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },

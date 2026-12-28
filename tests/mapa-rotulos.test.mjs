@@ -11,7 +11,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
 // rotulos.js lê a projeção de mundo.js ('./mundo', sem extensão, como o Metro quer).
 for (const f of ['acharPais', 'rotulos', 'mundo']) fs.writeFileSync(path.join(dir, f + '.mjs'), fs.readFileSync(`mobile/${f}.js`, 'utf8').replace("from './mundo'", "from './mundo.mjs'"));
 const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, prioridadeDoSpot, spotsDaCidade, MAX_NO_MAPA, PILULA } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
-const { mapaParaTela, telaParaMapa, zoomNoFoco } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
+const { mapaParaTela, telaParaMapa, zoomNoFoco, mioloDaCaixa, folgaDoArrasto } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
 
 test('projeção igual à do d3 que gerou o mapa', () => {
   // valores do d3 geoNaturalEarth1 ajustado em gerar-mundo.mjs (50m, 17/12)
@@ -124,6 +124,31 @@ test('botão de voltar ao mundo: nome nenhum entra no canto dele', () => {
   const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
   assert.ok(mm.includes('voltarAoMundo') && mm.includes('est.volta') && mm.includes('AREA_DA_VOLTA'));
   assert.ok(fs.readFileSync('mobile/idioma.js', 'utf8').includes("'Ver o mundo inteiro': 'See the whole world'"));
+});
+
+test('tela cheia: o mundo fica no meio da tela, do tamanho da largura, e só arrasta o que sobra', () => {
+  const prop = 736 / 348;
+  // Na Você a caixa já tem a proporção do mundo: o miolo é a caixa.
+  const voce = { w: 375, h: 375 / prop }, mv = mioloDaCaixa(voce, prop);
+  assert.ok(Math.abs(mv.h - voce.h) < 1e-9 && Math.abs(mv.topo) < 1e-9);
+  assert.deepEqual(folgaDoArrasto(voce, mv, 1), { x: 0, y: 0 });
+  const f3 = folgaDoArrasto(voce, mv, 3);
+  assert.ok(Math.abs(f3.x - 375) < 1e-9 && Math.abs(f3.y - voce.h) < 1e-9, 'na Você a conta é a de sempre: (k-1)/2 de cada lado');
+  // Na tela cheia o mundo tem a mesma altura e sobra mar em cima e embaixo.
+  const tela = { w: 375, h: 812 }, mt = mioloDaCaixa(tela, prop);
+  assert.ok(Math.abs(mt.h - voce.h) < 1e-9 && Math.abs(mt.topo - (812 - voce.h) / 2) < 1e-9);
+  // Com pouco zoom não sobe nem desce (o mundo inteiro já cabe na altura); pros lados, sim.
+  assert.equal(folgaDoArrasto(tela, mt, 3).y, 0);
+  assert.ok(folgaDoArrasto(tela, mt, 3).x > 0 && folgaDoArrasto(tela, mt, 6).y > 0);
+  // Um ponto do mapa cai no mesmo lugar do miolo nas duas caixas, só que mais embaixo na tela cheia.
+  const p = { x: 40, y: -10, k: 2 };
+  const [ax, ay] = mapaParaTela(300, 265, mv, vista, p), [bx, by] = mapaParaTela(300, 265, mt, vista, p);
+  assert.ok(Math.abs(ax - bx) < 1e-9 && Math.abs(ay - by) < 1e-9);
+  const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
+  assert.ok(mm.includes('function MapaCheio') && mm.includes('<Modal ') && mm.includes('est.abrir'));
+  assert.ok(mm.includes('cheiaRef.current) return'), 'o toque da tela cheia não pode valer na caixa da Você');
+  assert.ok(mm.includes('aoTocarPais={(n) => sair(() => aoTocarPais && aoTocarPais(n))}'), 'tocar num país fecha a tela cheia antes de abrir o resumo');
+  assert.ok(fs.readFileSync('mobile/idioma.js', 'utf8').includes("'Abrir o mapa em tela cheia': 'Open the map full screen'"));
 });
 
 test('casa e cidade com mais spots escolhem primeiro', () => {
