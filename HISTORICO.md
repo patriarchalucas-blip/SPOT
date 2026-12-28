@@ -1336,3 +1336,10 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Conferido aqui: `tests/mapa-rotulos.test.mjs`, eslint e `expo export` (com a entrada apontando pra cópia limpa: pelo atalho das bibliotecas a compilação pegava o código da pasta principal). Nada disso mostra o Apple Maps: falta ver no iPhone.
 - A loja está na 1.0.6 desde 25/12 (consulta pública da Apple), e a build 30 leva as ruas VELHAS dentro dela. O conserto chega por EAS Update (runtime 1.0.6; a 1.0.5 pede um update à parte), com o OK do Lucas.
 - 28/12, o Lucas: "Pode publicar" (com o token da Expo). Antes: a Apple confirmou 1.0.6 e 1.0.5 à venda, nenhuma versão em revisão. EAS Update production, iOS, a partir do `main` (7e8af7b) numa cópia limpa com `npm ci`: runtime 1.0.6, grupo `2413744a-5f69-421f-99af-d50a8a267d44`; runtime 1.0.5 (versão trocada no `app.json` só na hora, sem commit), grupo `65e3e029-66d9-4456-88f4-cdfe917e6930`. Hoje o `eas update` sem perguntas pede `--environment production`. Falta o Lucas ver no iPhone (abrir o app, fechar e abrir de novo).
+
+## Android: começo do ensaio (28/12/2026)
+
+- O Lucas: "vamos começar a ensaiar a publicação do app no android tb". O Android estava preparado e pausado desde 29/09 (revisto em 06/11).
+- Ensaiado no código do `main` (1.0.6), sem build: compila pra Android, os plugins do widget não quebram lá, o manifesto sai certo. Achado: o mapa de ruas (react-native-maps) no Android é Google Maps e cai sem chave; ficou só no iPhone (`temMapaDeRuas` com `Platform.OS === 'ios'`, teste em `tests/mapa-rotulos.test.mjs`). No arquivo compilado do Android a trava vira `false`; no do iPhone nada muda.
+- Em aberto, do Lucas: conta no Google Play (US$ 25, pede provar que tem um aparelho Android), 12 testadores, Firebase, e o que fazer com quem entra pela Apple. Lista inteira em `mobile/play-store/ficha-da-loja.md`.
+- Não feito: build nenhuma (pede o token da Expo e o OK dele), capturas novas, nada no site.

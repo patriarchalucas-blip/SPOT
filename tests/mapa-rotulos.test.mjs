@@ -139,3 +139,11 @@ test('a 1.0.4 (sem a biblioteca) nunca carrega o mapa de ruas', () => {
   assert.ok(!/^import .*react-native-maps/m.test(m), 'import no topo quebraria a 1.0.4 pelo EAS Update');
   assert.ok(m.includes("if (!temMapaDeRuas) return null;") && m.includes('VERSAO_COM_RUAS = [1, 0, 5]'));
 });
+
+test('no Android o mapa de ruas não abre (lá a biblioteca pede a chave do Google Maps e cai sem ela)', () => {
+  const m = fs.readFileSync('mobile/MapaDeRuas.js', 'utf8');
+  assert.ok(m.includes("export const temMapaDeRuas = Platform.OS === 'ios' && ("));
+  const app = JSON.parse(fs.readFileSync('mobile/app.json', 'utf8')).expo;
+  const chave = app.android && app.android.config && app.android.config.googleMaps;
+  assert.ok(!chave, 'entrou chave do Google Maps: aí a trava do iPhone pode ser revista, com o mapa visto num Android');
+});

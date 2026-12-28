@@ -34,7 +34,7 @@
 // aparelho tem a versão certa — `temMapaDeRuas`.
 
 import React from 'react';
-import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Updates from 'expo-updates';
@@ -51,9 +51,11 @@ function versaoMinima(v, min) {
   return true;
 }
 // runtimeVersion é a do APARELHO (a build instalada), não a do update.
-export const temMapaDeRuas = Updates.runtimeVersion
+// Só no iPhone: lá é o Apple Maps, sem chave. No Android a mesma biblioteca
+// desenha o Google Maps e, sem a chave dele no app, cai ao abrir o mapa.
+export const temMapaDeRuas = Platform.OS === 'ios' && (Updates.runtimeVersion
   ? versaoMinima(Updates.runtimeVersion, VERSAO_COM_RUAS)
-  : __DEV__;
+  : __DEV__);
 
 // Carregado uma vez, e só no aparelho que tem a biblioteca.
 function carregarMapa() {

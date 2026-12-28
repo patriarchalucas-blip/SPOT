@@ -1,7 +1,40 @@
 # Google Play — o que falta e os textos prontos
 
-Escrito em 29/09/2026, **revisto em 06/11/2026** (nome e descrição iguais aos
-da App Store 1.0.4; links de convite no Android). Campo por campo, pra colar.
+Escrito em 29/09/2026, revisto em 06/11/2026 (nome e descrição iguais aos
+da App Store 1.0.4; links de convite no Android) e **ensaiado em 28/12/2026**
+(abaixo). Campo por campo, pra colar.
+
+## Ensaio de 28/12 (o Lucas: "vamos começar a ensaiar a publicação no Android")
+
+Rodado no código do `main` (1.0.6), sem build e sem publicar nada.
+
+- **Compila**: `expo export --platform android` fecha (991 módulos) e os
+  plugins nativos rodam no Android sem erro, inclusive os dois do widget
+  (`expo config --type introspect`). O manifesto sai com o pacote
+  `app.meuspot.spot`, só localização e câmera, e o link `/c/`.
+- **Mapa de ruas: desligado no Android** (`temMapaDeRuas`). No iPhone é o
+  Apple Maps, sem chave; no Android a mesma biblioteca desenha o Google Maps
+  e, sem a chave dele no app, cai ao abrir. Ligar lá = chave do Google Maps no
+  `app.json` + ver num Android de verdade. Widgets também são só do iPhone.
+- **Entrar com a Apple não existe no Android** (o botão nem aparece). Quem
+  criou a conta pela Apple no iPhone não entra no Android: decidir antes de
+  abrir (login da Apple pelo navegador, ou aceitar).
+- **Notificações**: sem o `google-services.json` do Firebase o Android não
+  entrega aviso nenhum. Pelo código o app abre normal sem ele (o erro é
+  engolido em `pegarEnderecoDeEntrega`); não foi visto num aparelho.
+- **Ninguém viu o app num Android.** Nesta máquina não há emulador. A barra
+  flutuante, a abertura, o mapa-múndi e o teclado precisam ser vistos num
+  aparelho antes do teste fechado: o APK do perfil `preview` instala por link.
+- **Regra do Google conferida em 28/12** (Ajuda do Play Console): conta
+  pessoal nova continua pedindo teste fechado com 12 testadores por 14 dias
+  seguidos, verificação de identidade e **provar que tem um aparelho Android**
+  pelo app Play Console. Sem um Android na mão a conta não publica.
+- **Capturas**: continuam as de 29/09 (antes do redesenho). Refazer antes do
+  primeiro envio: a ficha da loja é pedida já no teste fechado.
+- **Pro dia de abrir**, além do passo 7: o aviso "só pra iPhone" está no
+  `index.html` (bloco `soNoApp`), em `functions/l/[codigo].js` e em
+  `functions/q/[id].js`; e o `/q/` (quiz) pode entrar nos `intentFilters`
+  do `app.json` na build do Android (o `?hs=` não: é parâmetro).
 
 ---
 
