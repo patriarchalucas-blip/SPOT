@@ -424,7 +424,7 @@ async function resolverCidadeDoSpot(p,trip){
     // O loadDashboard roda POR TRÁS, só pra reconciliar e disparar os backfills.
     if(lsEsperaNovo()){
       closeOv('ov-note');
-      lsEntrouNovo(data);
+      lsEntrouNovo(data).then(()=>{if(addAnother&&telaAtual()==='lista')lsAbrirPor()});
     }else if(addAnother){
       // Mesma viagem e categoria — só reabre a busca (colar lista, um a um).
       closeOv('ov-note');

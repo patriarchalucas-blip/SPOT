@@ -123,6 +123,20 @@ function estrelasEmOnda(botoes,acesasAntes){
 // antes, volta. Um toque rápido troca o rótulo por "Segure pra confirmar". Teclado
 // (Enter/Espaço) confirma direto.
 const SEGURAR_MS=800;
+// Confirmou segurando: o dedo ainda está na tela, a folha fecha e a tela de
+// trás é redesenhada. O clique do soltar caía no que apareceu embaixo do dedo
+// (segurar "Apagar" abria a ficha de um spot). Esse clique é engolido: vale
+// até o dedo sair (mais um instante) e no máximo 3 s.
+function engolirProximoClique(){
+  let fim=0;
+  const engole=e=>{e.stopPropagation();e.preventDefault()};
+  const tira=()=>{clearTimeout(fim);document.removeEventListener('click',engole,true);
+    ['pointerup','pointercancel'].forEach(n=>window.removeEventListener(n,soltou,true))};
+  const soltou=()=>{clearTimeout(fim);fim=setTimeout(tira,350)};
+  document.addEventListener('click',engole,true);
+  ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,soltou,true));
+  fim=setTimeout(tira,3000);
+}
 function prepararSegurar(b,aoConfirmar){
   if(!b)return;
   const rotulo=b.querySelector('.sg-rot');
@@ -140,7 +154,7 @@ function prepararSegurar(b,aoConfirmar){
     if(e.button>0)return;
     try{b.setPointerCapture(e.pointerId)}catch(err){}
     inicio=Date.now();b.classList.add('segurando');
-    clearTimeout(t);t=setTimeout(()=>{t=0;b.classList.remove('segurando');b.classList.add('segurou');aoConfirmar()},movQuieto()?450:SEGURAR_MS);
+    clearTimeout(t);t=setTimeout(()=>{t=0;b.classList.remove('segurando');b.classList.add('segurou');engolirProximoClique();aoConfirmar()},movQuieto()?450:SEGURAR_MS);
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,solta));
   b.addEventListener('contextmenu',e=>e.preventDefault());

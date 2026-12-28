@@ -981,6 +981,15 @@ textarea{resize:none}
 /* 10/12 — Fase 2, 2ª leva: Listas e a folha Filtrar. */
 #listas .lp-h2{padding:0!important}
 #listas .lp-prat{margin:0 -20px;padding:22px 20px 8px 30px}
+/* 24/12: o #lsCorpo já dá os 20 de margem; a grade, o botão e os avisos somavam outros 20 (pilha entrando na vizinha) */
+#listas .lp-grade{padding:0}
+#listas .lp-grade .lp-pilha{width:min(132px,calc((100vw - 50px)/2.84));height:auto;aspect-ratio:1}
+#listas .lp-todas{margin-left:0;margin-right:0;width:100%}
+#listas .lp-nada,#listas .lp-voltar{margin-left:0;margin-right:0}
+/* nome sem espaço (#hashtagcomprida) passava por cima da pilha vizinha e fazia a página rolar de lado */
+.lp-item>span:last-child{max-width:100%;min-width:0}
+.lp-item .lp-nome{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lp-nome,.lp-sub,.lp-nada{overflow-wrap:anywhere}
 #listas .lp-f,#listas .lp-selo{box-shadow:none!important}
 .ls-acoes{display:flex;gap:8px;align-items:center}
 #listas .ls-topo .lp-mais{width:42px;height:42px;background:rgba(245,245,243,.08);color:var(--ink)}
@@ -2827,7 +2836,7 @@ body.na-casca.tour-rodando .bottom-nav{display:flex}
    fundo claro, um retangulo quase da mesma cor com sombra nao se destaca. */
 .toast{position:fixed;bottom:94px;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:390px;
   background:var(--ink);border:none;color:var(--base);border-radius:var(--r-card);padding:14px 16px;z-index:300;
-  display:none;gap:12px;align-items:flex-start}
+  display:none;gap:12px;align-items:flex-start;pointer-events:none}
 .toast.show{display:flex;animation:toastIn .3s ease}
 @keyframes toastIn{from{transform:translateX(-50%) translateY(20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
 .toast-icon{width:20px;height:20px;flex-shrink:0;color:var(--base);margin-top:1px;opacity:.7}
@@ -3409,6 +3418,7 @@ button.lp-chip{cursor:pointer}
 .lp-cal-top button{width:40px;height:40px;border:0;border-radius:20px;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .lp-cal-sem,.lp-cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));touch-action:pan-y}
 .lp-cal-sem span{text-align:center;font-size:12px;color:var(--ink3);padding:14px 0 6px}
+.lp-cal-g{grid-auto-rows:44px}
 .lp-cal-g button{height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
 .lp-cal-g button.meio{background:var(--surface)}
 .lp-cal-g button.ponta{background:var(--green);color:var(--on-green);font-weight:700;border-radius:22px}
@@ -3421,9 +3431,25 @@ button.lp-chip{cursor:pointer}
 .ls-falsa{position:absolute;top:10px;left:50%;width:110px;height:130px;margin-left:-55px;border-radius:16px;background:rgba(245,245,243,.08)}
 .ls-f0{transform:rotate(-12deg) translateX(-70px)}.ls-f2{transform:rotate(12deg) translateX(70px)}.ls-f1{background:rgba(245,245,243,.14);z-index:1}
 .ls-linha{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:6px 0}
-.ls-linha .place-thumb{display:block;flex:none;width:64px;height:64px;border-radius:14px;background-color:#2F5C4C}
+.ls-linha .place-thumb{display:block;flex:none;width:64px;height:64px;border-radius:14px;background-color:#2F5C4C;background-position:center;background-size:cover;background-repeat:no-repeat}
 .ls-linha .cid-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .ls-linha .cid-nome,.ls-linha .cid-linha{display:block}
+.ls-apagar.lp-semdata{margin:-8px auto 24px}
+#lsDetalhe>.at-vazio,#lsNova>.at-vazio{margin:24px 20px}
+/* a folha Adicionar não rolava: o #lsPor fica entre a folha (flex) e a lista que rola, e não era flex */
+#lsPor{display:flex;flex-direction:column;flex:1;min-height:0}
+.ls-linha.ls-dentro{opacity:.55;cursor:default}
+.lp-gente{flex-wrap:wrap;row-gap:4px}
+/* com uma folha aberta o aviso sobe pro topo: embaixo ele cobria o título e o botão da folha */
+body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.ls-pessoa span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-nomeh{overflow-wrap:anywhere}.lp-nomeh>span:first-child{min-width:0}
+.lp-linha .coment-curtir,.lp-nt{min-width:44px;min-height:44px}
+.lp-linha .coment-curtir{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px}
+.lp-nt{text-align:right}
+#lsRot .ls-linha{padding:6px 20px}
+#lsRot .sheet-title,#lsPor .sheet-title,#lsNova .sheet-title{padding-right:64px;overflow-wrap:anywhere}
+.lp-turno b,.lp-tx b{overflow-wrap:anywhere}
 .ls-apagar{display:block;margin:28px auto 0;border:0;background:none;font:inherit;font-size:15px;color:var(--ink3);cursor:pointer}
 .ls-tipos{display:grid;gap:10px;margin-top:8px}
 .ls-tipo{display:flex;flex-direction:column;gap:4px;padding:20px;border:0;border-radius:20px;background:rgba(245,245,243,.07);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -3947,7 +3973,7 @@ button.lp-chip{cursor:pointer}
      quem vai junto. Quadros "Listas", "Lista compartilhada", "Criar" e
      "Listas · vazia" do canvas. -->
 <div class="screen" id="listas">
-  <div class="ls-topo"><h1 class="ls-tit">Listas</h1><span class="ls-acoes"><button class="lp-mais" onclick="lsAbrirBusca()" data-ic="search" aria-label="Buscar"></button><button class="lp-mais" onclick="lsAbrirNova()" data-ic="plus" aria-label="Nova lista"></button></span></div>
+  <div class="ls-topo"><h1 class="ls-tit">Listas</h1><span class="ls-acoes"><button class="lp-mais" id="lsLupa" onclick="lsAbrirBusca()" data-ic="search" aria-label="Buscar"></button><button class="lp-mais" onclick="lsAbrirNova()" data-ic="plus" aria-label="Nova lista"></button></span></div>
   <div class="lp-cab" id="lsCab" style="display:none">
     <div class="lp-abas"><button data-aba="suas" aria-pressed="true" onclick="lsAba('suas')">Suas</button><button data-aba="amigos" aria-pressed="false" onclick="lsAba('amigos')">Compartilhadas</button></div>
     <label class="lp-busca"><span data-ic="search"></span><input id="lsQ" type="search" placeholder="Buscar lista ou spot" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar lista ou spot" oninput="LS2.q=this.value;LS2.todas=false;lsPintar()"><button class="lp-limpar" id="lsLimpar" style="display:none" onclick="event.preventDefault();lsLimpar()" data-ic="close" aria-label="Limpar busca"></button></label>
@@ -4054,7 +4080,7 @@ button.lp-chip{cursor:pointer}
 <button class="ocp-parar" id="ocpParar">Parar de compartilhar</button></div></div></div>
 <div class="overlay" id="ov-cat" onclick="closeOut(event,'ov-cat')"><div class="sheet"><button class="sheet-close" onclick="closeOv('ov-cat')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Qual categoria?</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div><div class="cat-options"><div class="cat-option" id="co-food" onclick="pickCat('food')"><div class="co-icon" data-ic="food"></div><div class="co-name">Gastronomia</div></div><div class="cat-option" id="co-hotel" onclick="pickCat('hotel')"><div class="co-icon" data-ic="hotel"></div><div class="co-name">Hospedagem</div></div><div class="cat-option" id="co-experience" onclick="pickCat('experience')"><div class="co-icon" data-ic="compass"></div><div class="co-name">Experiências</div></div></div></div></div>
 
-<div class="overlay" id="ov-search" onclick="closeOut(event,'ov-search')"><div class="sheet sheet-fixa"><div class="av-fundo" aria-hidden="true"></div><button class="sheet-close" onclick="closeOv('ov-search')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Buscar lugar</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div></div><div class="search-wrap"><div class="search-field"><span class="si" data-ic="search"></span><input class="search-input" autocomplete="off" autocorrect="off" spellcheck="false" id="placeSearch" placeholder="Nome do lugar..." oninput="searchPlaces(this.value)"></div></div><button class="imp-entrada" id="impEntrada" style="display:none" onclick="impAbrir('')"><span class="imp-entrada-ic" data-ic="menu"></span><span class="imp-t"><b>Colar uma lista</b><span>Notas ou conversa com vários lugares</span></span><span class="imp-seta">›</span></button><div class="search-powered"><span>Resultados via</span><strong>Google Places</strong></div><div class="lista-rolante" id="searchResults"><div class="search-loading">Digite para buscar...</div></div></div></div>
+<div class="overlay" id="ov-search" onclick="closeOut(event,'ov-search')"><div class="sheet sheet-fixa"><div class="av-fundo" aria-hidden="true"></div><button class="sheet-close" onclick="lsDesistiuDaBusca();closeOv('ov-search')" data-ic="close" aria-label="Fechar"></button><div class="sheet-handle"></div><div class="sheet-title">Buscar lugar</div><div class="step-dots"><div class="step-dot active"></div><div class="step-dot"></div></div><div class="search-wrap"><div class="search-field"><span class="si" data-ic="search"></span><input class="search-input" autocomplete="off" autocorrect="off" spellcheck="false" id="placeSearch" placeholder="Nome do lugar..." oninput="searchPlaces(this.value)"></div></div><button class="imp-entrada" id="impEntrada" style="display:none" onclick="impAbrir('')"><span class="imp-entrada-ic" data-ic="menu"></span><span class="imp-t"><b>Colar uma lista</b><span>Notas ou conversa com vários lugares</span></span><span class="imp-seta">›</span></button><div class="search-powered"><span>Resultados via</span><strong>Google Places</strong></div><div class="lista-rolante" id="searchResults"><div class="search-loading">Digite para buscar...</div></div></div></div>
 
 <div class="overlay" id="ov-note" onclick="closeOut(event,'ov-note')"><div class="sheet nv-folha" role="dialog" aria-label="Adicionar spot"><button class="sheet-close nv-x" onclick="closeOv('ov-note')" data-ic="close" aria-label="Fechar"></button><div class="nv-fotos" id="adFotos"><div class="nv-trilho" id="adTrilho"></div><div class="nv-pontos" id="adPontos"></div><button class="nv-cam" id="noteFotoBtn" onclick="document.getElementById('noteFotoInput').click()">Sua foto</button></div><div class="nv-cab"><div class="nv-nome" id="selName"></div><div class="nv-onde" id="selMeta"></div></div><input type="file" id="noteFotoInput" accept="image/*" style="display:none" onchange="onNoteFotoChosen(this)">
 <div class="nv-status" id="adStatus" data-v="want"><span class="nv-ind"></span><button class="active" id="stWant" onclick="setSpotStatus('want')">Quero ir</button><button id="stBeen" onclick="setSpotStatus('been')">Fui</button></div>
@@ -4192,9 +4218,9 @@ button.lp-chip{cursor:pointer}
 </div>
 
 <script src="/app/cidade.js?v=f80744d9c4"></script>
-<script src="/app/adicionar.js?v=0dba1d5af8"></script>
+<script src="/app/adicionar.js?v=b7eafe8de9"></script>
 <script src="/app/spotai.js?v=83dc4900a7"></script>
-<script src="/app/movimento.js?v=744433ac8f"></script>
+<script src="/app/movimento.js?v=bbcd2a4751"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
 <script>
@@ -5038,7 +5064,8 @@ function esquecerAmigosGuardados(){
 const PLN_CORES=['#0B3D2E','#6B5B4B','#4F5B66','#6E7F73','#5B4F66'];
 
 function plnCor(id){let h=0;String(id||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0});return PLN_CORES[h%PLN_CORES.length]}
-function plnPerfil(id){return S.user&&id===S.user.id?(S.profile||{}):(PLN_AMIGOS.perfis[id]||null)}
+var LS_PERFIS={};   // perfis de quem divide uma lista comigo e não é meu amigo (lsCarregarPerfis)
+function plnPerfil(id){return S.user&&id===S.user.id?(S.profile||{}):(PLN_AMIGOS.perfis[id]||LS_PERFIS[id]||null)}
 function plnPrimeiro(id){
   if(S.user&&id===S.user.id)return 'Você';
   const n=friendName(plnPerfil(id));
@@ -5051,7 +5078,7 @@ function plnAvatar(id,classe){
   const nome=S.user&&id===S.user.id?((S.profile&&S.profile.display_name)||nomeDeExibicao()||'?'):friendName(p);
   const foto=p.avatar_url?';background-image:'+cssUrl(p.avatar_url):'';
   return '<span class="pln-av'+(classe?' '+classe:'')+'"'+(/^[0-9a-f-]{36}$/i.test(String(id||''))?' data-perfil="'+id+'"':'')+' style="'+esc('background-color:'+plnCor(id)+foto)+'">'
-    +(p.avatar_url?'':esc(String(nome).replace(/^@/,'').charAt(0).toUpperCase()))+'</span>';
+    +(p.avatar_url?'':esc((Array.from(String(nome).replace(/^@/,''))[0]||'').toUpperCase()))+'</span>';
 }
 // "Ana" · "Ana e Rafa" · "Ana, Rafa e Bia"
 function plnJuntar(l){return l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' e '+l[l.length-1]}
@@ -5084,11 +5111,16 @@ function plnCarregarAmigos(){
   if(PLN_AMIGOS.p&&Date.now()-PLN_AMIGOS.t<120000)return PLN_AMIGOS.p;
   PLN_AMIGOS.t=Date.now();
   PLN_AMIGOS.p=(async()=>{
-    const ids=(await idsDosAmigos()).filter(id=>id&&!estaBloqueado(id));
+    // 24/12: falha de rede virava "você não tem amigos" por 2 minutos, e
+    // quem deixou de ser amigo continuava nas folhas (a lista só crescia).
+    const ids0=await idsDosAmigos();
+    if(falhou(ids0)){PLN_AMIGOS.t=0;PLN_AMIGOS.p=null;return []}
+    const ids=ids0.filter(id=>id&&!estaBloqueado(id));
     if(ids.length){
       const ps=await dbGet('profiles','id=in.('+ids.join(',')+')&select=id,display_name,username,avatar_url');
-      (ps||[]).forEach(p=>{PLN_AMIGOS.perfis[p.id]=p});
-    }
+      if(Array.isArray(ps)&&!falhou(ps)){const novo={};ps.forEach(p=>{novo[p.id]=p});PLN_AMIGOS.perfis=novo}
+      else{PLN_AMIGOS.t=0;PLN_AMIGOS.p=null}
+    }else PLN_AMIGOS.perfis={};
     return ids;
   })();
   return PLN_AMIGOS.p;
@@ -6114,8 +6146,11 @@ function conferirViagensQueViraram(silencio){
       CHEGOU.add(id);
       if(!mostrou&&!silencio)mostrou=mostrarViagemQueVirou(t);
     }
+    PLANEJADAS=agora;
+    return mostrou;
   }
   PLANEJADAS=agora;
+  return false;
 }
 function mostrarViagemQueVirou(t){
   const k='spot_virou_'+t.id;
@@ -7072,7 +7107,7 @@ async function avisarPedidosEsperando(){
   falarComACasca({tipo:'pedidos',n:vivos.length});
 }
 // Voltou pro app (estava em segundo plano): o pedido pode ter chegado nesse meio tempo.
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')avisarPedidosEsperando().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){avisarPedidosEsperando().catch(()=>{});try{lsAtualizarSeNaTela(10000)}catch(e){}}});
 // A Atividade abre do sino da Você (e de Amigos): voltar devolve pra lá. Os
 // pedidos vêm de FRIENDS_DATA, que só a aba Amigos carregava — pelo sino da
 // barra nova a Atividade aparecia sem pedido nenhum (18/11).
@@ -8328,7 +8363,7 @@ window.aoTocarNotificacao=async function(d){
   // A casca instalada (até a 1.0.6) só repassa tipo/de/spot: o servidor manda o
   // id da lista também em 'spot' (21/12).
   const idLista=String(d.lista||(d.tipo==='lista'?d.spot:'')||'');
-  if(d.tipo==='lista'&&/^[0-9a-f-]{36}$/i.test(idLista)){try{await lsCarregar()}catch(e){}if(LS2.listas.some(l=>l.id===idLista)){window.irParaAba('listas');lsVer(idLista);return}}
+  if(d.tipo==='lista'&&/^[0-9a-f-]{36}$/i.test(idLista)){try{await lsCarregar()}catch(e){}if(LS2.listas.some(l=>l.id===idLista)){window.irParaAba('listas');lsVer(idLista);return}if(!LS2.erro){window.irParaAba('listas');toast('Essa lista não existe mais','','alert');return}}
   // Amizade aceita / entrou pelo convite: abre o perfil de quem, não a lista de amigos.
   if(d.tipo==='aceite'&&/^[0-9a-f-]{36}$/i.test(String(d.de||''))){try{await openFriend(d.de);return}catch(e){}}
   abrirAmigos();
@@ -8338,6 +8373,8 @@ window.irParaAba=function(id){
   if(id==='mais'){if(S.user){ADD_PELO_MAIS=true;adicionarDoTopo()}return}
   if(!ABAS_DO_APP[id])return;
   if(!S.user){ABA_PENDENTE=id;return}
+  // folha de uma lista aberta não segue pra outra tela (aviso do celular tocado com ela aberta)
+  ['ov-lsrot','ov-lsquando','ov-poralista','ov-novalista'].forEach(o=>{const e=document.getElementById(o);if(e&&e.classList.contains('show'))closeOv(o)});
   if(id==='listas'){lsAbrir();return}
   if(id==='hotspots'){hsAbrir();return}
   goTo(id);
@@ -8525,6 +8562,7 @@ function ligarAvisoOffline(){
     pintarAvisoOffline();
     // Voltou o sinal: recarrega de verdade, sem pedir nada pra pessoa.
     if(S.user)loadDashboard();
+    try{lsAtualizarSeNaTela(0)}catch(e){}
   });
   window.addEventListener('offline',pintarAvisoOffline);
   pintarAvisoOffline();
@@ -8664,6 +8702,8 @@ async function loadDashboard(){
   if(visivelAgora!==visivelAntes){renderTrips()}
   else{refreshTripMetas()}
   populateTripOpts();
+  // quem tocou em Listas com o app ainda carregando ficava sem as próximas viagens
+  try{if(telaAtual()==='listas'&&LS2.carregou)lsPintar()}catch(e){}
 }
 // Count distinct cities from spots
 function tripCityCount(t){
@@ -9401,7 +9441,7 @@ function backFromPlace(){
     // 'place' aqui é sobra de outra ficha: voltar pra ela mostrava a ficha
     // vazia (18/11). Sem tela válida, Amigos.
     const v=telaAntesDaFicha&&telaAntesDaFicha!=='place'&&document.getElementById(telaAntesDaFicha)?telaAntesDaFicha:'friends';
-    goTo(v,true);if(v==='lista')lsPintarDetalhe();else if(v==='hotspots')hsPintar();return}
+    goTo(v,true);if(v==='lista'){lsPintarDetalhe();lsReabrirSeSemFui(LS2.listas.find(x=>x.id===LS2.atual))}else if(v==='hotspots')hsPintar();return}
   // Aberto pela estante: voltar tem que devolver pro Perfil, nao jogar
   // numa viagem que a pessoa nem sabia que estava aberta.
   if(S.placeOrigin==='profile'){goTo('profile');loadProfile();return}
@@ -9467,7 +9507,8 @@ async function deleteTrip(){
     S.trips=S.trips.filter(t=>t.id!==id);
     await limparCidadesDePaisQueSaiu(paisesDela);
     S.curTrip=null;
-    goTo('dashboard');loadDashboard();
+    if(VIAGEM_VOLTA==='listas'){voltarDaViagem();loadDashboard()}
+    else{goTo('dashboard');loadDashboard()}
     toast('Viagem excluída','','trash');
   }else toast('Erro ao excluir','');
 }
@@ -10540,6 +10581,10 @@ function selTripForSpot(id){
 // a mais em todo spot, e quem escolhia errado salvava hotel dentro de Comer.
 // A categoria aparece na folha da nota e troca num toque (trocarCatDaNota).
 function abrirBuscaDeSpot(){
+  // o "põe na lista quando salvar" só vale pra busca que a própria lista abriu
+  // (lsBuscarNovo arma DEPOIS de chamar esta). Busca abandonada deixava armado e
+  // o spot seguinte, salvo pelo +, entrava na lista sem ninguém pedir.
+  try{LS2.poeDepois=null}catch(e){}
   S.addCat=null;trocandoCategoria=false;
   resetSearchSheet();
   showOv('ov-search');
@@ -11081,6 +11126,7 @@ function termoSeguro(t){
 async function idsDosAmigos(){
   const uid=S.user.id;
   const aceitos=await dbGet('follows','status=eq.accepted&or=(follower_id.eq.'+uid+',following_id.eq.'+uid+')');
+  if(falhou(aceitos))return aceitos;   // lista vazia marcada: quem precisa distinguir pergunta com falhou()
   return (aceitos||[]).map(r=>r.follower_id===uid?r.following_id:r.follower_id);
 }
 
@@ -16190,36 +16236,94 @@ async function lsAbrir(){
   if(!LS2.carregou&&c)c.innerHTML=esqueleto('pilhas');
   await lsCarregar();
   lsPintar();
+  // quem tocou numa pilha antes da carga chegar está numa lista aberta: ela
+  // também recebe o que chegou (ficava em "Nenhum spot ainda.").
+  if(telaAtual()==='lista')lsPintarDetalhe();
 }
-async function lsCarregar(){
+// 24/12: a carga não mexe na memória até ter TUDO (zerava spots e membros
+// antes de buscar: pilha sem foto e lista "vazia" no intervalo), falha de
+// qualquer parte é falha (spots que não vieram viravam "Nenhum spot ainda."),
+// carga velha que chega depois da nova não vale, e as linhas vêm de 1000 em
+// 1000 (acima disso as listas antigas abriam vazias).
+function lsCarregar(){const p=lsCarregarJa();LS2.carga=p;return p}
+// A rede voltou, ou o app voltou do segundo plano, com Listas na tela: busca de
+// novo e repinta (ficava em "Não carregou" até a pessoa tocar, e o que o
+// amigo pôs só aparecia saindo e voltando). Com o dedo arrastando, não.
+function lsAtualizarSeNaTela(folga){
+  let tela='';try{tela=telaAtual()}catch(e){}
+  if(!S.user||(tela!=='listas'&&tela!=='lista'))return;
+  if(folga&&Date.now()-(LS2.carregouEm||0)<folga)return;
+  lsCarregar().then(()=>{let a='';try{a=telaAtual()}catch(e){}
+    if(a==='listas')lsPintar();else if(a==='lista'&&!LS_AR)lsPintarDetalhe()}).catch(()=>{});
+}
+async function lsCarregarJa(){
   if(!S.user)return;
-  const ls=await dbGet('listas','select=*&order=created_at.desc');
-  if(!Array.isArray(ls)||falhou(ls)){LS2.erro=true;return}
-  LS2.erro=false;LS2.listas=ls;LS2.carregou=true;
-  const ids=ls.map(l=>l.id);
-  LS2.membros={};LS2.spots={};
+  const vez=LS2.vez=(LS2.vez||0)+1,eu=S.user.id;
+  const velha=()=>vez!==LS2.vez||!S.user||S.user.id!==eu;
+  // carga mais nova em andamento: quem esperava esta espera aquela
+  const depois=()=>vez!==LS2.vez?LS2.carga:undefined;
+  const todas=await dbGetTodas('listas','select=*&order=created_at.desc,id.desc');
+  if(velha())return depois();
+  if(!Array.isArray(todas)||falhou(todas)){LS2.erro=true;return}
+  // lista de quem está bloqueado não aparece (a 046 tira a pessoa; isto cobre o resto)
+  const ls=todas.filter(l=>l.dono_id===eu||!estaBloqueado(l.dono_id));
+  const ids=ls.map(l=>l.id),membros={},spots={};
+  if(ids.length){
+    // de 100 em 100 listas: o endereço com 300 ids passava de 11 KB
+    const lotes=[];for(let i=0;i<ids.length;i+=100)lotes.push(ids.slice(i,i+100).join(','));
+    const [ms,ss]=await Promise.all([
+      Promise.all(lotes.map(l=>dbGetTodas('lista_membros','select=lista_id,user_id,papel,created_at&lista_id=in.('+l+')&order=lista_id.asc,user_id.asc'))),
+      Promise.all(lotes.map(l=>dbGetTodas('lista_spots','select=*&lista_id=in.('+l+')&order=created_at.desc,id.desc')))]);
+    if(velha())return depois();
+    if(ms.concat(ss).some(r=>!Array.isArray(r)||falhou(r))){LS2.erro=true;return}
+    ms.flat().filter(m=>!estaBloqueado(m.user_id)).forEach(m=>{(membros[m.lista_id]=membros[m.lista_id]||[]).push(m)});
+    // spot_id vazio = o spot foi excluído (038: on delete set null): não mostra.
+    ss.flat().filter(x=>x.spot_id&&!estaBloqueado(x.posto_por)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).forEach(x=>{(spots[x.lista_id]=spots[x.lista_id]||[]).push(x)});
+  }
+  LS2.erro=false;LS2.listas=ls;LS2.membros=membros;LS2.spots=spots;LS2.carregou=true;LS2.carregouEm=Date.now();
   if(!ids.length)return;
-  const [ms,ss]=await Promise.all([
-    dbGet('lista_membros','select=lista_id,user_id,papel,created_at&lista_id=in.('+ids.join(',')+')'),
-    dbGet('lista_spots','select=*&lista_id=in.('+ids.join(',')+')&order=created_at.desc')]);
-  (Array.isArray(ms)?ms:[]).filter(m=>!estaBloqueado(m.user_id)).forEach(m=>{(LS2.membros[m.lista_id]=LS2.membros[m.lista_id]||[]).push(m)});
-  // spot_id vazio = o spot foi excluído (038: on delete set null): não mostra.
-  (Array.isArray(ss)?ss:[]).filter(x=>x.spot_id&&!estaBloqueado(x.posto_por)).forEach(x=>{(LS2.spots[x.lista_id]=LS2.spots[x.lista_id]||[]).push(x)});
   // nomes de quem está nas listas (amigos já vêm do Planejar)
   try{await plnCarregarAmigos()}catch(e){}
+  try{await lsCarregarPerfis(ls,membros,spots)}catch(e){}
   // 09/12: viagem com data que já acabou e teve Fui do dono fecha sozinha (o 1º
   // Fui no meio da viagem não fecha mais).
   try{
     ls.filter(l=>l.tipo==='viagem'&&!l.feita_em&&l.dono_id===S.user.id&&lsData(l.data_fim)&&lsPodeFechar(l)).forEach(l=>{
-      const algumFui=(LS2.spots[l.id]||[]).some(y=>{const z=y.spot_id&&lsMeuSpot(y.spot_id);return z&&z.status==='been'});
+      // 24/12: um Fui de anos atrás (lugar aonde a pessoa quer voltar) fechava
+      // a viagem assim que a data passava. Só vale o Fui dado desde a ida.
+      const ida=(lsData(l.data_ini)||lsData(l.data_fim)).getTime();
+      const algumFui=(spots[l.id]||[]).some(y=>{const z=y.spot_id&&lsMeuSpot(y.spot_id);return z&&z.status==='been'&&z.fui_em&&Date.parse(z.fui_em)>=ida});
       if(!algumFui)return;
-      const q=new Date().toISOString();l.feita_em=q;dbUpdate('listas',l.id,{feita_em:q}).then(r=>{if(r&&r.error)l.feita_em=null});
+      const q=new Date().toISOString();l.feita_em=q;
+      dbUpdate('listas',l.id,{feita_em:q}).then(r=>{if(r&&r.error){l.feita_em=null;if(telaAtual()==='listas')lsPintar()}});
     });
   }catch(e){}
+}
+// Gente da lista que não é minha amiga (o amigo da dona) aparecia como
+// "Alguém" e rosto "A": a tabela de perfis só abre pra amigo. A função
+// perfis_da_lista (migração 047) devolve nome e foto de quem divide uma lista
+// comigo. Enquanto ela não existir no banco, fica como estava.
+async function lsCarregarPerfis(ls,membros,spots){
+  if(LS2.semPerfisDaLista)return;
+  const faltam=ls.filter(l=>(membros[l.id]||[]).map(m=>m.user_id).concat((spots[l.id]||[]).map(x=>x.posto_por))
+    .some(u=>u&&u!==S.user.id&&!PLN_AMIGOS.perfis[u]&&!LS_PERFIS[u])).map(l=>l.id);
+  for(let i=0;i<faltam.length;i+=50){
+    let r;
+    try{r=await sbFetch('/rest/v1/rpc/perfis_da_lista',{method:'POST',body:JSON.stringify({listas:faltam.slice(i,i+50)})},{'Content-Type':'application/json'})}catch(e){return}
+    if(r.status===404){LS2.semPerfisDaLista=true;return}
+    if(!r.ok)return;
+    let ps=[];try{ps=await r.json()}catch(e){}
+    (Array.isArray(ps)?ps:[]).forEach(p=>{if(p&&p.id&&!estaBloqueado(p.id))LS_PERFIS[p.id]=p});
+  }
 }
 // ── A aba (V4, 13/11): cada lista é uma pilha de até 3 fotos; viagem leva o
 // selo e a data. Viagens e Recentes deslizam pro lado. Em Listas só entra
 // viagem em planejamento: a que já teve Fui (feita_em) sai daqui.
+// A linha da lista guarda uma CÓPIA do nome, da foto e da categoria do spot,
+// e o banco não deixa mexer nela (039). Quando o spot é seu, a tela mostra o
+// de agora: foto posta depois e categoria trocada na ficha apareciam velhas.
+function lsVivos(){const m=new Map();(S.trips||[]).forEach(t=>(t._spots||[]).forEach(s=>m.set(s.id,s)));return m}
+function lsV(x){const s=x&&x.spot_id&&LS2.vivos?LS2.vivos.get(x.spot_id):null;return s?{nome:s.name||x.nome,foto:s.photo_url||x.foto,categoria:s.category||x.categoria}:x}
 function lsFotoCss(u,w){return u?' style="background-image:'+esc(cssUrl(fotoNaLargura(u,w)))+'"':''}
 // 10/12: a busca de Listas mora na lupa do topo (o campo fixo saiu da tela).
 function lsAbrirBusca(){
@@ -16229,7 +16333,7 @@ function lsAbrirBusca(){
   if(tela.classList.contains('ls-buscando'))setTimeout(()=>q.focus(),30);
 }
 function lsPilha(l,fotos){
-  const f=(fotos||(LS2.spots[l.id]||[]).map(x=>x.foto)).filter(Boolean).slice(0,3);
+  const f=(fotos||(LS2.spots[l.id]||[]).map(x=>lsV(x).foto)).filter(Boolean).slice(0,3);
   let h=0;for(const ch of String(l.id))h=(h*31+ch.charCodeAt(0))>>>0;
   const g=LS_GIROS[h%LS_GIROS.length];
   // a da frente (reta) é a mais nova; as duas de trás saem tortas
@@ -16237,10 +16341,17 @@ function lsPilha(l,fotos){
     +[2,1,0].map(k=>'<span class="lp-f'+(k?' lp-t'+k:'')+'"'+lsFotoCss(f[k],300)+'></span>').join('')
     +(l.tipo==='viagem'?'<span class="lp-selo">'+LS_AVIAO+'</span>':'')+'</span>';
 }
+// A linha de baixo da pilha. {tem:nome} = "tem <spot>" da busca, com o nome do
+// spot fora da tradução ("tem padaria na Lapa" ficava em português no inglês).
+function lsSubHTML(s){
+  if(!s)return'';
+  return '<span class="lp-sub">'+(typeof s==='object'?'tem <span data-sem-traduzir>'+esc(s.tem)+'</span>':esc(s))+'</span>';
+}
 function lsItem(l,sub){
   const s=sub!==undefined?sub:(l.tipo==='viagem'?(l.feita_em?'Viagem feita':lsQuando(l)):'');
+  // o nome é da pessoa: o app em inglês não traduz ("Amigos" virava "Friends")
   return '<button class="lp-item" onclick="lsVer(\''+esc(l.id)+'\')">'+lsPilha(l)
-    +'<span><span class="lp-nome">'+esc(l.nome)+'</span>'+(s?'<span class="lp-sub">'+esc(s)+'</span>':'')+'</span></button>';
+    +'<span><span class="lp-nome" data-sem-traduzir>'+esc(l.nome)+'</span>'+lsSubHTML(s)+'</span></button>';
 }
 // PRÓXIMAS VIAGENS EM LISTAS (08/12). As viagens criadas como próxima
 // (trips.proxima, ainda sem Fui) aparecem junto das listas de viagem, com a
@@ -16254,34 +16365,44 @@ function lsItemPx(t,sub){
   const fotos=sp.map(x=>x.photo_url).filter(Boolean);
   const s=sub!==undefined?sub:sp.length+(sp.length===1?' spot':' spots');
   return '<button class="lp-item" onclick="lsAbrirProxima(\''+esc(t.id)+'\')">'+lsPilha({id:t.id,tipo:'viagem'},fotos)
-    +'<span><span class="lp-nome">'+esc(t.name)+'</span>'+(s?'<span class="lp-sub">'+esc(s)+'</span>':'')+'</span></button>';
+    +'<span><span class="lp-nome">'+esc(t.name)+'</span>'+lsSubHTML(s)+'</span></button>';
 }
-let VIAGEM_VOLTA='';
+// var (não let): o goTo zera a marca ao chegar numa aba e roda desde a carga.
+var VIAGEM_VOLTA='';
 function lsAbrirProxima(id){VIAGEM_VOLTA='listas';openTrip(id)}
 // O voltar da tela de viagem: pra Listas quando veio de lá; senão, a Você.
 function voltarDaViagem(){
   if(VIAGEM_VOLTA==='listas'){VIAGEM_VOLTA='';lsAbrir();return}
   goTo('dashboard');loadDashboard();
 }
-function lsAba(a){LS2.aba=a;LS2.todas=false;lsPintar();const t=document.getElementById('listas');if(t)t.scrollTop=0}
+function lsAba(a){LS2.aba=a;LS2.todas=false;lsPintar();window.scrollTo(0,0)}
+function lsVerTodas(v){LS2.todas=!!v;lsPintar();if(v)window.scrollTo(0,0)}
 function lsFiltro(f){LS2.filtro=f;LS2.todas=false;lsPintar()}
 function lsLimpar(){LS2.q='';const i=document.getElementById('lsQ');if(i){i.value='';i.focus()}lsPintar()}
 function lsPintar(){
   const c=document.getElementById('lsCorpo');if(!c)return;
-  const cab=document.getElementById('lsCab');
-  if(LS2.erro){if(cab)cab.style.display='none';c.innerHTML='<div class="at-vazio">Não carregou. Confere a conexão.<br><button class="btn-primario" style="margin-top:16px" onclick="lsAbrir()">Tentar de novo</button></div>';return}
-  const px=lsProximas();
-  if(!LS2.listas.length&&!px.length){
+  LS2.vivos=lsVivos();
+  const cab=document.getElementById('lsCab'),tela=document.getElementById('listas'),lupa=document.getElementById('lsLupa');
+  // sem cabeçalho (vazio, erro) a lupa não tem o que abrir: some junto
+  const cabecalho=v=>{if(cab)cab.style.display=v?'':'none';if(lupa)lupa.style.display=v?'':'none';if(tela&&(!v||LS2.q))tela.classList.toggle('ls-buscando',!!v)};
+  if(!S.user)return;
+  // falhou mas já havia listas na memória (rede caiu): elas ficam na tela
+  if(LS2.erro&&!LS2.carregou){cabecalho(false);c.innerHTML='<div class="at-vazio">Não carregou. Confere a conexão.<br><button class="btn-primario" style="margin-top:16px" onclick="lsAbrir()">Tentar de novo</button></div>';return}
+  // 24/12: o vazio olha o que existe em QUALQUER aba. Com 0 listas e uma
+  // próxima viagem, tocar em Compartilhadas sumia com as abas, sem volta.
+  let temPx=false;try{temPx=proximasViagens().length>0}catch(e){}
+  if(!LS2.listas.length&&!temPx){
     // O vazio aprovado (quadro "Listas · vazia"): a única frase explicativa
     // permitida na aba.
-    if(cab)cab.style.display='none';
+    cabecalho(false);LS2.aba='suas';LS2.todas=false;
     c.innerHTML='<div class="ls-vazio"><div class="ls-leque">'+[0,1,2].map(i=>'<span class="ls-falsa ls-f'+i+'"></span>').join('')+'</div>'
       +'<p>Junte spots numa lista e chame quem vai com você.</p>'
       +'<button class="btn-primario btn-largo" onclick="lsAbrirNova()">Criar minha primeira lista</button></div>';
     return;
   }
+  const px=lsProximas();
+  cabecalho(true);
   if(cab){
-    cab.style.display='';
     cab.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.aba===LS2.aba)));
     cab.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===LS2.filtro)));
     const x=document.getElementById('lsLimpar');if(x)x.style.display=LS2.q?'':'none';
@@ -16296,6 +16417,8 @@ function lsPintar(){
   const grade=(ls,com)=>'<div class="lp-grade">'+pxs(com)+ls.map(l=>lsItem(l)).join('')+'</div>';
   const prat=(ls,com)=>'<div class="lp-prat">'+pxs(com)+ls.map(l=>lsItem(l)).join('')+'</div>';
   const nada=t=>'<p class="lp-nada">'+t+'</p>';
+  const voltarDeTodas='<button class="lp-voltar" onclick="lsVerTodas(false)">'+icon('back')+'Todas as listas</button>';
+  const botaoTodas=n=>'<button class="lp-todas" onclick="lsVerTodas(true)">Todas as listas<span>'+n+'</span></button>';
   const q=normName(LS2.q);
   let h='';
   if(q){
@@ -16306,27 +16429,35 @@ function lsPintar(){
     const achouPx=LS2.filtro==='listas'?[]:px.map(t=>{
       const sp=(t._spots||[]).filter(x=>normName(x.name).includes(q));
       return (normName(t.name).includes(q)||sp.length)?{t,sp}:null}).filter(Boolean);
-    h=achou.length||achouPx.length?'<div class="lp-grade">'+achouPx.map(a=>lsItemPx(a.t,a.sp.length?'tem '+a.sp[0].name:undefined)).join('')+achou.map(a=>lsItem(a.l,a.sp.length?'tem '+a.sp[0].nome:undefined)).join('')+'</div>'
+    h=achou.length||achouPx.length?'<div class="lp-grade">'+achouPx.map(a=>lsItemPx(a.t,a.sp.length?{tem:a.sp[0].name}:undefined)).join('')+achou.map(a=>lsItem(a.l,a.sp.length?{tem:a.sp[0].nome}:undefined)).join('')+'</div>'
       :nada('Nenhuma lista nem spot com “'+esc(LS2.q)+'”.');
   }else if(LS2.aba==='amigos'){
-    // uma prateleira por amigo
-    const ls=porFiltro(ativas),donos=[...new Set(ls.map(l=>l.dono_id))];
-    h=donos.map(d=>'<section class="lp-sec"><h2 class="lp-h2">'+plnAvatar(d,'p')+esc(plnPrimeiro(d)||'Amigo')+'</h2>'+prat(ls.filter(l=>l.dono_id===d))+'</section>').join('')
-      ||nada(LS2.filtro==='tudo'?'Quando um amigo chamar você pra uma lista, ela aparece aqui.':'Nenhuma lista de amigo assim.');
+    // uma prateleira por amigo. 24/12: a viagem feita há mais de 7 dias sumia
+    // de vez pra quem foi chamado; aqui também tem "Todas as listas".
+    const ls=porFiltro(LS2.todas?base:ativas),donos=[...new Set(ls.map(l=>l.dono_id))];
+    h=(LS2.todas?voltarDeTodas:'')+(donos.map(d=>'<section class="lp-sec"><h2 class="lp-h2">'+plnAvatar(d,'p')+'<span data-sem-traduzir>'+esc(plnPrimeiro(d)||'Amigo')+'</span></h2>'+prat(ls.filter(l=>l.dono_id===d))+'</section>').join('')
+      ||nada(LS2.filtro==='tudo'?'Quando um amigo chamar você pra uma lista, ela aparece aqui.':'Nenhuma lista de amigo assim.'));
+    if(!LS2.todas&&LS2.filtro==='tudo'&&base.length>ativas.length)h+=botaoTodas(base.length);
   }else if(LS2.filtro!=='tudo'){
     const ls=porFiltro(ativas),comPx=LS2.filtro==='viagens'&&px.length>0;
     h=ls.length||comPx?grade(ls,comPx):nada(LS2.filtro==='viagens'?'Nenhuma viagem em planejamento.':'Nenhuma lista ainda.');
   }else if(LS2.todas){
-    h='<button class="lp-voltar" onclick="LS2.todas=false;lsPintar()">'+icon('back')+'Todas as listas</button>'+grade(base,true);
+    h=voltarDeTodas+grade(base,true);
   }else{
     const vs=ativas.filter(viagem),ts=ativas.filter(l=>!viagem(l));
     if(vs.length||px.length)h+='<section class="lp-sec"><h2 class="lp-h2">Viagens</h2>'+prat(vs,true)+'</section>';
     if(ts.length)h+='<section class="lp-sec"><h2 class="lp-h2">Recentes</h2>'+prat(ts.slice(0,8))+'</section>';
     if(!vs.length&&!ts.length&&!px.length)h+=nada(base.length?'Nenhuma lista em aberto.':'Você ainda não criou uma lista.');
     // só aparece quando a tela não mostra tudo: muita lista, ou viagem já feita
-    if(ts.length>8||base.length>ativas.length)h+='<button class="lp-todas" onclick="LS2.todas=true;lsPintar();document.getElementById(\'listas\').scrollTop=0">Todas as listas<span>'+base.length+'</span></button>';
+    // (o número é o que abre: as listas e as próximas viagens)
+    if(ts.length>8||base.length>ativas.length)h+=botaoTodas(base.length+px.length);
   }
+  // Repintar a mesma vista (voltar de uma lista) não devolve a prateleira pro começo.
+  const vista=[LS2.aba,LS2.filtro,q,LS2.todas].join('|');
+  const rol=vista===LS2.vistaPintada?[...c.querySelectorAll('.lp-prat')].map(p=>p.scrollLeft):[];
+  LS2.vistaPintada=vista;
   c.innerHTML=h;hydrateIcons(c);
+  c.querySelectorAll('.lp-prat').forEach((p,i)=>{if(rol[i])p.scrollLeft=rol[i]});
 }
 // ── A lista aberta ──
 function lsVoltar(){
@@ -16334,10 +16465,26 @@ function lsVoltar(){
   goTo('listas');lsAbrir();
 }
 async function lsVer(id){
-  LS2.volta='';LS2.atual=id;LS2.novo=null;LS2.renota=null;LS2.vista='roteiro';goTo('lista');lsPintarDetalhe();
+  // pedido de "lugar novo" ou de turno vago de outra lista não vale pra esta
+  LS2.volta='';LS2.atual=id;LS2.novo=null;LS2.renota=null;LS2.vista='roteiro';LS2.poeDepois=null;LS2.vaga=null;goTo('lista');lsPintarDetalhe();
+  // aberta direto (Atividade, aviso do celular) com a carga da aba em voo: espera ela
+  if(LS2.carga)try{await LS2.carga}catch(e){}
+  if(LS2.atual!==id)return;
   const sp=LS2.spots[id]||[];
-  await carregarCurtidasDeSpot(sp.map(x=>x.spot_id).filter(Boolean));
-  if(LS2.atual===id)lsPintarDetalhe();
+  await Promise.all([carregarCurtidasDeSpot(sp.map(x=>x.spot_id).filter(Boolean)),lsCarregarVisiveis(sp)]);
+  // com o dedo arrastando uma linha a tela não é trocada por baixo dele
+  if(LS2.atual===id&&!LS_AR)lsPintarDetalhe();
+}
+// Quais spots dos OUTROS eu enxergo (o banco decide: amigo, e não é Quero ir
+// de viagem "Só eu vejo"). Só esses têm coração e ficha completa: curtir o
+// que não se vê dava "Não curtiu" sempre.
+async function lsCarregarVisiveis(sp){
+  const ids=[...new Set((sp||[]).filter(x=>x.spot_id&&S.user&&x.posto_por!==S.user.id).map(x=>x.spot_id))].filter(id=>!(LS2.visiveis&&LS2.visiveis.has(id)));
+  if(!ids.length)return;
+  const lotes=[];for(let i=0;i<ids.length;i+=100)lotes.push(ids.slice(i,i+100).join(','));
+  const rs=await Promise.all(lotes.map(l=>dbGet('spots','select=id&id=in.('+l+')')));
+  LS2.visiveis=LS2.visiveis||new Set();
+  rs.forEach(r=>{if(Array.isArray(r)&&!falhou(r))r.forEach(x=>LS2.visiveis.add(x.id))});
 }
 function lsNotaTxt(n){return String(n).replace('.',',')}
 // A linha de um spot. O spot é SEU: arrastar pra esquerda marca (ou desfaz) o
@@ -16345,9 +16492,9 @@ function lsNotaTxt(n){return String(n).replace('.',',')}
 // lista é sua): arrastar pra direita.
 function lsLinha(l,x,meus){
   const eu=S.user.id,dono=l.dono_id===eu,outro=x.posto_por!==eu;
-  const meu=x.spot_id?meus.get(x.spot_id):null;
+  const meu=x.spot_id?meus.get(x.spot_id):null,v=lsV(x);
   const foi=!!(meu&&meu.status==='been'),nota=foi?(Number(meu.my_rating)||0):0;
-  let meio='<span class="lp-tx"><b>'+esc(x.nome)+'</b>';
+  let meio='<span class="lp-tx"><b data-sem-traduzir>'+esc(v.nome)+'</b>';
   if(outro)meio+='<span class="lp-sub2">'+esc((plnPrimeiro(x.posto_por)||'Alguém')+' pôs')+'</span>';
   else if(foi&&(!nota||LS2.renota===x.id)){
     meio+='<span class="lp-estl">';
@@ -16355,33 +16502,34 @@ function lsLinha(l,x,meus){
     meio+='</span>';
   }
   meio+='</span>';
-  const cs=x.spot_id&&outro?(CURT_SPOT[x.spot_id]||{n:0,meu:false}):null;
+  const cs=x.spot_id&&outro&&LS2.visiveis&&LS2.visiveis.has(x.spot_id)?(CURT_SPOT[x.spot_id]||{n:0,meu:false}):null;
   const fim=cs?'<button class="coment-curtir'+(cs.meu?' on':'')+'" onclick="event.stopPropagation();curtirSpot(\''+esc(x.spot_id)+'\',lsPintarDetalhe)" aria-label="Curtir">'+icon('heart')+(cs.n?'<i>'+cs.n+'</i>':'')+'</button>'
     :(nota&&LS2.renota!==x.id?'<button class="lp-nt" onclick="event.stopPropagation();lsRenota(\''+esc(x.id)+'\')" aria-label="Nota '+lsNotaTxt(nota)+', trocar">'+lsNotaTxt(nota)+'</button>':'');
   const podeTirar=!outro||dono;
-  const linha='<span class="lp-foto"'+lsFotoCss(x.foto,220)+'></span>'+meio+fim;
+  const linha='<span class="lp-foto"'+lsFotoCss(v.foto,220)+'></span>'+meio+fim;
   // Spot que outra pessoa pôs: tocar abre a ficha dela (antes não fazia nada).
   const abreOutro=!meu&&x.spot_id&&outro?' onclick="lsAbrirDoOutro(\''+esc(x.spot_id)+'\')"':'';
   if(!meu&&!podeTirar)return '<div class="lp-linha lp-solta"'+abreOutro+'>'+linha+'</div>';
-  return '<div class="lp-arr'+(LS2.novo===x.id?' novo':'')+'" data-ls="'+esc(x.id)+'" data-fui="'+(meu?1:0)+'" data-tira="'+(podeTirar?1:0)+'">'
+  return '<div class="lp-arr'+(LS2.novo===x.id&&Date.now()-(LS2.novoEm||0)<700?' novo':'')+'" data-ls="'+esc(x.id)+'" data-fui="'+(meu?1:0)+'" data-tira="'+(podeTirar?1:0)+'">'
     +'<div class="lp-atras lp-esq">Tirar</div><div class="lp-atras lp-dir">'+(foi?'Desfazer':icon('check')+'Fui')+'</div>'
     +'<div class="lp-linha lp-frente"'+(meu?' onclick="lsAbrirSpot(\''+esc(meu.id)+'\')"':abreOutro)+'>'+linha+'</div></div>';
 }
 function lsPintarDetalhe(){
-  const box=document.getElementById('lsDetalhe');const l=LS2.listas.find(x=>x.id===LS2.atual);if(!box)return;
+  const box=document.getElementById('lsDetalhe');const l=LS2.listas.find(x=>x.id===LS2.atual);if(!box||!S.user)return;
   if(!l){
     // Lista que sumiu (apagada, saiu, ou a carga falhou logo depois de criar):
     // sem isto sobrava só a barra de voltar, ou a lista anterior.
     box.innerHTML='<div class="at-vazio">'+(LS2.erro?'Não carregou. Confere a conexão.':'Essa lista não existe mais.')+'<br><button class="btn-primario" style="margin-top:16px" onclick="lsAbrir()">Ver suas listas</button></div>';
     return;
   }
+  LS2.vivos=lsVivos();
   const eu=S.user.id,sp=LS2.spots[l.id]||[],ms=LS2.membros[l.id]||[],dono=l.dono_id===eu,viagem=l.tipo==='viagem';
   const meus=new Map(allSpotsFlat().map(s=>[s.id,s]));
   const qd=lsQuando(l);
   let chips='';
   if(!dono)chips+='<span class="lp-chip">de '+esc(plnPrimeiro(l.dono_id)||'amigo')+'</span>';
   if(viagem){
-    if(dono&&!l.feita_em)chips+='<button class="lp-chip" onclick="lsAbrirQuando()">'+(qd?esc(qd):icon('plus')+'Data')+'</button>';
+    if(dono)chips+='<button class="lp-chip" onclick="lsAbrirQuando()">'+(qd?esc(qd):icon('plus')+'Data')+'</button>';
     else if(qd)chips+='<span class="lp-chip">'+esc(qd)+'</span>';
   }
   const outros=ms.filter(m=>m.user_id!==eu);
@@ -16389,7 +16537,7 @@ function lsPintarDetalhe(){
   if(viagem&&dono&&!l.feita_em&&!l.roteiro_dias)chips+='<button class="lp-chip" onclick="lsAbrirRoteiro()">Roteiro</button>';
   if(dono)chips+='<button class="lp-chip" onclick="lsChamar()">'+icon('plus')+'Amigo</button>';
   // 09/12: "+" e "•••" ao lado do nome; o resto das ações mora no "•••".
-  let h='<div class="lp-lista"><div class="lp-titlinha"><h1 class="ls-tit lp-nomeh">'+esc(l.nome)+(viagem?'<span class="lp-selo">'+LS_AVIAO+'</span>':'')+'</h1>'
+  let h='<div class="lp-lista"><div class="lp-titlinha"><h1 class="ls-tit lp-nomeh"><span data-sem-traduzir>'+esc(l.nome)+'</span>'+(viagem?'<span class="lp-selo">'+LS_AVIAO+'</span>':'')+'</h1>'
     +'<span class="lp-acoes"><button class="lp-ic creme" onclick="lsAbrirPor()" aria-label="Adicionar spot">'+icon('plus')+'</button><button class="lp-ic" onclick="lsMais()" aria-label="Mais">•••</button></span></div>'
     +(chips?'<div class="lp-chips">'+chips+'</div>':'');
   const rot=!!(viagem&&l.roteiro_dias),noRot=rot&&LS2.vista!=='lista';
@@ -16399,7 +16547,7 @@ function lsPintarDetalhe(){
   else if(viagem){
     // os blocos da viagem são as categorias do app; bloco vazio não aparece
     h+=['food','hotel','experience'].map(cat=>{
-      const ss=sp.filter(x=>catSegura(x.categoria)===cat);
+      const ss=sp.filter(x=>catSegura(lsV(x).categoria)===cat);
       return ss.length?'<section class="lp-bloco"><h2 class="lp-h2">'+catLabel(cat)+'</h2>'+ss.map(x=>lsLinha(l,x,meus)).join('')+'</section>':'';
     }).join('');
   }else h+='<section class="lp-bloco">'+sp.map(x=>lsLinha(l,x,meus)).join('')+'</section>';
@@ -16418,7 +16566,7 @@ async function lsAbrirDoOutro(spotId){
   try{s=((await plnSpotsDeles())||[]).find(x=>x.id===spotId)}catch(e){}
   if(!s){
     const x=(LS2.spots[LS2.atual]||[]).find(y=>y.spot_id===spotId);if(!x)return;
-    s={id:spotId,name:x.nome,city:x.cidade||'',photo_url:x.foto||'',category:catSegura(x.categoria),user_id:x.posto_por};
+    s={id:spotId,name:x.nome,city:x.cidade||'',photo_url:x.foto||'',category:catSegura(x.categoria),user_id:x.posto_por,_soCopia:true};
   }
   telaAntesDaFicha='lista';abrirFichaDoSpotDeAmigo(s);
 }
@@ -16431,49 +16579,71 @@ async function lsFui(id){
   const s=lsMeuSpot(x.spot_id);if(!s)return;
   const antes=s.status,vai=antes==='been'?'want':'been';
   // 09/12: tirar um Fui mexe no histórico (pode ser de uma viagem antiga): pergunta.
-  if(antes==='been'&&await perguntar('Tirar o Fui?',(s.name||'Esse spot')+' volta pra Quero ir. Sua nota continua guardada.',[{rotulo:'Tirar o Fui',valor:'sim',tom:'perigo'}])!=='sim')return;
-  s.status=vai;LS2.novo=vai==='been'?id:null;LS2.renota=null;lsPintarDetalhe();
+  if(antes==='been'&&await perguntar('Tirar o Fui?',(s.name||'Esse spot')+' volta pra Quero ir. Sua nota continua guardada.',[{rotulo:'Tirar o Fui',valor:'sim',tom:'perigo'}])!=='sim'){lsPintarDetalhe();return}
+  s.status=vai;LS2.novo=vai==='been'?id:null;LS2.novoEm=Date.now();LS2.renota=null;lsPintarDetalhe();
   const{error}=await dbUpdate('spots',s.id,{status:vai});
   if(error){s.status=antes;LS2.novo=null;lsPintarDetalhe();toast('Não salvou',error.message||'Confere a conexão e tenta de novo.','alert');return}
   // primeiro Fui numa viagem em planejamento: ela vira viagem feita e sai da aba
   // Só o Fui do DONO fecha a viagem (um amigo da lista marcar Fui não tira
   // a viagem de todo mundo). Desfazer o único Fui reabre.
+  let aviso='';
   if(l.tipo==='viagem'&&l.dono_id===S.user.id){
     // 09/12: o 1º Fui no MEIO da viagem não fecha (sumia o roteiro dos outros dias).
     if(vai==='been'&&!l.feita_em&&lsPodeFechar(l)){
       const{error:e2}=await dbUpdate('listas',l.id,{feita_em:new Date().toISOString()});
-      if(!e2){l.feita_em=new Date().toISOString();lsPintarDetalhe();toast(l.nome+' virou viagem feita','Ela saiu da aba Listas.','check')}
-    }else if(vai==='want'&&l.feita_em){
-      const algumFui=(LS2.spots[l.id]||[]).some(y=>{const z=y.spot_id&&lsMeuSpot(y.spot_id);return z&&z.status==='been'});
-      if(!algumFui){const{error:e3}=await dbUpdate('listas',l.id,{feita_em:null});if(!e3){l.feita_em=null;lsPintarDetalhe()}}
-    }
+      if(!e2){l.feita_em=new Date().toISOString();lsPintarDetalhe();aviso=l.nome+' virou viagem feita'}
+    }else if(vai==='want'&&await lsReabrirSeSemFui(l)===false)toast('A viagem continua como feita','Não deu pra reabrir agora. Tenta de novo em alguns segundos.','alert');
   }
-  // dentro da lista, a folha "X agora é uma viagem" (da viagem antiga com os
-  // mesmos spots) não sobe por cima: o aviso da lista basta.
   // 22/12: o aviso "seus amigos passam a ver" ficava desligado aqui.
-  try{conferirViagensQueViraram(false);atualizarPlacar()}catch(e){}
+  // 24/12: se a folha "X agora é uma viagem" subiu, o aviso não sobe por cima dela.
+  let folha=false;
+  try{folha=conferirViagensQueViraram(false)===true;atualizarPlacar()}catch(e){}
+  if(aviso&&!folha)toast(aviso,'','check');
+}
+// Viagem feita que ficou sem nenhum Fui do dono volta a ser viagem em
+// planejamento. Antes só o "desfazer" da linha reabria: tirar o Fui pela ficha
+// ou tirar o spot da lista deixava "Viagem feita" sem Fui nenhum.
+async function lsReabrirSeSemFui(l){
+  if(!l||l.tipo!=='viagem'||!S.user||l.dono_id!==S.user.id||!l.feita_em)return;
+  // sem os spots da conta carregados não dá pra dizer "nenhum Fui"
+  if(!DADOS_DA_CONTA)return;
+  const algumFui=(LS2.spots[l.id]||[]).some(y=>{const z=y.spot_id&&lsMeuSpot(y.spot_id);return z&&z.status&&z.status!=='want'});
+  if(algumFui)return;
+  const{error}=await dbUpdate('listas',l.id,{feita_em:null});
+  if(error)return false;
+  l.feita_em=null;const viva=LS2.listas.find(x=>x.id===l.id);if(viva)viva.feita_em=null;
+  if(telaAtual()==='lista'&&LS2.atual===l.id)lsPintarDetalhe();
+  return true;
 }
 // A viagem pode fechar (virar feita e sair de Listas)? Com data: só depois do
 // último dia. Sem data e com roteiro: não sozinha. Sem data nem roteiro: sim.
 function lsPodeFechar(l){
   const fim=lsData(l.data_fim);
-  if(fim)return Date.now()>fim.getTime()+864e5;
+  if(fim)return Date.now()>=new Date(fim.getFullYear(),fim.getMonth(),fim.getDate()+1).getTime();
   return !(Number(l.roteiro_dias)>0);
 }
 async function lsNota(id,n){
+  if(Date.now()-LS2.arrastou<350)return;
   const x=(LS2.spots[LS2.atual]||[]).find(y=>y.id===id);if(!x)return;
   const s=lsMeuSpot(x.spot_id);if(!s)return;
   const antes=s.my_rating;
+  // as estrelas somem depois da nota: o 2º toque não cai na linha (abria a ficha)
+  LS2.arrastou=Date.now();
   s.my_rating=n;LS2.novo=null;LS2.renota=null;lsPintarDetalhe();
-  const{error}=await dbUpdate('spots',s.id,{my_rating:n});
-  if(error){s.my_rating=antes;lsPintarDetalhe();toast('Não salvou',error.message||'Confere a conexão e tenta de novo.','alert')}
+  // uma gravação por vez, na ordem dos toques (a 1ª, lenta, chegava depois da 2ª e ficava valendo)
+  const vez=LS2.notaVez=(LS2.notaVez||0)+1;
+  const grava=LS2.notaFila=(LS2.notaFila||Promise.resolve()).then(()=>dbUpdate('spots',s.id,{my_rating:n}));
+  const{error}=await grava;
+  if(error&&vez===LS2.notaVez){s.my_rating=antes;lsPintarDetalhe();toast('Não salvou',error.message||'Confere a conexão e tenta de novo.','alert')}
 }
 function lsRenota(id){LS2.renota=id;LS2.novo=null;lsPintarDetalhe()}
 // Arrasto da linha: esquerda = Fui, direita = tirar da lista.
 let LS_AR=null;
 document.addEventListener('pointerdown',e=>{
   const f=e.target.closest&&e.target.closest('.lp-frente');
-  if(!f||e.target.closest('button'))return;
+  // as estrelas ocupam o meio da linha: o arrasto pode começar nelas
+  const bt=e.target.closest('button');
+  if(!f||(bt&&!bt.closest('.lp-estl')))return;
   LS_AR={f,cx:f.parentElement,x:e.clientX,y:e.clientY,dx:0,ok:false};
 });
 document.addEventListener('pointermove',e=>{
@@ -16514,15 +16684,22 @@ function lsKm(a,b){
   const h=Math.sin(dy/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dx/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
-function lsAndar(km){return km<1?(Math.max(1,Math.round(km*20))*50)+' m a pé':km.toFixed(1).replace('.',',')+' km'}
+// Mesmo lugar não tem distância; 975 m+ já é "1,0 km" (saía "1000 m a pé").
+function lsAndar(km){
+  if(!(km>=0.025))return'';
+  if(km<0.975)return (Math.max(1,Math.round(km*20))*50)+' m a pé';
+  return (km>=100?String(Math.round(km)):km.toFixed(1).replace('.',','))+' km';
+}
 function lsDiaData(l,d){
   const a=lsData(l.data_ini);if(!a)return'';
   a.setDate(a.getDate()+d-1);
+  // roteiro maior que a viagem: o dia que passa da volta não ganha data
+  const fim=lsData(l.data_fim);if(fim&&a>fim)return'';
   // 09/12: em inglês, "Fri Jan 15" (era "Fri 15/01", ao lado de "15–17 Jan").
   if(window.IDIOMA==='en')return ' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][a.getDay()]+', '+MES_EN[a.getMonth()]+' '+a.getDate();
-  return ' · '+LS_DSEM[a.getDay()]+' '+a.getDate()+'/'+String(a.getMonth()+1).padStart(2,'0');
+  return ' · '+LS_DSEM[a.getDay()]+' '+String(a.getDate()).padStart(2,'0')+'/'+String(a.getMonth()+1).padStart(2,'0');
 }
-function lsNoRoteiro(l,x){return !!(x.dia&&x.dia<=l.roteiro_dias)}
+function lsNoRoteiro(l,x){return !!(x.dia&&x.dia<=l.roteiro_dias&&x.turno!=null&&x.turno>=0&&x.turno<=3)}
 function lsVista(v){LS2.vista=v;lsPintarDetalhe()}
 function lsRoteiroHTML(l,sp,dono){
   const n=l.roteiro_dias,mais='<span class="lp-mais2">'+icon('plus')+'</span>';
@@ -16532,18 +16709,24 @@ function lsRoteiroHTML(l,sp,dono){
     h+='<section class="lp-bloco"><h2 class="lp-h2 lp-diah"><span>Dia '+d+'<small>'+esc(lsDiaData(l,d))+'</small></span>'
       +'</h2>';
     for(let k=0;k<4;k++){
-      const x=sp.find(y=>y.dia===d&&y.turno===k);
-      if(!x){h+='<button class="lp-turno falta" onclick="lsVaga('+d+','+k+')"><i>'+LS_TURNOS[k]+'</i><b>'+(k%2?'Falta um '+LS_TURNOS[k].toLowerCase():'Livre')+'</b>'+mais+'</button>';continue}
-      const c=lsCoord(x);
-      if(antes&&c)h+='<div class="lp-perto">'+lsAndar(lsKm(antes,c))+'</div>';
-      if(c)antes=c;
-      h+='<button class="lp-turno" onclick="lsMover(\''+esc(x.id)+'\')"><i>'+LS_TURNOS[k]+'</i><span class="lp-foto"'+lsFotoCss(x.foto,220)+'></span><b>'+esc(x.nome)+'</b></button>';
+      // 24/12: dois spots no mesmo turno (dois aparelhos ao mesmo tempo, ou uma
+      // troca que falhou no meio) e a tela só desenhava um: o outro sumia do
+      // roteiro inteiro. Aparecem os dois; dá pra mover qualquer um.
+      const xs=sp.filter(y=>y.dia===d&&y.turno===k);
+      if(!xs.length){h+='<button class="lp-turno falta" onclick="lsVaga('+d+','+k+')"><i>'+LS_TURNOS[k]+'</i><b>'+(k%2?'Falta um '+LS_TURNOS[k].toLowerCase():'Livre')+'</b>'+mais+'</button>';continue}
+      xs.forEach((x,i)=>{
+        const c=lsCoord(x),perto=antes&&c?lsAndar(lsKm(antes,c)):'';
+        if(perto)h+='<div class="lp-perto">'+perto+'</div>';
+        // spot sem coordenada no meio (o de um amigo): a distância não pula por cima dele
+        antes=c;
+        h+='<button class="lp-turno" onclick="lsMover(\''+esc(x.id)+'\')"><i>'+(i?'':LS_TURNOS[k])+'</i><span class="lp-foto"'+lsFotoCss(lsV(x).foto,220)+'></span><b data-sem-traduzir>'+esc(lsV(x).nome)+'</b></button>';
+      });
     }
     h+='</section>';
   }
 
   const so=sp.filter(x=>!lsNoRoteiro(l,x));
-  if(so.length)h+='<section class="lp-bloco"><h2 class="lp-h2">Se der tempo</h2>'+so.map(x=>'<button class="lp-turno lp-solto" onclick="lsMover(\''+esc(x.id)+'\')"><span class="lp-foto"'+lsFotoCss(x.foto,220)+'></span><b>'+esc(x.nome)+'</b></button>').join('')+'</section>';
+  if(so.length)h+='<section class="lp-bloco"><h2 class="lp-h2">Se der tempo</h2>'+so.map(x=>'<button class="lp-turno lp-solto" onclick="lsMover(\''+esc(x.id)+'\')"><span class="lp-foto"'+lsFotoCss(lsV(x).foto,220)+'></span><b data-sem-traduzir>'+esc(lsV(x).nome)+'</b></button>').join('')+'</section>';
 
   return h;
 }
@@ -16553,6 +16736,17 @@ async function lsGravaPos(x,dia,turno){
   return !error;
 }
 function lsNaoSalvou(){toast('Não salvou','Tenta de novo em alguns segundos.','alert')}
+// Gravação do roteiro que falhou: a tela pega o estado de verdade. Se o spot
+// ainda está na lista (foi só a rede), a folha fica aberta pra tentar de novo;
+// se saiu (outro aparelho tirou, a lista acabou), a folha fecha.
+async function lsFalhouNoRoteiro(id){
+  const lista=LS2.atual;
+  await lsCarregar();
+  if(LS2.atual!==lista)return;
+  lsPintarDetalhe();
+  if((LS2.spots[lista]||[]).some(y=>y.id===id))lsPintarRot();else lsFecharRot();
+  lsNaoSalvou();
+}
 // a folha do roteiro: quantos dias, mover um spot, preencher um turno vago
 function lsAbrirRoteiro(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
@@ -16561,12 +16755,16 @@ function lsAbrirRoteiro(){
   lsPintarRot();showOv('ov-lsrot');
 }
 function lsMover(id){
+  if(Date.now()-LS2.arrastou<350)return;
   const l=LS2.listas.find(x=>x.id===LS2.atual);const x=l&&(LS2.spots[l.id]||[]).find(y=>y.id===id);if(!x)return;
   const dentro=lsNoRoteiro(l,x);
   LSR.modo='mover';LSR.id=id;LSR.d=dentro?x.dia:1;LSR.k=dentro?x.turno:0;
   lsPintarRot();showOv('ov-lsrot');
 }
-function lsVaga(d,k){LSR.modo='vago';LSR.d=d;LSR.k=k;lsPintarRot();showOv('ov-lsrot')}
+// Fecha a folha do roteiro e marca a hora: o 2º toque de um toque duplo caía no
+// turno (ou na linha) que aparecia embaixo do dedo e abria outra folha.
+function lsFecharRot(){LS2.arrastou=Date.now();closeOv('ov-lsrot')}
+function lsVaga(d,k){if(Date.now()-LS2.arrastou<350)return;LSR.modo='vago';LSR.d=d;LSR.k=k;lsPintarRot();showOv('ov-lsrot')}
 function lsRotDias(n){LSR.dias=Math.max(1,Math.min(30,LSR.dias+n));lsPintarRot()}
 function lsRotDia(d){LSR.d=d;lsPintarRot()}
 function lsRotTurno(k){LSR.k=k;lsPintarRot()}
@@ -16576,7 +16774,7 @@ function lsPintarRot(){
   let h='';
   if(LSR.modo==='dias'){
     const menos='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
-    h='<div class="sheet-title">Roteiro de '+esc(l.nome)+'</div>'
+    h='<div class="sheet-title">Roteiro de <span data-sem-traduzir>'+esc(l.nome)+'</span></div>'
       +'<div class="lp-dias"><button onclick="lsRotDias(-1)" aria-label="Um dia a menos">'+menos+'</button><span>'+LSR.dias+'<small>'+(LSR.dias===1?'dia':'dias')+'</small></span><button onclick="lsRotDias(1)" aria-label="Um dia a mais">'+icon('plus')+'</button></div>'
       +'<button class="sheet-cta" id="lsRotBt" onclick="lsCriarRoteiro()">Montar roteiro</button>';
   }else if(LSR.modo==='mover'){
@@ -16585,9 +16783,9 @@ function lsPintarRot(){
     let pd='',pt='';
     for(let d=1;d<=l.roteiro_dias;d++)pd+='<button onclick="lsRotDia('+d+')" aria-pressed="'+(LSR.d===d)+'">Dia '+d+'</button>';
     LS_TURNOS.forEach((t,k)=>{pt+='<button onclick="lsRotTurno('+k+')" aria-pressed="'+(LSR.k===k)+'">'+t+'</button>'});
-    h='<div class="sheet-title">'+esc(x.nome)+'</div><div class="lp-cal">'
+    h='<div class="sheet-title" data-sem-traduzir>'+esc(lsV(x).nome)+'</div><div class="lp-cal">'
       +'<p class="lp-mvg">Dia</p><div class="lp-pils">'+pd+'</div><p class="lp-mvg">Turno</p><div class="lp-pils">'+pt+'</div>'
-      +(la?'<p class="lp-dica">'+esc(la.nome)+' está nesse turno e '+(dentro?'troca de lugar':'vai pra Se der tempo')+'.</p>':'')+'</div>'
+      +(la?'<p class="lp-dica"><span data-sem-traduzir>'+esc(lsV(la).nome)+'</span> está nesse turno e '+(dentro?'troca de lugar':'vai pra Se der tempo')+'.</p>':'')+'</div>'
       +'<button class="sheet-cta" id="lsRotBt" onclick="lsPorAqui()">Pôr aqui</button>'
       +(dentro?'<button class="ls-apagar lp-semdata" onclick="lsForaDoRoteiro()">Tirar do roteiro</button>':'');
   }else if(LSR.modo==='vago'){
@@ -16596,25 +16794,47 @@ function lsPintarRot(){
     const so=sp.filter(x=>!lsNoRoteiro(l,x)).sort((a,b)=>peso(a)-peso(b));
     const mais='<span class="lp-mais2">'+icon('plus')+'</span>';
     h='<div class="sheet-title">Dia '+LSR.d+' · '+LS_TURNOS[LSR.k]+'</div>'
-      +(so.length?'<p class="lp-rot">Da viagem, fora do roteiro</p>'+so.map(x=>'<button class="ls-linha lp-vagal" onclick="lsEscolherVaga(\''+esc(x.id)+'\')"><span class="place-thumb"'+(x.foto?' style="background:center/cover url('+escUrl(fotoNaLargura(x.foto,220))+')"':'')+'></span><span class="cid-txt"><span class="cid-nome">'+esc(x.nome)+'</span><span class="cid-linha">'+esc(x.cidade||'')+'</span></span>'+mais+'</button>').join(''):'')
-      +'<button class="lp-sec2 lp-sec2f" onclick="lsVagaNovo()">Adicionar outro spot</button>';
+      +(so.length?'<p class="lp-rot">Da viagem, fora do roteiro</p>'+so.map(x=>'<button class="ls-linha lp-vagal" onclick="lsEscolherVaga(\''+esc(x.id)+'\')"><span class="place-thumb"'+lsFotoCss(x.foto,220)+'></span><span class="cid-txt"><span class="cid-nome" data-sem-traduzir>'+esc(x.nome)+'</span><span class="cid-linha">'+esc(x.cidade||'')+'</span></span>'+mais+'</button>').join(''):'')
+      ;
+    // com muitos spots fora do roteiro o botão ficava no fim de uma rolagem enorme: sobe pra antes da lista
+    const outro='<button class="lp-sec2 lp-sec2f" onclick="lsVagaNovo()">Adicionar outro spot</button>',corte=h.indexOf('<p class="lp-rot">');
+    h=so.length>5&&corte>0?h.slice(0,corte)+outro+h.slice(corte):h+outro;
   }
   box.innerHTML=h;hydrateIcons(box);
 }
 async function lsCriarRoteiro(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   const bt=document.getElementById('lsRotBt');if(bt)bt.disabled=true;
-  const{error}=await dbUpdate('listas',l.id,{roteiro_dias:LSR.dias});
+  // sobra de um roteiro apagado (a limpeza falhou) não reaparece nos turnos
+  const sobra=(LS2.spots[l.id]||[]).filter(x=>x.dia!=null||x.turno!=null);
+  if(sobra.length&&(await Promise.all(sobra.map(x=>lsGravaPos(x,null,null)))).includes(false)){if(bt)bt.disabled=false;lsNaoSalvou();return}
+  const dias=LSR.dias;
+  const{error}=await dbUpdate('listas',l.id,{roteiro_dias:dias});
   if(error){if(bt)bt.disabled=false;lsNaoSalvou();return}
-  l.roteiro_dias=LSR.dias;LS2.vista='roteiro';
-  closeOv('ov-lsrot');lsPintarDetalhe();
-  const t=document.getElementById('lista');if(t)t.scrollTop=0;
+  l.roteiro_dias=dias;const viva=LS2.listas.find(x=>x.id===l.id);if(viva)viva.roteiro_dias=dias;
+  if(LS2.atual!==l.id)return;
+  LS2.vista='roteiro';
+  lsFecharRot();lsPintarDetalhe();
+  window.scrollTo(0,0);
 }
 async function lsDiaMais(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l||l.roteiro_dias>=30)return;
-  const{error}=await dbUpdate('listas',l.id,{roteiro_dias:l.roteiro_dias+1});
-  if(error){lsNaoSalvou();return}
-  l.roteiro_dias++;lsPintarDetalhe();
+  // um por vez: dois toques com rede lenta deixavam a tela com um dia a mais que o banco
+  if(LS2.maisDia)return;LS2.maisDia=true;
+  try{
+    // spot gravado num dia que não existe mais não pula pro dia novo
+    const sobra=(LS2.spots[l.id]||[]).filter(x=>x.dia>l.roteiro_dias);
+    if(sobra.length&&(await Promise.all(sobra.map(x=>lsGravaPos(x,null,null)))).includes(false)){lsNaoSalvou();return}
+    const n=l.roteiro_dias+1;
+    const{error}=await dbUpdate('listas',l.id,{roteiro_dias:n});
+    if(error){lsNaoSalvou();return}
+    l.roteiro_dias=n;const viva=LS2.listas.find(x=>x.id===l.id);if(viva)viva.roteiro_dias=n;
+  }finally{LS2.maisDia=false}
+  if(LS2.atual!==l.id)return;
+  LS2.vista='roteiro';lsPintarDetalhe();
+  // o dia nasce no fim: a tela vai até ele (em roteiro longo parecia que nada tinha acontecido)
+  const hs=document.querySelectorAll('#lsDetalhe .lp-diah');
+  if(hs.length)try{hs[hs.length-1].scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
 }
 // Tirar um dia: os spots dele vão pra "Se der tempo" e os dias de depois sobem.
 async function lsTirarDia(d){
@@ -16622,10 +16842,17 @@ async function lsTirarDia(d){
   // 09/12: apagava o dia inteiro num toque, até em lista compartilhada.
   if(await perguntar('Tirar o dia '+d+'?','Os spots dele vão pra "Se der tempo" e os dias seguintes sobem.',[{rotulo:'Tirar o dia',valor:'sim',tom:'perigo'}])!=='sim')return;
   const sp=LS2.spots[l.id]||[];
-  const ok=await Promise.all(sp.filter(x=>x.dia&&x.dia>=d).map(x=>x.dia===d?lsGravaPos(x,null,null):lsGravaPos(x,x.dia-1,x.turno)));
-  if(ok.includes(false)){await lsCarregar();lsPintarDetalhe();lsNaoSalvou();return}
+  // 24/12: falhando no meio, metade dos spots já tinha mudado de dia e a
+  // pessoa, tentando de novo, tirava o dia errado. Agora volta tudo.
+  const mexe=sp.filter(x=>x.dia&&x.dia>=d),eram=mexe.map(x=>[x,x.dia,x.turno]);
+  const desfaz=async()=>{
+    await Promise.all(eram.filter(a=>a[0].dia!==a[1]||a[0].turno!==a[2]).map(a=>lsGravaPos(a[0],a[1],a[2])));
+    await lsCarregar();lsPintarDetalhe();lsNaoSalvou();
+  };
+  const ok=await Promise.all(mexe.map(x=>x.dia===d?lsGravaPos(x,null,null):lsGravaPos(x,x.dia-1,x.turno)));
+  if(ok.includes(false)){await desfaz();return}
   const{error}=await dbUpdate('listas',l.id,{roteiro_dias:l.roteiro_dias-1});
-  if(error){await lsCarregar();lsPintarDetalhe();lsNaoSalvou();return}
+  if(error){await desfaz();return}
   l.roteiro_dias--;lsPintarDetalhe();
   toast('Dia tirado','Os spots dele foram pra Se der tempo.','check');
 }
@@ -16637,32 +16864,51 @@ async function lsPorAqui(){
   // quem estava lá troca de lugar com o que chega (ou vai pra Se der tempo)
   let ok=true;
   if(la)ok=await lsGravaPos(la,dentro?x.dia:null,dentro?x.turno:null);
-  if(ok)ok=await lsGravaPos(x,LSR.d,LSR.k);
+  if(ok){
+    ok=await lsGravaPos(x,LSR.d,LSR.k);
+    // o que chegava não gravou: quem saiu do turno volta pra ele
+    if(!ok&&la)await lsGravaPos(la,LSR.d,LSR.k);
+  }
   if(!ok){await lsCarregar();lsNaoSalvou()}
-  closeOv('ov-lsrot');lsPintarDetalhe();
+  lsFecharRot();lsPintarDetalhe();
 }
 async function lsForaDoRoteiro(){
   const x=(LS2.spots[LS2.atual]||[]).find(y=>y.id===LSR.id);if(!x)return;
-  if(!await lsGravaPos(x,null,null)){lsNaoSalvou();return}
-  closeOv('ov-lsrot');lsPintarDetalhe();
+  // não gravou (o spot pode ter saído da lista por outro aparelho): a tela se atualiza
+  if(!await lsGravaPos(x,null,null)){await lsFalhouNoRoteiro(x.id);return}
+  lsFecharRot();lsPintarDetalhe();
 }
 async function lsEscolherVaga(id){
   const x=(LS2.spots[LS2.atual]||[]).find(y=>y.id===id);if(!x)return;
-  if(!await lsGravaPos(x,LSR.d,LSR.k)){lsNaoSalvou();return}
-  closeOv('ov-lsrot');lsPintarDetalhe();
+  // um toque por vez: dois toques seguidos punham dois spots no mesmo turno
+  if(LSR.gravando)return;LSR.gravando=true;
+  try{
+    if(!await lsGravaPos(x,LSR.d,LSR.k)){await lsFalhouNoRoteiro(x.id);return}
+    lsFecharRot();lsPintarDetalhe();
+  }finally{LSR.gravando=false}
 }
 // turno vago preenchido com um spot que ainda não está na viagem
-function lsVagaNovo(){closeOv('ov-lsrot');lsAbrirPor({d:LSR.d,k:LSR.k})}
+function lsVagaNovo(){lsFecharRot();lsAbrirPor({d:LSR.d,k:LSR.k})}
 // O "•••" da lista aberta (09/12): o que antes eram botões espalhados.
 async function lsRenomear(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l||l.dono_id!==S.user.id)return;
-  const n=await pedirTexto('Nome da lista',l.nome||'','Salvar');if(n==null)return;
-  const nome=n.replace(/\s+/g,' ').trim().slice(0,80);
-  if(!nome||nome===l.nome)return;
-  if(textoBarrado(nome)){avisarConteudoBarrado();return}
-  const{error}=await dbUpdate('listas',l.id,{nome});
-  if(error){toast('Não salvou','Tenta de novo em alguns segundos.','alert');return}
-  l.nome=nome;lsPintarDetalhe();
+  let atual=l.nome||'';
+  for(;;){
+    const n=await pedirTexto('Nome da lista',atual,'Salvar');if(n==null)return;
+    const nome=n.replace(/\s+/g,' ').trim().slice(0,80);
+    if(!nome||nome===l.nome)return;
+    atual=nome;
+    if(textoBarrado(nome)){avisarConteudoBarrado();continue}
+    const{error}=await dbUpdate('listas',l.id,{nome});
+    if(error){
+      toast('Não salvou','Tenta de novo em alguns segundos.','alert');
+      await lsCarregar();
+      if(!LS2.listas.some(x=>x.id===l.id)){if(telaAtual()==='lista')lsPintarDetalhe();return}
+      continue;
+    }
+    l.nome=nome;const viva=LS2.listas.find(x=>x.id===l.id);if(viva)viva.nome=nome;
+    lsPintarDetalhe();return;
+  }
 }
 async function lsMais(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
@@ -16689,10 +16935,14 @@ async function lsMais(){
 async function lsApagarRoteiro(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   if(!await perguntar('Apagar o roteiro?','Os spots continuam na viagem.',[{rotulo:'Apagar',valor:'sim',tom:'perigo'}]))return;
+  // 24/12: zerava o roteiro e SÓ DEPOIS limpava os spots, sem olhar se limpou:
+  // o roteiro seguinte nascia com os spots nos turnos antigos.
+  const com=(LS2.spots[l.id]||[]).filter(x=>x.dia!=null||x.turno!=null),eram=com.map(x=>[x,x.dia,x.turno]);
+  const desfaz=async()=>{await Promise.all(eram.filter(a=>a[0].dia!==a[1]||a[0].turno!==a[2]).map(a=>lsGravaPos(a[0],a[1],a[2])));lsPintarDetalhe();lsNaoSalvou()};
+  if((await Promise.all(com.map(x=>lsGravaPos(x,null,null)))).includes(false)){await desfaz();return}
   const{error}=await dbUpdate('listas',l.id,{roteiro_dias:null});
-  if(error){lsNaoSalvou();return}
+  if(error){await desfaz();return}
   l.roteiro_dias=null;
-  await Promise.all((LS2.spots[l.id]||[]).filter(x=>x.dia).map(x=>lsGravaPos(x,null,null)));
   lsPintarDetalhe();
 }
 // ── Quando: ida e volta no calendário. O ano troca num toque; o mês, pelas
@@ -16727,6 +16977,9 @@ function lsPintarQuando(){
     const ts=+new Date(y,m,d),cl=(ts===LSQ.ini||ts===LSQ.fim)?'ponta':(LSQ.ini&&LSQ.fim&&ts>LSQ.ini&&ts<LSQ.fim?'meio':'');
     g+='<button onclick="lsDia('+ts+')"'+(cl?' class="'+cl+'"':'')+'>'+d+'</button>';
   }
+  // sempre 6 linhas: com 4, 5 ou 6 a folha mudava de altura e o 2º toque na
+  // seta caía no ano ou num dia
+  for(let i=prim+tot;i<42;i++)g+='<span></span>';
   const n=LSQ.ini&&LSQ.fim?Math.round((LSQ.fim-LSQ.ini)/864e5)+1:0;
   const res=!LSQ.ini?'Toque no dia da ida':!LSQ.fim?'Agora o dia da volta'
     :lsQuando({data_ini:lsIso(new Date(LSQ.ini)),data_fim:lsIso(new Date(LSQ.fim))})+' · '+n+(n===1?' dia':' dias');
@@ -16745,10 +16998,14 @@ async function lsSalvarQuando(tirar){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l||(!tirar&&!LSQ.ini))return;
   const novo=tirar?{data_ini:null,data_fim:null,quando:null}
     :{data_ini:lsIso(new Date(LSQ.ini)),data_fim:lsIso(new Date(LSQ.fim||LSQ.ini)),quando:null};
+  // viagem que fechou com a data errada reabre quando a data nova ainda não passou
+  if(l.feita_em&&!tirar&&!lsPodeFechar(Object.assign({},l,novo)))novo.feita_em=null;
   const bt=document.getElementById('lsQuandoBt');if(bt)bt.disabled=true;
   const{error}=await dbUpdate('listas',l.id,novo);
   if(error){if(bt)bt.disabled=false;toast('Não salvou','Tenta de novo em alguns segundos.','alert');return}
-  Object.assign(l,novo);closeOv('ov-lsquando');lsPintarDetalhe();
+  // a recarga troca os objetos: a data vai pra lista de agora, e a folha só fecha se ainda é a dela
+  Object.assign(l,novo);const viva=LS2.listas.find(x=>x.id===l.id);if(viva&&viva!==l)Object.assign(viva,novo);
+  if(LS2.atual===l.id){closeOv('ov-lsquando');lsPintarDetalhe()}
 }
 // Criar (quadro "Criar"): Uma viagem / Uma lista → nome e com quem. A data da
 // viagem é posta depois, dentro dela, no calendário.
@@ -16756,7 +17013,7 @@ async function lsAbrirNova(){
   LS2.nova={tipo:null,nome:'',quando:'',com:new Set()};
   lsPintarNova();showOv('ov-novalista');
   try{await plnCarregarAmigos()}catch(e){}
-  if(LS2.nova&&LS2.nova.tipo)lsPintarNova();
+  lsPintarCom();
 }
 function lsPintarNova(){
   const box=document.getElementById('lsNova');const n=LS2.nova;if(!box||!n)return;
@@ -16766,15 +17023,24 @@ function lsPintarNova(){
       +'<button class="ls-tipo" onclick="LS2.nova.tipo=\'tema\';lsPintarNova()"><b>Uma lista</b><span>Um tema: bares pra sexta, cafés</span></button></div>';
     return;
   }
-  const amigos=(PLN_AMIGOS.perfis?Object.values(PLN_AMIGOS.perfis):[]).filter(p=>p&&p.id&&!estaBloqueado(p.id));
   box.innerHTML='<div class="sheet-title">'+(n.tipo==='viagem'?'Uma viagem':'Uma lista')+'</div>'
     +'<label class="nt-label">'+(n.tipo==='viagem'?'Para onde':'Nome')+'</label>'
     +'<input class="nt-input" id="lsNome" maxlength="80" placeholder="'+(n.tipo==='viagem'?'Portugal':'Pra ir com a Nati')+'" value="'+esc(n.nome)+'" oninput="LS2.nova.nome=this.value">'
-    +(amigos.length?'<label class="nt-label">Com quem (recebem um aviso e já entram)</label><div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa'+(n.com.has(p.id)?' on':'')+'" onclick="lsMarcar(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>':'')
+    +'<div id="lsComBox"></div>'
     +'<button class="sheet-cta" id="lsCriarBt" onclick="lsCriar()">Criar</button>';
+  lsPintarCom();
+}
+// "Com quem": só este pedaço é redesenhado (marcar alguém, amigos que chegam).
+// Redesenhar a folha inteira recriava o campo do nome e o teclado fechava.
+function lsPintarCom(){
+  const box=document.getElementById('lsComBox');const n=LS2.nova;if(!box||!n||!n.tipo||n.chamando)return;
+  const amigos=(PLN_AMIGOS.perfis?Object.values(PLN_AMIGOS.perfis):[]).filter(p=>p&&p.id&&!estaBloqueado(p.id));
+  // quem deixou de ser amigo sai da escolha
+  [...n.com].forEach(id=>{if(!amigos.some(p=>p.id===id))n.com.delete(id)});
+  box.innerHTML=amigos.length?'<label class="nt-label">Com quem (recebem um aviso e já entram)</label><div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa'+(n.com.has(p.id)?' on':'')+'" onclick="lsMarcar(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span data-sem-traduzir>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>':'';
   hydrateIcons(box);
 }
-function lsMarcar(id){const n=LS2.nova;if(!n)return;if(n.com.has(id))n.com.delete(id);else n.com.add(id);lsPintarNova()}
+function lsMarcar(id){const n=LS2.nova;if(!n)return;if(n.com.has(id))n.com.delete(id);else n.com.add(id);lsPintarCom()}
 async function lsCriar(){
   const n=LS2.nova;if(!n)return;
   const nome=String(n.nome||'').trim();if(!nome){toast('Falta o nome','','alert');return}
@@ -16783,73 +17049,115 @@ async function lsCriar(){
   const{data,error}=await dbInsert('listas',{dono_id:S.user.id,nome,tipo:n.tipo,destino:n.tipo==='viagem'?nome:null,quando:String(n.quando||'').trim()||null});
   if(error||!data){if(bt){bt.disabled=false;bt.textContent='Criar'}toast('Não criou','Tenta de novo em alguns segundos.','alert');return}
   const com=[...n.com];
-  if(com.length){const r=await dbInsertMany('lista_membros',com.map(u=>({lista_id:data.id,user_id:u,papel:'membro'})));
-    if(r.error)toast('Lista criada','Não deu pra chamar todo mundo agora. Chame de novo dentro da lista.','alert');
+  if(com.length){
+    const r=await dbInsertMany('lista_membros',com.map(u=>({lista_id:data.id,user_id:u,papel:'membro'})));
+    let entraram=com;
+    if(r.error){
+      // 24/12: um só recusado (deixou de ser amigo) derrubava a chamada de todos. Um por um.
+      entraram=[];
+      for(const u of com){const x=await dbInsert('lista_membros',{lista_id:data.id,user_id:u,papel:'membro'});if(!x.error)entraram.push(u)}
+      esquecerAmigosGuardados();
+      if(entraram.length<com.length)toast('Lista criada',entraram.length?'Nem todo mundo entrou. Chame de novo dentro da lista.':'Não deu pra chamar todo mundo agora. Chame de novo dentro da lista.','alert');
+    }
     // 19/11: quem foi chamado fica sabendo (aviso no celular + Atividade).
-    else com.forEach(u=>avisar('lista',u,{lista:data.id}))}
+    entraram.forEach(u=>avisar('lista',u,{lista:data.id}));
+  }
   closeOv('ov-novalista');LS2.nova=null;
-  await lsCarregar();lsVer(data.id);
+  await lsCarregar();
+  // gravação lenta e a pessoa já foi pra outra aba: não é puxada de volta
+  if(telaAtual()==='listas'||telaAtual()==='lista')lsVer(data.id);
 }
 async function lsChamar(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   LS2.nova={tipo:l.tipo,nome:l.nome,quando:l.quando||'',com:new Set(),chamando:l.id};
+  // a folha abre na hora, com os amigos que já estão na memória, e se completa quando chegam
+  const pinta=()=>{
+    const box=document.getElementById('lsNova');if(!box||!LS2.nova||LS2.nova.chamando!==l.id)return;
+    const ja=new Set((LS2.membros[l.id]||[]).map(m=>m.user_id));
+    const amigos=Object.values(PLN_AMIGOS.perfis||{}).filter(p=>p&&p.id&&!ja.has(p.id)&&!estaBloqueado(p.id));
+    box.innerHTML='<div class="sheet-title">Chamar pra lista</div>'
+      +(amigos.length?'<div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa" onclick="lsChamarUm(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span data-sem-traduzir>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>'
+        :(Object.keys(PLN_AMIGOS.perfis||{}).length
+          ?'<div class="at-vazio">Todos os seus amigos já estão nesta lista.</div>'
+          :(LS2.nova.chegaram?'<div class="at-vazio">Você ainda não tem amigos no Spot.<br><button class="btn-primario" style="margin-top:14px" onclick="closeOv(\'ov-novalista\');convidarAmigo()">Convidar um amigo</button></div>':esqueleto('linhas',3))));
+  };
+  pinta();showOv('ov-novalista');
   try{await plnCarregarAmigos()}catch(e){}
-  const ja=new Set((LS2.membros[l.id]||[]).map(m=>m.user_id));
-  const amigos=Object.values(PLN_AMIGOS.perfis||{}).filter(p=>p&&p.id&&!ja.has(p.id)&&!estaBloqueado(p.id));
-  const box=document.getElementById('lsNova');
-  box.innerHTML='<div class="sheet-title">Chamar pra lista</div>'
-    +(amigos.length?'<div class="ls-com">'+amigos.map(p=>'<button class="ls-pessoa" onclick="lsChamarUm(\''+esc(p.id)+'\')">'+plnAvatar(p.id,'g')+'<span>'+esc(String(friendName(p)).split(' ')[0])+'</span></button>').join('')+'</div>'
-      :(Object.keys(PLN_AMIGOS.perfis||{}).length
-        ?'<div class="at-vazio">Todos os seus amigos já estão nesta lista.</div>'
-        :'<div class="at-vazio">Você ainda não tem amigos no Spot.<br><button class="btn-primario" style="margin-top:14px" onclick="closeOv(\'ov-novalista\');convidarAmigo()">Convidar um amigo</button></div>'));
-  showOv('ov-novalista');
+  if(LS2.nova&&LS2.nova.chamando===l.id){LS2.nova.chegaram=true;pinta()}
 }
 async function lsChamarUm(uid){
-  const id=LS2.atual;
-  const{error}=await dbInsert('lista_membros',{lista_id:id,user_id:uid,papel:'membro'});
-  if(error){toast('Não chamou','Tenta de novo em alguns segundos.','alert');return}
-  avisar('lista',uid,{lista:id});
-  closeOv('ov-novalista');await lsCarregar();lsPintarDetalhe();
+  const id=(LS2.nova&&LS2.nova.chamando)||LS2.atual;
+  if(LS2.chamando)return;LS2.chamando=true;
+  try{
+    const{error}=await dbInsert('lista_membros',{lista_id:id,user_id:uid,papel:'membro'});
+    // 23505 = já estava na lista (dois toques): não é erro
+    if(error&&String(error.code)!=='23505'){
+      // recusa do banco: a pessoa deixou de ser amiga, ou a lista não existe mais
+      if(String(error.code)==='42501'){
+        esquecerAmigosGuardados();closeOv('ov-novalista');
+        await lsCarregar();if(telaAtual()==='lista')lsPintarDetalhe();
+        if(LS2.listas.some(x=>x.id===id))toast('Não chamou','Só dá pra chamar quem é seu amigo no Spot.','alert');
+      }else toast('Não chamou','Tenta de novo em alguns segundos.','alert');
+      return;
+    }
+    if(!error)avisar('lista',uid,{lista:id});
+    closeOv('ov-novalista');await lsCarregar();if(LS2.atual===id)lsPintarDetalhe();
+  }finally{LS2.chamando=false}
 }
 // Adicionar spot: UM caminho só. Os seus spots entram num toque (a política
 // só aceita spot próprio); lugar que você nunca salvou segue pela busca de
 // sempre do app e cai na lista quando for salvo (lsEntrouNovo).
 function lsAbrirPor(vaga){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
-  LS2.filtroPor='';LS2.vaga=vaga||null;
+  LS2.filtroPor='';LS2.vaga=vaga||null;LS2.postos=new Set();
   const box=document.getElementById('lsPor');if(!box)return;
-  box.innerHTML='<div class="sheet-title">Adicionar em '+esc(l.nome)+'</div>'
+  box.innerHTML='<div class="sheet-title">Adicionar em <span data-sem-traduzir>'+esc(l.nome)+'</span></div>'
     +'<label class="am-cid-busca lp-porbusca"><span class="am-cid-lupa" data-ic="search"></span><input id="lsBusca" type="text" autocomplete="off" placeholder="Buscar spot ou lugar novo" oninput="LS2.filtroPor=this.value;lsPintarPor()"></label>'
     +'<div class="lista-rolante" id="lsPorLista"></div>';
   hydrateIcons(box);lsPintarPor();showOv('ov-poralista');
 }
+// 24/12: o país e o nome da viagem do spot contam (lista "Portugal" não achava
+// o spot de Lisboa). Lista de viagem sem texto segue mostrando SÓ os spots
+// daquele lugar (25/11, o Lucas: na lista "Amsterdam" vinha Uruguai, Chile); o lugar
+// que já está na lista (seu ou de outra pessoa) aparece como "Já está na
+// lista" em vez de sumir; e o que a pessoa pôs NESTA abertura fica no lugar,
+// apagado: a folha não anda embaixo do dedo.
 function lsPintarPor(){
   const box=document.getElementById('lsPorLista');if(!box)return;
-  const ja=new Set((LS2.spots[LS2.atual]||[]).map(x=>x.spot_id));
+  const naLista=LS2.spots[LS2.atual]||[],ja=new Set(naLista.map(x=>x.spot_id)),postos=LS2.postos||new Set();
+  const jaLugar=s=>ja.has(s.id)||naLista.some(x=>mesmoLugar(x.nome,s.name)&&(!x.cidade||!cityOf(s)||mesmoLugar(x.cidade,cityOf(s))));
   const txt=String(LS2.filtroPor||'').trim(),q=normName(txt);
-  // 25/11 (o Lucas): na lista "Amsterdam" a folha mostrava Uruguai, Chile...
-  // Lista de viagem: sem texto, só os seus spots daquele lugar; digitando,
-  // procura em todos.
   const l=LS2.listas.find(x=>x.id===LS2.atual),lugar=l&&l.tipo==='viagem'?normName(l.nome||''):'';
-  const doLugar=s=>!lugar||normName([cityOf(s),s.city,s.address].filter(Boolean).join(' ')).includes(lugar);
-  const meus=allSpotsFlat().filter(s=>!ja.has(s.id)&&(q?(normName(s.name).includes(q)||normName(cityOf(s)||'').includes(q)):doLugar(s))).slice(0,60);
+  const doLugar=s=>normName([cityOf(s),s.city,s.address,s._country,s._tripName].filter(Boolean).join(' ')).includes(lugar);
+  const casa=s=>normName(s.name).includes(q)||normName(cityOf(s)||'').includes(q);
+  const todos=allSpotsFlat(),livres=todos.filter(s=>postos.has(s.id)||!jaLugar(s));
+  let meus=livres.filter(s=>q?casa(s):(!lugar||doLugar(s)));
+  meus=meus.slice(0,60);
+  const jaEstao=q?todos.filter(s=>!postos.has(s.id)&&jaLugar(s)&&casa(s)).slice(0,5):[];
   const mais='<span class="lp-mais2">'+icon('plus')+'</span>';
-  let h=meus.length?'<p class="lp-rot">'+(lugar&&!q?'Seus spots em '+esc(l.nome):'Dos seus spots')+'</p>'+meus.map(s=>'<button class="ls-linha" onclick="lsPor(\''+esc(s.id)+'\')"><span class="place-thumb"'+(s.photo_url?' style="background:center/cover url('+escUrl(fotoNaLargura(s.photo_url,220))+')"':'')+'></span><span class="cid-txt"><span class="cid-nome">'+esc(s.name)+'</span><span class="cid-linha">'+esc(cityOf(s)||'')+'</span></span>'+mais+'</button>').join(''):'';
+  const linha=(s,dentro)=>'<button class="ls-linha'+(dentro?' ls-dentro" disabled':'" onclick="lsPor(\''+esc(s.id)+'\')"')+'><span class="place-thumb"'+lsFotoCss(s.photo_url,220)+'></span><span class="cid-txt"><span class="cid-nome" data-sem-traduzir>'+esc(s.name)+'</span><span class="cid-linha">'+esc(dentro||cityOf(s)||'')+'</span></span>'+(dentro?'':mais)+'</button>';
+  let h=meus.length?'<p class="lp-rot">'+(lugar&&!q?'Seus spots em '+esc(l.nome):'Dos seus spots')+'</p>'+meus.map(s=>linha(s,postos.has(s.id)?'Na lista':'')).join(''):'';
+  h+=jaEstao.map(s=>linha(s,'Já está na lista')).join('');
   // o que a pessoa digitou sempre vira uma opção de lugar novo
-  h+=txt.length>=2?'<p class="lp-rot">Lugar novo</p><button class="ls-linha" onclick="lsBuscarNovo()"><span class="place-thumb lp-pino">'+icon('search')+'</span><span class="cid-txt"><span class="cid-nome">'+esc(txt)+'</span><span class="cid-linha">Buscar esse lugar</span></span>'+mais+'</button>'
+  h+=txt.length>=2?'<p class="lp-rot">Lugar novo</p><button class="ls-linha" onclick="lsBuscarNovo()"><span class="place-thumb lp-pino">'+icon('search')+'</span><span class="cid-txt"><span class="cid-nome" data-sem-traduzir>'+esc(txt)+'</span><span class="cid-linha">Buscar esse lugar</span></span>'+mais+'</button>'
     :'<p class="lp-nada lp-nada-folha">'+(lugar&&!meus.length?'Busque um lugar em '+esc(l.nome)+'.':'Não achou? Digite o nome de qualquer lugar.')+'</p>';
   box.innerHTML=h;hydrateIcons(box);
 }
 function lsBuscarNovo(){
   const txt=String(LS2.filtroPor||'').trim();if(!txt)return;
-  LS2.poeDepois=LS2.atual;
   closeOv('ov-poralista');
   S.addTrip=null;abrirBuscaDeSpot();
+  LS2.poeDepois=LS2.atual;   // DEPOIS de abrir a busca (abrir desarma)
+  // 24/12: o lugar da viagem vai só na consulta ao Google (o mesmo caminho do
+  // "Adicionar spot em Sintra"), não no campo: "Airbnb da Alfama" na lista
+  // "Lisboa" era salvo com o nome "Airbnb da Alfama Lisboa".
   const l=LS2.listas.find(x=>x.id===LS2.atual);
-  const onde=l&&l.tipo==='viagem'&&!normName(txt).includes(normName(l.nome||''))?txt+' '+l.nome:txt;
-  const i=document.getElementById('placeSearch');if(i)i.value=onde;
-  searchPlaces(onde);
+  if(l&&l.tipo==='viagem')S.buscarEm={cidade:l.nome,pais:''};
+  const i=document.getElementById('placeSearch');if(i)i.value=txt;
+  searchPlaces(txt);
 }
+// A pessoa fechou a busca sem escolher (x ou toque fora): o pedido da lista acaba ali.
+function lsDesistiuDaBusca(){try{LS2.poeDepois=null}catch(e){}}
 // O spot novo acabou de ser salvo pelo caminho normal: entra na lista que pediu.
 function lsEsperaNovo(){return !!(LS2.poeDepois&&LS2.poeDepois===LS2.atual&&document.getElementById('lista').classList.contains('active'))}
 async function lsEntrouNovo(spot){
@@ -16858,35 +17166,72 @@ async function lsEntrouNovo(spot){
 }
 async function lsPor(spotId){
   const s=allSpotsFlat().find(x=>x.id===spotId);if(!s)return;
-  const l=LS2.listas.find(x=>x.id===LS2.atual);
-  // pedido de dentro de um turno vago do roteiro: já entra no dia e no turno
-  const vaga=LS2.vaga&&l&&!(LS2.spots[l.id]||[]).some(x=>x.dia===LS2.vaga.d&&x.turno===LS2.vaga.k)?LS2.vaga:null;
-  const{error}=await dbInsert('lista_spots',Object.assign({lista_id:LS2.atual,spot_id:s.id,posto_por:S.user.id,nome:s.name,cidade:cityOf(s)||null,foto:s.photo_url||null,categoria:catSegura(s.category)},vaga?{dia:vaga.d,turno:vaga.k}:{}));
-  if(error){toast('Não pôs','Tenta de novo em alguns segundos.','alert');return}
-  if(vaga){LS2.vaga=null;closeOv('ov-poralista')}
-  await lsCarregar();lsPintarDetalhe();lsPintarPor();
-  toast(s.name,l?'Entrou em '+l.nome:'','check');
+  const lista=LS2.atual,l=LS2.listas.find(x=>x.id===lista);
+  // um toque por spot: a linha apaga na hora e fica no lugar
+  LS2.postos=LS2.postos||new Set();if(LS2.postos.has(spotId))return;
+  LS2.postos.add(spotId);lsPintarPor();
+  // pedido de dentro de um turno vago do roteiro: já entra no dia e no turno,
+  // se outro aparelho não ocupou a vaga nesse meio-tempo (confere no banco)
+  let vaga=LS2.vaga;
+  if(vaga){await lsCarregar();if((LS2.spots[lista]||[]).some(x=>x.dia===vaga.d&&x.turno===vaga.k))vaga=null}
+  // o banco recusa nome > 200, cidade > 120 e foto > 2000: o spot nunca entrava
+  const foto=s.photo_url&&String(s.photo_url).length<=2000?s.photo_url:null;
+  const{error,data}=await dbInsert('lista_spots',Object.assign({lista_id:lista,spot_id:s.id,posto_por:S.user.id,nome:String(s.name||'').trim().slice(0,200)||'Spot',cidade:String(cityOf(s)||'').slice(0,120)||null,foto,categoria:catSegura(s.category)},vaga?{dia:vaga.d,turno:vaga.k}:{}));
+  const jaEstava=!!error&&String(error.code)==='23505';
+  if(error&&!jaEstava){
+    LS2.postos.delete(spotId);
+    // a tela pega o estado de verdade: a lista pode ter sido apagada, ou eu ter sido tirado dela
+    await lsCarregar();
+    if(!LS2.listas.some(x=>x.id===lista)){closeOv('ov-poralista');if(LS2.atual===lista)lsPintarDetalhe();return}
+    if(LS2.atual===lista){lsPintarDetalhe();lsPintarPor()}
+    toast('Não pôs','Tenta de novo em alguns segundos.','alert');return;
+  }
+  if(LS2.vaga){LS2.vaga=null;closeOv('ov-poralista')}
+  // a linha gravada já entra na memória: se a recarga falhar, a lista não fica sem o spot que "Entrou"
+  if(data&&data.id){const ja=LS2.spots[lista]=LS2.spots[lista]||[];if(!ja.some(y=>y.id===data.id))ja.unshift(data);if(LS2.atual===lista)lsPintarDetalhe()}
+  await lsCarregar();
+  if(LS2.atual===lista){lsPintarDetalhe();lsPintarPor()}
+  toast(s.name,l?(jaEstava?'Já está em ':'Entrou em ')+l.nome:'','check');
 }
 async function lsTirar(id){
   const x=(LS2.spots[LS2.atual]||[]).find(y=>y.id===id);
-  if(!await confirmar('Tirar '+((x&&x.nome)||'o spot')+' da lista?','','Tirar')){lsPintarDetalhe();return}
+  if(!await confirmar('Tirar '+((x&&lsV(x).nome)||'o spot')+' da lista?','','Tirar')){lsPintarDetalhe();return}
+  const lista=LS2.atual;
   const{error}=await dbDelete('lista_spots',id);
-  if(error){lsPintarDetalhe();toast('Não tirou','Tenta de novo em alguns segundos.','alert');return}
-  await lsCarregar();lsPintarDetalhe();
+  // falhou: a tela pega o estado de verdade (o spot pode já ter saído por outro aparelho)
+  await lsCarregar();
+  if(LS2.atual===lista)lsPintarDetalhe();
+  if(error&&(LS2.spots[lista]||[]).some(y=>y.id===id)){toast('Não tirou','Tenta de novo em alguns segundos.','alert');return}
+  lsReabrirSeSemFui(LS2.listas.find(l=>l.id===lista));
+}
+// Depois de apagar ou sair: volta pra aba, se a pessoa ainda está nessa lista.
+// (Com gravação lenta ela pode ter ido pra outra aba: não é puxada de volta.)
+function lsSaiuDaLista(id){
+  if(telaAtual()==='lista'&&LS2.atual===id)lsAbrir();
+  else lsCarregar().then(()=>{if(telaAtual()==='listas')lsPintar()}).catch(()=>{});
+}
+// Não deu: a tela pega o estado de verdade antes de dizer "tenta de novo" (a
+// lista pode já ter acabado por outro aparelho, ou por um toque anterior).
+async function lsNaoDeu(id,titulo){
+  await lsCarregar();
+  if(telaAtual()==='lista'&&LS2.atual===id)lsPintarDetalhe();
+  if(LS2.listas.some(x=>x.id===id))toast(titulo,'Tenta de novo em alguns segundos.','alert');
 }
 async function lsApagar(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   if(!await perguntar('Apagar "'+l.nome+'"?','Some pra todo mundo que está nela. Seus spots continuam salvos.',[{rotulo:'Apagar',valor:'sim',tom:'perigo'}]))return;
-  const{error}=await dbDelete('listas',l.id);
-  if(error){toast('Não apagou','Tenta de novo em alguns segundos.','alert');return}
-  lsAbrir();
+  if(LS2.saindo)return;LS2.saindo=true;
+  let r;try{r=await dbDelete('listas',l.id)}finally{LS2.saindo=false}
+  if(r.error){await lsNaoDeu(l.id,'Não apagou');return}
+  lsSaiuDaLista(l.id);
 }
 async function lsSair(){
   const l=LS2.listas.find(x=>x.id===LS2.atual);if(!l)return;
   if(!await perguntar('Sair de "'+l.nome+'"?','Você deixa de ver a lista. Os spots que você pôs continuam lá.',[{rotulo:'Sair da lista',valor:'sim',tom:'perigo'}]))return;
-  const{error}=await dbDeleteOnde('lista_membros','lista_id=eq.'+encodeURIComponent(l.id)+'&user_id=eq.'+encodeURIComponent(S.user.id));
-  if(error){toast('Não saiu','Tenta de novo em alguns segundos.','alert');return}
-  lsAbrir();
+  if(LS2.saindo)return;LS2.saindo=true;
+  let r;try{r=await dbDeleteOnde('lista_membros','lista_id=eq.'+encodeURIComponent(l.id)+'&user_id=eq.'+encodeURIComponent(S.user.id))}finally{LS2.saindo=false}
+  if(r.error){await lsNaoDeu(l.id,'Não saiu');return}
+  lsSaiuDaLista(l.id);
 }
 // 21/12: o dono não tinha como tirar quem chamou por engano (só apagando a
 // lista inteira). A política "sair ou tirar da lista" (038) já deixava.
@@ -16913,11 +17258,16 @@ async function carregarCurtidasDeSpot(ids){
 async function curtirSpot(id,depois){
   if(!S.user||!id)return;
   const c=CURT_SPOT[id]=CURT_SPOT[id]||{n:0,meu:false};
+  if(c.indo)return;c.indo=true;
   const ia=!c.meu;c.meu=ia;c.n=Math.max(0,c.n+(ia?1:-1));
   const repintar=()=>{if(typeof depois==='function')depois();else if(S.curPlace)pintarDelesNaFicha(S.curPlace)};
   repintar();
-  const{error}=ia?await dbInsert('spot_curtidas',{spot_id:id,user_id:S.user.id})
-    :await dbDeleteOnde('spot_curtidas','spot_id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+encodeURIComponent(S.user.id));
+  let error;
+  try{({error}=ia?await dbInsert('spot_curtidas',{spot_id:id,user_id:S.user.id})
+    :await dbDeleteOnde('spot_curtidas','spot_id=eq.'+encodeURIComponent(id)+'&user_id=eq.'+encodeURIComponent(S.user.id)))}
+  finally{c.indo=false}
+  // já estava curtido (23505): o coração fica aceso, não é erro
+  if(error&&ia&&String(error.code)==='23505')error=null;
   if(error){c.meu=!ia;c.n=Math.max(0,c.n+(ia?-1:1));repintar();toast('Não curtiu','Tenta de novo em alguns segundos.','alert')}
 }
 // ═══ CURTIR E RESPONDER COMENTÁRIO (038, redesenho 06/11) ═══
@@ -20472,6 +20822,8 @@ function goTo(id,manterRolagem){
   const antes=document.querySelector('.screen.active');
   if(antes&&antes.id!==id)ROLAGEM[antes.id]={y:window.scrollY,dentro:rolagensDentro(antes)};
   const voltando=NAVEGACAO.length>1&&NAVEGACAO[NAVEGACAO.length-2]===id;
+  // chegou numa aba: o "voltar pra Listas" de uma viagem aberta por lá acabou
+  if(ABAS_DO_APP[id])VIAGEM_VOLTA='';
   if(voltando)NAVEGACAO.pop();
   else if(NAVEGACAO[NAVEGACAO.length-1]!==id){NAVEGACAO.push(id);if(NAVEGACAO.length>40)NAVEGACAO.shift()}
   manterRolagem=manterRolagem||voltando;
@@ -20517,7 +20869,7 @@ function perguntar(titulo,texto,acoes){
     // posição; o valor sai daqui.
     // 10/12: com acoes.linhas, cada opção é uma linha "Rótulo · valor ›".
     document.getElementById('perguntaAcoes').classList.toggle('pg-linhas',!!acoes.linhas);
-    document.getElementById('perguntaAcoes').innerHTML=(acoes.campo!=null?'<input id="perguntaCampo" maxlength="80" autocomplete="off">':'')+acoes.map(function(a,i){
+    document.getElementById('perguntaAcoes').innerHTML=(acoes.campo!=null?'<input id="perguntaCampo" maxlength="80" autocomplete="off" onkeydown="if(event.key===\'Enter\'){event.preventDefault();responderPergunta(0)}">':'')+acoes.map(function(a,i){
       const perigo=a.tom==='perigo'?' data-tom="perigo"':'';
       if(acoes.linhas){const p=String(a.rotulo).split(' · ');return'<button class="sheet-cta"'+perigo+' onclick="responderPergunta('+i+')"><span>'+esc(p[0])+'</span>'+(p[1]?'<b>'+esc(p[1])+'</b>':'')+'<i>›</i></button>'}
       // Ação sem volta: só confirma segurando (prepararSegurar, 20/12).
@@ -20560,7 +20912,7 @@ function closeOv(id){
   if(id==='ov-login'){const l=document.getElementById('login');if(l)l.classList.remove('folha-aberta')}
   document.getElementById(id).classList.remove('show');avisarSeTemJanela();
 }
-function closeOut(e,id){if(e.target===document.getElementById(id))closeOv(id)}
+function closeOut(e,id){if(e.target===document.getElementById(id)){if(id==='ov-search')lsDesistiuDaBusca();closeOv(id)}}
 function nextOv(a,b){closeOv(a);if(b==='ov-newtrip')prepNewTrip();if(b==='ov-trip'){populateTripOpts();S.explorePick=null;S.explorePickCat=null;S.explorePickStatus=null}if(b==='ov-search')resetSearchSheet();setTimeout(()=>{document.getElementById(b).classList.add('show');avisarSeTemJanela()},220)}
 function prepNewTrip(){
   pintarFolhaDeNovaViagem();
@@ -20589,7 +20941,7 @@ function toast(t,m,ic){
   document.getElementById('toastIcon').innerHTML=icon(ic||(/erro/i.test(t)?'alert':'check'));
   document.getElementById('toastTitle').textContent=t;
   document.getElementById('toastMsg').textContent=m;
-  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3500);
+  el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),3500);
   // A tela nativa fica NA FRENTE desta página. Todo aviso escrito aqui era
   // invisível quando a ação partia de uma das quatro abas nativas — e os que
   // mais importam são os de erro ("Não consegui tirar agora"), que viravam
@@ -21582,7 +21934,9 @@ function ehAmigoAceito(uid){
 }
 document.addEventListener('click',e=>{
   const el=e.target&&e.target.closest&&e.target.closest('[data-perfil]');if(!el)return;
-  if(el.closest('.exm-pin,.lp-gente,#friend .am-topo'))return;
+  // rosto dentro de um botão de escolher gente (Com quem, Chamar, Planejar): o
+  // toque é do botão; abria o perfil e ninguém era marcado.
+  if(el.closest('.exm-pin,.lp-gente,#friend .am-topo,.ls-pessoa,.pln-amigo'))return;
   const uid=el.getAttribute('data-perfil');
   if(!/^[0-9a-f-]{36}$/i.test(uid||''))return;
   const eu=S.user&&S.user.id;
@@ -22105,7 +22459,7 @@ function abrirFichaDoSpotDeAmigo(s,doAmigo,voltarPraMinha){
   S.placeOrigin='amigo';
   const p=S.curPlace;
   if(!p||!p._previa)return;
-  p._comentId=s.id;p.from_user_id=s.user_id||null;
+  p._comentId=s._soCopia?null:s.id;p.from_user_id=s.user_id||null;
   document.getElementById('place').classList.add('com-amigo');
   // O lugar já é seu: a ficha é a "do post dela" — sem salvar de novo, e o
   // voltar devolve pra sua ficha.
@@ -22120,7 +22474,9 @@ function abrirFichaDoSpotDeAmigo(s,doAmigo,voltarPraMinha){
     if(rot)rot.innerHTML='<span>Spot de '+esc(plnPrimeiro(s.user_id))+'</span>'
       +'<button class="fi-lista-meu" onclick="abrirMeuDaFichaDele()">Na sua lista: '+esc(st)+' ›</button>';
   }
-  abrirComentarios(s.id,'placeComentarios',s.user_id);
+  // spot que eu não enxergo (veio só da cópia da lista): o banco não deixa comentar
+  if(s._soCopia){const c=document.getElementById('placeComentarios');if(c)c.innerHTML=''}
+  else abrirComentarios(s.id,'placeComentarios',s.user_id);
   pintarDelesNaFicha(p);
 }
 // Base da tela: normalmente os spots da viagem filtrados pela cidade, mas a

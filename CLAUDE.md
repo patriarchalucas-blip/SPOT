@@ -120,6 +120,20 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   (`completarListas`, só com o que já foi lido). Publica na sexta. **Newsletter** da sexta por cidade
   (`_newsletter.js`, história de cada lugar em `_historia.js`) com o **quiz**
   (`_quiz-perguntas.js`, página `/q/<data>`, `/api/quiz`).
+- **Listas depois do estresse (24–28/12)**: oito robôs rodaram a aba no Chrome
+  com banco falso e saíram ~90 bugs; as regras que ficaram (`ls*` no `index.html`):
+  a carga (`lsCarregar`) monta tudo e só então troca a memória, falha de qualquer
+  parte é erro e carga velha não vale; a linha mostra o spot de AGORA quando ele
+  é seu (`lsV`), não a cópia de `lista_spots`; o roteiro desenha TODOS os spots
+  de um turno (o banco não impede dois no mesmo); o que grava em vários passos
+  (tirar dia, trocar de turno, apagar roteiro) desfaz se falhar no meio; a
+  viagem só fecha sozinha com Fui dado desde a ida, e o dono sempre mexe na
+  data (data nova no futuro reabre); "põe na lista quando salvar"
+  (`LS2.poeDepois`) só vale pra busca que a própria lista abriu; coração só em
+  spot que a pessoa enxerga (`LS2.visiveis`); o nome de quem divide a lista e
+  não é amigo vem de `perfis_da_lista` (migração 047: sem ela aparece
+  "Alguém"). Banco falso e os testes dos robôs: `_local/estresse-listas/`
+  (`node rodar.mjs`). Testes: `tests/listas-estresse.test.js`.
 - **Primeiro acesso (desenho D, 20/12; prancha claude.ai/artifact/UBjjHJAVHhaAiGzN39K2sR)**
   em `app/onboarding.js`/`.css`: o logo Trilha se monta e diz "Oi, <nome>", encolhe
   e vira o progresso no topo (cada passo acende pedras do S). Passos: Casa (o
@@ -189,7 +203,9 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 
 - Migrações em `migrations/`, **001–046 rodadas** (046, 21/12: convite vale 14 dias, pedido não mostra a cidade de quem recebe, fim de amizade tira das listas em comum, bloqueio apaga os comentários do bloqueado; 045, 21/12: apagou as regras
   velhas "friends can view spots/trips", que anulavam o "Só eu vejo"; regra de
-  leitura soma por OU, então conferir no `pg_policies` se não sobrou outra). Toda migração nova:
+  leitura soma por OU, então conferir no `pg_policies` se não sobrou outra).
+  **047 (`perfis_da_lista` + check do roteiro) está escrita e ensaiada
+  (`_local/ensaio-047/`, 22/22), mas NÃO rodada: espera o OK do Lucas.** Toda migração nova:
   1. escrever `REVOKE ... FROM anon, public` explícito (o projeto abre por padrão);
   2. ensaiar em PGlite com checagens de RLS (modelo em `_local/ensaio-042/`);
   3. conferir que existe política pra cada operação (UPDATE já faltou uma vez);

@@ -795,7 +795,7 @@ Object.assign(window.SPOT_EN, {
   'Vocês passam a ver os spots um do outro.': "You'll see each other's spots."
 });
 window.SPOT_EN_MODELOS.push(
-  ['{x} pôs', '{x} added', true], ['Responder {x}...', 'Reply to {x}...', true],
+  ['{x} pôs', '{x} added'], ['Responder {x}...', 'Reply to {x}...', true],
   ['Nenhuma lista nem spot com “{x}”.', 'No list or spot matching “{x}”.'],
   ['{x} virou viagem feita', '{x} is now a past trip'], ['Roteiro de {x}', 'Itinerary for {x}'],
   ['{x} está nesse turno e troca de lugar.', '{x} is in that slot, so they swap places.'],
@@ -885,7 +885,25 @@ window.SPOT_EN['Renomear'] = window.SPOT_EN['Renomear'] || 'Rename';
 window.SPOT_EN['Nome da lista'] = window.SPOT_EN['Nome da lista'] || 'List name';
 window.SPOT_EN['Escreve seu nome'] = 'Write your name';
 window.SPOT_EN['Não recomendo'] = window.SPOT_EN['Não recomendo'] || "Don't recommend";
-window.SPOT_EN_MODELOS.unshift(['Tirar {x} da lista?', 'Remove {x} from the list?', true]);
+window.SPOT_EN_MODELOS.unshift(['Tirar {x} da lista?', 'Remove {x} from the list?']);
+// 24/12 (estresse das Listas): o "dias" embaixo do número na folha do roteiro e as estrelas da linha.
+window.SPOT_EN['Na lista'] = 'On the list';
+window.SPOT_EN['tem'] = 'has';
+window.SPOT_EN['Roteiro de'] = 'Itinerary for';
+window.SPOT_EN['está nesse turno e troca de lugar.'] = 'is in that slot, so they swap places.';
+window.SPOT_EN['está nesse turno e vai pra Se der tempo.'] = "is in that slot and moves to If there's time.";
+window.SPOT_EN['A viagem continua como feita'] = 'The trip is still marked as past';
+window.SPOT_EN['Não deu pra reabrir agora. Tenta de novo em alguns segundos.'] = "Couldn't reopen it now. Try again in a few seconds.";
+window.SPOT_EN['Já está na lista'] = 'Already on the list';
+window.SPOT_EN['Adicionar em'] = 'Add to';
+window.SPOT_EN['Essa lista não existe mais'] = 'This list no longer exists';
+window.SPOT_EN['Só dá pra chamar quem é seu amigo no Spot.'] = 'You can only invite your friends on Spot.';
+window.SPOT_EN['Nem todo mundo entrou. Chame de novo dentro da lista.'] = "Not everyone was added. Invite them again from inside the list.";
+window.SPOT_EN_MODELOS.unshift(['Já está em {x}', 'Already in {x}']);
+window.SPOT_EN['dia'] = window.SPOT_EN['dia'] || 'day';
+window.SPOT_EN['dias'] = window.SPOT_EN['dias'] || 'days';
+window.SPOT_EN['1 estrela'] = window.SPOT_EN['1 estrela'] || '1 star';
+window.SPOT_EN['{n} estrelas'] = window.SPOT_EN['{n} estrelas'] || '{n} stars';
 window.SPOT_EN['Uma frase sobre você'] = 'A line about you';
 
 // 3ª volta em inglês (10/12): inglês mais natural. Por cima do que está acima.
@@ -907,7 +925,7 @@ window.SPOT_EN_MODELOS.unshift(
   ['"{x}" sai da sua lista, com a sua nota e a sua avaliação. Não tem como desfazer.', '"{x}" will be removed from your list, along with your note and rating. This can\'t be undone.'],
   ['Adicionar em {x}', 'Add to {x}'],
   ['Busque um lugar em {x}.', 'Search for a place to add.'],
-  ['{x} pôs', 'Added by {x}', true],
+  ['{x} pôs', 'Added by {x}'],
   ['Perfil de {x}', "{x}'s profile"],
   ['O que fazer com {x}?', '{x}'],
   ['Oi, {x}. Seu mapa está em branco.', 'Hi, {x}. Your map is empty.'],
