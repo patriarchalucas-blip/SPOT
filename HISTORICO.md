@@ -1382,3 +1382,4 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Mesma classe, no apagar spot da ficha: a conferência "era o último spot?" tratava consulta que falhou como lista vazia. Corrigido (`vazia`).
 - Banco (só leitura): nenhuma viagem "Jamaica" hoje (a conversa dele é de 20/12). Viagens vazias que não são plano nem marcador: 3, de 3 contas, todas de antes de outubro (Grécia, Estados Unidos, Brasil), sobra de bug antigo. Não apaguei: espera o OK do Lucas.
 - Testes: quatro novos em `tests/pontos-nebulosos.test.js`.
+- 28/12, "Pode publicar": tela cheia, zoom onde estão os dedos e botão de voltar ao mundo por EAS Update production, iOS, do `main` (c749ea1), nenhuma versão em revisão. Runtime 1.0.6, grupo `4f6f2bd1-3a84-4be8-9b13-4aa1b708865e`; runtime 1.0.5, grupo `a9cd4693-4f7b-4cd2-8178-fcbb310e7697`. Não visto no iPhone; o ponto mais incerto é abrir as ruas de dentro da tela cheia (um Modal em cima de outro).
