@@ -1351,7 +1351,7 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - A pílula: `posicionarRotulos` recebe a almofada (`PILULA`) e trata a pílula inteira como o nome (nenhuma encosta em outra nem sai da caixa). Só onde o nome abre as ruas; a 1.0.4 e o Android seguem com a letra solta.
 - A cor saiu da prévia (mapa e conta de verdade, 375 px): pílula verde-noite com letra creme parecia uma mordida no país, porque o mar tem a mesma cor; creme some em cima do país visitado. Ficou o verde médio (`PHOTO_EMPTY`), que aparece nos dois.
 - Custo, dito a ele: a pílula ocupa mais que a letra, então no mesmo zoom aparecem menos cidades (no exemplo da Europa, 4 em vez de 7); as outras entram ao aproximar.
-- 28/12, "Pode publicar": EAS Update production, iOS, do `main` (89c6f1a), nenhuma versão em revisão. Runtime 1.0.6, grupo `fbbe2672-dc2e-4b3e-a733-52f3868ea64f`; runtime 1.0.5, grupo `f11fc0a8-e435-4eef-a91c-1e6c09dc2449`. Ele viu só a prévia; no iPhone ainda não.
+- 28/12, "Pode publicar": EAS Update production, iOS, do `main` (89c6f1a), nenhuma versão em revisão. Runtime 1.0.6, grupo `fbbe2672-dc2e-4b3e-a733-52f3868ea64f`; runtime 1.0.5, grupo `f11fc0a8-e435-4eef-a91c-1e6c09dc2449`. Depois, no iPhone: "Ficou bom".
 ## Android: o que era do meu lado (28/12/2026)
 
 - O Lucas, vendo a lista do ensaio: "faça tudo o que for do seu lado". Valeu como o OK pro token da Expo (a pergunta era o APK).
