@@ -45,6 +45,15 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
+- **Android (mesma casca; APK de teste desde 28/12)**: lá o site não cresce com
+  a letra grande do sistema (`textZoom={100}` no `App.js`; no iPhone nunca
+  cresceu). A tela mais comum tem 360 pontos, mais estreita que qualquer
+  iPhone: o placar da Você mede o texto e tira foto ou bandeira em vez de
+  cortar a palavra (`mobile/cabe.js`, `useSobra` na `TelaViagens.js`).
+  `node ferramentas/pente-largura.mjs` roda o pente-fino em 360 e 320 e diz o
+  que só a tela estreita quebra (~17 min, fora do `antes-de-subir`). O APK de
+  teste recebe EAS Update pelo canal `preview` (não toca na loja). Testes:
+  `tests/casca-android.test.mjs`.
 - **Widgets da tela de início (21/12; vistos no iPhone; na loja com a 1.0.6, build 30, desde 25/12)**: SpotAI,
   Adicionar (Spot · Cidade · País), Spot (as abas do app; no pequeno, só a
   Trilha) e Mapa (só o mapa, sem texto: médio o mundo, pequeno o lado do

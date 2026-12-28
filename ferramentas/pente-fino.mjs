@@ -4,8 +4,14 @@
 //   2) node ferramentas/pente-fino.mjs  → tem que terminar com ERROS (0).
 // Prints de cada passo em %TEMP%/pente-*.png.
 import { carregarPuppeteer, acharChrome, TEMP } from './_base-de-teste.mjs';
+import { MEDIR } from './_medir-layout.mjs';
 const puppeteer = carregarPuppeteer();
-const OUT = TEMP + '/pente-';
+// LARGURA=360 roda na largura dos Androids comuns (o padrão, 390, é a do
+// iPhone); MEDIR=arquivo guarda a medida de cada passo. Os dois são do
+// ferramentas/pente-largura.mjs, que compara as larguras.
+const LARGURA = +(process.env.LARGURA || 390);
+const MEDIDAS = [];
+const OUT = TEMP + '/pente-' + (LARGURA === 390 ? '' : LARGURA + '-');
 
 const EU = '00000000-0000-0000-0000-0000000000e1', ANA = '00000000-0000-0000-0000-0000000000a1', RAFA = '00000000-0000-0000-0000-0000000000b1';
 const DB = {
@@ -67,7 +73,7 @@ const gPlace = (n, c) => ({ id: 'g' + n, displayName: { text: n }, formattedAddr
   photos: [1, 2, 3].map(k => ({ name: 'places/g' + n.replace(/W/g, '') + '/photos/p' + k, authorAttributions: [{ displayName: 'Autor ' + k }] })) });
 
 const b = await puppeteer.launch({ executablePath: acharChrome() });
-const pg = await b.newPage(); await pg.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+const pg = await b.newPage(); await pg.setViewport({ width: LARGURA, height: 844, deviceScaleFactor: 1 });
 // Língua (13/10): o Chrome do teste é em inglês. IDIOMA=en roda o app em inglês
 // e no fim lista o que ficou sem tradução.
 await pg.evaluateOnNewDocument((lang) => { try { localStorage.setItem('spot_idioma', lang) } catch (e) {} }, process.env.IDIOMA || 'pt');
@@ -119,6 +125,7 @@ const passoDe = async (nome, fn, espera) => {
   const ativa = await pg.evaluate(() => { const s = document.querySelector('.screen.active'); const ov = [...document.querySelectorAll('.overlay.show')].map(o => o.id); return (s && s.id) + (ov.length ? ' + ' + ov.join(',') : '') });
   console.log(nome.padEnd(34), '→', ativa);
   await pg.screenshot({ path: OUT + nome.replace(/\W+/g, '_') + '.png' });
+  if (process.env.MEDIR) { try { MEDIDAS.push(Object.assign({ passo: nome, ativa }, await pg.evaluate(MEDIR))) } catch (e) {} }
 };
 await passoDe('login simulado + dashboard', `(async()=>{window.ensureToken=async()=>'tk';S.user={id:'${EU}',email:'l@x.z',user_metadata:{full_name:'Lucas Patriarcha'}};await fetchOwnProfile(true);goTo('dashboard');await loadDashboard()})()`, 2500);
 await passoDe('viagens: casa + lista (c1)', `(()=>{goTo('dashboard');renderTrips()})()`, 1200);
@@ -317,6 +324,7 @@ await passoDe('onb: segue pros amigos', `document.getElementById('onbSeguirImp')
 await passoDe('onb: terminar abre revisão', `onbTerminar()`, 4000);
 await passoDe('importar: vazio (2e)', `(()=>{IMP.etapa='vazio';IMP.texto='oi tudo bem';goTo('importar');impPintar()})()`);
 }
+if (process.env.MEDIR) (await import('node:fs')).writeFileSync(process.env.MEDIR, JSON.stringify(MEDIDAS));
 console.log('\nERROS (' + erros.length + '):'); erros.forEach(e => console.log(' -', e));
 if (process.env.IDIOMA === 'en') {
   const fs = await import('node:fs');

@@ -93,6 +93,10 @@ O teste fechado de 14 dias é o caminho crítico: tudo se organiza em volta dele
   sistema entra no site dentro do app (só no Android). Travada em 100%
   (`textZoom` no `App.js`) e mandada pro APK por EAS Update no canal
   `preview`. Falta conferir naquele aparelho.
+- **Tela estreita (28/12)**: varridas todas as telas em 360 e 320 pontos
+  (`ferramentas/pente-largura.mjs`). Corrigidos o placar da aba Você, que
+  cortava "cidades" e "spots", e o texto dos cartões da folha Adicionar.
+  Os "três pontos da viagem" do relato não foram reproduzidos.
 - **Não feito, e por quê**: build de produção (AAB) espera o
   `google-services.json`, senão sai sem notificação e gasta uma build;
   `assetlinks.json` e botão "Google Play" são do dia de abrir (passo 7);
