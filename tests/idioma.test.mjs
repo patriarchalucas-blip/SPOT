@@ -84,3 +84,16 @@ test('/l/ sai com o carregador do inglês escapado; /c/ em inglês pela língua 
   assert.match(sem, /te convidou pro Spot/);
   assert.equal((await pede('en')).headers.get('Vary'), 'Accept-Language');
 });
+
+// 28/12/2026: a primeira build do Android caiu no lint (ExtraTranslation). O que
+// fica solto no arquivo de língua vai pros DOIS sistemas; no Android vira
+// strings.xml sem a língua padrão. Chave do Info.plist tem que ficar em 'ios'.
+test('textos de permissão do iPhone ficam em ios: soltos, derrubam a build do Android', () => {
+  const app = JSON.parse(readFileSync('mobile/app.json', 'utf8')).expo;
+  for (const [lingua, arq] of Object.entries(app.locales || {})) {
+    const j = JSON.parse(readFileSync('mobile/' + arq.replace(/^\.\//, ''), 'utf8'));
+    const soltas = Object.keys(j).filter((k) => k !== 'ios' && k !== 'android');
+    assert.deepEqual(soltas, [], lingua + ': fora de ios/android: ' + soltas.join(', '));
+    assert.ok(j.ios && j.ios.NSLocationWhenInUseUsageDescription, lingua + ': sem o texto da localização do iPhone');
+  }
+});
