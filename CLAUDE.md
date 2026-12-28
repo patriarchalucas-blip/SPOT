@@ -31,7 +31,7 @@ arquivo virar diário de novo.
 ## O produto
 
 "Letterboxd dos lugares", do bar do bairro à viagem (**nunca "só viagem"**).
-Salva spots (comer/ficar/fazer) com nota, Quero ir / Fui / Não recomendo, amigos,
+Salva spots (comer/ficar/fazer) com nota, Quero ir / Fui (só os dois: o "Não recomendo" saiu em 28/12, o que a pessoa achou é a nota), amigos,
 listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**.
 
 - **É só app de iPhone** (App Store, nome "Spot: Been There", id 6814856044).
@@ -250,7 +250,7 @@ casca recarrega quando o site muda), `hotspots`, `quiz`, `robos`, `socios-pulso`
 
 Tabelas centrais: `profiles`, `trips` (viagem; `dates='__casa__'` = onde mora,
 `'__quickvisit__'` = país só marcado; `privada`, `proxima`), `spots` (category
-food/hotel/experience com CHECK, status want/been/skip, `my_rating` em meia
+food/hotel/experience com CHECK, status want/been com CHECK (migração 048), `my_rating` em meia
 estrela, `fui_em`), `follows`, `listas`/`lista_membros`/`lista_spots` (roteiro
 `dia`/`turno`), `spot_comments`, curtidas, `spot_fotos`, `cidades_visitadas`,
 `invites`, `moderadores` (quem mexe nos Hotspots: o Lucas e o Jezler; o aviso no celular vai só pra quem tem `recebe_avisos`, migração 044), `spotai_conversas`, `indicacoes` (todo lugar
@@ -262,7 +262,12 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   leitura soma por OU, então conferir no `pg_policies` se não sobrou outra).
   **047 rodada em 28/12** (`perfis_da_lista`, que dá nome e foto de quem divide
   uma lista comigo sem ser amigo, e o check do roteiro: dia e turno andam
-  juntos; conferência 5/5 true, ensaio em `_local/ensaio-047/`). Toda migração nova:
+  juntos; conferência 5/5 true, ensaio em `_local/ensaio-047/`).
+  **048 rodada em 29/12** (o "Não recomendo" saiu: `skip` virou `been` e o
+  banco recusa status fora de want/been; ensaio em `_local/ensaio-048/`).
+  Trocar `status` por SQL dispara o gatilho `spots_fui_em`, que carimba
+  `fui_em` = agora e joga o spot no topo da Atividade dos amigos: desligar o
+  gatilho dentro da transação, como a 048 fez. Toda migração nova:
   1. escrever `REVOKE ... FROM anon, public` explícito (o projeto abre por padrão);
   2. ensaiar em PGlite com checagens de RLS (modelo em `_local/ensaio-042/`);
   3. conferir que existe política pra cada operação (UPDATE já faltou uma vez);

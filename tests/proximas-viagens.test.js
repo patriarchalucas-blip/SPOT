@@ -135,13 +135,13 @@ test('sem a migracao 028 (linha sem privada), nada e gravado e nao ha proxima vi
   assert.ok(A.avaliar("document.getElementById('pxLista').innerHTML").includes('Planejar viagem'));
 });
 
-test('Meus spots: Fui inclui Nao recomendo; agrupado por cidade, ate 8 linhas', () => {
+test('Meus spots: Fui agrupado por cidade, ate 8 linhas', () => {
   A.avaliar("S.user={id:'eu'};S.profile={};mlStatus='been';mlCidade='';mlCat='';ML_TUDO=false");
   const spots = [];
-  for (let i = 0; i < 10; i++) spots.push(`{id:'s${i}',name:'Lugar ${i}',category:'food',city:'${i < 6 ? 'Lisboa' : 'Porto'}',status:'${i === 0 ? 'skip' : 'been'}',my_rating:4,created_at:'2026-10-0${i % 9}'}`);
+  for (let i = 0; i < 10; i++) spots.push(`{id:'s${i}',name:'Lugar ${i}',category:'food',city:'${i < 6 ? 'Lisboa' : 'Porto'}',status:'been',my_rating:4,created_at:'2026-10-0${i % 9}'}`);
   A.avaliar(`S.trips=[{id:'pt',name:'Portugal',destinations:['Portugal'],dates:'',_spotsLoaded:true,_spots:[${spots.join(',')}]}]`);
   const n = A.avaliar("mlFiltrar(allSpotsFlat(),'been','','').length");
-  assert.strictEqual(n, 10, 'Não recomendo conta como Fui');
+  assert.strictEqual(n, 10);
   A.avaliar('const _dp=darDadosDePerfil;darDadosDePerfil=function(){}');
   try { A.renderEstante() } finally { A.avaliar('darDadosDePerfil=_dp') }
   const ver = A.avaliar("document.getElementById('mlVerTodos').innerHTML");

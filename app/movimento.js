@@ -17,7 +17,7 @@ function movQuieto(){return !!(window.matchMedia&&window.matchMedia('(prefers-re
 // sublinhado do aceso) correr do aceso antigo até o novo. Quem desenha o
 // grupo continua desenhando igual; muitos redesenham tudo no toque, então o
 // grupo é achado de novo depois, pelo lugar na tela.
-const SEG_ACESO='.on,.active,.sel-want,.sel-been,.sel-skip,[aria-pressed="true"],[aria-selected="true"]';
+const SEG_ACESO='.on,.active,.sel-want,.sel-been,[aria-pressed="true"],[aria-selected="true"]';
 function segBotoes(c){return Array.prototype.filter.call(c.children,e=>e.tagName==='BUTTON')}
 function segAceso(c){const a=segBotoes(c).filter(e=>e.matches(SEG_ACESO));return a.length===1?a[0]:null}
 function segAntesDoToque(e){

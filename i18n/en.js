@@ -30,12 +30,12 @@ window.SPOT_EN = {
   'Esta semana': 'This week', 'agora': 'now', 'mês': 'month', 'Em': 'In', 'Só': 'Only',
 
   // ── status do spot ──
-  'Quero ir': 'Wishlist', 'Fui': 'Been', 'Não recomendo': "Don't recommend", 'Já fui': "I've been",
+  'Quero ir': 'Wishlist', 'Fui': 'Been', 'Já fui': "I've been",
   'Salvar como': 'Save as', 'Salva sozinho': 'Saves automatically', 'Você quer ir': 'You want to go', 'Você foi': "You've been",
   'quer ir': 'wants to go', 'querem ir': 'want to go', 'já foi': 'has been', 'Esteve aqui': 'Was here', 'esteve aqui': 'was here',
   'esteve aqui, sem spots': 'was here, no spots', 'mora aqui': 'lives here', 'onde mora': 'home',
   'Salvo em Fui': 'Saved to Been', 'Salvo em Quero ir': 'Saved to Wishlist', 'Salvo como Fui': 'Saved as Been',
-  'Salvo como Não recomendo': "Saved as Don't recommend", 'Salvo como Quero ir': 'Saved to Wishlist',
+  'Salvo como Quero ir': 'Saved to Wishlist',
   'Salvo em Onde você mora': 'Saved to Where you live', 'Spot salvo': 'Spot saved', 'Já estava na sua lista': 'Already on your list',
   'Já está na sua lista': 'Already on your list', 'Já está nos seus spots': 'Already in your spots', 'Na sua lista': 'On your list',
   'na sua lista': 'on your list', 'na lista': 'on the list', 'Na sua lista:': 'On your list:', 'Não salvou': "Didn't save",
@@ -271,7 +271,7 @@ window.SPOT_EN = {
   'Adicionar fotos': 'Add photos', 'Dar nota 1': 'Rate 1', 'Dar nota 2': 'Rate 2', 'Dar nota 3': 'Rate 3', 'Dar nota 4': 'Rate 4', 'Dar nota 5': 'Rate 5',
   'Conversa': 'Conversation', 'Aberto': 'Open', 'Fechado': 'Closed', 'fecha às': 'closes at', 'abre às': 'opens at', 'no Google': 'on Google',
   'Ligar': 'Call', 'Reservar': 'Book', 'Site': 'Website', 'Cardápio': 'Menu', 'Instagram': 'Instagram', 'Rota': 'Directions',
-  'O que você achou?': 'What did you think?', 'O que deu errado?': 'What went wrong?', 'Antes de ir: "': 'Before going: "',
+  'O que você achou?': 'What did you think?', 'Antes de ir: "': 'Before going: "',
   'salvo no Spot': 'saved on Spot', 'Fotos do Google': 'Photos from Google', 'Já tem 10 fotos': 'Already has 10 photos',
   'Tire uma pra pôr outra.': 'Remove one to add another.', 'Enviando a foto…': 'Uploading photo…', 'fotos…': 'photos…',
   'Falta uma atualização do Spot pra guardar várias fotos.': 'Spot needs an update to save multiple photos.', 'Não enviou': "Didn't upload",
@@ -637,7 +637,7 @@ Object.assign(window.SPOT_EN, {
   'Abrir ficha': 'Open spot', 'Mostrar por aqui': 'Show around here', 'Só': 'Only', 'Cozinha': 'Cuisine',
   'Escolher refaz a busca nesta área.': 'Choosing searches this area again.',
   'Salvo em Quero ir': 'Saved to Wishlist', 'Salvo em Fui': 'Saved to Been',
-  'Você marcou Fui': 'You marked Been', 'Você marcou Quero ir': 'You marked Wishlist', 'Você marcou Não recomendo': "You marked Don't recommend",
+  'Você marcou Fui': 'You marked Been', 'Você marcou Quero ir': 'You marked Wishlist',
   'Não deu pra desfazer': "Couldn't undo",
   'janeiro': 'January', 'fevereiro': 'February', 'março': 'March', 'abril': 'April', 'maio': 'May', 'junho': 'June',
   'julho': 'July', 'agosto': 'August', 'setembro': 'September', 'outubro': 'October', 'novembro': 'November', 'dezembro': 'December'
@@ -678,7 +678,7 @@ Object.assign(window.SPOT_EN, {
   'te chamou pra lista': 'invited you to the list',
   'Nada de amigos por aqui ainda.': 'Nothing from friends yet.', 'Nada nos seus spots ainda.': 'Nothing on your spots yet.',
   'Quando alguém te chamar pra uma lista ou puser spots numa lista sua, aparece aqui.': 'When someone invites you to a list or adds spots to one of yours, it shows up here.',
-  'Curtir': 'Like', 'Não curtiu': "Couldn't like it", 'Responder': 'Reply', 'Responder...': 'Reply...', 'não recomenda': "doesn't recommend",
+  'Curtir': 'Like', 'Não curtiu': "Couldn't like it", 'Responder': 'Reply', 'Responder...': 'Reply...',
   // Hotspots (o que a pessoa vê)
   'A lista da semana sai sexta às 8h.': "This week's list comes out Friday at 8 am.",
   'Nº {n} da semana': 'No. {n} this week', 'Indicado por {n} perfil': 'Recommended by {n} profile', 'Indicado por {n} perfis': 'Recommended by {n} profiles',
@@ -717,11 +717,10 @@ Object.assign(window.SPOT_EN, {
   'Você deixa de ver a lista.': "You'll stop seeing the list.", 'Não saiu': "Couldn't leave",
   // 21/12 (pontos nebulosos)
   'Por que esse lugar te chamou atenção? Seus amigos leem.': 'Why did this place catch your eye? Your friends can read this.',
-  'O que deu errado? Seus amigos leem.': 'What went wrong? Your friends can read this.',
   'as listas que você criou, pra todo mundo que está nelas': 'the lists you created, for everyone on them',
   'Quem você quer chamar ainda não está no Spot? O link vale 14 dias.': "The person you want to invite isn't on Spot yet? The link lasts 14 days.",
   'Aceitando, um vê os spots do outro': "If you accept, you'll see each other's spots",
-  '· quero ir': '· want to go', '· não recomendo': "· don't recommend",
+  '· quero ir': '· want to go',
   'Já estava nos seus spots': 'It was already in your spots', 'Nada foi apagado.': 'Nothing was deleted.',
   'Escreva algo. Os amigos de quem salvou também leem.': "Write something. The saver's friends can read it too.",
   'Tirar alguém da lista': 'Remove someone from the list', 'Tirar quem da lista?': 'Remove who from the list?',
@@ -886,7 +885,6 @@ window.SPOT_EN['Bem-estar'] = 'Wellness';
 window.SPOT_EN['Renomear'] = window.SPOT_EN['Renomear'] || 'Rename';
 window.SPOT_EN['Nome da lista'] = window.SPOT_EN['Nome da lista'] || 'List name';
 window.SPOT_EN['Escreve seu nome'] = 'Write your name';
-window.SPOT_EN['Não recomendo'] = window.SPOT_EN['Não recomendo'] || "Don't recommend";
 window.SPOT_EN_MODELOS.unshift(['Tirar {x} da lista?', 'Remove {x} from the list?']);
 // 24/12 (estresse das Listas): o "dias" embaixo do número na folha do roteiro e as estrelas da linha.
 window.SPOT_EN['Na lista'] = 'On the list';
@@ -911,7 +909,7 @@ window.SPOT_EN['Uma frase sobre você'] = 'A line about you';
 // 3ª volta em inglês (10/12): inglês mais natural. Por cima do que está acima.
 Object.assign(window.SPOT_EN, {
   'Sua avaliação': 'Your rating', 'Sua nota': 'Your note', 'Aparece em': 'Category',
-  'Salvo como Fui': 'Marked as Been', 'Salvo como Não recomendo': 'Saved · Not recommended',
+  'Salvo como Fui': 'Marked as Been',
   'mora aqui': 'home', 'Quer contar mais? (opcional)': 'Anything else to add? (optional)',
   'Vocês deixam de ser amigos e você não vê mais o conteúdo dessa pessoa. Ela não é avisada.': "You'll stop being friends and won't see their content. They won't be notified.",
   'Buscar lugar': 'Search for a place', 'Com esse nome': 'Add it with this name',

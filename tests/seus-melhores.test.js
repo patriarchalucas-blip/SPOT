@@ -13,8 +13,7 @@ function cenario() {
     {id:'b',name:'Shin-Zushi',category:'food',city:'São Paulo',status:'been',my_rating:5,created_at:'2026-09-15',tipo:'japanese_restaurant'},
     {id:'c',name:'Bráz',category:'food',city:'São Paulo',status:'been',my_rating:4.5,created_at:'2026-09-18',tipo:'pizza_restaurant'},
     {id:'d',name:'Camelo',category:'food',city:'São Paulo',status:'been',my_rating:4,created_at:'2026-09-09',tipo:'pizza_restaurant'},
-    {id:'e',name:'Quero ir',category:'food',city:'São Paulo',status:'want',created_at:'2026-09-01'},
-    {id:'f',name:'Ruim',category:'food',city:'São Paulo',status:'skip',my_rating:1,created_at:'2026-09-01'}]}]`);
+    {id:'e',name:'Quero ir',category:'food',city:'São Paulo',status:'want',created_at:'2026-09-01'}]}]`);
 }
 
 test('so Fui com nota entra; ordem = nota, depois o mais recente', () => {

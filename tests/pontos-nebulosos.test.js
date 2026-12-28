@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { app, trocar } = require('./_ajuda.js');
+const { app, trocar, lerIndex } = require('./_ajuda.js');
 
 const A = app();
 
@@ -39,19 +39,27 @@ test('Desfazer não apaga um spot que já existia', async () => {
   } finally { volta(); voltaToast() }
 });
 
-test('compartilhar spot diz se é Quero ir ou Não recomendo', async () => {
+// 28/12 (o Lucas): "Não recomendo" não existe mais. Um spot é Quero ir ou Fui,
+// e o que a pessoa achou é a nota. O banco recusa outro status (migração 048).
+test('o status do spot são só dois: Quero ir e Fui', () => {
+  const html = lerIndex();
+  const botoes = [...html.matchAll(/onclick="setStatus\('(\w+)'\)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(botoes, ['want', 'been']);
+  assert.deepStrictEqual(Object.keys(A.avaliar('STATUS_ROTULO')), ['want', 'been']);
+  assert.ok(!/'skip'/.test(html), "sobrou 'skip' no app");
+  assert.ok(!/>N[ãa]o recomend/i.test(html), 'sobrou "Não recomendo" na tela');
+});
+
+test('compartilhar spot diz quando é Quero ir', async () => {
   const enviados = [];
   const volta = trocar(A, 'mandarTextoPraFora', async (txt) => { enviados.push(txt) });
   try {
     A.avaliar("S.curPlace={name:'Maní',status:'want',my_rating:4}");
     await A.compartilharLugar();
-    A.avaliar("S.curPlace={name:'Bar X',status:'skip',my_rating:3,my_review:'demorou'}");
-    await A.compartilharLugar();
     A.avaliar("S.curPlace={name:'Mocotó',status:'been',my_rating:5}");
     await A.compartilharLugar();
     assert.match(enviados[0].split('\n')[0], /^Maní · quero ir$/);
-    assert.match(enviados[1].split('\n')[0], /^Bar X · não recomendo$/);
-    assert.match(enviados[2].split('\n')[0], /^Mocotó \(5★\)$/);
+    assert.match(enviados[1].split('\n')[0], /^Mocotó \(5★\)$/);
   } finally { volta() }
 });
 

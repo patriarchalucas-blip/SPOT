@@ -13,7 +13,7 @@ import { viagensPrivadas, semQueroIrPrivado } from '../api/_privada.js';
 // "quais cidades". Os spots são lidos aqui, na hora, com a chave de serviço.
 //
 // NUNCA APARECE: a nota privada ("por que te chamou atenção", my_note), os
-// spots em "Não recomendo", os de outras cidades e os Quero ir de viagem
+// spots de outras cidades e os Quero ir de viagem
 // "Só eu vejo" (06/10, functions/api/_privada.js). Link revogado → 410.
 //
 // Texto sem gênero: o app não sabe o gênero de ninguém ("Os spots de Lucas",

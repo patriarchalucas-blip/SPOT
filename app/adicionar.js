@@ -363,9 +363,9 @@ async function resolverCidadeDoSpot(p,trip){
   const existente=meuSpotIgual(p.name,cidade,{lat:p.lat,lng:p.lng,address:p.address});
   let data=null,error=null,atualizou=false;
   if(existente){
-    // 06/10: re-salvar como Quero ir um lugar que já é Fui/Não recomendo não
+    // 06/10: re-salvar como Quero ir um lugar que já é Fui não
     // rebaixa — só acrescenta a frase. Subir de Quero ir pra Fui continua.
-    const rebaixaria=addStatus==='want'&&(existente.status==='been'||existente.status==='skip');
+    const rebaixaria=addStatus==='want'&&existente.status==='been';
     const patch=rebaixaria?{}:{status:addStatus};
     // Só grava a nota quando a pessoa de fato deu uma aqui — sem estrela não
     // apaga a que o lugar já tinha (ela pode estar só promovendo pra Fui).
@@ -408,7 +408,7 @@ async function resolverCidadeDoSpot(p,trip){
     // O backfill de Instagram/foto deste spot é o primeiro quando o loadDashboard rodar.
     spotPrioritario=data.id;
     if(addAnother){
-      if(atualizou)toast('Já estava na sua lista','Agora em '+({been:'Fui',want:'Quero ir',skip:'Não recomendo'}[data.status||addStatus]||'Quero ir')+' · '+p.name,'check');
+      if(atualizou)toast('Já estava na sua lista','Agora em '+((data.status||addStatus)==='been'?'Fui':'Quero ir')+' · '+p.name,'check');
       else toast(foiPraCasa?'Salvo em Onde você mora':(t!==S.addTrip?'Salvo em '+t.name:'Spot salvo'),note?`"${p.name} · ${note}"`:p.name,'check');
     }
     if(S.curTrip?.id===t.id){

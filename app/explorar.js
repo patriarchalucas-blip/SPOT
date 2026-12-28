@@ -223,7 +223,7 @@ function exmGruposDosAmigos(){
     (por[k]=por[k]||[]).push(s)});
   const grupos=Object.values(por).map(g=>{
     const perfis={};g.forEach(s=>{perfis[s.user_id]=plnPerfil(s.user_id)||perfisArea[s.user_id]||{}});
-    const foram=[...new Set(g.filter(s=>s.status==='been'||s.status==='skip').map(s=>s.user_id))];
+    const foram=[...new Set(g.filter(s=>s.status==='been').map(s=>s.user_id))];
     const querem=[...new Set(g.filter(s=>s.status==='want').map(s=>s.user_id))].filter(u=>!foram.includes(u));
     const notas=g.filter(s=>s.status==='been'&&Number(s.my_rating)>0).map(s=>Number(s.my_rating));
     const media=notas.length?notas.reduce((a,b)=>a+b,0)/notas.length:0;
@@ -237,7 +237,7 @@ function exmGruposDosAmigos(){
 // A frase de um amigo na prévia: quem escreveu alguma coisa e deu a maior
 // nota; ninguém escreveu, a maior nota sem frase.
 function exmFraseDoGrupo(g){
-  const foi=g.spots.filter(s=>s.status==='been'||s.status==='skip');
+  const foi=g.spots.filter(s=>s.status==='been');
   const ord=l=>l.slice().sort((a,b)=>(Number(b.my_rating)||0)-(Number(a.my_rating)||0));
   const com=ord(foi.filter(s=>(s.my_review||s.my_note)))[0]||ord(foi.filter(s=>Number(s.my_rating)>0))[0];
   if(!com)return null;
@@ -629,7 +629,7 @@ function exmPrevia(it,i){
   }
   const sub=it.tipo==='google'&&EXPLORE.items[it.idx]?(EXPLORE.items[it.idx].address||'').split(',').slice(0,2).join(','):[exmTipoDoItem(it),exmBairroDoItem(it)||it.cidade].filter(Boolean).join(' · ');
   const acao=meu
-    ?'<div class="exm-pv-ja"><span>Você marcou '+esc({been:'Fui',skip:'Não recomendo'}[meu.status]||'Quero ir')+(Number(meu.my_rating)>0?' · '+esc(fmtRating(meu.my_rating))+'★':'')+'</span>'
+    ?'<div class="exm-pv-ja"><span>Você marcou '+esc(meu.status==='been'?'Fui':'Quero ir')+(Number(meu.my_rating)>0?' · '+esc(fmtRating(meu.my_rating))+'★':'')+'</span>'
       +'<button class="exm-btn exm-btn2" onclick="exmAbrirFicha('+i+')">Abrir ficha</button></div>'
     :'<div class="exm-seg2"><button id="exmStWant" class="on" onclick="exmEscolher(\'want\')">Quero ir</button><button id="exmStBeen" onclick="exmEscolher(\'been\')">Fui</button></div>'
       +'<button class="exm-btn exm-salvar" id="exmSalvar" onclick="exmSalvar('+i+')">Salvar</button>';

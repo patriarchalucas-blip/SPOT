@@ -146,7 +146,6 @@ function setCityCat(c){
 // FUI | QUERO IR (desenho c2, 05/10): segmentado com contagem, sempre que a
 // categoria tem spot. Abre em Fui; se a categoria só tem Quero ir, abre em
 // Quero ir; lembra a última escolha por cidade enquanto o app está aberto.
-// "Não recomendo" é um jeito de ter ido: entra em Fui.
 // Status nulo (spot antigo) também é Fui, igual viagemConta e o RLS (06/10).
 function foiNoSpot(sp){return sp.status!=='want'}
 function renderCityStatusFilter(){
@@ -229,14 +228,12 @@ function renderCityBody(){
     // Desenho c2: o status sai da linha (o segmentado já diz). Fica a nota e a
     // frase (Fui) ou de quem veio a dica (Quero ir).
     const dica=s.status==='want'&&nomeDeQuemIndicou(s)?'dica de '+nomeDeQuemIndicou(s):'';
-    const st=s.status==='skip'?'<span class="st-quero">Não recomendo</span>'
-      :(s.status==='been'&&s.my_rating?'<span class="st-fui">'+esc(fmtRating(s.my_rating))+'★</span>':(dica?'<span class="st-fui">'+esc(dica)+'</span>':''));
+    const st=s.status==='been'&&s.my_rating?'<span class="st-fui">'+esc(fmtRating(s.my_rating))+'★</span>':(dica?'<span class="st-fui">'+esc(dica)+'</span>':'');
     const estrelas='';
     // Redesenho 06/11 (quadro Cidade): linha 2 = tipo · dica/frase; a nota
-    // vai pra direita, grande e condensada. Não recomendo também na direita.
+    // vai pra direita, grande e condensada.
     const meta=[spotTag(s),dica||nota].filter(Boolean).join(' · ');
-    const dir=s.status==='skip'?'<span class="cid-nr">Não recomendo</span>'
-      :(s.status==='been'&&s.my_rating?'<span class="cid-nota">'+icon('star')+esc(fmtRating(s.my_rating))+'</span>':'');
+    const dir=s.status==='been'&&s.my_rating?'<span class="cid-nota">'+icon('star')+esc(fmtRating(s.my_rating))+'</span>':'';
     h+=`<div class="cid-row" onclick="openPlace('${esc(s.id)}','city')">${thumb}<div class="cid-txt"><div class="cid-nome">${esc(s.name)}</div>${meta?'<div class="cid-linha">'+esc(meta)+'</div>':''}</div>${dir}</div>`;
   });
   b.innerHTML=h;

@@ -1416,3 +1416,13 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O Lucas não conseguiu mais o Android do conhecido pra conferir as correções ("não consigo mais"): a conferência fica pro teste fechado.
 - "eu ja tenho conta la e ja paguei até": a conta de desenvolvedor existe, no Google pessoal dele. O Chrome desta máquina estava no Google do trabalho (que não tem conta); ele entrou com a pessoal e eu li o console, sem mudar nada.
 - O que o console pede antes de deixar criar app: provar que tem um aparelho Android real (pelo app Play Console, com a conta dele) e, depois disso, verificar o telefone de contato. Identidade não aparece como pendente. Está no topo de `mobile/play-store/ficha-da-loja.md`.
+
+## 28/12/2026 — O "Não recomendo" saiu
+
+- O Lucas, pensando alto: "o 'não recomendo' não deveria ter um botão, mas sim ficar implícito pela estrelas que ela deu". Propus um corte (até 2★ = não recomendo) pra manter o que o app escondia desses spots (lista pública, "seus salvos que combinam"); ele perguntou "que corte?" e fechou: "esquece não recomendo, não precisa existir".
+- Então não há corte nem palavra: um spot é Quero ir ou Fui, e o que a pessoa achou é a nota. Nota baixa não esconde nada (o spot de 1★ aparece na lista pública com a nota do lado). Não reabrir o corte sem pedido.
+- No banco (só leitura, 28/12): 7 spots em `skip`, de 3 pessoas, todos de set/out; 6 com nota, e 4 deles com nota 3 ou 4. O botão escondia as estrelas, então o estado já se contradizia.
+- No app: o trilho da ficha ficou Quero ir | Fui (igual à folha de Adicionar), saíram o rótulo "Não recomendo"/"não recomenda" de todas as listas (cidade, Meus spots, ficha do amigo, Explorar, SpotAI, Planejar, compartilhar) e a pergunta "O que deu errado?". Tradução e CSS sem uso foram junto.
+- Migração 048: `skip` vira `been` e o banco passa a recusar status fora de want/been (`spots_status_valido`). Pego antes de rodar: o gatilho `spots_fui_em` carimbaria hoje nos 7 spots e eles subiriam na Atividade dos amigos como visita nova; a migração desliga o gatilho só durante a troca, dentro da transação. Ensaio em `_local/ensaio-048/` (11/11 true). Ordem: banco primeiro, site depois (o app novo não conhece `skip`).
+- 29/12, "Pode publicar": a 048 rodou em produção antes do site (conferência 5/5 true: nenhum status fora de want/been, a regra vale, o gatilho voltou ligado, os 7 viraram Fui sem `fui_em` e com a mesma nota e data). Ficou 376 Fui e 261 Quero ir. Os 7 como eram antes estão em `_local/banco/antes-048-skip-2026-12-29.json`. A trava rodou inteira duas vezes ("Pode subir"), a segunda já em cima do `main` do dia.
+- Teste novo em `tests/pontos-nebulosos.test.js`: o status são só dois, e não sobra `skip` nem a palavra na tela.

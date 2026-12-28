@@ -924,7 +924,6 @@ input,textarea,select{font-size:max(16px,1em)!important}
 .cid-nota{flex:none;display:flex;align-items:center;gap:4px;font-stretch:68%;font-size:24px;font-weight:700;color:var(--ink)}
 .cid-nota svg{width:14px;height:14px}
 .cid-nota svg *{fill:var(--green);stroke:none}
-.cid-nr{flex:none;font-size:13px;color:var(--ink3)}
 #city .trip-body{padding-bottom:120px}
 .st-quero{color:var(--ink3)}
 /* Sugestões de lugar enquanto digita (27/09): "Itapura" é a cidade ou a rua. */
@@ -1646,7 +1645,7 @@ body.na-casca .bottom-nav{display:none}
 .status-toggle{display:flex;background:var(--surface);border-radius:var(--r-card);padding:4px;gap:4px}
 .toggle-btn{flex:1;min-height:44px;border:none;border-radius:var(--r-btn);background:transparent;
   font-family:'Archivo',sans-serif;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:center}
-.toggle-btn.sel-want,.toggle-btn.sel-been,.toggle-btn.sel-skip{background:var(--base);color:var(--ink)}
+.toggle-btn.sel-want,.toggle-btn.sel-been{background:var(--base);color:var(--ink)}
 .stars-row{display:flex;gap:4px}
 /* A estrela e um alvo de toque de 44px com o desenho de 18 no meio: o
    padding e o alvo, nao espaco decorativo. */
@@ -2296,7 +2295,6 @@ body.tem-apple #convite .btn-apple{display:flex}
 .pf-row-txt>span{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-row-txt em{font-style:normal;color:var(--green)}
 .pf-row-val{flex:none;font-size:14px;font-weight:600;color:var(--green)}
-.pf-row-val.cinza{font-weight:400;color:var(--ink3)}
 .pf-ver{display:block;border:none;background:none;padding:14px 0 0;font:inherit;font-size:15px;font-weight:600;color:var(--green);cursor:pointer}
 .pf-rodape{margin-top:36px}
 .pf-linha{display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;border:none;background:none;padding:0;font:inherit;font-size:16px;color:var(--ink2);cursor:pointer}
@@ -3072,12 +3070,11 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .pf-seg,.fi-status{background:none;padding:0;gap:8px;height:auto;border-radius:0}
 .pf-op,.fi-st{flex:1;height:44px;border-radius:22px;background:rgba(245,245,243,.08);color:rgba(245,245,243,.82);font-weight:600}
 .pf-op.on,.fi-st.on{background:var(--green);color:var(--on-green)}
-/* Ficha (08/12, quadro "Ficha" da Proposta): as três opções num trilho só, e a
+/* Ficha (08/12, quadro "Ficha" da Proposta): as opções num trilho só, e a
    escolhida desliza de cor em vez de trocar seca. */
 #place .fi-status{background:rgba(245,245,243,.08);padding:3px;gap:2px;border-radius:24px}
 #place .fi-st{height:40px;border-radius:20px;background:none;transition:background .2s ease,color .2s ease}
 #place .fi-st.on{background:var(--green);color:var(--on-green)}
-#place #t-skip{flex:1.5}
 /* ═══ SILHUETA (08/12) ═══ Enquanto os dados não chegam, a tela mostra o
    formato do que vem (foto, nome, linha) pulsando de leve, no lugar da palavra
    "Carregando...". Quando chega, o conteúdo entra no mesmo lugar: nada pula. */
@@ -4022,7 +4019,6 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
     <div class="fi-status">
       <button class="fi-st" id="t-want" onclick="setStatus('want')">Quero ir</button>
       <button class="fi-st" id="t-been" onclick="setStatus('been')">Fui</button>
-      <button class="fi-st" id="t-skip" onclick="setStatus('skip')">Não recomendo</button>
     </div>
     <button class="fi-previa-salvar" id="fiPreviaSalvar" onclick="salvarPreviaEscolhida()">Salvar</button>
 
@@ -4219,13 +4215,13 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
   </div>
 </div>
 
-<script src="/app/cidade.js?v=f80744d9c4"></script>
-<script src="/app/adicionar.js?v=3fd64596ce"></script>
-<script src="/app/spotai.js?v=83dc4900a7"></script>
-<script src="/app/movimento.js?v=bbcd2a4751"></script>
+<script src="/app/cidade.js?v=dc6f0c1932"></script>
+<script src="/app/adicionar.js?v=5ca52be7d0"></script>
+<script src="/app/spotai.js?v=f986b774cb"></script>
+<script src="/app/movimento.js?v=37a3b7b281"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
-<script src="/app/explorar.js?v=d5469d3d15"></script>
+<script src="/app/explorar.js?v=1f0760fa7b"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
    Decisão do Lucas: ninguém usa o Spot pelo navegador. Aberto FORA do app
@@ -5054,7 +5050,7 @@ async function dbRpc(fn,params){
 //
 // Mesmo lugar salvo por duas pessoas vira UMA linha: nome igual (sem
 // acento/caixa) E posição a menos de 500 m — sem coordenada, mesma cidade.
-// "Não recomendo" fica de fora; a nota privada (my_note) nunca aparece.
+// A nota privada (my_note) nunca aparece.
 const PLN={destinos:[],amigos:new Set(),volta:'dashboard',busca:'',sugestoes:[],destLista:[],grupos:[],vistos:[],abaCidade:'',cat:'',montando:false,marcados:new Set(),montado:null};
 const PLN_AMIGOS={t:0,p:null,perfis:{}};
 let PLN_DELES={t:0,p:null};
@@ -6216,7 +6212,7 @@ function ssLinhaHTML(x,marcar){
 // 09/12: o pôster (foto alta, nota no canto, nome e bairro). <img loading="lazy">
 // pra prateleira não baixar as fotos de trás antes de a pessoa rolar.
 function ssPosterHTML(x,i){
-  const nota=x.status==='skip'?'<span class="sv-nota">Não recomendo</span>':x.status==='been'&&Number(x.my_rating)>0?'<span class="sv-nota">'+esc(fmtRating(x.my_rating))+'★</span>':'';
+  const nota=x.status==='been'&&Number(x.my_rating)>0?'<span class="sv-nota">'+esc(fmtRating(x.my_rating))+'★</span>':'';
   const img=x.photo_url?'<img src="'+escUrl(fotoNaLargura(x.photo_url,300))+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'';
   const meta=bairroDoEndereco(x.address)||SS_CAT1[x.category]||'';
   return '<button class="sv-p ss-row" style="animation-delay:'+(Math.min(i,12)*0.04).toFixed(2)+'s" onclick="openPlace(\''+esc(x.id)+'\',\'seusspots\')"><span class="sv-foto">'+img+nota+'</span>'
@@ -6367,7 +6363,7 @@ function ssEscolherLugar(i,k){
 // ═══ SEUS MELHORES (Perfil v5, 05/10) ═══
 // O ranking pessoal: os spots Fui COM nota, por cidade e categoria. Ordem: a
 // que a pessoa arrastou (se arrastou); senão a nota, as escolhas do desempate
-// e, por último, o mais recente. "Não recomendo" e "Quero ir" não entram.
+// e, por último, o mais recente. "Quero ir" não entra.
 // A ordem arrastada e o desempate ficam na conta (profiles.ranking, 029); sem
 // a coluna, no aparelho.
 const TOP={cidade:null,cat:'food',tipo:'',mandar:null,n:5,ordem:[],empates:[],dePos:0};
@@ -6690,8 +6686,7 @@ async function pintarDelesNaFicha(s){
     box.innerHTML=doDono+'<div class="fi-cards">'+l.map((o,i)=>{
       const quem=plnPrimeiro(o.user_id)||'';
       const cs=CURT_SPOT[o.id]||{n:0,meu:false};
-      const nota=o.status==='skip'?'<span class="fic-quer">não recomenda</span>'
-        :o.status==='been'?(Number(o.my_rating)>0?'<span class="fic-nota">'+icon('star')+esc(fmtRating(o.my_rating))+'</span>':'<span class="fic-quer">foi</span>')
+      const nota=o.status==='been'?(Number(o.my_rating)>0?'<span class="fic-nota">'+icon('star')+esc(fmtRating(o.my_rating))+'</span>':'<span class="fic-quer">foi</span>')
         :'<span class="fic-quer">quer ir</span>';
       return '<div class="fic">'
         +'<div class="fic-topo">'+plnAvatar(o.user_id,'g')+'<b data-perfil="'+esc(o.user_id)+'">'+esc(quem)+'</b>'+nota+'</div>'
@@ -6711,7 +6706,7 @@ async function pintarDelesNaFicha(s){
       return '<button class="fi-dele" onclick="abrirSpotDeleDaFicha('+i+')">'+plnAvatar(o.user_id,'g')+'<span class="fi-dele-txt"><b>'+esc(quem+' foi'+n)+'</b>'
         +(o.my_review?'<span>'+esc(o.my_review)+'</span>':'')+'</span><span class="fi-dele-seta">›</span></button>';
     }
-    return '<button class="fi-dele" onclick="abrirSpotDeleDaFicha('+i+')">'+plnAvatar(o.user_id,'g')+'<span class="fi-dele-txt"><b>'+esc(quem)+' <em>'+(o.status==='skip'?'não recomenda':'quer ir')+'</em></b></span><span class="fi-dele-seta">›</span></button>';
+    return '<button class="fi-dele" onclick="abrirSpotDeleDaFicha('+i+')">'+plnAvatar(o.user_id,'g')+'<span class="fi-dele-txt"><b>'+esc(quem)+' <em>quer ir</em></b></span><span class="fi-dele-seta">›</span></button>';
   }).join('');
   atualizarConversa(s);
 }
@@ -7048,7 +7043,7 @@ async function carregarAtividade(forcar){
       // "Também foi" só se VOCÊ foi (06/10): com o seu em Quero ir, o
       // "também" mentia — você ainda não foi.
       const meu=meuSpotIgual(x.name,cityOf(x));
-      if(!meu||(meu.status!=='been'&&meu.status!=='skip'))return;
+      if(!meu||meu.status!=='been')return;
       itens.push({tipo:'tambem',user_id:x.user_id,quando:x.fui_em||x.created_at,spot:x,frase:x.my_review||''});
     });
     const porId={};meus.forEach(m=>{porId[m.id]=m});
@@ -7308,7 +7303,7 @@ function mostrarFaixaSalvo(status,spot){
     document.body.appendChild(el);FAIXA.el=el;
     window.addEventListener('scroll',()=>{if(FAIXA.el&&FAIXA.el.classList.contains('on')&&Math.abs(window.scrollY-FAIXA.y)>80)esconderFaixaSalvo()},{passive:true});
   }
-  document.getElementById('fxTit').textContent={been:'Salvo como Fui',skip:'Salvo como Não recomendo'}[status]||'Salvo como Quero ir';
+  document.getElementById('fxTit').textContent=status==='been'?'Salvo como Fui':'Salvo como Quero ir';
   document.getElementById('fxSub').textContent=sub;
   FAIXA.spot=meu;FAIXA.y=window.scrollY;
   const ativa=document.querySelector('.screen.active');FAIXA.tela=ativa?ativa.id:'';
@@ -10250,11 +10245,11 @@ async function setPlaceSubcat(k){
 // de gravar, DESCARTAVA o {error} do dbUpdate e escrevia em memória de
 // qualquer jeito. Numa rede ruim a pessoa marcava dez lugares como visitados,
 // via os dez acenderem, recarregava, e nenhum tinha ficado.
-// "Pular" virou NÃO RECOMENDO na tela. Mesmo dado (`skip`), nome honesto: a
-// pessoa que marca isso foi e não gostou — não é "deixar pra depois".
-const STATUS_ROTULO={want:['','Quero ir'],been:['','Fui'],skip:['','Não recomendo']};
+// 28/12 (o Lucas): o "Não recomendo" saiu. São dois estados, Quero ir e
+// Fui; o que a pessoa achou é a nota que ela deu.
+const STATUS_ROTULO={want:['','Quero ir'],been:['','Fui']};
 function pintarStatus(s){
-  ['want','been','skip'].forEach(function(k){
+  ['want','been'].forEach(function(k){
     document.getElementById('t-'+k).className='fi-st'+(k===s?' on':'');
   });
   pintarCampoDaFicha(s);
@@ -10269,15 +10264,13 @@ function pintarStatus(s){
 //
 //   Quero ir      → "Por que esse lugar te chamou atenção?"  (my_note)
 //   Fui           → estrelas + "O que você achou?"           (my_review)
-//   Não recomendo → "O que deu errado?"                      (my_review)
 //
 // As duas colunas já existiam, e é por isso que TROCAR O STATUS NUNCA APAGA
 // TEXTO: o que você escreveu antes de ir continua em my_note e reaparece
 // embaixo, pequeno, como "Antes de ir".
 const FICHA_PERGUNTA={
   want:'Por que esse lugar te chamou atenção? Seus amigos leem.',
-  been:'O que você achou?',
-  skip:'O que deu errado? Seus amigos leem.'
+  been:'O que você achou?'
 };
 function campoDaFicha(status){return status==='want'?'my_note':'my_review'}
 function pintarCampoDaFicha(status){
@@ -10288,8 +10281,7 @@ function pintarCampoDaFicha(status){
   campo.placeholder=FICHA_PERGUNTA[status]||FICHA_PERGUNTA.want;
   campo.value=String(s[campoDaFicha(status)]||'');
   ajustarAlturaDoCampo();
-  // Estrelas só em "Fui": quem ainda não foi não tem o que avaliar, e quem
-  // não recomenda já disse tudo no próprio status.
+  // Estrelas só em "Fui": quem ainda não foi não tem o que avaliar.
   estrelas.style.display=status==='been'?'flex':'none';
   // O texto de "quero ir" sobrevive à troca de status e vira contexto.
   const nota=String(s.my_note||'').trim();
@@ -10448,8 +10440,8 @@ async function compartilharLugar(){
   const s=S.curPlace;if(!s)return;
   const nota=s.status==='been'&&Number(s.my_rating)>0?' ('+fmtRating(s.my_rating)+'★)':'';
   const rev=String(s.my_review||'').trim();
-  // 21/12: Não recomendo saía igual indicação, e Quero ir parecia que foi.
-  const como=s.status==='want'?' · quero ir':s.status==='skip'?' · não recomendo':'';
+  // 21/12: Quero ir parecia que foi.
+  const como=s.status==='want'?' · quero ir':'';
   const linhas=[s.name+nota+como];
   if(rev)linhas.push(rev);
   if(s.address)linhas.push(s.address);
@@ -11291,12 +11283,12 @@ function paisDoEndereco(addr){
 }
 // A viagem que ja cobre este lugar, se existir. Cidade vale mais que pais:
 // duas viagens pro Brasil e uma delas e a de Sao Paulo.
-// status (06/10): Fui/Não recomendo não entram em próxima viagem (ela é o
+// status (06/10): Fui não entra em próxima viagem (ela é o
 // plano, e o lugar já foi); Quero ir procura a próxima viagem ANTES — é ali
 // que a pessoa está juntando o que quer fazer.
 function viagemQueCobre(cidade,pais,status){
   const todas=S.trips||[];
-  if(status==='been'||status==='skip')return viagemQueCobreEm(todas.filter(x=>!viagemPlanejada(x)),cidade,pais);
+  if(status==='been')return viagemQueCobreEm(todas.filter(x=>!viagemPlanejada(x)),cidade,pais);
   if(status==='want'){
     const plan=viagemQueCobreEm(todas.filter(viagemPlanejada),cidade,pais);
     if(plan)return plan;
@@ -11878,7 +11870,7 @@ function outraLoja(x,onde){
 }
 function statusNaMinhaLista(p){
   const s=allSpotsFlat().find(x=>mesmoLugar(x.name,p.name)&&(!p.city||!cityOf(x)||mesmoLugar(cityOf(x),p.city)));
-  return s?({been:'Fui',skip:'Não recomendo'}[s.status]||'Quero ir'):'';
+  return s?(s.status==='been'?'Fui':'Quero ir'):'';
 }
 // O ⊕: direto pra Quero ir, sem folha nenhuma.
 function queroIrDoExplorar(i){return salvarDoExplorar(i,'want')}
@@ -13423,7 +13415,7 @@ async function garantirViagem(cidade,pais,semCriar,status){
   if(viagem)return viagem;
   if(!pais)return null;
   // Ja existe viagem desse pais, mesmo que a cidade nao case?
-  const foi=status==='been'||status==='skip';
+  const foi=status==='been';
   const doPaisAgora=()=>(S.trips||[]).find(t=>!isNonTrip(t)&&!(foi&&viagemPlanejada(t))&&(
     mesmoLugar(t.name,pais)||(t.destinations||[]).some(d=>mesmoLugar(d,pais))));
   const doPais=doPaisAgora();
@@ -17414,8 +17406,8 @@ function loadScript(urls){
 // PINTA O MAPA? (01/10) Viagem com algum Fui, marcada como visitada, a cidade
 // onde mora, ou criada à mão sem spot. Só Quero ir NÃO pinta: fui pra
 // Argentina e deixei restaurantes em Quero ir — a viagem continua na aba
-// Viagens, mas sem Fui nenhum ela não prova que fui. Fui, Não recomendo e spot
-// antigo sem status contam como visitado.
+// Viagens, mas sem Fui nenhum ela não prova que fui. Fui e spot antigo sem
+// status contam como visitado.
 function viagemConta(t){
   if(!t)return false;
   if(t.dates==='__quickvisit__'||ehCasa(t)||t.status==='done')return true;
@@ -17893,10 +17885,8 @@ async function preencherCoordenadasQueFaltam(limite){
 // Perfil virava eco. Aqui fica só o que é dela: os lugares, filtrados do
 // jeito que ela procura (status → cidade → categoria).
 //
-// O nome dos três status vem do produto, não do banco: `skip` sempre foi
-// "Pular" no código e agora se chama NÃO RECOMENDO na tela. É o mesmo dado.
-// Desde 05/10 são dois (desenho p1b): "Não recomendo" é um jeito de ter ido,
-// e entra em Fui, com o rótulo no lugar da nota.
+// São dois status (desenho p1b, 05/10). O "Não recomendo" saiu em 28/12: o
+// que a pessoa achou é a nota.
 const ML_STATUS = [
   {chave:'been', rotulo:'Fui'},
   {chave:'want', rotulo:'Quero ir'}
@@ -17925,7 +17915,7 @@ function mlRotuloDaCategoria(c){
 function mlFiltrar(spots,comStatus,comCidade,comCat){
   return spots.filter(function(s){
     const st=s.status||'want';
-    if(comStatus&&!(st===comStatus||(comStatus==='been'&&st==='skip')))return false;
+    if(comStatus&&st!==comStatus)return false;
     if(comCidade&&cityOf(s)!==comCidade)return false;
     if(comCat){
       // "experience:compras" = categoria de cima MAIS tipo de experiência. Um
@@ -17956,8 +17946,7 @@ function mlLinha(s){
   const sub=[mlCat?'':mlNomeDaCategoria(s.category),bairroDoEndereco(s.address)].filter(Boolean);
   let dica='';
   if(st==='want'){const quem=nomeDeQuemIndicou(s);if(quem)dica='dica de '+quem}
-  const val=st==='skip'?'<span class="pf-row-val cinza">Não recomendo</span>'
-    :(st==='been'&&Number(s.my_rating)>0?'<span class="pf-row-val">'+esc(fmtRating(s.my_rating))+'★</span>':'');
+  const val=st==='been'&&Number(s.my_rating)>0?'<span class="pf-row-val">'+esc(fmtRating(s.my_rating))+'★</span>':'';
   return '<button class="pf-row" onclick="openPlace(\''+esc(s.id)+'\',\'profile\')">'
     +'<span class="pf-row-foto"'+foto+'></span>'
     +'<span class="pf-row-txt"><b>'+esc(s.name||'')+'</b><span>'+esc(sub.join(' · '))
@@ -18949,7 +18938,7 @@ async function abrirPais(nome){
     if(PAIS_ABERTO===nome)pintarPais();
   }
 }
-// Os amigos que FORAM (Fui ou Não recomendo) e os spots deles lá que você não tem.
+// Os amigos que FORAM (Fui) e os spots deles lá que você não tem.
 function paisDosAmigos(nome){
   const deles=PAIS_DELES||[];
   const la=deles.filter(s=>s._pais===nome&&s.status!=='want');
@@ -19086,7 +19075,7 @@ function chaveDaCidade(c){
   return String(c.place_id?c.place_id:normName(c.nome)+'|'+normName(c.pais||'')).slice(0,300);
 }
 function cvCid(c){if(c&&!c.chave)c.chave=chaveDaCidade(c);return c}
-// Spot que prova a cidade: Fui/Não recomendo, ou qualquer um na cidade onde
+// Spot que prova a cidade: Fui, ou qualquer um na cidade onde
 // mora. Só Quero ir não prova — aí a marcação é o que conta.
 function cidadeTemFui(nome,pais){
   const alvo=cityOf({city:nome})||nome;
@@ -19582,7 +19571,7 @@ function esconderFaixaDesfazer(){clearTimeout(FAIXA_CV.to);FAIXA_CV.fn=null;if(F
 
 // ── 10c · depois de salvar o 1º spot num país ──
 // "Passou por outras cidades?" — uma vez por país, por conta (guardado no
-// aparelho). Só com Fui/Não recomendo (Quero ir não é ter ido) e só enquanto
+// aparelho). Só com Fui (Quero ir não é ter ido) e só enquanto
 // o país tem uma cidade só. Não pergunta por cima de outra folha.
 function cvTalvezPerguntar(spot){
   try{
@@ -21127,7 +21116,7 @@ function renderFriendProfile(){
     (t._spots||[]).forEach(s=>{s._pais=pais;s._regiao=regionFor(pais);todos.push(s)})});
   const cidades=new Set(),paises=new Set();
   // 06/10: mesma regra do placar da dona (cidadesVisitadas/paisesQueAViagemPinta):
-  // Quero ir não é ter ido — só Fui/Não recomendo (ou a cidade de casa) e as
+  // Quero ir não é ter ido — só Fui (ou a cidade de casa) e as
   // cidades marcadas contam; país só de viagem que conta.
   FRIEND.trips.forEach(t=>(t._spots||[]).forEach(s=>{if(s.status==='want'&&!ehCasa(t))return;const c=cityOf(s);if(c)cidades.add(c)}));
   {const ja=new Set([...cidades].map(normName));
@@ -21468,7 +21457,7 @@ function abrirFichaDoSpotDeAmigo(s,doAmigo,voltarPraMinha){
     if(voltarPraMinha)p._voltarPara=anterior&&!anterior._previa?anterior.id:meu.id;
     p._meuId=meu.id;
     const rot=document.getElementById('fiListaRot');
-    const st={been:'Fui',skip:'Não recomendo'}[meu.status]||'Quero ir';
+    const st=meu.status==='been'?'Fui':'Quero ir';
     if(rot)rot.innerHTML='<span>Spot de '+esc(plnPrimeiro(s.user_id))+'</span>'
       +'<button class="fi-lista-meu" onclick="abrirMeuDaFichaDele()">Na sua lista: '+esc(st)+' ›</button>';
   }
@@ -21492,7 +21481,7 @@ const STATUS_CIDADE_AMIGO={};
 function chaveStatusAmigo(){return (FRIEND.id||'')+'|'+(FRIEND.city||'')}
 function abrirStatusDaCidadeDoAmigo(){
   const lista=spotsDaCidadeDoAmigo().filter(s=>s.category===fcCat);
-  const fui=lista.filter(s=>s.status==='been'||s.status==='skip').length,quero=lista.length-fui;
+  const fui=lista.filter(s=>s.status==='been').length,quero=lista.length-fui;
   abrirFolhaDeEscolha([{id:'0',rotulo:'Todos',n:lista.length},{id:'1',rotulo:'Quero ir',n:quero},{id:'2',rotulo:'Fui',n:fui}],
     String(STATUS_CIDADE_AMIGO[chaveStatusAmigo()]||0),id=>{STATUS_CIDADE_AMIGO[chaveStatusAmigo()]=Number(id);renderFriendCityBody()});
 }
@@ -21501,8 +21490,7 @@ function renderFriendCityBody(){
   if(!FRIEND.city)return;
   const daAba=spotsDaCidadeDoAmigo().filter(s=>s.category===fcCat);
   const linha=document.getElementById('fcStatus');
-  // "Não recomendo" é um jeito de ter ido (11/10): conta no Fui, não no Quero ir.
-  const foi=s=>s.status==='been'||s.status==='skip';
+  const foi=s=>s.status==='been';
   const temOsDois=daAba.some(foi)&&daAba.some(s=>!foi(s));
   let st=STATUS_CIDADE_AMIGO[chaveStatusAmigo()]||0;
   if(!temOsDois)st=0;
@@ -21541,7 +21529,7 @@ function friendSpotRowHTML(s,i){
   // Desenho 5a, igual à sua cidade: sem rótulo à direita; status antes da nota.
   if(i!=null){
     const txt=(s.status==='been'?(s.my_review||s.my_note):(s.my_note||s.my_review))||'';
-    const stTxt=s.status==='been'?'<span class="st-fui">Fui</span>':s.status==='skip'?'<span class="st-quero">Não recomendo</span>':'<span class="st-quero">Quero ir</span>';
+    const stTxt=s.status==='been'?'<span class="st-fui">Fui</span>':'<span class="st-quero">Quero ir</span>';
     const notaTxt=s.my_rating?' · '+esc(fmtRating(s.my_rating))+'★':'';
     return '<div class="cid-row"'+clique+'>'+thumb.replace('class="place-thumb"','class="place-thumb"')
       +'<div class="cid-txt"><div class="cid-nome">'+esc(s.name)+'</div><div class="cid-linha">'+stTxt+notaTxt+(txt?' · '+esc(txt):'')+'</div></div></div>';
@@ -21550,7 +21538,7 @@ function friendSpotRowHTML(s,i){
     +'<div class="place-row-info"><div class="place-row-name">'+esc(s.name)+'</div><div class="place-row-note">'+esc(s.my_note)+'</div></div>'
     +'<div class="place-row-right">'+(nota?'<span class="lrating">'+esc(nota)+'</span>':'')
     +(tag?'<span class="place-type-tag">'+esc(tag)+'</span>':'')
-    +'<div class="place-status"><span class="status-dot '+dot+'"></span><span class="place-status-label">'+(s.status==='been'?'Fui':s.status==='skip'?'Não recomendo':'Quero ir')+'</span></div></div></div></div>';
+    +'<div class="place-status"><span class="status-dot '+dot+'"></span><span class="place-status-label">'+(s.status==='been'?'Fui':'Quero ir')+'</span></div></div></div></div>';
 }
 function renderFriendTripBody(){
   const t=FRIEND.trip,b=document.getElementById('ftBody');

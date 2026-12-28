@@ -426,7 +426,7 @@ function biaCardHTML(x,k,i){
   const tipo=(TIPO_ROTULO[x.tipo]||TIPO_EM_PT[x.tipo]||'');
   const meta=[tipo,bairroDoEndereco(x.endereco)].filter(Boolean).join(' · ');
   const am=biaAmigos(x),meu=meuSpotIgual(x.nome,cidadeDoEndereco(x.endereco||''));
-  const selo=meu?(meu.status==='want'?'Quero ir':meu.status==='skip'?'Não recomendo':'Fui'):'';
+  const selo=meu?(meu.status==='want'?'Quero ir':'Fui'):'';
   return '<div class="bia-card"><button class="bia-card-abre" onclick="biaAbrir('+k+','+i+')"><span class="bia-foto"'+(x.foto?' style="background-image:'+esc(cssUrl(x.foto))+'"':'')+'></span>'
     +'<span class="bia-tx"><b>'+esc(x.nome)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')
     +(am?'<i class="bia-am"><em>'+esc(am)+'</em></i>':'')+'</span></button>'
