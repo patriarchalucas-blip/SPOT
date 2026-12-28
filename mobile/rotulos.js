@@ -44,8 +44,9 @@ export const PILULA = { x: 5, y: 2 };
 // cidades: [{n, x, y, p, casa}] em unidades do mapa (projetar).
 // mapaParaTela: (x, y) → [px, py] na caixa. caixa: {w, h} em pontos.
 // almofada: {x, y} em volta da letra (a pílula); sem ela, só a letra.
+// reservado: [{x, y, w, h}] já ocupados na caixa (o botão de voltar ao mundo).
 // Devolve [{n, px, py, lx, ly, w, h}]: a cidade e a caixa do nome, em pontos.
-export function posicionarRotulos(cidades, mapaParaTela, caixa, k, almofada) {
+export function posicionarRotulos(cidades, mapaParaTela, caixa, k, almofada, reservado) {
   if (!(k >= ZOOM_DOS_NOMES) || !Array.isArray(cidades) || !caixa.w) return [];
   const ax = (almofada && almofada.x) || 0, ay = (almofada && almofada.y) || 0;
   // Entre letras soltas, 8 de respiro (nome colado em nome vira uma palavra
@@ -58,7 +59,7 @@ export function posicionarRotulos(cidades, mapaParaTela, caixa, k, almofada) {
     vistas.push({ ...c, px, py });
   }
   vistas.sort((a, b) => (b.casa ? 1 : 0) - (a.casa ? 1 : 0) || (b.p || 0) - (a.p || 0) || String(a.n).localeCompare(String(b.n)));
-  const ocupado = [];
+  const ocupado = Array.isArray(reservado) ? reservado.slice() : [];
   const saida = [];
   for (const c of vistas) {
     const w = largura(c.n) + 2 * ax, h = ALTO + 2 * ay, x0 = c.px - w / 2, y0 = c.py - h / 2;

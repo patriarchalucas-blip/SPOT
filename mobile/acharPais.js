@@ -93,3 +93,15 @@ export function mapaParaTela(x, y, caixa, vista, pos) {
   const ux = ox + (x - vista.x) * s, uy = oy + (y - vista.y) * s;
   return [caixa.w / 2 + k * (ux - caixa.w / 2) + pos.x, caixa.h / 2 + k * (uy - caixa.h / 2) + pos.y];
 }
+
+// O ZOOM É ONDE ESTÃO OS DEDOS (28/12; o Lucas: "quase não consigo dar zoom").
+// Antes a pinça aproximava em volta do centro do MUNDO: com o mapa arrastado
+// pro Brasil, pinçar no Brasil fazia ele fugir da tela. Agora o ponto do mapa
+// que está embaixo do meio dos dedos fica embaixo deles.
+// ini: {x, y, k} do começo da pinça. foco: o meio dos dedos no começo, em
+// pontos a partir do CENTRO da caixa. k: o zoom de agora. dx, dy: quanto o
+// meio dos dedos andou desde o começo. Devolve o deslocamento {x, y} de agora.
+export function zoomNoFoco(ini, foco, k, dx, dy) {
+  const r = k / (ini.k || 1), fx = foco ? foco.x : 0, fy = foco ? foco.y : 0;
+  return { x: fx * (1 - r) + ini.x * r + dx, y: fy * (1 - r) + ini.y * r + dy };
+}

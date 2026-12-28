@@ -18,7 +18,8 @@ import { AccessibilityInfo, Animated, Easing, PanResponder, StyleSheet, Text, Vi
 import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
 import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE, PHOTO_EMPTY } from './cores';
-import { paisNoPonto, telaParaMapa, mapaParaTela } from './acharPais';
+import { paisNoPonto, telaParaMapa, mapaParaTela, zoomNoFoco } from './acharPais';
+import { t } from './idioma';
 import { projetar, posicionarRotulos, spotsDaCidade, PILULA } from './rotulos';
 import MapaDeRuas, { temMapaDeRuas } from './MapaDeRuas';
 
@@ -122,6 +123,11 @@ const PROPORCAO_VOCE = QUADRO.w / QUADRO.h;
 const FOLGA_TOQUE = 10;
 // Folga em volta do nome da cidade, que é a porta das ruas (MapaDeRuas.js).
 const FOLGA_DO_NOME = 10;
+// 28/12 (o Lucas: "falta um botão pra dar um zoom out no mapa geral"): com o
+// mapa aproximado, um botão no canto de baixo devolve o mundo inteiro. Some
+// quando o mundo já está inteiro. VOLTA: o círculo e a folga até a borda;
+// AREA_DA_VOLTA: o canto que vale como toque nele e onde nome nenhum entra.
+const PERTO = 1.05, VOLTA = 34, BORDA_DA_VOLTA = 8, AREA_DA_VOLTA = 50;
 const VISTA = `${QUADRO.x} ${QUADRO.y} ${QUADRO.w} ${QUADRO.h}`;
 const mesmosVisitados = (a, b) => (a.visitados || []).join('|') === (b.visitados || []).join('|');
 const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados }) {
@@ -223,7 +229,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   React.useEffect(() => { abrirRef.current = abrirCidade });
   const recalcular = React.useCallback(() => {
     const c = tam.current, p = pos.current;
-    const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k, temMapaDeRuas ? PILULA : null);
+    const canto = [{ x: c.w - AREA_DA_VOLTA, y: c.h - AREA_DA_VOLTA, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA }];
+    const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k, temMapaDeRuas ? PILULA : null, canto);
     nomesRef.current = l;
     setNomes(l);
     Animated.timing(opNomes, { toValue: l.length ? 1 : 0, duration: 220, useNativeDriver: true }).start();
@@ -250,6 +257,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     if (!t || t.varios || t.moveu || t.ox == null || abertaRef.current) return;
     const ex = e.nativeEvent.pageX, ey = e.nativeEvent.pageY;
     if (Math.abs(ex - t.x) > 8 || Math.abs(ey - t.y) > 8) return;
+    // Tocou no canto do botão (só existe com o mapa aproximado): volta ao mundo.
+    if (pertoRef.current && ex - t.ox >= tam.current.w - AREA_DA_VOLTA && ey - t.oy >= tam.current.h - AREA_DA_VOLTA) { voltarAoMundo(); return }
     // Tocou no nome de uma cidade: abre as ruas dela, crescendo do dedo. O
     // nome tem 15 pontos de altura: a folga de 10 em volta é o que dá pra
     // acertar com o dedo; se dois nomes disputam o toque, vale o mais perto.
@@ -268,12 +277,50 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     if (n && cb.current.aoTocarPais) cb.current.aoTocarPais(n);
   };
 
+  // O botão de voltar aparece e some conforme o mapa está perto ou não.
+  const [perto, setPerto] = React.useState(false);
+  const pertoRef = React.useRef(false);
+  const [opVolta] = React.useState(() => new Animated.Value(0));
+  const marcarPerto = (k) => {
+    const p = k > PERTO;
+    if (p === pertoRef.current) return;
+    pertoRef.current = p; setPerto(p);
+    Animated.timing(opVolta, { toValue: p ? 1 : 0, duration: 180, useNativeDriver: true }).start();
+  };
+
   const aplicar = (x, y, k) => {
-    // O zoom é em volta do centro: com k, sobra (k-1)/2 da largura pra cada lado.
+    // Com k, sobra (k-1)/2 da largura pra cada lado: o mapa não sai da caixa.
     const mx = ((k - 1) * tam.current.w) / 2, my = ((k - 1) * tam.current.h) / 2;
     const nx = limitar(x, -mx, mx), ny = limitar(y, -my, my);
     pos.current = { x: nx, y: ny, k };
     tx.setValue(nx); ty.setValue(ny); ks.setValue(k);
+    marcarPerto(k);
+  };
+
+  // Volta ao mundo inteiro, afastando (ou de uma vez, com Reduzir movimento).
+  // Se o dedo pegar o mapa no meio, o gesto para a volta e segue de onde ela está.
+  const voltando = React.useRef(false);
+  const voltarAoMundo = () => {
+    if (voltando.current || !pertoRef.current) return;
+    opNomes.setValue(0);
+    if (quieto) { aplicar(0, 0, 1); recalcular(); return }
+    voltando.current = true;
+    marcarPerto(1);
+    const cfg = { duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: false };
+    Animated.parallel([
+      Animated.timing(tx, { toValue: 0, ...cfg }),
+      Animated.timing(ty, { toValue: 0, ...cfg }),
+      Animated.timing(ks, { toValue: 1, ...cfg }),
+    ]).start(({ finished }) => {
+      if (!finished) return;
+      voltando.current = false; aplicar(0, 0, 1); recalcRef.current();
+    });
+  };
+  // O meio dos dedos, em pontos a partir do centro da caixa (zoomNoFoco).
+  const focoDosDedos = (ts) => {
+    const o = toque.current;
+    if (!o || o.ox == null || !ts || ts.length < 2) return { x: 0, y: 0 };
+    return { x: (ts[0].pageX + ts[1].pageX) / 2 - o.ox - tam.current.w / 2, y: (ts[0].pageY + ts[1].pageY) / 2 - o.oy - tam.current.h / 2 };
   };
 
   // Criado uma vez; as funções só leem as refs quando o dedo se mexe. A
@@ -286,7 +333,14 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     onPanResponderGrant: (e, g) => {
       if (toque.current) toque.current.moveu = true;
       opNomes.setValue(0);
-      ini.current = { x: pos.current.x, y: pos.current.y, k: pos.current.k, d: distancia(e.nativeEvent.touches), ox: g.dx, oy: g.dy };
+      // Pegou o mapa no meio da volta ao mundo: para a volta onde ela está.
+      if (voltando.current) {
+        voltando.current = false;
+        tx.stopAnimation((v) => { pos.current.x = v }); ty.stopAnimation((v) => { pos.current.y = v }); ks.stopAnimation((v) => { pos.current.k = v });
+        marcarPerto(pos.current.k);
+      }
+      const ts = e.nativeEvent.touches;
+      ini.current = { x: pos.current.x, y: pos.current.y, k: pos.current.k, d: distancia(ts), f: focoDosDedos(ts), ox: g.dx, oy: g.dy };
     },
     onPanResponderMove: (e, g) => {
       const i = ini.current; if (!i) return;
@@ -295,14 +349,16 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
       if (ts && ts.length >= 2) {
         const d = distancia(ts);
         // Segundo dedo chegou no meio do gesto: a medida começa agora.
-        if (!i.d) { i.d = d; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy }
+        if (!i.d) { i.d = d; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy; i.f = focoDosDedos(ts) }
         k = limitar((i.k * d) / i.d, 1, ZOOM_MAX);
       } else if (i.d) {
         // Voltou a um dedo: continua arrastando de onde parou.
         i.d = 0; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy;
         k = i.k;
       }
-      aplicar(i.x + (g.dx - i.ox), i.y + (g.dy - i.oy), k);
+      // O zoom é onde estão os dedos, não no centro do mundo (acharPais.js).
+      const p = zoomNoFoco(i, i.f, k, g.dx - i.ox, g.dy - i.oy);
+      aplicar(p.x, p.y, k);
     },
     onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: () => { ini.current = null; recalcRef.current() },
@@ -343,6 +399,19 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
           )
         ))}
       </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        accessible={perto}
+        accessibilityRole="button"
+        accessibilityLabel={t("Ver o mundo inteiro")}
+        onAccessibilityTap={voltarAoMundo}
+        style={[est.volta, { opacity: opVolta, transform: [{ scale: opVolta.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}
+      >
+        {/* Quatro cantos apontando pra dentro: "cabe tudo na tela". */}
+        <Svg width={18} height={18} viewBox="0 0 24 24">
+          <Path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke={GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </Svg>
+      </Animated.View>
       {aberta ? (
         <MapaDeRuas
           cidade={aberta}
@@ -366,6 +435,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
 // do fundo parecia uma mordida no país, visto na prévia). O verde médio
 // aparece nos dois. Tamanho e almofada são os de rotulos.js (PILULA).
 const est = StyleSheet.create({
+  // O botão de voltar ao mundo: mesmo verde das pílulas (lê no país e no mar).
+  volta: { position: 'absolute', right: BORDA_DA_VOLTA, bottom: BORDA_DA_VOLTA, width: VOLTA, height: VOLTA, borderRadius: VOLTA / 2, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },
   pilula: { position: 'absolute', borderRadius: 10, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },
   nomeNaPilula: { fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: GREEN, textAlign: 'center' },
   nome: { position: 'absolute', fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: ON_GREEN, textShadowColor: GREEN, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },

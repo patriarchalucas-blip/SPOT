@@ -1362,3 +1362,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - A descrição da Play bate com a que está na App Store (consulta pública). A loja americana mostra o texto em português: a ficha em inglês nunca foi gravada lá (pendência antiga, do Lucas).
 - De fora, de propósito: AAB de produção (espera o Firebase), `assetlinks.json` e botão "Google Play" (dia de abrir), login da Apple no Android (decisão do Lucas).
 - Login da Apple no Android: expliquei as duas saídas (aceitar, ou fazer pelo navegador, que dá trabalho e pede configuração dele no site da Apple) e ofereci contar no banco quantas contas entram pela Apple. O Lucas: "aceitar". Fica sem; quem criou a conta pela Apple no iPhone não entra no Android. Não reabrir sem pedido.
+
+## 28/12/2026 — Mapa da Você: zoom onde estão os dedos e botão de voltar ao mundo
+
+- O Lucas, depois de aprovar a pílula no iPhone: "falta um botão pra dar um zoom out no mapa geral" e "acho que o mapa está pequeno, eu quase não consigo dar zoom".
+- Achado no código: a pinça aproximava em volta do centro do MUNDO, não dos dedos. Com o mapa arrastado, o lugar fugia da tela a cada pinça. Agora o ponto embaixo do meio dos dedos fica embaixo deles (`zoomNoFoco`, em `acharPais.js`, testado).
+- Botão no canto de baixo, à direita, só com o mapa aproximado: volta ao mundo inteiro afastando (de uma vez com Reduzir movimento). Verde das pílulas. Nome de cidade não entra no canto dele (`reservado` em `posicionarRotulos`).
+- Tamanho do mapa: mostrado em prévia, à espera da escolha dele. Hoje (faixa de ~177 pontos); B, área mais alta com o mundo inteiro do mesmo tamanho; C, área mais alta abrindo no lado do mundo de quem usa, com o botão mostrando o mundo inteiro. Lembrar: em 09/12 ele pediu "mais presença do mapa" e em 14/12 o Jezler reclamou do corte nas laterais (Austrália na ponta), que no C só some arrastando ou pelo botão.
+- "Dois toques pra aproximar" ficou de fora: atrasaria o toque no país, que hoje responde na hora.

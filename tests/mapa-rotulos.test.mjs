@@ -11,7 +11,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
 // rotulos.js lê a projeção de mundo.js ('./mundo', sem extensão, como o Metro quer).
 for (const f of ['acharPais', 'rotulos', 'mundo']) fs.writeFileSync(path.join(dir, f + '.mjs'), fs.readFileSync(`mobile/${f}.js`, 'utf8').replace("from './mundo'", "from './mundo.mjs'"));
 const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, prioridadeDoSpot, spotsDaCidade, MAX_NO_MAPA, PILULA } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
-const { mapaParaTela, telaParaMapa } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
+const { mapaParaTela, telaParaMapa, zoomNoFoco } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
 
 test('projeção igual à do d3 que gerou o mapa', () => {
   // valores do d3 geoNaturalEarth1 ajustado em gerar-mundo.mjs (50m, 17/12)
@@ -82,6 +82,48 @@ test('nome em pílula (a porta das ruas): a pílula inteira não encosta em outr
   assert.ok(solto.length && solto.every((r) => r.h === 15));
   const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
   assert.ok(mm.includes('temMapaDeRuas ? PILULA : null') && mm.includes('est.pilula'));
+});
+
+test('a pinça aproxima onde estão os dedos: o ponto do mapa embaixo deles não sai do lugar', () => {
+  const c = { w: 335, h: 158.4 }, v = { x: 40, y: 4, w: 736, h: 348 };
+  for (const ini of [{ x: 0, y: 0, k: 1 }, { x: 120, y: -30, k: 2.4 }, { x: -260, y: 60, k: 4 }]) {
+    for (const dedos of [[60, 40], [300, 120], [167.5, 79.2]]) {
+      const foco = { x: dedos[0] - c.w / 2, y: dedos[1] - c.h / 2 };
+      const antes = telaParaMapa(dedos[0], dedos[1], c, v, ini);
+      for (const k of [1, 1.7, 3, 6]) {
+        const p = zoomNoFoco(ini, foco, k, 0, 0);
+        const depois = telaParaMapa(dedos[0], dedos[1], c, v, { ...p, k });
+        assert.ok(Math.abs(antes.x - depois.x) < 1e-6 && Math.abs(antes.y - depois.y) < 1e-6, `fugiu em k=${k}`);
+        // Os dedos andando levam o mapa junto.
+        const q = zoomNoFoco(ini, foco, k, 15, -9);
+        assert.ok(Math.abs(q.x - p.x - 15) < 1e-9 && Math.abs(q.y - p.y + 9) < 1e-9);
+      }
+    }
+  }
+  // Sem zoom (um dedo só) é o arrasto de sempre.
+  assert.deepEqual(zoomNoFoco({ x: 10, y: 20, k: 3 }, { x: 50, y: 50 }, 3, 4, 5), { x: 14, y: 25 });
+  const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
+  assert.ok(mm.includes('zoomNoFoco(i, i.f, k, g.dx - i.ox, g.dy - i.oy)'));
+});
+
+test('botão de voltar ao mundo: nome nenhum entra no canto dele', () => {
+  const canto = [{ x: caixa.w - 50, y: caixa.h - 50, w: 50, h: 50 }];
+  let comparados = 0, semReserva = 0;
+  for (const k of [1.8, 2.5, 3.5, 4.5, 6]) for (const alvo of [[381, 100], [410, 85], [300, 265], [200, 110]]) {
+    const [px, py] = mapaParaTela(alvo[0], alvo[1], caixa, vista, { x: 0, y: 0, k });
+    // põe o alvo perto do canto de baixo, à direita
+    const mx = ((k - 1) * caixa.w) / 2, my = ((k - 1) * caixa.h) / 2;
+    const pos = { x: Math.max(-mx, Math.min(mx, caixa.w - 30 - px)), y: Math.max(-my, Math.min(my, caixa.h - 25 - py)), k };
+    const l = posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, pos), caixa, k, PILULA, canto);
+    for (const r of l) { comparados++; assert.ok(!bate({ x: r.lx, y: r.ly, w: r.w, h: r.h }, canto[0]), r.n + ' em cima do botão, k=' + k) }
+    // Sem a reserva, o mesmo quadro poria nome em cima do botão: o teste morde.
+    semReserva += posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, pos), caixa, k, PILULA)
+      .filter((r) => bate({ x: r.lx, y: r.ly, w: r.w, h: r.h }, canto[0])).length;
+  }
+  assert.ok(comparados > 0 && semReserva > 0, `comparados ${comparados}, sem reserva ${semReserva}`);
+  const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
+  assert.ok(mm.includes('voltarAoMundo') && mm.includes('est.volta') && mm.includes('AREA_DA_VOLTA'));
+  assert.ok(fs.readFileSync('mobile/idioma.js', 'utf8').includes("'Ver o mundo inteiro': 'See the whole world'"));
 });
 
 test('casa e cidade com mais spots escolhem primeiro', () => {

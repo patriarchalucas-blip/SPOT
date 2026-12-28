@@ -99,7 +99,10 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   do mapa-múndi não troca mais de mapa. Onde abre as ruas, o nome da cidade
   no mapa-múndi é uma PÍLULA verde média (`PILULA` em `rotulos.js`; 28/12,
   "não está tão intuitivo que é pra clicar na cidade"): creme some no país
-  visitado e verde-noite some no mar. Não usar o balão padrão: na 1.27.2 ele
+  visitado e verde-noite some no mar. A pinça aproxima ONDE ESTÃO OS
+  DEDOS (`zoomNoFoco`), e com o mapa aproximado um botão no canto de baixo
+  volta ao mundo inteiro (`voltarAoMundo`; nome nenhum entra no canto dele):
+  28/12, no código, ainda sem publicar. Não usar o balão padrão: na 1.27.2 ele
   nunca mostra o título. Só carrega com runtime ≥ 1.0.5. No ar por EAS Update
   desde 28/12 (1.0.6 e 1.0.5); o Lucas viu as ruas e a pílula no iPhone
   ("ficou bom").
