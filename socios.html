@@ -19,8 +19,8 @@
 
   O PULSO (24/12/2026): em cima dos links, a página mostra o Spot vivo — a
   trilha (até onde as pessoas chegaram), o mapa de todo mundo junto com o
-  placar, e as linhas de dinheiro, loja e robôs. Os números vêm de
-  /api/socios-pulso (só contagens, com o passe dos sócios); o dinheiro sai do
+  placar, e as linhas de despesas, loja e robôs. Os números vêm de
+  /api/socios-pulso (só contagens, com o passe dos sócios); as despesas saem do
   /gastos-dados.json, aberto aqui mesmo com a mesma senha; os contornos do
   mapa, de /socios-mundo.json (ferramentas/socios-mundo.mjs).
   Visual: a noite verde do app (um destaque só, sem borda, sem caixa-alta).
@@ -59,11 +59,23 @@ h2.tit { font-size: 22px; font-weight: 700; font-stretch: 68%; letter-spacing: -
 .tr-corpo { display: grid; gap: 8px; }
 .tr-des { position: relative; width: 330px; max-width: 100%; height: 414px; margin: 10px auto 0; }
 .tr-des svg { position: absolute; left: 0; top: 34px; width: 330px; height: 380px; overflow: visible; }
-.tr-des ellipse { fill: var(--green); stroke: var(--green); stroke-opacity: .3; stroke-width: 4; transition: fill-opacity .9s ease; }
-.tr-des.chegou ellipse { animation: surge .5s both; animation-delay: calc(var(--i) * 70ms); }
-.tr-n { position: absolute; width: 56px; text-align: center; font-size: 24px; font-weight: 700; font-stretch: 68%; line-height: 1; }
+/* MOVIMENTO (24/12, "precisa ser uau" sem mudar o desenho): a trilha acende
+   pedra por pedra ao abrir, a pilha cai no lugar e os números sobem até o
+   valor. Tocar num passo (na lista ou na pedra) acende só ele. */
+.tr-des ellipse { fill: var(--green); stroke: var(--green); stroke-opacity: .3; stroke-width: 4; cursor: pointer; transform-box: fill-box; transform-origin: center;
+  transition: fill-opacity .7s ease, stroke-opacity .35s ease, transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.tr-des ellipse.sel { stroke-opacity: .95; transform: scale(1.07); }
+.tr-des.acende ellipse.pilha { animation: cai .7s cubic-bezier(.3, 1.2, .5, 1) backwards; animation-delay: calc(950ms + var(--k) * 140ms); }
+@keyframes cai { 0% { opacity: 0; transform: translateY(-70px); } 62% { opacity: 1; transform: translateY(0) scale(1.09, .85); } 100% { opacity: 1; transform: none; } }
+.tr-n { position: absolute; width: 56px; text-align: center; font-size: 24px; font-weight: 700; font-stretch: 68%; line-height: 1; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+.tr-n.on { opacity: 1; }
+.tr-n.on.fora { opacity: .3; }
 .tr-lista { display: grid; gap: 2px; align-content: center; }
-.tr-l { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 9px 0; }
+.tr-l { appearance: none; background: none; border: 0; margin: 0; width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; padding: 9px 0; transition: opacity .35s ease; }
+.tr-l.fora { opacity: .38; }
+.tr-l i { transition: opacity .5s ease, transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.tr-l.sel i { transform: scale(1.25); }
 .tr-l i { width: 18px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 1.5px rgba(242, 237, 227, .3); }
 .tr-l b { font-size: 16px; font-weight: 600; }
 .tr-l strong { grid-row: span 2; font-size: 26px; font-weight: 700; font-stretch: 68%; line-height: 1; min-width: 1.2em; text-align: right; }
@@ -76,7 +88,11 @@ h2.tit { font-size: 22px; font-weight: 700; font-stretch: 68%; letter-spacing: -
 .mp-fundo { background: var(--mapa); margin-inline: -20px; padding: 26px 0; }
 .mp-fundo svg { display: block; width: 100%; height: auto; max-height: 360px; }
 .mp-fundo path { fill: var(--terra); stroke: var(--base); stroke-width: .5; stroke-linejoin: round; }
-.mp-fundo path.on { fill: var(--green); animation: surge .8s both; }
+.mp-fundo path.on { fill: var(--green); }
+/* O mapa acende país por país, do mais visitado ao menos, quando entra na tela. */
+.mp-fundo:not(.acende) path.on { fill: var(--terra); fill-opacity: 1; }
+.mp-fundo.acende path.on { animation: acende .7s ease backwards; animation-delay: calc(var(--k) * 17ms); }
+@keyframes acende { from { fill: var(--terra); fill-opacity: 1; } }
 /* O nome do país aparece EMBAIXO do mapa (nada por cima dele): passar o mouse ou tocar. */
 .mp-fundo path[data-pt] { cursor: pointer; }
 .mp-fundo path.alvo { fill: none; stroke: var(--green); stroke-width: 1.3; pointer-events: none; animation: none; }
@@ -88,7 +104,7 @@ h2.tit { font-size: 22px; font-weight: 700; font-stretch: 68%; letter-spacing: -
 .mp-placar span { font-size: 13px; color: var(--ink2); }
 .mp-semana { font-size: 14px; line-height: 1.4; color: var(--ink2); min-height: 1.4em; }
 
-/* LINHAS: dinheiro, loja, robôs */
+/* LINHAS: despesas, loja, robôs */
 .ln { display: grid; gap: 10px; }
 .ln a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; background: var(--surface); border-radius: var(--r-card); padding: 14px 16px; text-decoration: none; color: var(--ink); }
 .ln a:active { opacity: .7; }
@@ -98,6 +114,18 @@ h2.tit { font-size: 22px; font-weight: 700; font-stretch: 68%; letter-spacing: -
 .ln .d { grid-column: 1; font-size: 13px; color: var(--ink2); }
 .ln .d:empty { display: none; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* O topo encolhe: quando o título sai da tela, uma barra fina desce no lugar. */
+.fixo { position: fixed; inset: 0 0 auto 0; z-index: 5; background: rgba(7, 32, 25, .8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 20px 10px; transform: translateY(-110%); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.fixo.on { transform: none; }
+.fixo div { max-width: 680px; margin-inline: auto; display: flex; align-items: center; gap: 10px; }
+.fixo svg { width: 20px; height: 18px; flex: none; }
+.fixo svg ellipse { fill: var(--green); }
+.fixo b { font-size: 19px; font-weight: 700; font-stretch: 68%; line-height: 1; }
+.fixo span { margin-left: auto; font-size: 14px; color: var(--ink2); white-space: nowrap; }
+/* As seções chegam quando entram na tela. */
+.entra { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.entra.viu { opacity: 1; transform: none; }
 @media (min-width: 760px) {
   .tr-corpo { grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: center; }
   .tr-des { margin: 10px 0 0; }
@@ -178,7 +206,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
 </div>
 
 <main class="sp" id="painel" hidden>
-  <header class="sp-top">
+  <div class="fixo" id="fixo" aria-hidden="true"><div>
+    <svg viewBox="8 8 104 94"><ellipse cx="60" cy="84" rx="50" ry="17"/><ellipse cx="60" cy="50" rx="35" ry="14"/><ellipse cx="62" cy="21" rx="20" ry="11"/></svg>
+    <b>Central dos sócios</b><span id="fixo-frase"></span>
+  </div></div>
+  <header class="sp-top" id="sp-top">
     <div class="sp-brand">
       <img src="/icon-180.png" alt="">
       <svg viewBox="3 77 273 76" role="img" aria-label="Spot"><text x="0" y="150" font-family="Cinzel, serif" font-weight="500" font-size="100" letter-spacing="6" fill="#F5F5F3">SPOT</text></svg>
@@ -200,9 +232,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
     </div>
   </section>
 
-  <section class="mp" aria-label="Mapa">
+  <section class="mp entra" aria-label="Mapa">
     <div class="mp-fundo"><div id="mp-fundo"></div><p class="mp-nome" id="mp-nome" role="status"></p></div>
-    <div class="mp-placar">
+    <div class="mp-placar" id="mp-placar">
       <div><b id="pl-pessoas"></b><span>pessoas</span></div>
       <div><b id="pl-spots"></b><span>spots</span></div>
       <div><b id="pl-cidades"></b><span>cidades</span></div>
@@ -211,19 +243,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
     <p class="mp-semana" id="mp-semana"></p>
   </section>
 
-  <section class="ln" aria-label="Dinheiro, loja e robôs">
-    <a href="/gastos"><span class="r">Dinheiro</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-dinheiro">Abrir os gastos</span><span class="d" id="ln-dinheiro-d"></span></a>
+  <section class="ln entra" aria-label="Despesas, loja e robôs">
+    <a href="/gastos"><span class="r">Despesas</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-dinheiro">Abrir os gastos</span><span class="d" id="ln-dinheiro-d"></span></a>
     <a href="https://apps.apple.com/br/app/id6814856044" target="_blank" rel="noopener"><span class="r">Loja</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-loja">Abrir na App Store</span><span class="d" id="ln-loja-d"></span></a>
     <a href="/robos"><span class="r">Robôs</span><span class="s" aria-hidden="true">›</span><span class="v" id="ln-robos">Abrir o painel</span><span class="d" id="ln-robos-d"></span></a>
   </section>
 
-  <section class="ps" id="passos" aria-label="Próximos passos">
+  <section class="ps entra" id="passos" aria-label="Próximos passos">
     <div class="ps-abas"><button type="button" class="ps-aba" id="ps-aba-a" aria-pressed="true">Próximos passos</button><button type="button" class="ps-aba" id="ps-aba-f" aria-pressed="false">Feitos</button></div>
     <div id="ps-lista"></div>
     <form class="ps-novo" id="ps-novo" autocomplete="off"><input id="ps-campo" maxlength="140" placeholder="Novo passo" aria-label="Novo passo"><button type="submit">Adicionar</button></form>
     <div class="ps-aviso" id="ps-aviso" role="status"></div>
   </section>
-  <div class="sp-grupos" id="grupos"></div>
+  <div class="sp-grupos entra" id="grupos"></div>
   <p class="sp-rodape" id="sp-rodape">Só pros sócios. Esta página não é indexada.</p>
 </main>
 
@@ -271,7 +303,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
     } finally { $('abrir').disabled = false; }
   }
   $('form-senha').addEventListener('submit', (ev) => { ev.preventDefault(); tentar($('senha').value.trim(), $('lembrar').checked); });
-  $('sair').addEventListener('click', () => { salvar(''); DADOS = null; CHAVE_AES = null; PASSE = ''; SENHA = ''; PS = null; $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false; });
+  $('sair').addEventListener('click', () => { salvar(''); DADOS = null; CHAVE_AES = null; PASSE = ''; SENHA = ''; PS = null; $('fixo').classList.remove('on'); $('senha').value = ''; $('painel').hidden = true; $('tranca').hidden = false; });
 
   // ---------- PRÓXIMOS PASSOS ----------
   // PS = { v, itens:[{ id, txt, desc, quem:'LP'|'LJ'|'LP+LJ', feito, feito_em }] }
@@ -375,27 +407,98 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
   const tantos = (n, um, varios, nenhum) => (n ? num(n) + ' ' + (n === 1 ? um : varios) : nenhum);
   const luz = (n, total) => (total ? 0.1 + 0.9 * Math.min(1, n / total) : 0.1).toFixed(2);
 
-  // p = o que /api/socios-pulso devolveu; sem p, só a silhueta.
-  function trilhaDesenhar(p) {
+  // ---------- movimento ----------
+  const CALMO = matchMedia('(prefers-reduced-motion: reduce)').matches;   // "Reduzir movimento": tudo no lugar, sem animar
+  // Número que sobe até o valor.
+  function subir(elem, ate, ms, espera) {
+    if (CALMO || !ate) { elem.textContent = num(ate); return; }
+    elem.textContent = '0';
+    const t0 = performance.now() + (espera || 0);
+    const quadro = (agora) => {
+      const k = Math.min(1, Math.max(0, (agora - t0) / ms));
+      elem.textContent = num(Math.round(ate * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+  }
+  // Roda `fn` uma vez, quando o elemento entra na tela.
+  function aoVer(elem, fn, quanto) {
+    if (CALMO || !('IntersectionObserver' in window)) return fn();
+    const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: quanto || 0.2 });
+    o.observe(elem);
+  }
+
+  // A TRILHA. Montada uma vez em silhueta (trilhaMontar); quando os números
+  // chegam, acende pedra por pedra (trilhaAcender). Tocar num passo, na lista
+  // ou na pedra, acende só ele e diz quem parou ali (trilhaPintar).
+  const VERBO = [['criou conta', 'criaram conta'], ['disse onde mora', 'disseram onde moram'], ['salvou o primeiro spot', 'salvaram o primeiro spot'],
+    ['passou de cinco spots', 'passaram de cinco spots'], ['voltou noutra semana', 'voltaram noutra semana'], ['salvou um spot neste mês', 'salvaram um spot neste mês']];
+  const PAROU = ['antes de dizer onde mora', 'sem salvar nenhum spot', 'antes do quinto spot', 'sem voltar noutra semana', 'sem salvar neste mês'];
+  let TR = null, PASSO = null;
+  function trilhaMontar() {
     const des = $('tr-des'), lista = $('tr-lista');
-    const total = p ? p.contas : 0, ns = p ? p.trilha.map((x) => x.n) : PASSOS.map(() => 0);
-    des.replaceChildren(); lista.replaceChildren();
+    des.replaceChildren(); lista.replaceChildren(); des.classList.remove('acende');
+    PASSO = null;
+    TR = { total: 0, ns: null, pedras: [], nums: [], linhas: [] };
     const s = svgEl('svg', { viewBox: '200 130 660 760', 'aria-hidden': 'true' });
-    const pedra = (c, passo, i) => { const e = svgEl('ellipse', { cx: c[0], cy: c[1], rx: c[2], ry: c[3], 'fill-opacity': p ? luz(ns[passo], total) : 0.06 }); e.style.setProperty('--i', i); s.appendChild(e); };
-    TRILHA.forEach((c, i) => pedra(c, Math.floor(i / 2), i));
-    PILHA.forEach((c, i) => pedra(c, 5, 10 + i));
+    const pedra = (c, passo, k) => {
+      const e = svgEl('ellipse', { cx: c[0], cy: c[1], rx: c[2], ry: c[3], 'fill-opacity': 0.06 });
+      if (k !== null) { e.setAttribute('class', 'pilha'); e.style.setProperty('--k', k); }
+      e.addEventListener('click', () => trilhaEscolher(passo));
+      s.appendChild(e); TR.pedras.push({ e, passo });
+    };
+    TRILHA.forEach((c, i) => pedra(c, Math.floor(i / 2), null));
+    PILHA.forEach((c, i) => pedra(c, 5, i));
     des.appendChild(s);
-    des.classList.toggle('chegou', !!p);
-    const quedas = ns.map((n, i) => (i && p ? Math.max(0, ns[i - 1] - n) : 0)), maior = Math.max(...quedas);
     PASSOS.forEach((nome, i) => {
-      if (p) { const n = el('span', 'tr-n', num(ns[i])); n.style.left = ONDE[i][0] + 'px'; n.style.top = ONDE[i][1] + 'px'; n.setAttribute('aria-hidden', 'true'); des.appendChild(n); }
-      const l = el('div', 'tr-l'), bola = el('i');
-      bola.style.opacity = p ? luz(ns[i], total) : 0.1;
-      l.appendChild(bola); l.appendChild(el('b', null, nome)); l.appendChild(el('strong', null, p ? num(ns[i]) : ''));
-      l.appendChild(el('small', quedas[i] && quedas[i] === maior ? 'maior' : '', !p ? '' : !i ? 'ao todo' : tantos(quedas[i], 'parou antes', 'pararam antes', 'ninguém parou antes')));
-      lista.appendChild(l);
+      const n = el('span', 'tr-n'); n.style.left = ONDE[i][0] + 'px'; n.style.top = ONDE[i][1] + 'px'; n.setAttribute('aria-hidden', 'true');
+      des.appendChild(n); TR.nums.push(n);
+      const l = el('button', 'tr-l'), bola = el('i'), forte = el('strong'), sub = el('small');
+      l.type = 'button'; l.setAttribute('aria-pressed', 'false'); bola.style.opacity = 0.1;
+      l.appendChild(bola); l.appendChild(el('b', null, nome)); l.appendChild(forte); l.appendChild(sub);
+      l.addEventListener('click', () => trilhaEscolher(i));
+      lista.appendChild(l); TR.linhas.push({ l, bola, forte, sub });
     });
-    $('tr-frase').textContent = !p ? '' : 'De ' + tantos(total, 'conta', 'contas', 'nenhuma conta') + ', ' + (ns[5] === 1 ? '1 salvou' : num(ns[5]) + ' salvaram') + ' um spot neste mês.';
+    $('tr-frase').textContent = '';
+  }
+  function trilhaEscolher(i) { if (!TR || !TR.ns) return; PASSO = PASSO === i ? null : i; trilhaPintar(); }
+  function trilhaPintar() {
+    const { ns, total } = TR;
+    TR.pedras.forEach(({ e, passo }) => {
+      e.setAttribute('fill-opacity', PASSO === null ? luz(ns[passo], total) : passo === PASSO ? 1 : 0.07);
+      e.classList.toggle('sel', passo === PASSO);
+    });
+    TR.linhas.forEach(({ l, bola }, i) => {
+      l.classList.toggle('sel', i === PASSO); l.classList.toggle('fora', PASSO !== null && i !== PASSO);
+      l.setAttribute('aria-pressed', String(i === PASSO));
+      bola.style.opacity = i === PASSO ? 1 : luz(ns[i], total);
+    });
+    TR.nums.forEach((n, i) => n.classList.toggle('fora', PASSO !== null && i !== PASSO));
+    let frase = 'De ' + tantos(total, 'conta', 'contas', 'nenhuma conta') + ', ' + (ns[5] === 1 ? '1 salvou' : num(ns[5]) + ' salvaram') + ' um spot neste mês.';
+    if (PASSO !== null) {
+      const i = PASSO, q = i < 5 ? Math.max(0, ns[i] - ns[i + 1]) : 0;
+      frase = num(ns[i]) + ' ' + VERBO[i][ns[i] === 1 ? 0 : 1] + '.'
+        + (i < 5 ? ' ' + (q ? tantos(q, 'parou', 'pararam') + ' aqui, ' + PAROU[i] : 'Ninguém parou aqui') + '.' : '');
+    }
+    $('tr-frase').textContent = frase;
+  }
+  function trilhaAcender(p) {
+    TR.total = p.contas; TR.ns = p.trilha.map((x) => x.n);
+    const quedas = TR.ns.map((n, i) => (i ? Math.max(0, TR.ns[i - 1] - n) : 0)), maior = Math.max(...quedas);
+    PASSO = null;
+    // a luz corre pelo S: cada pedra espera a anterior; a pilha cai no fim
+    TR.pedras.forEach(({ e }, i) => { e.style.transitionDelay = (CALMO ? 0 : i * 90) + 'ms'; });
+    $('tr-des').classList.add('acende');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      trilhaPintar();
+      setTimeout(() => TR.pedras.forEach(({ e }) => { e.style.transitionDelay = '0ms'; }), 2400);   // depois, o toque responde na hora
+    }));
+    TR.linhas.forEach(({ forte, sub }, i) => {
+      subir(forte, TR.ns[i], 900, i * 180);
+      sub.textContent = !i ? 'ao todo' : tantos(quedas[i], 'parou antes', 'pararam antes', 'ninguém parou antes');
+      sub.className = quedas[i] && quedas[i] === maior ? 'maior' : '';
+    });
+    TR.nums.forEach((n, i) => { n.style.transitionDelay = (CALMO ? 0 : i * 180) + 'ms'; n.classList.add('on'); subir(n, TR.ns[i], 700, i * 180); });
   }
 
   let MUNDO = null;
@@ -411,6 +514,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
       if (v) { c.setAttribute('class', 'on'); c.setAttribute('fill-opacity', (0.38 + 0.62 * Math.sqrt(v / maior)).toFixed(2)); }
       s.appendChild(c);
     }
+    // a ordem em que acendem: do país de mais gente ao de menos
+    [...acesos].sort((a, b) => b[1] - a[1]).forEach(([geo], k) => { const c = s.querySelector('path[data-geo="' + CSS.escape(geo) + '"]'); if (c) c.style.setProperty('--k', k); });
     // Passar o mouse (ou tocar) num país diz o nome dele e de quantas pessoas é.
     // O contorno aceso é um desenho à parte, por cima, que não recebe o mouse.
     const nomeDe = {};
@@ -435,8 +540,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
     s.addEventListener('click', (ev) => { const a = pais(ev); fixo = a && a !== fixo ? a : null; dizer(fixo); });
     s.appendChild(aro);
     dizer(null);
-    $('mp-fundo').replaceChildren(s);
-    if (p) $('pl-paises').textContent = num(paises);
+    const fundo = $('mp-fundo'), caixa = fundo.parentNode;   // a classe do movimento fica na caixa (.mp-fundo)
+    caixa.classList.remove('acende');
+    fundo.replaceChildren(s);
+    if (p) {
+      aoVer(caixa, () => caixa.classList.add('acende'), 0.35);
+      aoVer($('mp-placar'), () => subir($('pl-paises'), paises, 1100, 360));
+    }
   }
 
   // O dinheiro está no /gastos-dados.json, cifrado com a MESMA senha (outro sal).
@@ -460,12 +570,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
   }
 
   async function pulsoCarregar() {
-    trilhaDesenhar(null); mapaDesenhar(null);
+    trilhaMontar(); mapaDesenhar(null);
     let p = null;
     try { const r = await fetch('/api/socios-pulso', { cache: 'no-store', headers: { 'x-passe': PASSE } }); if (r.ok) p = await r.json(); } catch (e) {}
     if (!p || !p.trilha) { $('tr-frase').textContent = 'Não deu pra contar agora.'; gastosCarregar(null); return; }
-    trilhaDesenhar(p); mapaDesenhar(p);
-    $('pl-pessoas').textContent = num(p.placar.pessoas); $('pl-spots').textContent = num(p.placar.spots); $('pl-cidades').textContent = num(p.placar.cidades);
+    trilhaAcender(p); mapaDesenhar(p);
+    $('fixo-frase').textContent = tantos(p.trilha[5].n, 'salvou no mês', 'salvaram no mês', 'ninguém salvou no mês');
+    aoVer($('mp-placar'), () => [['pl-pessoas', p.placar.pessoas], ['pl-spots', p.placar.spots], ['pl-cidades', p.placar.cidades]].forEach(([id, n], i) => subir($(id), n, 1100, i * 120)));
     const s = p.semana;
     $('mp-semana').textContent = 'Nesta semana: ' + (s.spots ? tantos(s.spots, 'spot', 'spots') + ' de ' + tantos(s.pessoas, 'pessoa', 'pessoas') : 'nenhum spot') + ', ' + tantos(s.contas_novas, 'conta nova', 'contas novas', 'nenhuma conta nova') + '.';
     if (p.loja) {
@@ -481,7 +592,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline
     gastosCarregar(p);
   }
 
+  let MOVIMENTO_LIGADO = false;
+  function ligarMovimento() {
+    if (MOVIMENTO_LIGADO) return; MOVIMENTO_LIGADO = true;
+    const secoes = [...document.querySelectorAll('.entra')];
+    if (CALMO || !('IntersectionObserver' in window)) { secoes.forEach((x) => x.classList.add('viu')); return; }
+    const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('viu'); o.unobserve(e.target); } }), { threshold: 0.08 });
+    secoes.forEach((x) => o.observe(x));
+    new IntersectionObserver((es) => $('fixo').classList.toggle('on', !es[0].isIntersecting)).observe($('sp-top'));
+  }
+
   function desenhar() {
+    ligarMovimento();
     psCarregar();
     pulsoCarregar();
     $('sp-quando').textContent = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', timeZone: 'America/Sao_Paulo' }).replace(' de ', ' ').replace('.', '');

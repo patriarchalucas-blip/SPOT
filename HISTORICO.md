@@ -1285,3 +1285,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - A conta de captura (`demo.js`) agora já viu as folhas de primeira vez (pedido de localização, "o que cada aba faz"): subiam em cima das telas.
 - Aproximado, por não ser print do aparelho: bandeiras no emoji do Google (o Chrome do Windows não tem o da Apple) e o relógio desenhado.
 - A 1.0.6 (build 30) tinha ido pra revisão às 19:20, por outra sessão, com as brancas. A Apple não deixa trocar foto de versão na revisão: com o "Tira e reenvia" dele, a 1.0.6 saiu da revisão, as cinco fotos foram trocadas (1290×2796, as cinco COMPLETE) e ela voltou pra revisão às 19:29, com a mesma build e as mesmas novidades (`_local/app-store-connect/trocar-fotos-1.0.6.cjs`). As fotos aparecem na loja quando a 1.0.6 for aprovada.
+
+## 24/12/2026 — O "uau" da Central é movimento, não desenho novo
+
+- O Lucas: "vamos falar sobre melhorar muito essa central ai, ela precisa ser uau"; o critério dele: dar vontade de ele e o Jezler abrirem todo dia, e o Jezler entrar e pensar "isso está do caralho".
+- Levei quatro ideias numa prancha animada (claude.ai/artifact/JTNPhMHpLmkL36G3sjgwza): Abertura com manchete e odômetros, Pedrinhas (cada conta andando na trilha), Hoje (desde ontem, um dia por pedra, o que rolou) e Próxima pedra (marcos). Resposta: "atualmente ta melhor". Recusadas as quatro: trocavam poucas coisas grandes e calmas por muita coisa pequena, com cara de dashboard.
+- O que ficou, com o OK dele ("faz e me mostra rodando", depois "Pode subir"): o MESMO desenho com movimento. A trilha acende pedra por pedra e a pilha cai; os números sobem; o mapa acende país por país ao entrar na tela; o topo encolhe numa barra; as seções chegam; tocar num passo (na lista ou na pedra) acende só ele e a frase diz quantos pararam ali. Com "Reduzir movimento", tudo no lugar.
+- Texto: "dinheiro -> despesas" (a linha que leva ao /gastos).
+- Seguem sem decisão: aviso de manhã no celular com o resumo de ontem, e mostrar nome de quem salvou (esbarra no "Só eu vejo").

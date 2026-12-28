@@ -281,14 +281,17 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 - **A Central (`/socios`) mostra o Spot vivo** (24/12, desenho "A com o mapa do B",
   prancha claude.ai/artifact/4rvfjjtcRYZ7V8t6rwMQmx): a TRILHA (o S do logo: até
   onde as pessoas chegaram, pedra mais acesa = mais gente), o mapa de todo mundo
-  junto com o placar, e as linhas Dinheiro, Loja e Robôs; embaixo seguem os
+  junto com o placar, e as linhas Despesas, Loja e Robôs; embaixo seguem os
   Próximos passos e os links. Os números vêm de `/api/socios-pulso` (só
   contagens, com o passe dos sócios, 10 min de memória no KV); a versão na loja,
   da consulta pública da Apple; o dinheiro, do `/gastos-dados.json` aberto na
   página com a mesma senha; os contornos, do `/socios-mundo.json`
   (`node ferramentas/socios-mundo.mjs`, a rodar quando entrar país no app).
   No mapa, passar o mouse ou tocar num país diz o nome e de quantas pessoas
-  ele é, embaixo do mapa (nada por cima dele).
+  ele é, embaixo do mapa (nada por cima dele). Movimento (o "uau" é
+  acabamento, não desenho novo): a trilha acende pedra por pedra ao abrir e a
+  pilha cai, os números sobem, o mapa acende país por país ao entrar na tela,
+  o topo encolhe numa barra, e tocar num passo da trilha acende só ele.
   Testes: `tests/socios-pulso.test.mjs`.
 - **`/robos`: o painel dos robôs** (23/12; `robos.html`, `functions/api/robos.js`,
   registro em `_robos.js`), com a senha do `/socios`. Todo robô bate o ponto ao
