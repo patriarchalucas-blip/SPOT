@@ -60,6 +60,11 @@
               "scheme": "https",
               "host": "meuspot.app",
               "pathPrefix": "/c/"
+            },
+            {
+              "scheme": "https",
+              "host": "meuspot.app",
+              "pathPrefix": "/q/"
             }
           ],
           "category": [
