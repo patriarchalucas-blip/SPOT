@@ -101,8 +101,12 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   "não está tão intuitivo que é pra clicar na cidade"): creme some no país
   visitado e verde-noite some no mar. A pinça aproxima ONDE ESTÃO OS
   DEDOS (`zoomNoFoco`), e com o mapa aproximado um botão no canto de baixo
-  volta ao mundo inteiro (`voltarAoMundo`; nome nenhum entra no canto dele):
-  28/12, no código, ainda sem publicar. Não usar o balão padrão: na 1.27.2 ele
+  volta ao mundo inteiro (`voltarAoMundo`; nome nenhum entra no canto dele).
+  **Tela cheia** ("o mapa está pequeno"; a Você parada NÃO muda de tamanho):
+  botão no canto de baixo, à esquerda, abre o mesmo mapa num Modal do tamanho
+  da tela, EM PÉ (deitada foi mostrada e não escolhida), com x pra fechar
+  (`MapaCheio`; o mundo no meio, `mioloDaCaixa`). 28/12, no código, ainda sem
+  publicar. Não usar o balão padrão: na 1.27.2 ele
   nunca mostra o título. Só carrega com runtime ≥ 1.0.5. No ar por EAS Update
   desde 28/12 (1.0.6 e 1.0.5); o Lucas viu as ruas e a pílula no iPhone
   ("ficou bom").
