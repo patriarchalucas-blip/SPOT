@@ -83,6 +83,21 @@ foi olhada antes de entrar. Lugar sem foto dele mesmo não entra: captura que
 representa mal o app é motivo de recusa (2.3.3). O Commons só entrega
 miniatura em larguras-padrão: `1280px-` e `1920px-` funcionam, `640px-` dá 400.
 
-`capturas-android/` é do visual antigo e não foi refeita (o Android está
-pausado). `LOJA=android` ainda gera 1080×1920, mas ninguém conferiu o
-redesenho nesse tamanho.
+## Google Play (28/12/2026)
+
+`capturas-android/` saiu do mesmo `capturar-casca.cjs`, com `LOJA=android`:
+
+```
+LOJA=android node ferramentas/capturas-loja/capturar-casca.cjs
+node ferramentas/capturas-loja/destaque-play.cjs     # o destaque 1024x500
+```
+
+- 405×720 pontos a 8/3 = **1080×1920** em JPG. A Play recusa captura mais alta
+  que 2:1 (o 1290×2796 do iPhone não entra) e PNG com canal alfa.
+- A página da casca abre com `?so=android`: faixa de cima de 32 pt com o
+  relógio à esquerda (sem a ilha do iPhone) e 24 pt embaixo
+  (`casca/index.html`, `casca/stubs/safe-area.js`). O site é avisado de que o
+  aparelho é Android, como no app de verdade (sem "Entrar com a Apple").
+- A ficha (02) desce 250 pt antes da foto: no 9:16 a foto do lugar tomava a
+  tela e a nota e os amigos ficavam de fora.
+- O `LOJA=android` do `capturar.cjs` (só o site, 360×640) ficou sem uso.
