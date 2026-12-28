@@ -17,8 +17,9 @@ Rodado no código do `main` (1.0.6), sem build e sem publicar nada.
   e, sem a chave dele no app, cai ao abrir. Ligar lá = chave do Google Maps no
   `app.json` + ver num Android de verdade. Widgets também são só do iPhone.
 - **Entrar com a Apple não existe no Android** (o botão nem aparece). Quem
-  criou a conta pela Apple no iPhone não entra no Android: decidir antes de
-  abrir (login da Apple pelo navegador, ou aceitar).
+  criou a conta pela Apple no iPhone não entra no Android. **Decidido pelo
+  Lucas em 28/12: aceitar.** Não fazer o login da Apple pelo navegador nem
+  reabrir sem pedido.
 - **Notificações**: sem o `google-services.json` do Firebase o Android não
   entrega aviso nenhum. Pelo código o app abre normal sem ele (o erro é
   engolido em `pegarEnderecoDeEntrega`); não foi visto num aparelho.
@@ -89,7 +90,8 @@ O teste fechado de 14 dias é o caminho crítico: tudo se organiza em volta dele
   gravada lá. Na Play dá pra subir as duas línguas de uma vez (abaixo).
 - **Não feito, e por quê**: build de produção (AAB) espera o
   `google-services.json`, senão sai sem notificação e gasta uma build;
-  `assetlinks.json` e botão "Google Play" são do dia de abrir (passo 7).
+  `assetlinks.json` e botão "Google Play" são do dia de abrir (passo 7);
+  login da Apple no Android não vai ser feito (decisão acima).
 
 ## O que já estava feito do meu lado
 

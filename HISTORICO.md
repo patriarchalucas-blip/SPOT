@@ -1361,3 +1361,4 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - `/q/` entrou nos `intentFilters` do Android.
 - A descrição da Play bate com a que está na App Store (consulta pública). A loja americana mostra o texto em português: a ficha em inglês nunca foi gravada lá (pendência antiga, do Lucas).
 - De fora, de propósito: AAB de produção (espera o Firebase), `assetlinks.json` e botão "Google Play" (dia de abrir), login da Apple no Android (decisão do Lucas).
+- Login da Apple no Android: expliquei as duas saídas (aceitar, ou fazer pelo navegador, que dá trabalho e pede configuração dele no site da Apple) e ofereci contar no banco quantas contas entram pela Apple. O Lucas: "aceitar". Fica sem; quem criou a conta pela Apple no iPhone não entra no Android. Não reabrir sem pedido.

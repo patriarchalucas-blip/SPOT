@@ -38,7 +38,8 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Aberto no navegador, o `index.html` mostra "Baixar na App Store" (bloco
   `soNoApp`); abrem no navegador só `/l/`, `/c/`, `/q/`, `/sobre`, `/privacidade`,
   confirmação de e-mail e localhost. Android: em ensaio desde 28/12
-  (o que falta: `mobile/play-store/ficha-da-loja.md`); ruas e widgets só no iPhone.
+  (o que falta: `mobile/play-store/ficha-da-loja.md`); ruas, widgets e
+  "Entrar com a Apple" só no iPhone (a Apple, por decisão dele: não reabrir).
 - **A casca nativa** (`mobile/`, Expo) carrega `https://meuspot.app` numa WebView
   e desenha por cima: barra flutuante (`BarraDeAbas.js`, `ABAS_NOVAS`: Você ·
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
