@@ -1,31 +1,46 @@
-// AS RUAS DA CIDADE, DENTRO DO MAPA DA VOCÊ (20/12).
+// AS RUAS DA CIDADE, EM TELA CHEIA (20/12; refeito em 28/12).
 //
-// O Lucas: aproximar o mapa-múndi "não traz o nível de detalhe que eu havia
-// imaginado" → escolheu "Ruas, com build". O mapa-múndi é desenho nosso e
-// para no país; daqui pra baixo é o Apple Maps (react-native-maps, sem chave
+// O Lucas, 20/12: aproximar o mapa-múndi "não traz o nível de detalhe que eu
+// havia imaginado" → escolheu "Ruas, com build". O mapa-múndi é desenho nosso
+// e para no país; daqui pra baixo é o Apple Maps (react-native-maps, sem chave
 // e sem custo por vista), escuro, sem ponto de interesse, só rua e água.
 //
-// Entra de dois jeitos (MapaMundi.js): tocar no nome de uma cidade, ou
-// continuar a pinça depois do zoom máximo em cima dela. Sai pinçando pra
-// fora (mais de SAIDA vezes a área de abertura).
+// O Lucas, 28/12, com a 1.0.5 na mão: "a ideia é boa, mas ficou ruim na
+// execução": "nem consegui ver nenhum spot", "dinâmica de zoom ficou
+// horrível", janela pequena, entrar e sair. A primeira versão abria as ruas
+// DENTRO da caixa do mapa-múndi (uma faixa de ~177 pontos), trocava de mapa no
+// meio da pinça (o Apple Maps não recebe um gesto que começou antes dele
+// existir) e escrevia o nome dos spots por cima, com conta nossa, escondendo
+// tudo enquanto o mapa mexia: se o aviso de "parou" não chegava, não voltava.
 //
-// Os spots de Fui aparecem pelo NOME, sem ponto (o Lucas recusou ponto no mapa
-// duas vezes), com a mesma regra dos nomes das cidades: nenhum em cima do
-// outro, o de nota maior escolhe lugar primeiro (rotulos.js). Tocar no nome
-// abre a ficha do spot no site (acao 'spot').
+// Agora:
+//  · entra só tocando no nome da cidade (MapaMundi.js); a pinça do mapa-múndi
+//    é só do mapa-múndi;
+//  · abre em TELA CHEIA (Modal), crescendo a partir do toque;
+//  · cada spot de Fui é um marcador DO MAPA (uma pílula creme com o nome):
+//    quem põe no lugar, move junto com o dedo e esconde o que encosta em outro
+//    é o próprio Apple Maps (displayPriority: a nota maior fica). Nenhuma
+//    conta de posição aqui, nenhum aviso de "parou" pra esperar;
+//  · sai pelo x no canto. Tocar num spot fecha e abre a ficha no site.
 //
-// BIBLIOTECA NATIVA: só existe a partir da build que a trouxer (versão 1.0.5).
+// POR QUE PÍLULA E NÃO O BALÃO PADRÃO: na react-native-maps 1.27.2 o balão do
+// Apple Maps nunca mostra o título com a arquitetura nova (o padrão "visible"
+// não chega no nativo, e lá o valor que sobra vira "escondido"). Desenho
+// nosso dentro do <Marker> não depende disso.
+//
+// BIBLIOTECA NATIVA: só existe a partir da build que a trouxe (versão 1.0.5).
 // O mesmo JS vai por EAS Update pra quem está na 1.0.4, então o módulo só é
 // carregado (require no meio do código, não import no topo) quando o
 // aparelho tem a versão certa — `temMapaDeRuas`.
 
 import React from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Updates from 'expo-updates';
-import { BASE, INK, NEGRITO } from './cores';
-import { regiaoDaCidade, nomesDosSpots } from './rotulos';
-
-const SAIDA = 4; // pinçou pra fora mais de SAIDA vezes a abertura: volta pro mundo
+import { BASE, GREEN, INK, ON_GREEN, DISPLAY, NEGRITO } from './cores';
+import { regiaoDaCidade, prioridadeDoSpot } from './rotulos';
+import { t } from './idioma';
 
 const VERSAO_COM_RUAS = [1, 0, 5];
 function versaoMinima(v, min) {
@@ -43,70 +58,108 @@ export const temMapaDeRuas = Updates.runtimeVersion
 // Carregado uma vez, e só no aparelho que tem a biblioteca.
 function carregarMapa() {
   if (!temMapaDeRuas) return null;
-  try { return require('react-native-maps').default } catch { return null }
+  try { const m = require('react-native-maps'); return m && m.default && m.Marker ? m : null } catch { return null }
 }
-const Mapa = carregarMapa();
+const BIB = carregarMapa();
+const Mapa = BIB ? BIB.default : null;
+const Marcador = BIB ? BIB.Marker : null;
 
-export default function MapaDeRuas({ cidade, spots, aoSair, aoTocarSpot }) {
+// De onde a tela cresce: o toque, em pontos da janela. ENCOLHIDA = o tamanho
+// de partida (a tela inteira encolhida em volta do dedo).
+const ENCOLHIDA = 0.12;
+
+export default function MapaDeRuas({ cidade, spots, origem, quieto, aoSair, aoTocarSpot }) {
+  const margem = useSafeAreaInsets();
+  const janela = useWindowDimensions();
   const abertura = React.useMemo(() => regiaoDaCidade(cidade, spots), [cidade, spots]);
-  const [caixa, setCaixa] = React.useState(null);
-  const [regiao, setRegiao] = React.useState(abertura);
-  const [mexendo, setMexendo] = React.useState(false);
   const [entrada] = React.useState(() => new Animated.Value(0));
   React.useEffect(() => {
-    Animated.timing(entrada, { toValue: 1, duration: 280, useNativeDriver: true }).start();
-  }, [entrada]);
-  const nomes = React.useMemo(() => (mexendo ? [] : nomesDosSpots(spots, regiao, caixa)), [spots, regiao, caixa, mexendo]);
+    Animated.timing(entrada, { toValue: 1, duration: quieto ? 160 : 360, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [entrada, quieto]);
+  // Sai uma vez só (x, voltar do sistema ou toque num spot) e avisa depois de apagar.
   const saiu = React.useRef(false);
-  const sair = React.useCallback(() => {
+  const sair = React.useCallback((depois) => {
     if (saiu.current) return; saiu.current = true;
-    Animated.timing(entrada, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => aoSair && aoSair());
+    Animated.timing(entrada, { toValue: 0, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
+      if (aoSair) aoSair();
+      if (typeof depois === 'function') depois();
+    });
   }, [entrada, aoSair]);
 
-  if (!Mapa) return null;
+  if (!Mapa || !Marcador) return null;
+
+  // Cresce a partir do toque: a escala é em volta do centro da tela, então o
+  // deslocamento leva o centro até o dedo no começo e volta a zero no fim.
+  const ox = origem && isFinite(origem.x) ? origem.x : janela.width / 2;
+  const oy = origem && isFinite(origem.y) ? origem.y : janela.height / 2;
+  const cresce = quieto ? [] : [
+    { translateX: entrada.interpolate({ inputRange: [0, 1], outputRange: [(ox - janela.width / 2) * (1 - ENCOLHIDA), 0] }) },
+    { translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [(oy - janela.height / 2) * (1 - ENCOLHIDA), 0] }) },
+    { scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [ENCOLHIDA, 1] }) },
+  ];
+
   return (
-    <Animated.View
-      style={[StyleSheet.absoluteFill, { opacity: entrada, transform: [{ scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }]}
-      onLayout={(e) => setCaixa({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-    >
-      <Mapa
-        style={StyleSheet.absoluteFill}
-        initialRegion={abertura}
-        userInterfaceStyle="dark"
-        showsPointsOfInterests={false}
-        showsBuildings={false}
-        showsCompass={false}
-        showsScale={false}
-        pitchEnabled={false}
-        rotateEnabled={false}
-        toolbarEnabled={false}
-        onRegionChange={() => { if (!mexendo) setMexendo(true) }}
-        onRegionChangeComplete={(r) => {
-          setMexendo(false);
-          setRegiao(r);
-          if (r.latitudeDelta > abertura.latitudeDelta * SAIDA) sair();
-        }}
-      />
-      <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-        {nomes.map((r) => (
+    <Modal visible transparent statusBarTranslucent animationType="none" onRequestClose={() => sair()}>
+      <Animated.View style={[est.tela, { opacity: entrada.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }), transform: cresce }]}>
+        <Mapa
+          style={StyleSheet.absoluteFill}
+          initialRegion={abertura}
+          userInterfaceStyle="dark"
+          showsPointsOfInterests={false}
+          showsBuildings={false}
+          showsCompass={false}
+          showsScale={false}
+          showsTraffic={false}
+          showsIndoors={false}
+          pitchEnabled={false}
+          rotateEnabled={false}
+          toolbarEnabled={false}
+        >
+          {(spots || []).map((s) => (
+            <Marcador
+              key={s.id}
+              identifier={String(s.id)}
+              coordinate={{ latitude: s.lat, longitude: s.lng }}
+              displayPriority={prioridadeDoSpot(s)}
+              onPress={() => sair(() => aoTocarSpot && aoTocarSpot(s.id))}
+            >
+              <View style={est.pilula} accessibilityRole="button" accessibilityLabel={s.n}>
+                <Text numberOfLines={1} allowFontScaling={false} style={est.nome}>{s.n}</Text>
+              </View>
+            </Marcador>
+          ))}
+        </Mapa>
+        {/* O topo: a cidade à esquerda, o x à direita. box-none: o resto do
+            toque é do mapa. */}
+        <View pointerEvents="box-none" style={[est.topo, { paddingTop: margem.top + 10 }]}>
+          <View style={est.placa}>
+            <Text numberOfLines={1} allowFontScaling={false} style={est.cidade}>{cidade.n}</Text>
+          </View>
           <Pressable
-            key={r.id}
-            onPress={() => aoTocarSpot && aoTocarSpot(r.id)}
-            hitSlop={6}
+            onPress={() => sair()}
+            hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={r.n}
-            style={{ position: 'absolute', left: r.lx, top: r.ly }}
+            accessibilityLabel={t("Fechar")}
+            style={({ pressed }) => [est.x, pressed && { opacity: 0.6 }]}
           >
-            <Text numberOfLines={1} allowFontScaling={false} style={[est.nome, { width: r.w + 6 }]}>{r.n}</Text>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path d="M6 6l12 12M18 6L6 18" stroke={INK} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            </Svg>
           </Pressable>
-        ))}
-      </View>
-    </Animated.View>
+        </View>
+      </Animated.View>
+    </Modal>
   );
 }
 
-// Mesmo corpo dos nomes das cidades, ao contrário: creme com halo do fundo,
-// porque aqui embaixo é o mapa escuro.
+// A pílula é o único destaque do app (o branco quente) com o texto escuro:
+// lê em cima de rua, de água e de parque, e não se confunde com nome de rua.
 const est = StyleSheet.create({
-  nome: { fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: INK, textShadowColor: BASE, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
+  tela: { flex: 1, backgroundColor: BASE, overflow: 'hidden' },
+  pilula: { maxWidth: 190, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 13, backgroundColor: GREEN },
+  nome: { fontFamily: NEGRITO, fontSize: 13, lineHeight: 16, color: ON_GREEN },
+  topo: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  placa: { flexShrink: 1, marginRight: 12, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: BASE, justifyContent: 'center' },
+  cidade: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 26, color: INK },
+  x: { width: 40, height: 40, borderRadius: 20, backgroundColor: BASE, alignItems: 'center', justifyContent: 'center' },
 });

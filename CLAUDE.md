@@ -43,7 +43,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Hotspots · + · Explorar · Listas), aba Você (`TelaViagens.js`: mapa-múndi e
   placar), abertura (`Abertura.js`). Conversa com o site por mensagens
   (`falarComACasca` no site; mensagem `tela`, `barraNova`, `spotai`).
-- **Widgets da tela de início (21/12; vistos no iPhone; a 1.0.6, build 30, está em revisão desde 24/12)**: SpotAI,
+- **Widgets da tela de início (21/12; vistos no iPhone; na loja com a 1.0.6, build 30, desde 25/12)**: SpotAI,
   Adicionar (Spot · Cidade · País), Spot (as abas do app; no pequeno, só a
   Trilha) e Mapa (só o mapa, sem texto: médio o mundo, pequeno o lado do
   mundo onde a pessoa mora), cada um em pequeno e médio. Escolhidos na prancha
@@ -88,10 +88,15 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   e o "vivo": países visitados respiram (halo, driver nativo, parado com
   "Reduzir movimento"). As cidades piscando saíram em 20/12 ("não gostei dos
   pontinhos vivos"): ponto em cima do mapa, nunca. **Ruas da cidade**
-  (`MapaDeRuas.js`, 20/12, espera a build 1.0.5): tocar no nome da cidade ou
-  pinçar além do máximo abre o Apple Maps escuro (`react-native-maps`) com os
-  NOMES dos spots de Fui (`spotsNoMapa` do site; toque → ficha). Só carrega com
-  runtime ≥ 1.0.5, então EAS Update pra 1.0.4 segue seguro.
+  (`MapaDeRuas.js`; refeito em 28/12, o Lucas com a 1.0.5 na mão: "a ideia é
+  boa, mas ficou ruim na execução"): tocar no NOME da cidade abre o Apple Maps
+  escuro (`react-native-maps`) em TELA CHEIA, crescendo do toque, com um x no
+  canto. Cada spot de Fui (`spotsNoMapa` do site) é um marcador do próprio
+  mapa, uma pílula creme com o nome; quem esconde o que encosta é o Apple Maps
+  (`prioridadeDoSpot`), sem conta nossa; toque → fecha e abre a ficha. A pinça
+  do mapa-múndi não troca mais de mapa. Não usar o balão padrão: na 1.27.2 ele
+  nunca mostra o título. Só carrega com runtime ≥ 1.0.5. **Ainda não visto no
+  iPhone.**
 - **Explorar, leva 1 (12/12/2026; o Lucas: "não acho o que quero", "mapa
   confuso", "lento")**, sem mudar o visual: o campo separa o QUÊ do ONDE
   (`lerPedidoDoExplorar`: "japonês em Pinheiros" → cozinha + lugar; "bar"
@@ -165,7 +170,7 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 | Site/app | `index.html` (~24.000 linhas) + telas já separadas em `app/` | sem framework, sem build (só o carimbo `?v=`) |
 | Servidor | `functions/` (Cloudflare Pages Functions) | `_` no nome = não é rota |
 | Banco | Supabase `hkbynilmpsfamsqochnk` (São Paulo, plano Pro) | REST direto com `fetch` |
-| Casca | `mobile/` (Expo; o `app.json` diz 1.0.6, a loja está na 1.0.5 desde 22/12) | JS vai por EAS Update, por runtime; nativo pede build |
+| Casca | `mobile/` (Expo; o `app.json` diz 1.0.6, a loja está na 1.0.6 desde 25/12) | JS vai por EAS Update, por runtime; nativo pede build |
 | Deploy | push no `main` → Cloudflare Pages, na hora, pra todos | não há staging |
 | Robôs | `.github/workflows/` (`hotspots.yml`, `ronda-fotos.yml`, `vigia.yml`, `ci.yml`) | cada um bate o ponto no painel `/robos` (ver "Fora do app") |
 | Agendador | `ferramentas/agendador/` (Worker `spot-agendador`, Cron Trigger) | chama os Hotspots na hora e o relógio dos robôs a cada 15 min; o GitHub atrasa 5–10 h todo dia e fica de reserva. Deploy: `npx wrangler deploy` ali (pede `wrangler login` do Lucas). **Ainda não publicado (12/12)** |

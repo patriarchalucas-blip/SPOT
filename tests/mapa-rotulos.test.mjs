@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
 // rotulos.js lê a projeção de mundo.js ('./mundo', sem extensão, como o Metro quer).
 for (const f of ['acharPais', 'rotulos', 'mundo']) fs.writeFileSync(path.join(dir, f + '.mjs'), fs.readFileSync(`mobile/${f}.js`, 'utf8').replace("from './mundo'", "from './mundo.mjs'"));
-const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, noQuadro, nomesDosSpots } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
+const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, prioridadeDoSpot, spotsDaCidade, MAX_NO_MAPA } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
 const { mapaParaTela, telaParaMapa } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
 
 test('projeção igual à do d3 que gerou o mapa', () => {
@@ -73,7 +73,7 @@ test('o site manda as cidades pro mapa nativo', () => {
   assert.ok(fs.readFileSync('mobile/TelaViagens.js', 'utf8').includes('cidades={d.cidadesNoMapa}'));
 });
 
-test('ruas da cidade: abre na caixa dos spots, nome no lugar certo e sem encostar', () => {
+test('ruas da cidade: abre no miolo dos spots, e um spot longe não afasta o mapa', () => {
   const lis = { n: 'Lisboa', lat: 38.72, lng: -9.14 };
   const spots = [
     { id: 'a', n: 'Cervejaria Ramiro', c: 'Lisboa', lat: 38.7206, lng: -9.1356, nota: 5 },
@@ -83,19 +83,47 @@ test('ruas da cidade: abre na caixa dos spots, nome no lugar certo e sem encosta
     { id: 'e', n: 'Porto não entra', c: 'Porto', lat: 41.15, lng: -8.61, nota: 5 },
   ];
   const r = regiaoDaCidade(lis, spots);
-  assert.ok(Math.abs(r.latitude - 38.7155) < 0.001 && r.latitudeDelta >= 0.025 && r.latitudeDelta < 0.1);
+  assert.ok(Math.abs(r.latitude - 38.7155) < 0.001 && r.latitudeDelta >= 0.02 && r.latitudeDelta < 0.1);
   assert.deepEqual(regiaoDaCidade(lis, []), { latitude: 38.72, longitude: -9.14, latitudeDelta: 0.08, longitudeDelta: 0.08 });
-  const caixa = { w: 335, h: 158 };
-  const [x, y] = noQuadro(r.latitude, r.longitude, r, caixa);
-  assert.ok(Math.abs(x - caixa.w / 2) < 1e-6 && Math.abs(y - caixa.h / 2) < 1e-6);
-  const [, yN] = noQuadro(r.latitude + r.latitudeDelta / 2, r.longitude, r, caixa);
-  assert.ok(Math.abs(yN) < 0.5, 'topo da região é o topo da caixa');
-  const nomes = nomesDosSpots(spots.filter((s) => s.c === 'Lisboa'), r, caixa);
-  assert.equal(nomes[0].id, 'a', 'nota maior escolhe primeiro');
-  assert.ok(!nomes.some((n) => n.id === 'd'), 'nome colado noutro espera o zoom');
-  for (const a of nomes) for (const b of nomes) if (a !== b) {
-    assert.ok(!(a.lx < b.lx + b.w && b.lx < a.lx + a.w && a.ly < b.ly + 15 && b.ly < a.ly + 15), a.n + ' × ' + b.n);
-  }
+  // Dez spots no centro e um na praia a ~40 km: a abertura fica no centro.
+  const centro = Array.from({ length: 10 }, (_, i) => ({ id: 'k' + i, n: 'Casa ' + i, c: 'Lisboa', lat: 38.71 + i * 0.001, lng: -9.14 + i * 0.001, nota: 3 }));
+  const comPraia = regiaoDaCidade(lis, [...centro, { id: 'p', n: 'Praia longe', c: 'Lisboa', lat: 38.4, lng: -9.5, nota: 5 }]);
+  assert.ok(comPraia.latitudeDelta < 0.05 && comPraia.longitudeDelta < 0.05, 'a praia afastou o mapa: ' + JSON.stringify(comPraia));
+  assert.ok(Math.abs(comPraia.latitude - 38.714) < 0.01 && Math.abs(comPraia.longitude + 9.136) < 0.01);
+  // Uma cidade espalhada não abre do tamanho de um estado.
+  const espalhada = regiaoDaCidade(lis, Array.from({ length: 12 }, (_, i) => ({ id: 'z' + i, n: 'Z' + i, c: 'Lisboa', lat: 38 + i * 0.2, lng: -9 + i * 0.2 })));
+  assert.ok(espalhada.latitudeDelta <= 0.35 && espalhada.longitudeDelta <= 0.35);
+});
+
+test('ruas da cidade: só os spots da cidade, com nome e coordenada, e a nota decide quem fica', () => {
+  const spots = [
+    { id: 'a', n: 'Ramiro', c: 'Lisboa', lat: 38.72, lng: -9.13, nota: 5 },
+    { id: 'b', n: '', c: 'Lisboa', lat: 38.72, lng: -9.13, nota: 5 },
+    { id: 'c', n: 'Sem lugar', c: 'Lisboa', lat: NaN, lng: -9.13, nota: 5 },
+    { id: 'd', n: 'No Porto', c: 'Porto', lat: 41.15, lng: -8.61, nota: 5 },
+    { id: 'e', n: 'Flores', c: 'Lisboa', lat: 38.71, lng: -9.14, nota: 4 },
+  ];
+  assert.deepEqual(spotsDaCidade(spots, { n: 'Lisboa' }).map((s) => s.id), ['a', 'e']);
+  assert.deepEqual(spotsDaCidade(spots, null), []);
+  assert.deepEqual(spotsDaCidade(null, { n: 'Lisboa' }), []);
+  const muitos = Array.from({ length: MAX_NO_MAPA + 50 }, (_, i) => ({ id: i, n: 'S' + i, c: 'SP', lat: -23.5, lng: -46.6 }));
+  assert.equal(spotsDaCidade(muitos, { n: 'SP' }).length, MAX_NO_MAPA);
+  assert.equal(prioridadeDoSpot({ nota: 5 }), 'high');
+  assert.equal(prioridadeDoSpot({ nota: 4.5 }), 'high');
+  assert.equal(prioridadeDoSpot({ nota: 4 }), 'low');
+  assert.equal(prioridadeDoSpot({}), 'low');
+});
+
+test('ruas da cidade: tela cheia, marcador do próprio mapa, e a pinça não troca de mapa', () => {
+  const m = fs.readFileSync('mobile/MapaDeRuas.js', 'utf8'), mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
+  assert.ok(m.includes('<Modal ') && m.includes('<Marcador'), 'as ruas abrem em tela cheia com marcadores do mapa');
+  // O nome não pode voltar a depender de conta nossa nem do aviso de "parou" do mapa.
+  assert.ok(!/onRegionChange/.test(m), 'nada de esconder nome enquanto o mapa mexe');
+  // Na 1.27.2 o balão padrão nunca mostra o título: o nome é desenho nosso dentro do marcador.
+  assert.ok(!/titleVisibility|\btitle=/.test(m));
+  assert.ok(!/'required'/.test(fs.readFileSync('mobile/rotulos.js', 'utf8').split('export const prioridadeDoSpot')[1].split('\n')[0]));
+  assert.ok(!/PINCA_ALEM/.test(mm), 'a pinça além do máximo abria o outro mapa embaixo dos dedos');
+  assert.ok(mm.includes('abrirRef.current(nome.n, { x: ex, y: ey })'), 'a tela cresce do toque');
 });
 
 test('o site manda os spots e abre a ficha pelo nome', () => {

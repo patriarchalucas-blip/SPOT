@@ -19,7 +19,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
 import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE } from './cores';
 import { paisNoPonto, telaParaMapa, mapaParaTela } from './acharPais';
-import { projetar, posicionarRotulos } from './rotulos';
+import { projetar, posicionarRotulos, spotsDaCidade } from './rotulos';
 import MapaDeRuas, { temMapaDeRuas } from './MapaDeRuas';
 
 // .wm-country e .wm-country.visited do site. As três cores estavam ESCRITAS
@@ -120,6 +120,8 @@ const QUADRO = { x: 40, y: 4, w: 736, h: 348 };
 const PROPORCAO_VOCE = QUADRO.w / QUADRO.h;
 // Folga do toque, em pontos de tela: ilha e país pequeno quase não têm área.
 const FOLGA_TOQUE = 10;
+// Folga em volta do nome da cidade, que é a porta das ruas (MapaDeRuas.js).
+const FOLGA_DO_NOME = 10;
 const VISTA = `${QUADRO.x} ${QUADRO.y} ${QUADRO.w} ${QUADRO.h}`;
 const mesmosVisitados = (a, b) => (a.visitados || []).join('|') === (b.visitados || []).join('|');
 const PaisesTocaveis = React.memo(function PaisesTocaveis({ visitados }) {
@@ -172,11 +174,11 @@ function useMovimentoReduzido() {
   return r;
 }
 
-// 20/12 (o Lucas escolheu "Ruas, com build"): além do zoom máximo, a cidade
-// vira o Apple Maps com as ruas e os nomes dos seus spots (MapaDeRuas.js).
-// Entra tocando no nome da cidade ou pinçando além do máximo em cima dela.
-// Na versão sem a biblioteca (1.0.4) nada disso aparece.
-const PINCA_ALEM = 1.3, PERTO_DA_PINCA = 70;
+// 20/12 (o Lucas escolheu "Ruas, com build"): a cidade vira o Apple Maps com
+// as ruas e os seus spots (MapaDeRuas.js). 28/12 ("dinâmica de zoom ficou
+// horrível"): entra SÓ tocando no nome da cidade, e abre em tela cheia a
+// partir do toque. A pinça além do máximo saiu: trocava de mapa embaixo dos
+// dedos e o gesto morria. Na versão sem a biblioteca (1.0.4) nada disso aparece.
 export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, aoSegurar, ativo = true }) {
   const tam = React.useRef({ w: 0, h: 0 });
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
@@ -209,14 +211,15 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const [aberta, setAberta] = React.useState(null);
   const abertaRef = React.useRef(null);
   const nomesRef = React.useRef([]);
-  const abrirCidade = React.useCallback((n) => {
+  const abrirCidade = React.useCallback((n, origem) => {
     if (!temMapaDeRuas || abertaRef.current) return;
     const c = pontosRef.current.find((x) => x.n === n);
     if (!c) return;
-    abertaRef.current = c; setAberta(c);
+    const a = { ...c, origem };
+    abertaRef.current = a; setAberta(a);
   }, []);
   const abrirRef = React.useRef(abrirCidade);
-  const spotsDaAberta = React.useMemo(() => (aberta && Array.isArray(spots) ? spots.filter((s) => s && s.c === aberta.n) : []), [aberta, spots]);
+  const spotsDaAberta = React.useMemo(() => spotsDaCidade(spots, aberta), [aberta, spots]);
   React.useEffect(() => { abrirRef.current = abrirCidade });
   const recalcular = React.useCallback(() => {
     const c = tam.current, p = pos.current;
@@ -247,11 +250,18 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     if (!t || t.varios || t.moveu || t.ox == null || abertaRef.current) return;
     const ex = e.nativeEvent.pageX, ey = e.nativeEvent.pageY;
     if (Math.abs(ex - t.x) > 8 || Math.abs(ey - t.y) > 8) return;
-    // Tocou no nome de uma cidade: abre as ruas dela (com folga de 6 pontos).
+    // Tocou no nome de uma cidade: abre as ruas dela, crescendo do dedo. O
+    // nome tem 15 pontos de altura: a folga de 10 em volta é o que dá pra
+    // acertar com o dedo; se dois nomes disputam o toque, vale o mais perto.
     if (temMapaDeRuas) {
       const bx = ex - t.ox, by = ey - t.oy;
-      const nome = nomesRef.current.find((r) => bx >= r.lx - 6 && bx <= r.lx + r.w + 6 && by >= r.ly - 6 && by <= r.ly + 21);
-      if (nome) { abrirRef.current(nome.n); return }
+      let nome = null, melhor = Infinity;
+      for (const r of nomesRef.current) {
+        if (bx < r.lx - FOLGA_DO_NOME || bx > r.lx + r.w + FOLGA_DO_NOME || by < r.ly - FOLGA_DO_NOME || by > r.ly + 15 + FOLGA_DO_NOME) continue;
+        const d = Math.hypot(bx - (r.lx + r.w / 2), by - (r.ly + 7.5));
+        if (d < melhor) { melhor = d; nome = r }
+      }
+      if (nome) { abrirRef.current(nome.n, { x: ex, y: ey }); return }
     }
     const m = telaParaMapa(ex - t.ox, ey - t.oy, tam.current, QUADRO, pos.current);
     const n = paisNoPonto(PAISES, m.x, m.y, FOLGA_TOQUE / m.escala);
@@ -286,19 +296,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
         const d = distancia(ts);
         // Segundo dedo chegou no meio do gesto: a medida começa agora.
         if (!i.d) { i.d = d; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy }
-        const pedido = (i.k * d) / i.d;
-        k = limitar(pedido, 1, ZOOM_MAX);
-        // Pinçou além do máximo: a cidade mais perto do meio dos dedos abre em ruas.
-        if (temMapaDeRuas && pedido > ZOOM_MAX * PINCA_ALEM && toque.current && toque.current.ox != null) {
-          const mx = (ts[0].pageX + ts[1].pageX) / 2 - toque.current.ox, my = (ts[0].pageY + ts[1].pageY) / 2 - toque.current.oy;
-          let perto = null, melhor = PERTO_DA_PINCA;
-          for (const c of pontosRef.current) {
-            const [px, py] = mapaParaTela(c.x, c.y, tam.current, QUADRO, pos.current);
-            const dd = Math.hypot(px - mx, py - my);
-            if (dd < melhor) { melhor = dd; perto = c }
-          }
-          if (perto) { abrirRef.current(perto.n); ini.current = null; return }
-        }
+        k = limitar((i.k * d) / i.d, 1, ZOOM_MAX);
       } else if (i.d) {
         // Voltou a um dedo: continua arrastando de onde parou.
         i.d = 0; i.k = pos.current.k; i.x = pos.current.x; i.y = pos.current.y; i.ox = g.dx; i.oy = g.dy;
@@ -343,6 +341,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
         <MapaDeRuas
           cidade={aberta}
           spots={spotsDaAberta}
+          origem={aberta.origem}
+          quieto={quieto}
           aoTocarSpot={aoTocarSpot}
           aoSair={() => { abertaRef.current = null; setAberta(null) }}
         />

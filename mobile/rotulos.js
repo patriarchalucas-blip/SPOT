@@ -70,33 +70,36 @@ export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
   return saida;
 }
 
-// ── AS RUAS DA CIDADE (20/12, MapaDeRuas.js): contas puras, testadas no Node ──
-// Área de abertura: a caixa dos spots da cidade com folga; sem spot, um
-// bairro em volta do centro. Delta em graus.
-const DELTA_MIN = 0.025, DELTA_MAX = 0.6, DELTA_SEM_SPOT = 0.08;
+// ── AS RUAS DA CIDADE (MapaDeRuas.js; refeito em 28/12): contas puras, testadas no Node ──
+// Área de abertura, em tela cheia: o miolo dos spots da cidade com folga. O
+// miolo são os 80% do meio (do 10º ao 90º de cada eixo): um spot no aeroporto
+// ou numa praia a 40 km não afasta o mapa até ninguém caber. Com menos de 5
+// spots vale a caixa inteira; sem spot, um bairro em volta do centro. Delta em
+// graus (o Apple Maps ainda ajusta à proporção da tela, sempre pra mais).
+const DELTA_MIN = 0.02, DELTA_MAX = 0.35, DELTA_SEM_SPOT = 0.08, FOLGA = 1.5;
+const noMeio = (v) => {
+  const o = v.slice().sort((a, b) => a - b);
+  if (o.length < 5) return [o[0], o[o.length - 1]];
+  const q = (p) => { const i = (o.length - 1) * p, a = Math.floor(i), b = Math.ceil(i); return o[a] + (o[b] - o[a]) * (i - a) };
+  return [q(0.1), q(0.9)];
+};
 export function regiaoDaCidade(cidade, spots) {
   const meus = (spots || []).filter((s) => s.c === cidade.n && isFinite(s.lat) && isFinite(s.lng));
   if (!meus.length) return { latitude: cidade.lat, longitude: cidade.lng, latitudeDelta: DELTA_SEM_SPOT, longitudeDelta: DELTA_SEM_SPOT };
-  const la = meus.map((s) => s.lat), lo = meus.map((s) => s.lng);
-  const [a, b, c, d] = [Math.min(...la), Math.max(...la), Math.min(...lo), Math.max(...lo)];
+  const [a, b] = noMeio(meus.map((s) => s.lat)), [c, d] = noMeio(meus.map((s) => s.lng));
   const lim = (v) => Math.max(DELTA_MIN, Math.min(DELTA_MAX, v));
-  return { latitude: (a + b) / 2, longitude: (c + d) / 2, latitudeDelta: lim((b - a) * 1.4), longitudeDelta: lim((d - c) * 1.4) };
+  return { latitude: (a + b) / 2, longitude: (c + d) / 2, latitudeDelta: lim((b - a) * FOLGA), longitudeDelta: lim((d - c) * FOLGA) };
 }
 
-// Ponto na tela pela região (Mercator; o mapa não gira nem inclina).
-const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-85, Math.min(85, lat)) * Math.PI) / 360));
-export function noQuadro(lat, lng, r, caixa) {
-  const topo = merc(r.latitude + r.latitudeDelta / 2), base = merc(r.latitude - r.latitudeDelta / 2);
-  const x = caixa.w / 2 + ((lng - r.longitude) / r.longitudeDelta) * caixa.w;
-  const y = caixa.h / 2 - ((merc(lat) - merc(r.latitude)) / (topo - base || 1)) * caixa.h;
-  return [x, y];
-}
+// Quem fica quando dois nomes encostam: o Apple Maps esconde o de prioridade
+// menor (e mostra de novo ao aproximar). Nota 4,5 ou 5 fica; o resto cede.
+// Nunca 'required': com todo mundo obrigatório, nada se esconde e os nomes
+// empilham.
+export const prioridadeDoSpot = (s) => ((Number(s && s.nota) || 0) >= 4.5 ? 'high' : 'low');
 
-export function nomesDosSpots(spots, r, caixa) {
-  if (!r || !caixa || !caixa.w) return [];
-  const pts = (spots || []).filter((s) => isFinite(s.lat) && isFinite(s.lng) && s.n).map((s) => {
-    const [x, y] = noQuadro(s.lat, s.lng, r, caixa);
-    return { id: s.id, n: String(s.n), x, y, p: Number(s.nota) || 0 };
-  });
-  return posicionarRotulos(pts, (x, y) => [x, y], caixa, ZOOM_DOS_NOMES);
-}
+// Quantos marcadores a cidade leva: cada um é um desenho nosso dentro do
+// mapa, e centenas pesam no dedo. A lista já vem da nota maior pra menor.
+export const MAX_NO_MAPA = 200;
+export const spotsDaCidade = (spots, cidade) => (Array.isArray(spots) && cidade
+  ? spots.filter((s) => s && s.c === cidade.n && s.n && isFinite(s.lat) && isFinite(s.lng)).slice(0, MAX_NO_MAPA)
+  : []);
