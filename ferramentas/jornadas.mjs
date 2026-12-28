@@ -14,6 +14,9 @@
 // Rodar:  1) servidor estático na porta 8935 servindo a pasta do repo;
 //         2) node jornadas.mjs   → termina com "FALHAS (n)" (saída 1 se n > 0).
 //         SO_ATE=3 node jornadas.mjs  → para depois da jornada 3 (mais rápido).
+//         LENTO=4 node jornadas.mjs   → o processador do aparelho 4x mais devagar
+//                                       (máquina ocupada, celular velho): é como
+//                                       se acha teste que depende de tempo fixo.
 //         VERBOSO=1 → mostra cada asserção ok e as respostas 4xx do banco falso.
 // Leva ~2 min. Oito jornadas (7 Apple sem nome, 8 pedidos de borda): 1 cadastro+amizade · 2 spots/privacidade/
 // comentário · 3 salvar do amigo/Planejar/Montar/Mandar · 4 cidades visitadas ·
@@ -339,6 +342,7 @@ async function abrirAparelho(nome, { casca }) {
   const pg = await ctx.newPage();
   await pg.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   pg.__nome = nome; pg.__erros = [];
+  if (Number(process.env.LENTO) > 1) { const cdp = await pg.createCDPSession(); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.LENTO) }) }
   pg.on('pageerror', e => pg.__erros.push(e.message));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) pg.__erros.push('console: ' + m.text().slice(0, 300)) });
   pg.on('dialog', d => d.dismiss().catch(() => {}));
@@ -362,7 +366,14 @@ async function abrirAparelho(nome, { casca }) {
     try { navigator.share = async d => { window.__compartilhado = (window.__compartilhado || []).concat([d]) } } catch (e) {}
   }, !!casca);
   await pg.setRequestInterception(true);
-  pg.on('request', r => trataPedido(pg, r).catch(e => { console.log('mock quebrou', e.message); try { r.abort() } catch (x) {} }));
+  // Quantos pedidos este aparelho tem no ar e quando foi o último movimento:
+  // é por aí que `ir` sabe se o app ainda está trabalhando (ver sossego).
+  pg.__voando = 0; pg.__ultimo = 0;
+  pg.on('request', r => {
+    pg.__voando++; pg.__ultimo = Date.now();
+    trataPedido(pg, r).catch(e => { console.log('mock quebrou', e.message); try { r.abort() } catch (x) {} })
+      .finally(() => { pg.__voando = Math.max(0, pg.__voando - 1); pg.__ultimo = Date.now() });
+  });
   PAGINAS[nome] = pg;
   return pg;
 }
@@ -417,11 +428,24 @@ async function trataPedido(pg, r) {
 
 // ═══ ajudas por aparelho ═══
 const ev = (pg, fn, ...a) => pg.evaluate(fn, ...a);
-async function ir(pg, codigo, ms = 600) { try { await pg.evaluate(codigo) } catch (e) { pg.__erros.push('[script do teste] ' + e.message.split('\n')[0]) } await espera(ms) }
+// ESPERA FIXA NÃO É GARANTIA (28/12/2026). `ir` rodava o comando e esperava um
+// tempo fixo; o que vinha depois conferia o resultado. Com a máquina ocupada o
+// app ainda estava no meio das idas ao servidor, a conferência vinha vazia e a
+// trava barrava uma subida boa (jornada 9, "salva os spots da lista"). São 200
+// chamadas iguais, então o conserto é na regra: depois do tempo pedido, `ir`
+// só devolve quando o app sossegou — nenhum pedido no ar e nada novo há 300 ms.
+// Em máquina folgada isso não custa nada (o último pedido já foi há mais tempo).
+async function sossego(pg, quieto = 300, teto = 8000) {
+  const fim = Date.now() + teto;
+  while (Date.now() < fim) { if (!pg.__voando && Date.now() - pg.__ultimo >= quieto) return true; await espera(40) }
+  return false;
+}
+async function ir(pg, codigo, ms = 600) { try { await pg.evaluate(codigo) } catch (e) { pg.__erros.push('[script do teste] ' + e.message.split('\n')[0]) } await espera(ms); await sossego(pg) }
 async function carregar(pg) {
   pg.__indo = true;
-  try { await pg.goto(SITE + '/index.html', { waitUntil: 'domcontentloaded', timeout: 20000 }) } finally { pg.__indo = false }
-  await ate(() => ev(pg, () => typeof S !== 'undefined' && !!document.querySelector('.screen.active') && document.querySelector('.screen.active').id !== 'loading'), 8000);
+  const folga = Math.max(1, Number(process.env.LENTO) || 1);
+  try { await pg.goto(SITE + '/index.html', { waitUntil: 'domcontentloaded', timeout: 20000 * folga }) } finally { pg.__indo = false }
+  await ate(() => ev(pg, () => typeof S !== 'undefined' && !!document.querySelector('.screen.active') && document.querySelector('.screen.active').id !== 'loading'), 8000 * folga);
   await ev(pg, () => { window.confirmar = async () => true });
 }
 async function entrar(pg, email, senha, cadastro) {
@@ -798,9 +822,12 @@ if (Number(process.env.SO_ATE) && Number(process.env.SO_ATE) < 4) await fim();
 JORNADA = '4 cidades visitadas';
 console.log('\n── ' + JORNADA);
 await ir(pa, `(async()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));goTo('dashboard');await loadDashboard();abrirMarcarCidades('Portugal')})()`, 1200);
-await ir(pa, `(()=>{const i=document.getElementById('cvBusca');i.value='Sintra';cvBuscar('Sintra')})()`, 1200);
+const cidadeNaLista = (nome) => ate(() => ev(pa, (n) => [...document.querySelectorAll('#cvLista .cv-linha:not(.on)')].some(x => x.innerText.includes(n)), nome), 10000);
+await ir(pa, `(()=>{const i=document.getElementById('cvBusca');i.value='Sintra';cvBuscar('Sintra')})()`, 400);
+await cidadeNaLista('Sintra');
 await ir(pa, `(()=>{const l=[...document.querySelectorAll('#cvLista .cv-linha:not(.on)')].find(x=>/Sintra/.test(x.innerText));if(l)l.click()})()`, 300);
-await ir(pa, `(()=>{const i=document.getElementById('cvBusca');i.value='Roma';cvBuscar('Roma')})()`, 1200);
+await ir(pa, `(()=>{const i=document.getElementById('cvBusca');i.value='Roma';cvBuscar('Roma')})()`, 400);
+await cidadeNaLista('Roma');
 await ir(pa, `(()=>{const l=[...document.querySelectorAll('#cvLista .cv-linha:not(.on)')].find(x=>/Roma/.test(x.innerText));if(l)l.click()})()`, 300);
 await ir(pa, `cvSalvar()`, 1500);
 const cvA = DB.cidades_visitadas.filter(c => c.user_id === A.id).map(c => c.nome + '/' + c.pais);
@@ -1214,8 +1241,12 @@ const Lc = CONTAS['lia.teste@exemplo.test'];
 await ate(async () => (await janelas(pl)).includes('ov-pergunta'), 6000);
 const tituloL = await texto(pl, '#perguntaTitulo');
 confere(/Elisa te mandou 2 spots de Lisboa/.test(tituloL || ''), 'conta nova vinda da lista vê a lista no app', tituloL);
-await ir(pl, 'window.responderPergunta(0)', 3000);
-const salvosL = DB.spots.filter((s) => s.user_id === Lc.id && /da Lista/.test(s.name));
+await ir(pl, 'window.responderPergunta(0)', 600);
+// Salvar a lista é uma fila de idas ao servidor: espera os dois spots chegarem
+// (até 15 s), em vez de conferir depois de 3 s cravados.
+const daLista = () => DB.spots.filter((s) => s.user_id === Lc.id && /da Lista/.test(s.name));
+await ate(() => daLista().length === 2, 15000);
+const salvosL = daLista();
 confere(salvosL.length === 2 && salvosL.every((s) => s.status === 'want' && s.from_user_id === E.id), 'salva os spots da lista em Quero ir, com quem indicou', salvosL.map((s) => s.name + ':' + s.status + ':' + (s.from_user_id === E.id)));
 await ate(async () => /Adicionar Elisa como amigo/.test((await texto(pl, '#perguntaTitulo')) || ''), 6000);
 await ir(pl, 'window.responderPergunta(0)', 1500);
@@ -1425,8 +1456,11 @@ const vbAntes = await pa.evaluate(() => { const s = document.querySelector('#das
 const caixa = await pa.evaluate(() => { const s = document.querySelector('#dashMapa svg'); if (!s) return null; const r = s.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } });
 if (caixa) {
   // zoom com duplo clique e depois arrasta
-  await pa.mouse.click(caixa.x, caixa.y); await pa.mouse.click(caixa.x, caixa.y); await espera(400);
-  await pa.mouse.move(caixa.x, caixa.y); await pa.mouse.down(); await pa.mouse.move(caixa.x + 60, caixa.y + 20, { steps: 6 }); await pa.mouse.up(); await espera(300);
+  const quadroDoMapa = () => pa.evaluate(() => { const s = document.querySelector('#dashMapa svg'); return s && s.getAttribute('viewBox') });
+  await pa.mouse.click(caixa.x, caixa.y); await pa.mouse.click(caixa.x, caixa.y);
+  await ate(async () => (await quadroDoMapa()) !== vbAntes, 3000);
+  await pa.mouse.move(caixa.x, caixa.y); await pa.mouse.down(); await pa.mouse.move(caixa.x + 60, caixa.y + 20, { steps: 6 }); await pa.mouse.up();
+  await ate(async () => (await quadroDoMapa()) !== vbAntes, 3000);
 }
 const vbDepois = await pa.evaluate(() => { const s = document.querySelector('#dashMapa svg'); return s && s.getAttribute('viewBox') });
 const telaMapa = await pa.evaluate(() => (document.querySelector('.screen.active') || {}).id);

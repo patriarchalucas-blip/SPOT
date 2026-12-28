@@ -245,6 +245,12 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 3. **`node ferramentas/antes-de-subir.mjs`** tem que dizer "Pode subir" (roda
    `node --test`, pente-fino com ERROS (0) e jornadas de duas contas com FALHAS (0)).
    Em inglês: `IDIOMA=en node ferramentas/pente-fino.mjs`.
+   Nas jornadas, `ir()` espera o tempo pedido E o app sossegar (nenhum pedido
+   no ar); conferência depois de gravar espera o RESULTADO (`ate`), nunca um
+   tempo cravado. `LENTO=4 node ferramentas/jornadas.mjs` roda com o
+   processador 4x mais devagar: é como se acha teste que depende de tempo.
+   O computador dormindo ou outra sessão testando junto derruba a trava sem
+   o app ter culpa: rodar de novo antes de desconfiar da mudança.
 4. Casca (`mobile/`): `npx eslint .` + `npx expo export --platform ios`. Nada
    nativo roda nesta máquina (Windows, sem simulador): ver no iPhone só depois.
    Mudança de config/biblioteca nativa entra em `mobile/proxima-build.md`

@@ -1293,3 +1293,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O que ficou, com o OK dele ("faz e me mostra rodando", depois "Pode subir"): o MESMO desenho com movimento. A trilha acende pedra por pedra e a pilha cai; os números sobem; o mapa acende país por país ao entrar na tela; o topo encolhe numa barra; as seções chegam; tocar num passo (na lista ou na pedra) acende só ele e a frase diz quantos pararam ali. Com "Reduzir movimento", tudo no lugar.
 - Texto: "dinheiro -> despesas" (a linha que leva ao /gastos).
 - Seguem sem decisão: aviso de manhã no celular com o resumo de ontem, e mostrar nome de quem salvou (esbarra no "Só eu vejo").
+
+## 28/12/2026 — A trava oscilava: espera fixa nas jornadas
+
+- Subir a Central com movimento levou de quinta a segunda: o computador dormiu no meio da trava três vezes (um teste "levou" 13 horas) e, numa rodada inteira, a jornada 9 falhou ("salva os spots da lista em Quero ir" veio vazio) e passou na seguinte, na mesma versão. O Lucas: "Arruma".
+- Causa: `ir()` rodava o comando e esperava um tempo fixo; a conferência vinha logo depois. Com a máquina ocupada (havia outra sessão rodando os testes dela junto: 15 Chromes de teste abertos que não eram meus) o app ainda não tinha terminado. São cerca de 200 chamadas assim.
+- Conserto na regra, não no caso: depois do tempo pedido, `ir()` só devolve quando o app sossegou (nenhum pedido no ar e nada novo há 300 ms; em máquina folgada não custa nada). A jornada 9 espera os dois spots chegarem; a busca de cidade da jornada 4 espera a linha aparecer; o zoom do mapa da jornada 10 espera o quadro mudar.
+- Opção nova `LENTO=4` (processador do Chrome do teste 4x mais devagar). Medido: antes, 20 verificações falhando e quebra no meio; depois, 310 de 311, e chega ao fim. A que sobra é o toque duplo no mapa da Você, que depende do intervalo entre os toques e não de espera. Em condição normal, 311 de 311, inclusive com a outra sessão disputando a máquina.
+- O que não mudou: o pente-fino (passou em todas as rodadas) e o teto de 10 minutos por teste.
