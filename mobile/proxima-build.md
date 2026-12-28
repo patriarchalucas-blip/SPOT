@@ -314,3 +314,23 @@ nova. **NÃO foi visto rodando** (sem simulador nesta máquina): passou no
 
 Ordem segura, como na barra de 18/11: EAS Update primeiro (o site de hoje não
 manda `spotai` e a barra só muda de forma), depois o site.
+
+## Android (28/12/2026): o que a build de lá leva
+
+A fila acima é do iPhone. A do Android é build à parte (`--platform android`):
+
+- **APK de teste já compilado** em 28/12 (perfil `preview`, 1.0.6, build
+  `61ff7299-645d-46ca-92b4-a72a920f822e`). Não foi visto num aparelho.
+- **`mobile/locales/*.json`: chave do Info.plist fica dentro de `"ios"`.**
+  Solta, vai pros dois sistemas e a build do Android cai no lint
+  (`ExtraTranslation`; foi assim a primeira tentativa, `095b690a`). Pro
+  iPhone o que a Expo gera é idêntico (conferido antes e depois), então a
+  próxima build de lá não muda por isso.
+- **Falta pro AAB de produção**: o `google-services.json` do Firebase
+  (`android.googleServicesFile` no `app.json`; o arquivo é público por
+  desenho, pode ir pro git). Sem ele o Android não recebe notificação.
+- **Já no `app.json`**: `/q/` nos `intentFilters` (só abre direto no app
+  depois do `assetlinks.json`).
+- **Mapa de ruas desligado no Android** (`temMapaDeRuas`). Ligar = chave do
+  Google Maps em `android.config.googleMaps` + ver num aparelho.
+- Lista inteira da publicação: `mobile/play-store/ficha-da-loja.md`.

@@ -1351,3 +1351,12 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - A pílula: `posicionarRotulos` recebe a almofada (`PILULA`) e trata a pílula inteira como o nome (nenhuma encosta em outra nem sai da caixa). Só onde o nome abre as ruas; a 1.0.4 e o Android seguem com a letra solta.
 - A cor saiu da prévia (mapa e conta de verdade, 375 px): pílula verde-noite com letra creme parecia uma mordida no país, porque o mar tem a mesma cor; creme some em cima do país visitado. Ficou o verde médio (`PHOTO_EMPTY`), que aparece nos dois.
 - Custo, dito a ele: a pílula ocupa mais que a letra, então no mesmo zoom aparecem menos cidades (no exemplo da Europa, 4 em vez de 7); as outras entram ao aproximar.
+## Android: o que era do meu lado (28/12/2026)
+
+- O Lucas, vendo a lista do ensaio: "faça tudo o que for do seu lado". Valeu como o OK pro token da Expo (a pergunta era o APK).
+- APK de teste: `eas build --platform android --profile preview` a partir do `main` numa cópia limpa com `npm ci`, 1.0.6. A primeira (`095b690a`) caiu depois de 12 min no lint do Android: os textos de permissão do iPhone em `mobile/locales/*.json` (postos em dezembro pro app em inglês) estavam soltos e viravam `strings.xml` sem língua padrão. Foram pra dentro de `"ios"` (a Expo separa por sistema; pro iPhone o resultado é idêntico, conferido antes e depois, com teste em `tests/idioma.test.mjs`). A segunda fechou: build `61ff7299-645d-46ca-92b4-a72a920f822e`, 95 MB, pacote conferido por dentro. A Expo já tinha a chave de assinatura do APK de 29/09 e usou a mesma. Não foi visto num aparelho: não há Android nem emulador aqui.
+- Capturas da Play refeitas pelo `capturar-casca.cjs` com `LOJA=android` (1080×1920, faixa de cima do Android, site avisado de que é Android); as de 29/09 saíram do git. Destaque 1024×500 na noite verde.
+- No site, um texto só falava "Ajustes do iPhone" pra quem está dentro do app (localização negada): agora fala do sistema certo, com a tradução. O resto que cita iPhone é página de fora ou convite, e fica pro dia de abrir.
+- `/q/` entrou nos `intentFilters` do Android.
+- A descrição da Play bate com a que está na App Store (consulta pública). A loja americana mostra o texto em português: a ficha em inglês nunca foi gravada lá (pendência antiga, do Lucas).
+- De fora, de propósito: AAB de produção (espera o Firebase), `assetlinks.json` e botão "Google Play" (dia de abrir), login da Apple no Android (decisão do Lucas).

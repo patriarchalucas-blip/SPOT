@@ -65,7 +65,33 @@ O teste fechado de 14 dias é o caminho crítico: tudo se organiza em volta dele
    e botão "Google Play" nas páginas /c/, /l/, /sobre e na tela "O Spot é um
    app" — hoje todas só mandam pra App Store.
 
-## O que já está feito do meu lado
+## Feito em 28/12, depois do ensaio (o Lucas: "faça tudo o que for do seu lado")
+
+- **APK de teste** da 1.0.6, perfil `preview`, build
+  `61ff7299-645d-46ca-92b4-a72a920f822e` na Expo (95 MB; o link de instalar vale até
+  11/01/2027). Sem Firebase: não recebe aviso. O pacote foi conferido por
+  dentro (código do app, as quatro arquiteturas, assinado); ninguém abriu num
+  aparelho.
+- **A primeira tentativa caiu** (`095b690a`): os textos de permissão do
+  iPhone em `mobile/locales/*.json` estavam soltos e iam também pro Android,
+  onde o compilador recusa (lint `ExtraTranslation`). Agora ficam dentro de
+  `"ios"`; pro iPhone o resultado é idêntico. Teste em
+  `tests/idioma.test.mjs`.
+- **Capturas e destaque refeitos** (abaixo), no visual de hoje.
+- **Link do quiz** (`/q/`) nos `intentFilters`, junto do `/c/`.
+- **Texto da localização negada** fala do sistema certo: "Configurações do
+  celular → Apps → Spot → Permissões" no Android, "Ajustes do iPhone" no iPhone.
+  Era o único texto do app que citava o iPhone pra quem está dentro dele; o
+  convite ("Baixe no iPhone...") e as páginas de fora ficam pro dia de abrir.
+- **Descrição conferida com a App Store** (consulta pública, 1.0.6): igual à
+  daqui, letra por letra. A loja americana também mostra o texto em português:
+  a ficha em inglês (`mobile/app-store/ficha-da-loja-en.md`) ainda não foi
+  gravada lá. Na Play dá pra subir as duas línguas de uma vez (abaixo).
+- **Não feito, e por quê**: build de produção (AAB) espera o
+  `google-services.json`, senão sai sem notificação e gasta uma build;
+  `assetlinks.json` e botão "Google Play" são do dia de abrir (passo 7).
+
+## O que já estava feito do meu lado
 
 - A versão Android compila (mesmo código do iPhone).
 - **Links de convite** `meuspot.app/c/...` declarados pro Android abrir o app
@@ -79,12 +105,24 @@ O teste fechado de 14 dias é o caminho crítico: tudo se organiza em volta dele
 - **Permissões**: só localização e câmera.
 - Perfil `preview` do `eas.json` gera **APK** pra instalar por link, sem loja.
 
-## Imagens da loja — conferir antes de enviar
+## Imagens da loja (refeitas em 28/12)
 
-Em `ferramentas/capturas-loja/capturas-android/`: 5 capturas 1080×1920 e o
-destaque 1024×500. **São de 29/09** — antes do Explorar no mapa e do
-redesenho. Refazer com `LOJA=android node ferramentas/capturas-loja/capturar.cjs`
-quando o redesenho estiver no ar. Ícone 512: `icon-512.png` da raiz.
+Em `ferramentas/capturas-loja/capturas-android/`, 1080×1920 em JPG (a Play
+recusa mais alto que 2:1 e canal alfa), as mesmas cinco telas da App Store, com
+a aba Você e a barra de verdade e a faixa de cima do Android:
+
+| arquivo | tela |
+|---|---|
+| `01-voce.jpg` | Você: mapa, placar, Em casa |
+| `02-ficha.jpg` | Ficha do Mercado Municipal, um pouco descida: nota, resenha, "Indicado por 5 perfis", Ana e Rafa |
+| `03-hotspots.jpg` | Hotspots, Para você |
+| `04-lista.jpg` | Lista "Rio em janeiro" no roteiro |
+| `05-amiga.jpg` | Perfil da Ana |
+
+`destaque-1024x500.jpg`: "SPOT" e a tagline na noite verde
+(`destaque-play.cjs`). Ícone 512: `icon-512.png` da raiz. Gerar de novo:
+receita no `ferramentas/capturas-loja/LEIA-ME.md`, com `LOJA=android` no
+`capturar-casca.cjs`.
 
 ---
 
@@ -103,7 +141,15 @@ O mesmo da App Store desde a 1.0.1. (A marca do LOGIN do Google continua
 Onde ir, pelos seus amigos. Salve seus lugares com nota e veja os deles.
 ```
 
+Em inglês (en-US), 78 caracteres:
+
+```
+Where to go, from your friends. Save your places with a rating and see theirs.
+```
+
 ## Descrição completa — máx. 4.000
+
+Em inglês: a de `mobile/app-store/ficha-da-loja-en.md`.
 
 Igual à da App Store 1.0.4 (lida pela API em 06/11):
 
@@ -152,7 +198,7 @@ coisas saem do aparelho nos dois sistemas. Tradução pro formulário do Google:
 |---|---|
 | O app coleta ou compartilha dados? | **Sim, coleta** |
 | Os dados são criptografados em trânsito? | **Sim** (tudo é HTTPS) |
-| A pessoa pode pedir pra apagar os dados? | **Sim** — Perfil → Excluir minha conta, e por e-mail (ver privacidade) |
+| A pessoa pode pedir pra apagar os dados? | **Sim** — Você → Ajustes → Excluir conta, e por e-mail (ver privacidade) |
 | Compartilha com terceiros? | **Não** no sentido do Google: Supabase, Cloudflare e Google Places são prestadores de serviço trabalhando pro app, o que o formulário diz que não conta como compartilhamento |
 
 Tipos coletados (todos: **funcionalidade do app**, nenhum pra publicidade):
@@ -183,4 +229,4 @@ valem quando o público inclui menores de 13.
 
 O Google pede um endereço na web onde a pessoa possa pedir a exclusão sem
 instalar o app. `https://meuspot.app/privacidade` já explica que basta escrever
-pro e-mail de contato; dentro do app é Perfil → Excluir minha conta.
+pro e-mail de contato; dentro do app é Você → Ajustes → Excluir conta.
