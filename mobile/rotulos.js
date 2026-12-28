@@ -34,11 +34,23 @@ export const largura = (n) => Math.ceil(String(n).length * LETRA * 0.58) + 2;
 
 const bate = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+// 28/12 (o Lucas: "não está tão intuitivo que é pra clicar na cidade"; entre
+// seta, dica e pílula, escolheu "Nome em pílula"): onde o nome abre as ruas
+// (MapaDeRuas.js) ele é desenhado dentro de uma pílula, com esta almofada em
+// volta da letra. A conta abaixo recebe a almofada e trata a pílula inteira
+// como o nome: nenhuma encosta em outra, nenhuma sai da caixa.
+export const PILULA = { x: 5, y: 2 };
+
 // cidades: [{n, x, y, p, casa}] em unidades do mapa (projetar).
 // mapaParaTela: (x, y) → [px, py] na caixa. caixa: {w, h} em pontos.
-// Devolve [{n, px, py, lx, ly, w}]: a cidade e o canto do nome, em pontos.
-export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
+// almofada: {x, y} em volta da letra (a pílula); sem ela, só a letra.
+// Devolve [{n, px, py, lx, ly, w, h}]: a cidade e a caixa do nome, em pontos.
+export function posicionarRotulos(cidades, mapaParaTela, caixa, k, almofada) {
   if (!(k >= ZOOM_DOS_NOMES) || !Array.isArray(cidades) || !caixa.w) return [];
+  const ax = (almofada && almofada.x) || 0, ay = (almofada && almofada.y) || 0;
+  // Entre letras soltas, 8 de respiro (nome colado em nome vira uma palavra
+  // só); entre pílulas a borda já separa, 4 bastam.
+  const respiro = ax ? 4 : 8;
   const vistas = [];
   for (const c of cidades) {
     const [px, py] = mapaParaTela(c.x, c.y);
@@ -49,23 +61,23 @@ export function posicionarRotulos(cidades, mapaParaTela, caixa, k) {
   const ocupado = [];
   const saida = [];
   for (const c of vistas) {
-    const w = largura(c.n), x0 = c.px - w / 2, y0 = c.py - ALTO / 2;
+    const w = largura(c.n) + 2 * ax, h = ALTO + 2 * ay, x0 = c.px - w / 2, y0 = c.py - h / 2;
     const tentativas = [
       { x: x0, y: y0 },
-      { x: x0, y: c.py - ALTO + 3 },
+      { x: x0, y: c.py - h + 3 },
       { x: x0, y: c.py - 3 },
       { x: c.px - 6, y: y0 },
       { x: c.px - w + 6, y: y0 },
     ];
     const lugar = tentativas.find((t) => {
-      const r = { x: t.x, y: t.y, w, h: ALTO };
+      const r = { x: t.x, y: t.y, w, h };
       if (r.x < 2 || r.y < 2 || r.x + r.w > caixa.w - 2 || r.y + r.h > caixa.h - 2) return false;
       return !ocupado.some((o) => bate(r, o));
     });
     if (!lugar) continue;
-    // respiro: 8 dos lados (nome colado em nome vira uma palavra só), 3 em cima e embaixo
-    ocupado.push({ x: lugar.x - 8, y: lugar.y - 3, w: w + 16, h: ALTO + 6 });
-    saida.push({ n: c.n, id: c.id, px: c.px, py: c.py, lx: lugar.x, ly: lugar.y, w });
+    // respiro dos lados (ver acima) e 3 em cima e embaixo
+    ocupado.push({ x: lugar.x - respiro, y: lugar.y - 3, w: w + 2 * respiro, h: h + 6 });
+    saida.push({ n: c.n, id: c.id, px: c.px, py: c.py, lx: lugar.x, ly: lugar.y, w, h });
   }
   return saida;
 }

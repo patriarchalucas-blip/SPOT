@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rot-'));
 // rotulos.js lê a projeção de mundo.js ('./mundo', sem extensão, como o Metro quer).
 for (const f of ['acharPais', 'rotulos', 'mundo']) fs.writeFileSync(path.join(dir, f + '.mjs'), fs.readFileSync(`mobile/${f}.js`, 'utf8').replace("from './mundo'", "from './mundo.mjs'"));
-const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, prioridadeDoSpot, spotsDaCidade, MAX_NO_MAPA } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
+const { projetar, posicionarRotulos, ZOOM_DOS_NOMES, regiaoDaCidade, prioridadeDoSpot, spotsDaCidade, MAX_NO_MAPA, PILULA } = await import(pathToFileURL(path.join(dir, 'rotulos.mjs')));
 const { mapaParaTela, telaParaMapa } = await import(pathToFileURL(path.join(dir, 'acharPais.mjs')));
 
 test('projeção igual à do d3 que gerou o mapa', () => {
@@ -58,6 +58,30 @@ test('em todo zoom e posição: nome não encosta em nome, cabe na caixa e fica 
     });
   }
   assert.ok(algum > 20, 'quase nenhum nome apareceu: ' + algum);
+});
+
+test('nome em pílula (a porta das ruas): a pílula inteira não encosta em outra, cabe na caixa e cobre a cidade', () => {
+  let algum = 0;
+  for (const k of [1.8, 2.5, 3.5, 4.5, 6]) for (const alvo of [[381, 100], [410, 85], [300, 265], [200, 110]]) {
+    const [px, py] = mapaParaTela(alvo[0], alvo[1], caixa, vista, { x: 0, y: 0, k });
+    const mx = ((k - 1) * caixa.w) / 2, my = ((k - 1) * caixa.h) / 2;
+    const pos = { x: Math.max(-mx, Math.min(mx, caixa.w / 2 - px)), y: Math.max(-my, Math.min(my, caixa.h / 2 - py)), k };
+    const l = posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, pos), caixa, k, PILULA);
+    algum += l.length;
+    const caixas = l.map((r) => ({ x: r.lx, y: r.ly, w: r.w, h: r.h }));
+    caixas.forEach((a, i) => {
+      assert.equal(a.h, 15 + 2 * PILULA.y);
+      assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= caixa.w && a.y + a.h <= caixa.h, l[i].n + ' fora da caixa');
+      caixas.forEach((b, j) => { if (i < j) assert.ok(!bate(a, b), `${l[i].n} × ${l[j].n} em k=${k}`) });
+      assert.ok(l[i].px >= a.x && l[i].px <= a.x + a.w && l[i].py >= a.y && l[i].py <= a.y + a.h, l[i].n + ' longe da cidade');
+    });
+  }
+  assert.ok(algum > 20, 'quase nenhuma pílula apareceu: ' + algum);
+  // Sem almofada a conta é a de antes: a 1.0.4 (sem ruas) segue com a letra solta.
+  const solto = posicionarRotulos(EUROPA, (x, y) => mapaParaTela(x, y, caixa, vista, { x: 0, y: 0, k: 2 }), caixa, 2);
+  assert.ok(solto.length && solto.every((r) => r.h === 15));
+  const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
+  assert.ok(mm.includes('temMapaDeRuas ? PILULA : null') && mm.includes('est.pilula'));
 });
 
 test('casa e cidade com mais spots escolhem primeiro', () => {

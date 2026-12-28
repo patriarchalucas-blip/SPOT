@@ -95,7 +95,10 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   canto. Cada spot de Fui (`spotsNoMapa` do site) é um marcador do próprio
   mapa, uma pílula creme com o nome; quem esconde o que encosta é o Apple Maps
   (`prioridadeDoSpot`), sem conta nossa; toque → fecha e abre a ficha. A pinça
-  do mapa-múndi não troca mais de mapa. Não usar o balão padrão: na 1.27.2 ele
+  do mapa-múndi não troca mais de mapa. Onde abre as ruas, o nome da cidade
+  no mapa-múndi é uma PÍLULA verde média (`PILULA` em `rotulos.js`; 28/12,
+  "não está tão intuitivo que é pra clicar na cidade"): creme some no país
+  visitado e verde-noite some no mar. Não usar o balão padrão: na 1.27.2 ele
   nunca mostra o título. Só carrega com runtime ≥ 1.0.5. No ar por EAS Update
   desde 28/12 (1.0.6 e 1.0.5); **o Lucas ainda não viu no iPhone.**
 - **Explorar, leva 1 (12/12/2026; o Lucas: "não acho o que quero", "mapa

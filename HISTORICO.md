@@ -1343,3 +1343,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Ensaiado no código do `main` (1.0.6), sem build: compila pra Android, os plugins do widget não quebram lá, o manifesto sai certo. Achado: o mapa de ruas (react-native-maps) no Android é Google Maps e cai sem chave; ficou só no iPhone (`temMapaDeRuas` com `Platform.OS === 'ios'`, teste em `tests/mapa-rotulos.test.mjs`). No arquivo compilado do Android a trava vira `false`; no do iPhone nada muda.
 - Em aberto, do Lucas: conta no Google Play (US$ 25, pede provar que tem um aparelho Android), 12 testadores, Firebase, e o que fazer com quem entra pela Apple. Lista inteira em `mobile/play-store/ficha-da-loja.md`.
 - Não feito: build nenhuma (pede o token da Expo e o OK dele), capturas novas, nada no site.
+
+## 28/12/2026 — Ruas da cidade: o nome da cidade vira pílula
+
+- O Lucas viu as ruas novas no iPhone: "ficou bom, agora só não está tão intuitivo que é pra clicar na cidade". Entre quatro saídas (o zoom levar pra dentro ao soltar, seta no nome, nome em pílula, dica embaixo do mapa), escolheu "Nome em pílula".
+- No meio ele perguntou "e se clicar fosse pro explorar?" (o mapa verde com pino de foto, aprovado em 24/12). Respondido que dá, com o porém de o Explorar misturar amigos e Google e de as ruas em tela cheia saírem de cena; ficou em aberto, sem decisão dele.
+- A pílula: `posicionarRotulos` recebe a almofada (`PILULA`) e trata a pílula inteira como o nome (nenhuma encosta em outra nem sai da caixa). Só onde o nome abre as ruas; a 1.0.4 e o Android seguem com a letra solta.
+- A cor saiu da prévia (mapa e conta de verdade, 375 px): pílula verde-noite com letra creme parecia uma mordida no país, porque o mar tem a mesma cor; creme some em cima do país visitado. Ficou o verde médio (`PHOTO_EMPTY`), que aparece nos dois.
+- Custo, dito a ele: a pílula ocupa mais que a letra, então no mesmo zoom aparecem menos cidades (no exemplo da Europa, 4 em vez de 7); as outras entram ao aproximar.

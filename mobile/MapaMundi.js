@@ -17,9 +17,9 @@ import React from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { LARGURA, ALTURA, PAISES } from './mundo';
-import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE } from './cores';
+import { MAP_LAND, GREEN, ON_GREEN, NEGRITO, BASE, PHOTO_EMPTY } from './cores';
 import { paisNoPonto, telaParaMapa, mapaParaTela } from './acharPais';
-import { projetar, posicionarRotulos, spotsDaCidade } from './rotulos';
+import { projetar, posicionarRotulos, spotsDaCidade, PILULA } from './rotulos';
 import MapaDeRuas, { temMapaDeRuas } from './MapaDeRuas';
 
 // .wm-country e .wm-country.visited do site. As três cores estavam ESCRITAS
@@ -223,7 +223,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   React.useEffect(() => { abrirRef.current = abrirCidade });
   const recalcular = React.useCallback(() => {
     const c = tam.current, p = pos.current;
-    const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k);
+    const l = posicionarRotulos(pontosRef.current, (x, y) => mapaParaTela(x, y, c, QUADRO, p), c, p.k, temMapaDeRuas ? PILULA : null);
     nomesRef.current = l;
     setNomes(l);
     Animated.timing(opNomes, { toValue: l.length ? 1 : 0, duration: 220, useNativeDriver: true }).start();
@@ -257,8 +257,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
       const bx = ex - t.ox, by = ey - t.oy;
       let nome = null, melhor = Infinity;
       for (const r of nomesRef.current) {
-        if (bx < r.lx - FOLGA_DO_NOME || bx > r.lx + r.w + FOLGA_DO_NOME || by < r.ly - FOLGA_DO_NOME || by > r.ly + 15 + FOLGA_DO_NOME) continue;
-        const d = Math.hypot(bx - (r.lx + r.w / 2), by - (r.ly + 7.5));
+        if (bx < r.lx - FOLGA_DO_NOME || bx > r.lx + r.w + FOLGA_DO_NOME || by < r.ly - FOLGA_DO_NOME || by > r.ly + r.h + FOLGA_DO_NOME) continue;
+        const d = Math.hypot(bx - (r.lx + r.w / 2), by - (r.ly + r.h / 2));
         if (d < melhor) { melhor = d; nome = r }
       }
       if (nome) { abrirRef.current(nome.n, { x: ex, y: ey }); return }
@@ -334,7 +334,13 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
       </Animated.View>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: opNomes }]}>
         {nomes.map((r) => (
-          <Text key={r.n} numberOfLines={1} allowFontScaling={false} style={[est.nome, { left: r.lx, top: r.ly, width: r.w + 6 }]}>{r.n}</Text>
+          temMapaDeRuas ? (
+            <View key={r.n} style={[est.pilula, { left: r.lx, top: r.ly, width: r.w, height: r.h }]}>
+              <Text numberOfLines={1} allowFontScaling={false} style={est.nomeNaPilula}>{r.n}</Text>
+            </View>
+          ) : (
+            <Text key={r.n} numberOfLines={1} allowFontScaling={false} style={[est.nome, { left: r.lx, top: r.ly, width: r.w + 6 }]}>{r.n}</Text>
+          )
         ))}
       </Animated.View>
       {aberta ? (
@@ -353,6 +359,14 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
 
 // Sem ponto: o nome é o marcador. Escuro, com um halo do creme: lê em cima do país aceso, do
 // apagado e do mar. Mesmo tamanho e largura que rotulos.js usa na conta.
+// 28/12: onde o nome abre as ruas (temMapaDeRuas) ele é uma PÍLULA, pra ler
+// como botão. Verde médio com a letra clara, não o creme da pílula dos spots
+// nas ruas: aqui o chão é o país visitado, que já é creme (creme em cima de
+// creme some), e ao lado dele vem o mar, que é o verde-noite (pílula da cor
+// do fundo parecia uma mordida no país, visto na prévia). O verde médio
+// aparece nos dois. Tamanho e almofada são os de rotulos.js (PILULA).
 const est = StyleSheet.create({
+  pilula: { position: 'absolute', borderRadius: 10, backgroundColor: PHOTO_EMPTY, alignItems: 'center', justifyContent: 'center' },
+  nomeNaPilula: { fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: GREEN, textAlign: 'center' },
   nome: { position: 'absolute', fontFamily: NEGRITO, fontSize: 11, lineHeight: 15, color: ON_GREEN, textShadowColor: GREEN, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
 });
