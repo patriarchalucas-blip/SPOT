@@ -1121,7 +1121,11 @@ textarea{resize:none}
 .ad-ic svg.ic{width:22px;height:22px}
 .ad-txt{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
 .ad-txt b{font-size:19px;font-weight:700}
-.ad-txt span{display:block;max-width:100%;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 28/12 (Android): em 360 pontos "18 marcados" virava "18 marca…". A linha de
+   baixo pode ir pra duas linhas (o cartão tem altura pra isso) e, na tela
+   estreita, o cartão cede um pouco da margem de dentro. */
+.ad-txt span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;font-size:13px;line-height:1.25;color:var(--ink2);overflow:hidden}
+@media (max-width:380px){.ad-card{padding-left:12px;padding-right:12px}}
 @keyframes adCard{from{translate:0 18px;scale:.96;opacity:0}to{translate:0 0;scale:1;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
   #ov-adicionar.show .ad-card{animation:adCard .4s cubic-bezier(.2,.8,.2,1) both}
