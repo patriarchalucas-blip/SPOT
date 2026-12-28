@@ -1373,3 +1373,12 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Tamanho do mapa, a escolha: das duas áreas mais altas da prévia ele não quis nenhuma ("não entendi as opções", depois "não gostei de nenhuma kkkk queria mais espaço de mapa só"). Perguntado de que jeito (tela cheia, crescer ao aproximar, maior sempre), escolheu "Tela cheia". Não mexer no tamanho do mapa parado na Você.
 - Tela cheia, no código: botão no canto de baixo, à esquerda (o único canto que é só mar com o mundo inteiro), abre o mesmo mapa num Modal do tamanho da tela, com x pra fechar e a vista que estava na Você. O mundo fica no meio (`mioloDaCaixa`), só arrasta o que sobra (`folgaDoArrasto`); tocar num país fecha a tela cheia antes de abrir o resumo. Sem publicar.
 - Visto na prévia: em pé, a tela cheia abre com o mundo do mesmo tamanho numa tela quase vazia (o ganho só vem ao aproximar). Deitada, o mundo enche a tela (a proporção do iPhone deitado é quase a do mapa). O app é só retrato (`orientation: portrait`), então deitada seria desenhada virada, sem build. Mostradas as duas (A em pé, B deitada): escolheu "Em pé". Deitada não reabrir sem pedido.
+
+## 28/12/2026 — Desfazer deixava a viagem vazia (o card "Jamaica" sem spot)
+
+- O Lucas: "usei o SpotAI pra perguntar coisas sobre a Jamaica, e ele criou um card da Jamaica (mesmo que sem nenhum spot)".
+- Causa: o + do SpotAI (e o Salvar do Explorar) cria a viagem do país pro spot. O Desfazer apagava o spot e devia levar a viagem junto, mas a marca "nasceu agora" morava no objeto da viagem, e a recarga que roda depois de salvar troca os objetos de `S.trips`. Sobrava a viagem vazia, que aparece como card na Você.
+- Regra nova (`desfazerViagemCriadaAgora`, `VIAGENS_DE_AGORA`): a marca é o id, guardado fora do objeto. Só apaga com a viagem vazia NO BANCO (consulta que falhou não conta como vazia). País que era só marcado e virou viagem pelo spot volta a ser só marcado.
+- Mesma classe, no apagar spot da ficha: a conferência "era o último spot?" tratava consulta que falhou como lista vazia. Corrigido (`vazia`).
+- Banco (só leitura): nenhuma viagem "Jamaica" hoje (a conversa dele é de 20/12). Viagens vazias que não são plano nem marcador: 3, de 3 contas, todas de antes de outubro (Grécia, Estados Unidos, Brasil), sobra de bug antigo. Não apaguei: espera o OK do Lucas.
+- Testes: quatro novos em `tests/pontos-nebulosos.test.js`.

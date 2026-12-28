@@ -135,3 +135,70 @@ test('Montar cria a próxima viagem "Só eu vejo" do país, não usa a viagem an
     assert.strictEqual(JSON.stringify(criadas[0].destinations), JSON.stringify(['Japão']));
   } finally { v.forEach(f => f()) }
 });
+
+// 28/12 (o Lucas: o SpotAI "criou um card da Jamaica, mesmo sem nenhum spot").
+// O + cria a viagem pro spot; o Desfazer apagava o spot e deixava a viagem,
+// porque a marca "nasceu agora" morava no objeto que a recarga troca.
+function trocasDoDesfazer(apagados, restoNoBanco, patches) {
+  return [
+    trocar(A, 'dbDelete', async (t, id) => { apagados.push(t + ':' + id); return { error: null } }),
+    trocar(A, 'dbUpdate', async (t, id, patch) => { (patches || []).push(t + ':' + id + ':' + JSON.stringify(patch)); return { error: null } }),
+    trocar(A, 'dbGet', async () => restoNoBanco()),
+    trocar(A, 'loadDashboard', async () => {}), trocar(A, 'toast', () => {}),
+    trocar(A, 'atualizarPlacar', () => {}), trocar(A, 'exmAgendar', () => {}),
+  ];
+}
+async function nasceJamaica() {
+  A.avaliar("S.user={id:'eu',email:'l@x.z'};S.profile={home_city:'São Paulo',home_country:'Brasil'};S.trips=[]");
+  const volta = trocar(A, 'dbInsert', async (t, obj) => ({ error: null, data: Object.assign({ id: 'jm' }, obj) }));
+  try { assert.strictEqual((await A.garantirViagem('Montego Bay', 'Jamaica', false, 'want')).id, 'jm') } finally { volta() }
+  // A recarga de depois de salvar: objetos NOVOS em S.trips, com o spot dentro.
+  A.avaliar("S.trips=[{id:'jm',name:'Jamaica',destinations:['Jamaica'],dates:'',status:'planning',_spots:[{id:'s1',trip_id:'jm',status:'want'}]}]");
+}
+test('Desfazer o spot leva junto a viagem que nasceu pra ele, mesmo depois da recarga', async () => {
+  await nasceJamaica();
+  const apagados = [];
+  const v = trocasDoDesfazer(apagados, () => []);
+  try {
+    await A.exmDesfazerSalvo({ id: 's1', trip_id: 'jm' });
+    assert.strictEqual(apagados.join(), 'spots:s1,trips:jm');
+    assert.strictEqual(A.avaliar('S.trips.length'), 0);
+  } finally { v.forEach(f => f()) }
+});
+test('Desfazer não apaga a viagem se o banco não respondeu ou ainda tem spot nela', async () => {
+  for (const resto of [() => A.listaComFalha(), () => [{ id: 'outro' }]]) {
+    await nasceJamaica();
+    const apagados = [];
+    const v = trocasDoDesfazer(apagados, resto);
+    try {
+      await A.exmDesfazerSalvo({ id: 's1', trip_id: 'jm' });
+      assert.strictEqual(apagados.join(), 'spots:s1');
+      assert.strictEqual(A.avaliar('S.trips.length'), 1);
+    } finally { v.forEach(f => f()) }
+  }
+});
+test('Desfazer não apaga viagem que já existia antes do spot', async () => {
+  A.avaliar("S.user={id:'eu',email:'l@x.z'};S.profile={home_city:'São Paulo',home_country:'Brasil'}");
+  A.avaliar("S.trips=[{id:'velha',name:'Peru',destinations:['Peru'],dates:'',status:'planning',_spots:[{id:'s9',trip_id:'velha',status:'want'}]}]");
+  const apagados = [];
+  const v = trocasDoDesfazer(apagados, () => []);
+  try {
+    await A.exmDesfazerSalvo({ id: 's9', trip_id: 'velha' });
+    assert.strictEqual(apagados.join(), 'spots:s9');
+    assert.strictEqual(A.avaliar('S.trips.length'), 1);
+  } finally { v.forEach(f => f()) }
+});
+test('Desfazer devolve o país só marcado a ser só marcado', async () => {
+  A.avaliar("S.user={id:'eu',email:'l@x.z'};S.profile={home_city:'São Paulo',home_country:'Brasil'}");
+  A.avaliar("S.trips=[{id:'mk',name:'Chile',destinations:['Chile'],dates:'__quickvisit__',status:'done'}]");
+  const apagados = [], patches = [];
+  const v = trocasDoDesfazer(apagados, () => [], patches);
+  try {
+    assert.strictEqual((await A.garantirViagem('Santiago', 'Chile', false, 'want')).id, 'mk');
+    A.avaliar("S.trips=[{id:'mk',name:'Chile',destinations:['Chile'],dates:'',status:'done',_spots:[{id:'s2',trip_id:'mk',status:'want'}]}]");
+    await A.exmDesfazerSalvo({ id: 's2', trip_id: 'mk' });
+    assert.strictEqual(apagados.join(), 'spots:s2');
+    assert.strictEqual(patches[patches.length - 1], 'trips:mk:{"dates":"__quickvisit__"}');
+    assert.strictEqual(A.avaliar('S.trips[0].dates'), '__quickvisit__');
+  } finally { v.forEach(f => f()) }
+});

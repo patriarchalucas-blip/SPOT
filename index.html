@@ -4239,12 +4239,12 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 </div>
 
 <script src="/app/cidade.js?v=f80744d9c4"></script>
-<script src="/app/adicionar.js?v=b7eafe8de9"></script>
+<script src="/app/adicionar.js?v=3fd64596ce"></script>
 <script src="/app/spotai.js?v=83dc4900a7"></script>
 <script src="/app/movimento.js?v=bbcd2a4751"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
-<script src="/app/explorar.js?v=e8835ea3db"></script>
+<script src="/app/explorar.js?v=4ed6ea090f"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
    Decisão do Lucas: ninguém usa o Spot pelo navegador. Aberto FORA do app
@@ -9555,14 +9555,15 @@ async function deleteSpot(){
     if(daqui&&viagemSoDeSpots(daqui)){
       const resto=await dbGet('spots','trip_id=eq.'+encodeURIComponent(tripId)+'&select=id&limit=1');
       const paisesDela=((daqui.destinations&&daqui.destinations.length)?daqui.destinations:[daqui.name]).filter(Boolean);
-      if(Array.isArray(resto)&&!resto.length&&await perguntar('Era o último spot de '+daqui.name+'.','Tirar '+paisesDela.join(' e ')+' do seu mapa?',
+      const vazia=!falhou(resto)&&Array.isArray(resto)&&!resto.length; // consulta que falhou vem como lista vazia
+      if(vazia&&await perguntar('Era o último spot de '+daqui.name+'.','Tirar '+paisesDela.join(' e ')+' do seu mapa?',
         Object.assign([{rotulo:'Tirar do mapa',valor:true}],{cancelar:'Deixar no mapa'}))===true){
         const r=await dbDelete('trips',tripId);
         if(!r||!r.error){
           viagemSaiu=true;S.trips=S.trips.filter(t=>t.id!==tripId);
           try{await limparCidadesDePaisQueSaiu(paisesDela)}catch(e){}
         }
-      }else if(Array.isArray(resto)&&!resto.length&&daqui.status!=='done'){
+      }else if(vazia&&daqui.status!=='done'){
         // Ficou: a pessoa disse que foi. Vira viagem feita e não pergunta mais.
         const r=await dbUpdate('trips',tripId,{status:'done'});if(!r||!r.error)daqui.status='done';
       }
@@ -13397,12 +13398,36 @@ async function viagemParaOLugar(p,semCriar,status){
 // PENDENTE, que o saveSpot cria de verdade na hora de salvar — escolher o
 // lugar e desistir deixava uma viagem vazia pra trás (29/09).
 function viagemPendente(cidade,pais){return{__pendente:true,cidade,pais,id:'',name:pais,destinations:[pais],_spots:[]}}
-// Viagem criada AGORA pra um spot que não salvou (09/10, auditoria): vazia, ela
-// pintava no mapa um país que a pessoa nunca visitou, e ficava pra sempre.
-function desfazerViagemCriadaAgora(t){
-  if(!t||!t._criadaAgora||(t._spots||[]).length)return;
-  S.trips=(S.trips||[]).filter(x=>x.id!==t.id);
-  dbDelete('trips',t.id).catch(()=>{});
+// Viagem criada AGORA pra um spot que não salvou (09/10, auditoria) ou que
+// salvou e a pessoa desfez: vazia, ela pintava no mapa um país que a pessoa
+// nunca visitou, e ficava pra sempre.
+// A marca é o ID, guardado aqui (28/12): ela morava no objeto da viagem, e o
+// loadDashboard que roda depois de salvar troca os objetos de S.trips. O + do
+// SpotAI seguido de Desfazer apagava o spot e deixava o card "Jamaica" vazio.
+// 'criada' = nasceu pro spot; 'marcada' = era país só marcado e virou viagem.
+const VIAGENS_DE_AGORA=new Map();
+async function desfazerViagemCriadaAgora(t){
+  const como=t&&t.id&&VIAGENS_DE_AGORA.get(t.id);
+  if(!como)return;
+  const v=(S.trips||[]).find(x=>x.id===t.id)||t;
+  // Quem ficou com ela ("Deixar no mapa" a torna feita) ou fez dela um plano.
+  if(como==='criada'&&!viagemSoDeSpots(v))return;
+  try{
+    // Vazia NO BANCO, não na memória: a recarga pode estar no meio do caminho,
+    // e apagar viagem com spot dentro não tem volta.
+    const resto=await dbGet('spots','trip_id=eq.'+encodeURIComponent(v.id)+'&select=id&limit=1');
+    if(falhou(resto)||!Array.isArray(resto)||resto.length)return; // consulta que falhou vem como lista vazia
+    if(como==='marcada'){
+      const r=await dbUpdate('trips',v.id,{dates:'__quickvisit__'});
+      if(r&&r.error)return;
+      (S.trips||[]).forEach(x=>{if(x.id===v.id)x.dates='__quickvisit__'});
+    }else{
+      const r=await dbDelete('trips',v.id);
+      if(r&&r.error)return;
+      S.trips=(S.trips||[]).filter(x=>x.id!==v.id);
+    }
+    VIAGENS_DE_AGORA.delete(v.id);
+  }catch(e){return}
   try{atualizarPlacar()}catch(e){}
 }
 async function garantirViagem(cidade,pais,semCriar,status){
@@ -13432,14 +13457,14 @@ async function garantirViagem(cidade,pais,semCriar,status){
     const marcado=(S.trips||[]).find(t=>t.dates==='__quickvisit__'&&(mesmoLugar(t.name,pais)||(t.destinations||[]).some(d=>mesmoLugar(d,pais))));
     if(marcado){
       const r=await dbUpdate('trips',marcado.id,{dates:'',status:'done'});
-      if(!r||!r.error){marcado.dates='';marcado.status='done';if(!marcado._spots)marcado._spots=[];marcado._spotsLoaded=true;return marcado}
+      if(!r||!r.error){marcado.dates='';marcado.status='done';if(!marcado._spots)marcado._spots=[];marcado._spotsLoaded=true;VIAGENS_DE_AGORA.set(marcado.id,'marcada');return marcado}
     }
     const{data,error}=await dbInsert('trips',Object.assign({user_id:S.user.id,name:pais,
       destinations:[pais],dates:'',status:'planning',initial_city:cidade||null},privadaSeMontando()));
     if(error||!data)return null;
     // Criada AGORA, pra este spot: se ele não salvar, ela sai (ver
     // desfazerViagemCriadaAgora) — vazia, ela pintava um país não visitado.
-    data._spots=[];data._spotsLoaded=true;data._criadaAgora=true;marcarViagemNova(data);
+    data._spots=[];data._spotsLoaded=true;VIAGENS_DE_AGORA.set(data.id,'criada');marcarViagemNova(data);
     S.trips.unshift(data);
     return data;
   });
@@ -13907,7 +13932,7 @@ async function salvarSpotDireto(p,cat,status,avaliacao){
     ['subcategory','phone','photo_author','photo_author_url','lat','lng','price_level','opening_hours','from_user_id','tipo'].forEach(k=>delete rec[k]);
     ({data,error}=await dbInsert('spots',rec));
   }
-  if(error||!data){desfazerViagemCriadaAgora(viagem);return null}
+  if(error||!data){await desfazerViagemCriadaAgora(viagem);return null}
   if(!viagem._spots)viagem._spots=[];viagem._spots.push(data);
   spotPrioritario=data.id;
   return data;

@@ -668,7 +668,8 @@ async function exmDesfazerSalvo(sp){
   if(error){toast('Não deu pra desfazer','Confere a conexão e tenta de novo.','alert');return}
   const t=(S.trips||[]).find(x=>(x._spots||[]).some(s=>s.id===sp.id))||(S.trips||[]).find(x=>x.id===sp.trip_id);
   (S.trips||[]).forEach(x=>{if(x._spots)x._spots=x._spots.filter(s=>s.id!==sp.id)});
-  if(t)desfazerViagemCriadaAgora(t);
+  // Pelo id do spot: a recarga de depois de salvar troca os objetos de S.trips.
+  await desfazerViagemCriadaAgora(t||{id:sp.trip_id});
   try{atualizarPlacar()}catch(e){}
   exmAgendar();
   Promise.resolve(loadDashboard()).catch(()=>{});
