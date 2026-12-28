@@ -88,6 +88,11 @@ O teste fechado de 14 dias é o caminho crítico: tudo se organiza em volta dele
   daqui, letra por letra. A loja americana também mostra o texto em português:
   a ficha em inglês (`mobile/app-store/ficha-da-loja-en.md`) ainda não foi
   gravada lá. Na Play dá pra subir as duas línguas de uma vez (abaixo).
+- **Primeiro retorno de um Android de verdade (28/12)**: abre, entra e
+  funciona; "alguns botões desformatados". Causa provável: a letra grande do
+  sistema entra no site dentro do app (só no Android). Travada em 100%
+  (`textZoom` no `App.js`) e mandada pro APK por EAS Update no canal
+  `preview`. Falta conferir naquele aparelho.
 - **Não feito, e por quê**: build de produção (AAB) espera o
   `google-services.json`, senão sai sem notificação e gasta uma build;
   `assetlinks.json` e botão "Google Play" são do dia de abrir (passo 7);

@@ -828,6 +828,12 @@ function Conteudo() {
             allowsInlineMediaPlayback
             // Puxar pra baixo no topo recarrega; no resto do app não interfere.
             pullToRefreshEnabled
+            // Android: a janela do site cresce a letra junto com a "letra grande" do
+            // sistema, sem crescer as caixas, e cabeçalho e botão saem do lugar
+            // (visto no primeiro APK, 28/12). No iPhone o site nunca muda de
+            // tamanho; 100 deixa o Android igual. A casca nativa segue a letra do
+            // sistema nos dois.
+            textZoom={100}
             // Sem destaque cinza no toque, que denuncia navegador.
             allowsLinkPreview={false}
             // Sem a barra ^ v ✓ em cima do teclado: é do navegador, não de app.

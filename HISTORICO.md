@@ -1398,3 +1398,10 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - `bairroDoEndereco` só reconhece endereço brasileiro ("número - bairro"). Fora do Brasil a lista sai corrida, sem bairro.
 - Sem ver no iPhone ainda: o círculo abrindo (clip-path) e o dedo rolando a lista por baixo do campo.
 - 28/12, "Pode publicar": o conserto da pinça na tela cheia por EAS Update production, iOS, do `main` (04af45d; a casca é a do 24aac24), nenhuma versão em revisão. Runtime 1.0.6, grupo `bd641ca9-ecfe-43e7-a2d7-028df246c9f6`; runtime 1.0.5, grupo `712c64e5-4216-48d4-ad61-5b082074351d`. No iPhone dele: "Funcionou".
+
+## Android: o primeiro APK num aparelho (28/12/2026)
+
+- Aberto num Android de um conhecido do Lucas: "abriu e entrou, tudo normal", "mas alguns botões desformatados"; o exemplo: "os três pontos de uma viagem ficou centralizado ao invés de canto superior direito". Sem print ("não consigo! se vira") e sem o modelo do aparelho.
+- Não reproduzi o exemplo: tela da viagem, lista de viagem e barra do topo abertas no Chrome (o motor do Android) de 320 a 430 pontos, e os três pontos ficam à direita em todas.
+- O que existe só no Android e desformata botão: a janela do site multiplica a letra pelo tamanho de letra do sistema, sem crescer as caixas (o iPhone nunca faz isso). Simulado a 130% em 360 pontos, o título da lista quebra em duas linhas e os botões do cabeçalho saem do alinhamento. Correção: `textZoom={100}` na WebView (`mobile/App.js`), teste em `tests/casca-android.test.mjs`. É a causa provável, não confirmada: falta abrir de novo naquele aparelho.
+- Foi pro APK de teste por EAS Update no canal `preview`, só Android (não toca em quem está na loja).
