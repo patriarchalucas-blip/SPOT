@@ -1397,3 +1397,4 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - `ferramentas/explorar-mapa.mjs` agora abre a lista, salva pelo +, abre a prévia por cima, afasta o mapa e entra num país, conferindo cada passo; os endereços de mentira passaram a ter o formato do Google (é dele que sai o bairro).
 - `bairroDoEndereco` só reconhece endereço brasileiro ("número - bairro"). Fora do Brasil a lista sai corrida, sem bairro.
 - Sem ver no iPhone ainda: o círculo abrindo (clip-path) e o dedo rolando a lista por baixo do campo.
+- 28/12, "Pode publicar": o conserto da pinça na tela cheia por EAS Update production, iOS, do `main` (04af45d; a casca é a do 24aac24), nenhuma versão em revisão. Runtime 1.0.6, grupo `bd641ca9-ecfe-43e7-a2d7-028df246c9f6`; runtime 1.0.5, grupo `712c64e5-4216-48d4-ad61-5b082074351d`. Falta ele ver no iPhone.
