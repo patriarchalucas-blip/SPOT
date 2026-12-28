@@ -103,9 +103,22 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   amigos do Explorar filtrados no aparelho a partir de `plnSpotsDeles`
   (`lugaresDosAmigos`; o banco só se falhar); "Aberto agora" não some com spot
   de amigo sem horário; a folha diz por que não veio nada. Testes:
-  `tests/explorar-pedido.test.js`. **Leva 2 (visual do mapa: pinos, controles,
-  folha) espera o Lucas escolher entre opções.** O Explorar ainda não saiu do
-  `index.html` (ficou pra leva 2: o mapa não roda no teste local).
+  `tests/explorar-pedido.test.js`.
+- **Explorar, leva 2 (24/12; o Lucas: "muito poluído"; opção A da prancha
+  claude.ai/artifact/C1U2XC1j78GqKfrpB9aTkc)**: mapa VERDE, da cor do app
+  (`ESTILO_DO_EXPLORAR` = `--map-bg`). Abre no mapa, com a folha fechada
+  (`EXM_PEEK=0`); a lista abre pelo botão "Lista" e tocar num pino sobe a
+  prévia; recado só quando há o que dizer (`exmPintarRecado`). Topo: as três
+  categorias numa pílula + botão de filtros (Dos amigos, Quero ir, Aberto
+  agora, Cozinha). Pino = só a foto, anel creme se alguém foi; lugar colado em
+  outro vira ponto; nome escrito no mapa só onde cabe; do Google, só as
+  primeiras sugestões da tela, em ponto pequeno (regras em `exmPinos`).
+  O mapa termina acima da barra de abas: logo e direitos do Google têm que
+  ficar à vista, nada por cima. Não escolhidas: B (só nomes) e C (cartões embaixo).
+  **O mapa roda aqui**: `node ferramentas/explorar-mapa.mjs` abre o Explorar
+  de verdade com um Google de mentira (`mapa-de-mentira.js`) e fotografa a
+  390 px; rodar sempre que mexer no Explorar. Ruas do Google e gesto do dedo,
+  só no iPhone. Testes: `tests/explorar-mapa.test.js`.
 - **Hotspots** (`functions/api/hotspots.js`): robô semanal lê YouTube/TikTok/guias, a IA
   separa lugar + quem indicou, ≥2 vozes viram Hotspot. Cidades: São Paulo, Rio
   e **Salvador** (desde 14/12, só por 5 perfis do TikTok; o TikTok é lido pela
@@ -360,7 +373,10 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
     de tradução e o CI (sintaxe de `app/*.js`) já leem os pedaços.
   - Sem rede: o `sw.js` guarda qualquer arquivo do site que já baixou (com o
     `?v=` no endereço), então o pedaço abre offline sem mexer nele.
-  Já separados: **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12);
+  Já separados: **Mapa do Explorar** (`app/explorar.js`, só o JS, 24/12:
+  `EXM`/`exm*` e o estilo do mapa; o `EXM_LIGADO`, a busca (`runExplore`,
+  `EXPLORE`) e o CSS seguem no `index.html`);
+  **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12);
   **Primeiro acesso** (`app/onboarding.js`, `app/onboarding.css`, 20/12; `desfazerCasa`,
   `buscarCidades` e `salvarSpotDireto`, que outras telas usam, ficaram no `index.html`);
   **Cidade** (`app/cidade.js`, só o JS, 12/12; o CSS da cidade segue no
