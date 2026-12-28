@@ -13,7 +13,8 @@
 // LEVA 2 (24/12, o Lucas: "o mapa está muito poluído"; opção A da prancha
 // claude.ai/artifact/C1U2XC1j78GqKfrpB9aTkc): mapa VERDE, da cor do app; abriu
 // = mapa + campo + as três categorias + o botão de filtros, e a folha fechada
-// (a lista abre pelo botão "Lista"; tocar num pino sobe a prévia). Pino = só a
+// (tocar num pino sobe a prévia). O botão "Lista" vira a tela em lista e volta
+// como "Mapa" (28/12, ver exmMostrarLista). Pino = só a
 // foto (anel creme se alguém foi); nada em cima de nada; nome escrito no mapa
 // só onde cabe; do Google, só as primeiras sugestões da tela, em ponto pequeno.
 // As regras estão em exmPinos.
@@ -31,11 +32,11 @@
 //   desenhar pino (foto é o maior gasto do Google, 12/10).
 //
 const EXM={mapa:null,camada:null,pinos:[],itens:[],todos:[],filtros:{amigos:false,quero:false,aberto:false},
-  parada:'peek',sel:-1,selIt:null,selChave:null,areaChave:'',amigosEnquadrados:-1,agendado:false,montado:false,
+  parada:'peek',lista:false,sel:-1,selIt:null,selChave:null,areaChave:'',amigosEnquadrados:-1,agendado:false,montado:false,
   pessoaMexeu:false,deles:null,mapaBaixo:0,chavePinos:''};
 const EXM_CAT={food:'Comer',hotel:'Ficar',experience:'Fazer'};
-// 24/12: fechada, a folha some (peek = 0) e o mapa vai até embaixo; a lista abre pelo botão Lista.
-const EXM_PEEK=0,EXM_MEDIA=340;
+// 24/12: fechada, a folha some (peek = 0) e o mapa vai até embaixo.
+const EXM_PEEK=0;
 
 function exmMontar(){
   if(EXM.montado)return;EXM.montado=true;
@@ -49,7 +50,8 @@ function exmMontar(){
   const palco=document.createElement('div');
   palco.className='exm-palco';palco.id='exmPalco';
   palco.innerHTML='<div class="exm-mapa" id="exmMapa"></div><div class="exm-veu" id="exmVeu"></div>'
-    +'<div class="exm-recado" id="exmRecado"></div><div class="exm-baixo" id="exmBaixo"><button class="exm-listabt" id="exmListaBt" onclick="exmAbrirLista()">'+icon('lista')+'<span>Lista</span></button></div>'
+    +'<div class="exm-tela" id="exmTela"></div><div class="exm-tampa" id="exmTampa"></div>'
+    +'<div class="exm-recado" id="exmRecado"></div><div class="exm-baixo" id="exmBaixo"><button class="exm-listabt" id="exmListaBt" onclick="exmAlternarLista()">'+icon('lista')+'<span>Lista</span></button></div>'
     +'<div class="exm-topo" id="exmTopo"><div class="exm-chips" id="exmChips"></div></div>'
     +'<div class="exm-folha" id="exmFolha"><div class="exm-pega" id="exmPega"><div class="exm-alca"></div></div>'
     +'<div class="exm-corpo" id="exmCorpo"></div></div>';
@@ -70,10 +72,12 @@ function exmMontar(){
     campo.addEventListener('blur',()=>setTimeout(()=>{tela.classList.remove('exm-buscando');exmAgendar()},200));
   }
   exmArrastar();
-  document.getElementById('exmCorpo').addEventListener('scroll',function(){
-    const c=this;if((EXM.parada==='cheia'||EXM.parada==='media')&&c.scrollTop+c.clientHeight>c.scrollHeight-300&&!EXPLORE.fim&&!EXPLORE.carregandoMais&&!EXPLORE.modoPais)maisDoExplorar();
+  document.getElementById('exmTela').addEventListener('scroll',function(){
+    const c=this;if(EXM.lista&&c.scrollTop+c.clientHeight>c.scrollHeight-300&&!EXPLORE.fim&&!EXPLORE.carregandoMais&&!EXPLORE.modoPais)maisDoExplorar();
   },{passive:true});
-  window.addEventListener('resize',()=>exmIrPara(EXM.parada,true));
+  // Prévia por cima da lista: tocar na lista (apagada atrás) fecha a prévia, como tocar no mapa.
+  document.getElementById('exmTela').addEventListener('click',ev=>{if(EXM.sel>=0){ev.stopPropagation();ev.preventDefault();exmFecharPrevia()}},true);
+  window.addEventListener('resize',()=>{exmIrPara(EXM.parada,true);exmMedirTela()});
   window.addEventListener('online',exmAgendar);window.addEventListener('offline',exmAgendar);
   exmCarregarDeles();
 }
@@ -88,7 +92,9 @@ function exmCarregarDeles(){
   plnSpotsDeles().then(l=>{EXM.deles=l||[];SUG_DELES=EXM.deles;exmAgendar()}).catch(()=>{EXM.deles=EXM.deles||[]});
 }
 
-// ── folha: peek 96 · média 300 · cheia · prévia (a altura do conteúdo) ──
+// ── folha: fechada · prévia (a altura do conteúdo) · aviso de cota ──
+// (até 28/12 a lista também morava nela, em 'media' e 'cheia'; hoje é a tela
+// exmTela, e a folha sobe por cima dela.)
 // A folha termina em cima da barra de abas. No site a barra é a da página;
 // no app ela é NATIVA, por cima da página, com 56 + a folga da barrinha do
 // iPhone — e a página não recebe essa folga (sem viewport-fit=cover o env()
@@ -106,28 +112,24 @@ function exmAlturaDoPalco(){const p=document.getElementById('exmPalco');return p
 function exmTopoDoCampo(){const t=document.getElementById('exmTopo');return t?t.offsetTop+t.offsetHeight:110}
 function exmTopoDa(parada){
   const H=exmAlturaDoPalco();
-  if(parada==='cheia')return Math.min(H-EXM_MEDIA,exmTopoDoCampo()+60);
   if(parada==='previa'){const corpo=document.getElementById('exmCorpo'),c=corpo&&corpo.firstElementChild;
     return Math.max(exmTopoDoCampo()+60,H-((c?c.offsetHeight:300)+34))}
-  if(parada==='media')return Math.max(0,H-EXM_MEDIA);
   if(parada==='aviso'){const corpo=document.getElementById('exmCorpo'),c=corpo&&corpo.firstElementChild;
     return Math.max(0,H-Math.max(240,(c?c.offsetHeight:200)+34))}
   return Math.max(0,H-EXM_PEEK);
 }
 function exmIrPara(parada,semAnimar){
+  if(parada!=='previa'&&parada!=='aviso')parada='peek';
   EXM.parada=parada;exmMedirBarra();
-  // No país, a pílula Spots | Mapa acompanha a folha (inclusive arrastada à mão).
-  if(EXPLORE.modoPais){try{exmPintarChips()}catch(e){}}
   const f=document.getElementById('exmFolha');if(!f)return;
   const t=exmTopoDa(parada);
   f.style.transition=semAnimar?'none':'transform .25s ease,opacity .2s ease';
   f.style.transform='translateY('+t+'px)';
-  document.getElementById('explore').classList.toggle('exm-cheia',parada==='cheia');
   document.getElementById('explore').classList.toggle('exm-fechada',parada==='peek');
   // O mapa termina onde a folha começa (até a altura da prévia): o logo e os
   // dados do Google ficam sempre à vista (termos), e "centrar o pino" centra
-  // no pedaço do mapa que aparece. Na folha cheia o mapa fica como estava.
-  if(parada!=='cheia')exmAjustarMapa(exmAlturaDoPalco()-t);
+  // no pedaço do mapa que aparece.
+  exmAjustarMapa(exmAlturaDoPalco()-t);
 }
 function exmAjustarMapa(baixo){
   const el=document.getElementById('exmMapa');if(!el)return;
@@ -142,16 +144,14 @@ function exmAjustarMapa(baixo){
   if(alvo)m.setCenter(alvo);
 }
 // A folha INTEIRA arrasta, não só a alça (o Lucas, 23/10: "dá muita
-// impressão de ser rolável e não é"). Nos cards, o gesto de lado desliza a
-// fileira e o vertical mexe a folha. Exceção: a lista cheia rolada (ela rola por dentro; no topo,
-// puxar pra baixo desce a folha). Movimento curto é toque, não arrasto.
+// impressão de ser rolável e não é"). Com a prévia: puxar pra baixo fecha,
+// pra cima abre a ficha. Movimento curto é toque, não arrasto.
 function exmArrastar(){
-  const f=document.getElementById('exmFolha'),corpo=document.getElementById('exmCorpo');
+  const f=document.getElementById('exmFolha');
   let y0=null,x0=0,t0=0,arrastando=false,id=null,deAlca=false;
   f.addEventListener('click',ev=>{if(Date.now()<(f._semCliqueAte||0)){ev.stopPropagation();ev.preventDefault()}},{capture:true});
   f.addEventListener('pointerdown',e=>{
     deAlca=!!e.target.closest('#exmPega');
-    if(!deAlca&&EXM.parada==='cheia'&&corpo.scrollTop>2)return;
     y0=e.clientY;x0=e.clientX;t0=exmTopoDa(EXM.parada);arrastando=false;id=e.pointerId;
   });
   f.addEventListener('pointermove',e=>{
@@ -159,19 +159,17 @@ function exmArrastar(){
     const d=e.clientY-y0;
     if(!arrastando){
       if(Math.abs(d)<8||Math.abs(e.clientX-x0)>Math.abs(d))return;
-      // Lista cheia no topo: só puxar pra BAIXO desce a folha; pra cima, rola.
-      if(!deAlca&&EXM.parada==='cheia'&&d<0){y0=null;return}
       arrastando=true;f.style.transition='none';try{f.setPointerCapture(id)}catch(x){}
     }
-    const t=Math.max(exmTopoDa('cheia'),Math.min(exmAlturaDoPalco()-EXM_PEEK,t0+d));
+    const t=Math.max(exmTopoDoCampo()+60,Math.min(exmAlturaDoPalco()-EXM_PEEK,t0+d));
     f.style.transform='translateY('+t+'px)';
   });
   const soltar=e=>{
     if(y0==null||e.pointerId!==id)return;
-    const d=e.clientY-y0,t=t0+d,era=arrastando;y0=null;arrastando=false;
+    const d=e.clientY-y0,era=arrastando;y0=null;arrastando=false;
     if(!era){
-      // Toque na alça alterna peek ↔ média; no resto, o toque segue pro botão.
-      if(deAlca&&Math.abs(d)<6){if(EXM.sel>=0){exmFecharPrevia();return}exmIrPara(EXM.parada==='peek'?'media':'peek');exmDesenhar()}
+      // Toque na alça fecha a prévia; no resto, o toque segue pro botão.
+      if(deAlca&&Math.abs(d)<6&&EXM.sel>=0)exmFecharPrevia();
       return;
     }
     // Arrastou: o "click" que o mouse manda junto não pode abrir nada. Só o
@@ -180,9 +178,7 @@ function exmArrastar(){
     f._semCliqueAte=Date.now()+350;
     if(EXM.sel>=0&&d>40){exmFecharPrevia();return}
     if(EXM.sel>=0&&d<-60){exmIrPara('previa');exmAbrirFicha(EXM.sel);return}
-    if(EXM.sel>=0){exmIrPara('previa');return}
-    const ps=['cheia','media','peek'].map(p=>[p,Math.abs(exmTopoDa(p)-t)]).sort((a,b)=>a[1]-b[1]);
-    exmIrPara(ps[0][0]);exmDesenhar();
+    exmIrPara(EXM.parada);
   };
   f.addEventListener('pointerup',soltar);f.addEventListener('pointercancel',soltar);
 }
@@ -341,7 +337,7 @@ function exmQuemDoItem(it){
     return exmNomes(g.nomesQuerem)+(g.nomesQuerem.length===1?' quer ir':' querem ir');
   }
   if(it.tipo==='meu')return it.s.status==='want'?'Na sua lista Quero ir':'Você foi';
-  return [exmTipoDoItem(it),it.cidade].filter(Boolean).join(' · ');
+  return exmTipoDoItem(it);
 }
 function exmAvsDoItem(it,classe,max){
   if(it.tipo!=='amigo')return '';
@@ -388,13 +384,6 @@ function exmFrase(l){
   if(EXM_BUSCAS_SOZINHAS>=25)return{av:'',txt:'Busque pelo campo pra ver mais'};
   return{av:'',txt:'Nada por aqui ainda · amplie o mapa'};
 }
-function exmTituloDaFolha(){
-  const f=EXM.filtros,lig=[f.amigos?'Dos amigos':'',f.quero?'Quero ir':'',f.aberto?'Aberto agora':''].filter(Boolean);
-  if(EXPLORE.cat==='food'&&EXPLORE.cozinha)lig.push(cozinhaAtual().rotulo);
-  const base=(EXM_CAT[EXPLORE.cat]||'Comer')+' por aqui';
-  return '<button class="exm-sel'+(lig.length?' on':'')+'" onclick="exmAbrirFiltros(false)">'+esc(lig.length?lig.join(' · ')+' · '+base:base)+' <i>▾</i></button>'
-    +'<button class="exm-filtrosbtn" onclick="exmAbrirFiltros(true)">Filtros</button>';
-}
 function exmDesenhar(){
   if(!EXM_LIGADO||!EXM.montado)return;
   EXM.todos=exmMontarTudo();
@@ -405,7 +394,7 @@ function exmDesenhar(){
     if(j<0&&EXM.selIt){EXM.itens.push(EXM.selIt);j=EXM.itens.length-1}
     EXM.sel=j;
   }
-  exmPintarCampo();exmPintarChips();exmPintarRecado();
+  exmPintarCampo();exmPintarChips();exmPintarRecado();exmPintarLista();
   const corpo=document.getElementById('exmCorpo');
   const it=EXM.itens[EXM.sel];
   const f=EXM.filtros;
@@ -415,9 +404,6 @@ function exmDesenhar(){
   EXM.chaveFolha=chave;
   if(EXM.sel>=0&&it){corpo.innerHTML=exmPrevia(it,EXM.sel);hydrateIcons(corpo)}
   else if(EXPLORE.cota&&EXPLORE_ESTADO==='erro'){corpo.innerHTML=exmAvisoDeCota();if(EXM.parada!=='aviso')requestAnimationFrame(()=>exmIrPara('aviso'))}
-  // Média e cheia mostram a MESMA lista (23/11): foto, nome, quem foi, a
-  // frase e a distância. Os cartões de lado diziam pouco e moviam o mapa.
-  else if(EXM.parada==='cheia'||EXM.parada==='media')corpo.innerHTML=exmLista();
   else corpo.innerHTML='';
   exmPinos();
 }
@@ -427,7 +413,7 @@ function exmPintarRecado(){
   const r=document.getElementById('exmRecado');if(!r)return;
   const bx=document.getElementById('exmBaixo');if(bx)bx.style.display=EXPLORE.modoPais?'none':'';
   let h='';
-  if(EXM.parada==='peek'&&EXM.sel<0){
+  if(EXM.parada==='peek'&&EXM.sel<0&&!EXM.lista){
     const fr=exmFrase(EXM.itens);
     if(!fr.calmo){
       const acao=(!navigator.onLine||fr.tentar)?'<button class="exm-peek-acao" onclick="exmTentarDeNovo()">Tentar de novo</button>'
@@ -438,83 +424,138 @@ function exmPintarRecado(){
   if(r._h!==h){r._h=h;r.innerHTML=h}
   r.classList.toggle('on',!!h);
 }
-function exmAbrirLista(){EXM.sel=-1;exmIrPara('media');exmDesenhar()}
-
-function exmCards(){
-  const l=EXM.itens.slice(0,24);
-  const cab='<div class="exm-cab">'+exmTituloDaFolha()+'</div>';
-  if(!l.length){const fr=exmFrase(l);return cab+'<p class="exm-nada">'+esc(fr.txt)+'</p>'+((!navigator.onLine||fr.tentar)?'<button class="btn-primario exm-tentar" onclick="exmTentarDeNovo()">Tentar de novo</button>':'')}
-  return cab+'<div class="exm-cards" id="exmCards">'+l.map((it,i)=>'<div class="exm-card" data-i="'+i+'" onclick="exmSelecionar('+i+')">'
-    +'<div class="exm-card-foto" style="background-image:'+destGradient(it.nome)+'">'+exmFotoImg(it,i,480)
-    +'<b>'+esc(it.nome)+'</b>'+exmCredito(it)+'</div>'
-    +'<div class="exm-card-quem">'+(it.tipo==='amigo'?'<span class="exm-avs16">'+exmAvsDoItem(it,'exm-av16',3)+'</span>':'')+'<span>'+esc(exmQuemDoItem(it))+'</span></div></div>').join('')+'</div>';
+// ── a lista (28/12, opção C da prancha claude.ai/artifact/3Zz9JsyJYS7YXJgaX7GrtY) ──
+// O Lucas: "o lista não está funcionando bem, ele traz localização, deveria
+// ter uma dinâmica melhor". Era uma folha pela metade com o nome do lugar no
+// título, "Restaurante · São Paulo" em cada sugestão e sem rolar. Agora o botão
+// Lista vira a TELA em lista (e o mesmo botão vira Mapa): foto grande com o que
+// o amigo disse, o + salva em Quero ir na própria linha. A lista deixou de ser
+// parada da folha: a folha ficou só pra prévia e pro aviso de cota, e sobe por
+// cima da lista. O que entra é o que o mapa mostrava (EXM.vista), com busca ou
+// sem; pegou mais de um bairro, separa por bairro.
+function exmMedirTela(){
+  const t=document.getElementById('exmTela'),c=document.getElementById('exmTampa');if(!t||!c)return;
+  const y=exmTopoDoCampo();
+  c.style.height=(y+10)+'px';t.style.paddingTop=(y+18)+'px';
 }
-// Deslizar os cards centra o pino do card que parou na frente (sem buscar).
-function exmLigarCards(){
-  const row=document.getElementById('exmCards');if(!row)return;
-  // 23/11 (agentes): devolver a posição disparava o 'scroll', e o mapa pulava
-  // sozinho pro cartão daquela posição — o que também cancelava a busca ao
-  // arrastar. Só o dedo da pessoa move o mapa.
-  let devolvendo=false;
-  if(EXM.cardsScroll){devolvendo=true;row.scrollLeft=EXM.cardsScroll;setTimeout(()=>{devolvendo=false},250)}
-  let to=null;
-  row.addEventListener('scroll',()=>{clearTimeout(to);to=setTimeout(()=>{
-    if(devolvendo){EXM.cardsScroll=row.scrollLeft;return}
-    EXM.cardsScroll=row.scrollLeft;
-    const i=Math.round(row.scrollLeft/252),it=EXM.itens[i];
-    // O pino do card da frente cresce: é assim que se vê qual card é qual pino.
-    if(it){EXM.foco=it.nome+'|'+it.lat;exmPinos()}
-    if(it&&it.lat!=null&&EXM.mapa){EXM.pessoaMexeu=false;EXM.mapa.panTo({lat:it.lat,lng:it.lng})}
-  },140)},{passive:true});
+function exmMostrarLista(sim){
+  sim=!!sim;
+  if(!!EXM.lista===sim)return;
+  EXM.lista=sim;EXM.sel=-1;EXM.selIt=null;EXM.selChave=null;
+  // Lista que o PAÍS abriu sozinho fecha ao sair do país; a que a pessoa abriu, fica.
+  EXM.listaDoPais=sim&&!!EXPLORE.modoPais;
+  EXM.salvosAqui=null;EXM.ordemSug=null;EXM.chaveLista=null;
+  document.getElementById('explore').classList.toggle('exm-lista',sim);
+  const b=document.getElementById('exmListaBt');
+  if(b){b.innerHTML=icon(sim?'map':'lista')+'<span>'+(sim?'Mapa':'Lista')+'</span>';hydrateIcons(b)}
+  if(EXM.parada!=='peek')exmIrPara('peek');
+  if(sim){exmMedirTela();const t=document.getElementById('exmTela');if(t)t.scrollTop=0}
+  exmDesenhar();
 }
-// Onde a folha está: o que a busca disse, ou "Perto de você".
-function exmOndeTitulo(){
-  const l=EXPLORE.lugar;
-  if(l&&l.tipo==='mapa')return 'Nesta área';
-  if(l&&l.tipo==='ponto')return 'Perto de você';
-  return (l&&l.nome)||EXPLORE.city||'Por aqui';
+function exmAlternarLista(){exmMostrarLista(!EXM.lista)}
+function exmAbrirLista(){exmMostrarLista(true)}
+// De longe o Google não manda sugestão (só do zoom de bairro pra perto, 13+).
+function exmLongeDemais(){const z=(EXM.mapa&&EXM.mapa.getZoom&&EXM.mapa.getZoom())||0;return z>0&&z<13}
+function exmBairroDoItem(it){
+  const a=it.tipo==='amigo'?it.g.capa.address:it.tipo==='meu'?it.s.address:((EXPLORE.items||[])[it.idx]||{}).address;
+  return bairroDoEndereco(a)||'';
 }
-// "350 m" / "1,2 km" de onde a pessoa está (só se ela está perto: em outra
-// cidade a distância não diz nada).
-function exmDistTxt(it){
-  const a=window.__spotAqui;if(!a||it.lat==null)return '';
-  const km=exmDistKm(a,it);if(!(km>=0)||km>30)return '';
-  return km<1?(Math.max(50,Math.round(km*1000/50)*50))+' m':String(Math.round(km*10)/10).replace('.',',')+' km';
+// Sugestão salva pelo + continua onde estava, com o ✓ (senão a linha pulava
+// pra "Seus spots" debaixo do dedo).
+function exmSalvoAgora(it){return !!(EXM.salvosAqui&&EXM.salvosAqui.has(normName(it.nome)))}
+function exmBotaoDaLinha(it,i){
+  if(exmSalvoAgora(it))return '<span class="exm-ja agora">'+icon('check')+'</span>';
+  if(it.meu||statusNaMinhaLista({name:it.nome,city:it.cidade}))return '<span class="exm-ja">'+icon('check')+'</span>';
+  return '<button class="exm-maisbt" onclick="event.stopPropagation();exmSalvarNaLinha('+i+',this)" aria-label="Salvar em Quero ir">'+icon('plus')+'</button>';
 }
-function exmLista(){
-  const l=EXM.itens;
-  const nAm=l.filter(it=>it.tipo==='amigo').length;
-  let html='<div class="exm-cab exm-cab2"><h2>'+esc(exmOndeTitulo())+'</h2>'+(nAm?'<span>'+nAm+(nAm===1?' spot de amigo':' spots de amigos')+'</span>':'')+'</div>';
-  if(!l.length){const fr=exmFrase(l);return html+'<p class="exm-nada">'+esc(fr.txt)+'</p>'+((!navigator.onLine||fr.tentar)?'<button class="btn-primario exm-tentar" onclick="exmTentarDeNovo()">Tentar de novo</button>':'')}
-  const linha=(it,i)=>{
-    const fr=it.tipo==='amigo'?exmFraseDoGrupo(it.g):null;
-    const quem=exmQuemDoItem(it)+(it.tipo==='amigo'&&it.nota?' · '+fmtRating(it.nota)+'★':'');
-    const dist=exmDistTxt(it);
-    const nota=it.tipo==='google'&&it.notaGoogle?'★ '+fmtRating(it.notaGoogle):'';
-    return '<div class="exm-linha" onclick="exmSelecionar('+i+')">'
-      +'<div class="exm-foto" style="background-image:'+destGradient(it.nome)+'">'+exmFotoImg(it,i,160)+'</div>'
-      +'<div class="exm-txt"><div class="exm-nome">'+esc(it.nome)+'</div><div class="exm-meta">'+esc(quem)+'</div>'
-      +(fr&&fr.texto?'<div class="exm-frase">“'+esc(String(fr.texto).slice(0,90))+'”</div>':'')+'</div>'
-      +'<span class="exm-lado">'+(dist?'<span>'+esc(dist)+'</span>':'')+(nota?'<span>'+esc(nota)+'</span>':'')+'</span></div>'};
-  const grupo=(rot,tipo)=>{const g=l.map((it,i)=>[it,i]).filter(([it])=>it.tipo===tipo);
-    if(!g.length)return '';
-    return (rot?'<div class="exm-rot">'+esc(rot)+'</div>':'')+g.map(([it,i])=>linha(it,i)).join('')};
-  // País: os spots dos amigos por CIDADE, a que tem mais primeiro (04/12).
-  if(EXPLORE.modoPais){
-    const por=new Map();
-    l.forEach((it,i)=>{if(it.tipo!=='amigo')return;const k=normName(it.cidade)||'~';
-      if(!por.has(k))por.set(k,{nome:it.cidade||'',l:[]});por.get(k).l.push([it,i])});
-    const cids=[...por.values()].sort((a,b)=>(!a.nome)-(!b.nome)||b.l.length-a.l.length||String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-    html+=cids.map(c=>'<div class="exm-rot exm-rot-cid">'+esc(c.nome||'Outros lugares')+'</div>'+c.l.map(([it,i])=>linha(it,i)).join('')).join('')
-      +grupo('Seus spots','meu');
-    if(!cids.length)html+='<p class="exm-nada">Nenhum amigo marcou nada aqui ainda</p>';
-    return html;
+function exmCartao(it,i){
+  const fr=exmFraseDoGrupo(it.g);
+  return '<div class="exm-cartao" onclick="exmSelecionar('+i+')">'
+    +'<div class="exm-cartao-foto" style="background-image:'+destGradient(it.nome)+'">'+exmFotoImg(it,i,640)+exmCredito(it)+exmBotaoDaLinha(it,i)+'</div>'
+    +'<div class="exm-cartao-tit"><b>'+esc(it.nome)+'</b>'+(it.nota?'<span>'+esc(fmtRating(it.nota))+'★</span>':'')+'</div>'
+    +'<div class="exm-meta exm-meta2"><span class="exm-avs18">'+exmAvsDoItem(it,'exm-av18',3)+'</span><span>'+esc(exmQuemDoItem(it))+'</span></div>'
+    +(fr&&fr.texto?'<div class="exm-dito">“'+esc(String(fr.texto).slice(0,140))+'”</div>':'')+'</div>';
+}
+function exmLinhaDaLista(it,i){
+  const nota=it.tipo==='google'?it.notaGoogle:it.nota;
+  return '<div class="exm-linha" onclick="exmSelecionar('+i+')">'
+    +'<div class="exm-foto" style="background-image:'+destGradient(it.nome)+'">'+exmFotoImg(it,i,160)+'</div>'
+    +'<div class="exm-txt"><div class="exm-nome">'+esc(it.nome)+'</div><div class="exm-meta exm-meta2">'
+    +(it.tipo==='amigo'?'<span class="exm-avs18">'+exmAvsDoItem(it,'exm-av18',3)+'</span>':'')
+    +'<span>'+esc(exmQuemDoItem(it)+(nota?' · '+fmtRating(nota)+'★':''))+'</span></div></div>'
+    +exmBotaoDaLinha(it,i)+'</div>';
+}
+// Em foto grande: lugar onde amigo FOI e que tem foto; quem escreveu alguma
+// coisa vem antes. Poucos (a lista de longe não pode virar uma fila de fotos).
+function exmDestaques(l,max){
+  const dito=it=>{const f=exmFraseDoGrupo(it.g);return f&&f.texto?1:0};
+  return l.filter(it=>it.tipo==='amigo'&&it.foram>0&&it.foto).sort((a,b)=>dito(b)-dito(a)).slice(0,max);
+}
+function exmListaHTML(){
+  const l=EXM.itens,pos=new Map(l.map((it,i)=>[it,i]));
+  const lin=it=>exmLinhaDaLista(it,pos.get(it)),car=it=>exmCartao(it,pos.get(it));
+  if(!l.length){const fr=exmFrase(l);return '<p class="exm-nada">'+esc(fr.txt)+'</p>'+((!navigator.onLine||fr.tentar)?'<button class="btn-primario exm-tentar" onclick="exmTentarDeNovo()">Tentar de novo</button>':'')}
+  const pais=!!EXPLORE.modoPais;
+  const recem=it=>it.tipo==='meu'&&it.gIdx!=null&&exmSalvoAgora(it);
+  const sug=pais?[]:l.filter(it=>it.tipo==='google'||recem(it));
+  // As sugestões ficam na ordem em que a pessoa viu: o que chega depois entra no fim.
+  if(EXM.ordemSug){const o=EXM.ordemSug,p=it=>o.has(it.nome)?o.get(it.nome):1e9;sug.sort((a,b)=>p(a)-p(b))}
+  EXM.ordemSug=new Map(sug.map((it,i)=>[it.nome,i]));
+  const nossos=l.filter(it=>it.tipo!=='google'&&!recem(it));
+  // País: os spots dos amigos por CIDADE (04/12). Cidade: por BAIRRO, quando a
+  // tela pega mais de um. Quem tem mais spots de amigos vem primeiro.
+  const por=new Map();
+  nossos.forEach(it=>{
+    if(pais&&it.tipo!=='amigo')return;
+    const nome=pais?(it.cidade||''):exmBairroDoItem(it),k=normName(nome);
+    if(!por.has(k))por.set(k,{nome,l:[]});por.get(k).l.push(it)});
+  const meus=nossos.filter(it=>it.tipo==='meu');
+  let h='';
+  if(por.size>1||(pais&&por.size)){
+    const am=g=>g.l.filter(it=>it.tipo==='amigo').length;
+    h+=[...por.values()].sort((a,b)=>(!a.nome)-(!b.nome)||am(b)-am(a)||b.l.length-a.l.length||String(a.nome).localeCompare(String(b.nome),'pt-BR'))
+      .map(g=>{const d=exmDestaques(g.l,2);
+        return '<h3 class="exm-rotb">'+esc(g.nome||'Outros lugares')+'</h3>'+d.map(car).join('')+g.l.filter(it=>!d.includes(it)).map(lin).join('')}).join('');
+    if(pais&&meus.length)h+='<div class="exm-rot">Seus spots</div>'+meus.map(lin).join('');
+  }else{
+    const am=nossos.filter(it=>it.tipo==='amigo'),d=exmDestaques(am,6);
+    h+=d.map(car).join('')+am.filter(it=>!d.includes(it)).map(lin).join('');
+    if(meus.length)h+='<div class="exm-rot">Seus spots</div>'+meus.map(lin).join('');
   }
-  html+=grupo('','amigo')+grupo('Seus spots','meu')+grupo('Sugestões','google');
-  if(EXPLORE.carregandoMais)html+='<div class="exm-esq"></div><div class="exm-esq"></div><div class="exm-mais">Carregando mais…</div>';
-  else if(EXPLORE.fim)html+='<div class="exm-fim"><b>Isso é tudo por aqui.</b><span>Amplie o mapa para ver mais.</span></div>';
-  if((EXPLORE.items||[]).length)html+='<div class="search-powered" style="justify-content:center;padding:18px 0 8px"><span>Lugares e fotos via</span><strong>Google</strong></div>';
-  return html;
+  if(pais){if(!por.size)h+='<p class="exm-nada">Nenhum amigo marcou nada aqui ainda</p>';return h}
+  if(sug.length)h+='<div class="exm-rot">Sugestões</div>'+sug.map(lin).join('');
+  if(EXPLORE.carregandoMais)h+='<div class="exm-esq"></div><div class="exm-esq"></div><div class="exm-mais">Carregando mais…</div>';
+  else if(!sug.length&&exmLongeDemais())h+='<p class="exm-nada exm-nada2">Aproxime o mapa pra ver sugestões</p>';
+  else if(EXPLORE.fim)h+='<div class="exm-fim"><b>Isso é tudo por aqui.</b><span>Amplie o mapa para ver mais.</span></div>';
+  if((EXPLORE.items||[]).length)h+='<div class="search-powered" style="justify-content:center;padding:18px 0 8px"><span>Lugares e fotos via</span><strong>Google</strong></div>';
+  return h;
+}
+function exmPintarLista(){
+  const t=document.getElementById('exmTela');if(!t||!EXM.lista)return;
+  exmMedirTela();
+  const f=EXM.filtros;
+  const chave=[EXM.itens.map(x=>x.tipo+':'+x.nome+':'+x.lat+':'+x.foram+':'+x.querem+':'+(x.meu?x.meu.status:'')+':'+(x.foto?1:0)).join('|'),
+    f.amigos,f.quero,f.aberto,EXPLORE.cat,EXPLORE.cozinha,EXPLORE_ESTADO,navigator.onLine,!!EXPLORE.carregandoMais,!!EXPLORE.fim,!!EXPLORE.modoPais,!!EXM.paisTodas,
+    exmLongeDemais(),EXM.salvosAqui?[...EXM.salvosAqui].join():''].join('#');
+  if(chave===EXM.chaveLista&&t.firstElementChild)return;
+  EXM.chaveLista=chave;
+  t.innerHTML=exmListaHTML();hydrateIcons(t);
+}
+// O + da linha: Quero ir num toque, sem sair da lista. Fui e nota, na prévia.
+async function exmSalvarNaLinha(i,b){
+  const it=EXM.itens[i];
+  if(!it||(b&&b.disabled))return;
+  if(b){b.disabled=true;b.classList.add('indo')}
+  const k=normName(it.nome);
+  (EXM.salvosAqui=EXM.salvosAqui||new Set()).add(k);
+  const data=await salvarDoExplorar(exmIndiceParaSalvar(it),'want',true,it.nome);
+  if(!data){
+    if(EXM.salvosAqui)EXM.salvosAqui.delete(k);
+    if(b&&b.isConnected){b.disabled=false;b.classList.remove('indo')}
+    exmAgendar();return;
+  }
+  exmDesenhar();
+  mostrarFaixaDesfazer('Salvo em Quero ir',()=>{if(EXM.salvosAqui)EXM.salvosAqui.delete(k);exmDesfazerSalvo(data)},4000);
 }
 function exmMesQueVem(){
   const d=new Date();d.setMonth(d.getMonth()+1,1);
@@ -529,7 +570,7 @@ function exmAvisoDeCota(){
     +(dela?'Você usou as buscas do mês.':'O Spot usou as buscas do mês.')+' Os spots dos seus amigos continuam no mapa.</p>'
     +'<button class="exm-btn" onclick="exmVerSoAmigos()">Ver spots de amigos</button></div>';
 }
-function exmVerSoAmigos(){EXPLORE.cota=null;EXM.filtros.amigos=true;exmIrPara('media');exmDesenhar()}
+function exmVerSoAmigos(){EXPLORE.cota=null;EXM.filtros.amigos=true;exmIrPara('peek');if(EXM.lista)exmDesenhar();else exmMostrarLista(true)}
 function exmTentarDeNovo(){if(EXPLORE.city)runExplore(EXPLORE.rotulo,EXPLORE.lugar||undefined);else{EXPLORE_ABRIU=false;loadExplore()}}
 
 // ── topo (24/12, leva 2): as três categorias numa pílula, a um toque, e um
@@ -545,7 +586,7 @@ function exmPintarChips(){
   // País (08/12): Spots | Mapa em pílula, antes das categorias. "Spots" e não
   // "Lista", pra não repetir o nome da aba Listas (o Lucas).
   if(EXPLORE.modoPais){
-    const sp=EXM.parada==='cheia';
+    const sp=!!EXM.lista;
     h='<span class="exm-sub2"><button class="'+(sp?'on':'')+'" onclick="exmPaisVista(\'spots\')">Spots</button>'
       +'<button class="'+(sp?'':'on')+'" onclick="exmPaisVista(\'mapa\')">Mapa</button></span>'+h;
   }
@@ -553,7 +594,7 @@ function exmPintarChips(){
   if(box._h!==h){box._h=h;box.innerHTML=h}
 }
 
-function exmPaisVista(v){EXM.sel=-1;exmIrPara(v==='spots'?'cheia':'peek');exmDesenhar()}
+function exmPaisVista(v){exmMostrarLista(v==='spots')}
 // ── o campo do topo ──
 function exmPintarCampo(){
   // campoFixo: escolheu uma sugestão e a busca ainda não leu o campo.
@@ -586,7 +627,7 @@ function exmPrevia(it,i){
       it.g.nomesQuerem.length?exmNomes(it.g.nomesQuerem)+(it.g.nomesQuerem.length===1?' quer ir':' querem ir'):''].filter(Boolean).join(' · ');
     if(linha)amigo+='<div class="exm-pv-mais">'+esc(linha)+'</div>';
   }
-  const sub=it.tipo==='google'&&EXPLORE.items[it.idx]?(EXPLORE.items[it.idx].address||'').split(',').slice(0,2).join(','):[exmTipoDoItem(it),it.cidade].filter(Boolean).join(' · ');
+  const sub=it.tipo==='google'&&EXPLORE.items[it.idx]?(EXPLORE.items[it.idx].address||'').split(',').slice(0,2).join(','):[exmTipoDoItem(it),exmBairroDoItem(it)||it.cidade].filter(Boolean).join(' · ');
   const acao=meu
     ?'<div class="exm-pv-ja"><span>Você marcou '+esc({been:'Fui',skip:'Não recomendo'}[meu.status]||'Quero ir')+(Number(meu.my_rating)>0?' · '+esc(fmtRating(meu.my_rating))+'★':'')+'</span>'
       +'<button class="exm-btn exm-btn2" onclick="exmAbrirFicha('+i+')">Abrir ficha</button></div>'
@@ -604,12 +645,11 @@ function exmSelecionar(i){
   // Faixa "Salvo… Desfazer" por cima do Salvar da próxima prévia engolia o toque (23/11).
   esconderFaixaDesfazer();
   // O escolhido é guardado pelo LUGAR, não pela posição: a lista muda a cada arrasto.
-  // De onde veio (peek, média, lista): é pra lá que a prévia volta.
-  if(EXM.parada!=='previa')EXM.paradaAntes=EXM.parada;
   EXM.selIt=EXM.itens[i];EXM.selChave=EXM.selIt?EXM.selIt.nome+'|'+EXM.selIt.lat:null;
   EXM.sel=i;EXM_ESCOLHA='want';
+  // Da lista, o mapa está coberto: fica onde a pessoa deixou.
   exmDesenhar();requestAnimationFrame(()=>{exmIrPara('previa');const it=EXM.itens[EXM.sel];
-    if(EXM.mapa&&it&&it.lat!=null)EXM.mapa.panTo({lat:it.lat,lng:it.lng})});
+    if(EXM.mapa&&it&&it.lat!=null&&!EXM.lista)EXM.mapa.panTo({lat:it.lat,lng:it.lng})});
 }
 function exmSelecionarItem(it){
   esconderFaixaDesfazer();
@@ -622,8 +662,7 @@ function exmSelecionarItem(it){
 }
 function exmFecharPrevia(){
   EXM.sel=-1;EXM.selIt=null;EXM.selChave=null;
-  const volta=EXM.paradaAntes&&EXM.paradaAntes!=='previa'?EXM.paradaAntes:'peek';
-  exmIrPara(volta);exmDesenhar();
+  exmIrPara('peek');exmDesenhar();
 }
 function exmAbrirFicha(i){
   const it=EXM.itens[i];if(!it)return;
@@ -877,7 +916,7 @@ function exmPinos(){
   const m=EXM.mapa,cam=EXM.camada;if(!m||!cam||!cam.el)return;
   const proj=cam.getProjection();if(!proj)return;
   const zoom=Math.round(m.getZoom()||12),perto=zoom>=14;
-  const sel=EXM.itens[EXM.sel]||(EXM.parada==='media'&&EXM.foco?EXM.itens.find(x=>x.nome+'|'+x.lat===EXM.foco):null);
+  const sel=EXM.itens[EXM.sel]||null;
   const ehSel=it=>!!sel&&sel.nome===it.nome&&sel.lat===it.lat;
   // SÓ O QUE ESTÁ NA TELA (12/12): desenhava os spots dos amigos do MUNDO
   // inteiro, cada um com a sua foto, e cada parada do mapa reposicionava todos
@@ -1066,13 +1105,13 @@ async function exmAbrirInicial(){
   if(casa)return exploreEm(casa,'Sua cidade · '+casa,op);
   exmDesenhar();
 }
-// Busca nova: a prévia fecha, os pontos do Google voltam e o mapa aparece
-// (quem estava com a lista aberta continua nela).
+// Busca nova: a prévia fecha e os pontos do Google voltam (quem estava com a
+// lista aberta continua nela, do começo).
 function exmDepoisDeBuscar(sozinha){
   if(!EXM_LIGADO)return;
   // Busca sozinha (arrastou o mapa) não mexe na folha nem fecha nada.
   if(sozinha){EXM.pessoaMexeu=false;return}
-  EXM.cardsScroll=0;EXM.foco='';
+  EXM.salvosAqui=null;EXM.ordemSug=null;
   EXM.sel=-1;EXM.selIt=null;EXM.pessoaMexeu=false;EXPLORE.cota=null;
   {const c=document.getElementById('exploreCitySearch');if(c&&document.activeElement===c)c.blur()}
   // País com spots de amigos: a LISTA primeiro, o mapa a um toque (04/12, o
@@ -1080,8 +1119,10 @@ function exmDepoisDeBuscar(sozinha){
   // Sempre em Spots, mesmo antes de os spots dos amigos chegarem (08/12: abria
   // no mapa quando a busca era mais rápida que eles). Sem amigo lá, a lista diz isso.
   const listaDoPais=exmPaisInteiro();
-  if(listaDoPais)exmIrPara('cheia');
-  else if(EXM.parada==='previa'||EXM.parada==='cheia')exmIrPara('peek');
+  if(EXM.parada==='previa')exmIrPara('peek');
+  if(listaDoPais)exmMostrarLista(true);
+  else if(EXM.listaDoPais)exmMostrarLista(false);
+  {const t=document.getElementById('exmTela');if(t)t.scrollTop=0}
   exmPrepararMapa();
   exmCarregarDeles();
 }

@@ -2872,13 +2872,13 @@ body.exm #explore .dash-top,body.exm #exploreAbas,body.exm #exploreRotulo,body.e
 body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .exm-palco{position:relative;flex:1;min-height:0;margin-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 .exm-mapa{position:absolute;left:0;right:0;top:0;bottom:0;z-index:1;background:var(--map-bg)}
-/* Véu: esmaece o mapa com a busca aberta ou a folha cheia (o tom de sempre
+/* Véu: esmaece o mapa com a busca aberta (o tom de sempre
    vem do estilo do próprio mapa, não de filtro por cima dos tiles). */
 .exm-veu{position:absolute;inset:0;z-index:2;background:rgba(11,42,33,.72);opacity:0;pointer-events:none;transition:opacity .2s}
-#explore.exm-buscando .exm-veu,#explore.exm-cheia .exm-veu{opacity:1}
+#explore.exm-buscando .exm-veu{opacity:1}
 .exm-topo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:20px;right:20px;z-index:6}
 [data-perfil]{cursor:pointer}
-/* Explorar novo (23/11, V3): chips, lista com frase e distância, pino com nome */
+/* Explorar novo (23/11, V3): chips, pino com nome. A lista em tela cheia (28/12) está em app/explorar.css. */
 .exm-chips{display:flex;align-items:center;gap:8px;margin:10px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .exm-chips::-webkit-scrollbar{display:none}
 .exm-cats{flex:1;min-width:0;display:flex;gap:2px;padding:3px;border-radius:19px;background:var(--surface)}
@@ -2890,11 +2890,6 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .exm-filtro svg{width:18px;height:18px}
 .exm-filtro.on::after{content:'';position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--green);outline:2px solid var(--surface)}
 #explore.exm-buscando .exm-chips{display:none}
-.exm-cab2{align-items:baseline}
-.exm-cab2 h2{margin:0;font-stretch:68%;font-size:30px;font-weight:700;line-height:1.05;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.exm-cab2 span{flex:none;font-size:14px;color:var(--ink2)}
-.exm-frase{margin-top:3px;font-size:14px;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.exm-lado{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;color:var(--ink2)}
 .exm-pin-nome{position:absolute;left:50%;top:100%;margin-top:8px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:11px;background:var(--green);color:var(--on-green);font-size:12px;font-weight:700;line-height:16px;pointer-events:none}
 .exm-escrito{position:absolute;white-space:nowrap;font-size:12px;font-weight:600;line-height:16px;color:var(--ink);pointer-events:none;text-shadow:0 0 2px var(--map-bg),0 0 2px var(--map-bg),0 0 4px var(--map-bg),0 0 4px var(--map-bg)}
 .exm-escrito.fraco{font-weight:500;color:var(--ink2)}
@@ -2936,7 +2931,6 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .exm-recado{position:absolute;left:20px;bottom:76px;z-index:3;max-width:calc(100% - 40px);display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--base)}
 #explore.exm-fechada:not(.exm-buscando) .exm-recado.on{display:flex}
 .exm-recado .exm-peek-txt b{font-size:15px}
-#explore.exm-cheia .exm-corpo{touch-action:pan-y}
 .exm-pega{flex:none;cursor:grab;touch-action:none;padding:10px 0 4px}
 .exm-alca{width:36px;height:4px;border-radius:2px;background:rgba(245,245,243,.2);margin:0 auto}
 .exm-corpo{flex:1;min-height:0;overflow-y:auto;touch-action:none;-webkit-overflow-scrolling:touch;padding:0 0 24px;overscroll-behavior:contain}
@@ -2954,27 +2948,9 @@ body.exm #exploreCozinhas,body.exm #exploreBody{display:none!important}
 .exm-av30{width:30px;height:30px;font-size:12px;margin-right:-8px}
 .exm-av32{width:32px;height:32px;font-size:13px}
 .exm-peek-avs .exm-av30:last-child,.exm-avs16 .exm-av16:last-child{margin-right:0}
-.exm-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 20px 14px}
-.exm-sel{min-width:0;border:none;background:none;padding:0;font:inherit;font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--ink);
-  text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.exm-sel.on{color:var(--green)}
-.exm-sel i{font-style:normal;font-size:13px;font-weight:600}
-.exm-filtrosbtn{flex:none;border:none;background:none;padding:0;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer}
 .exm-nada{margin:0;padding:0 20px;font-size:15px;line-height:1.45;color:var(--ink2)}
-.exm-cards{display:flex;gap:12px;overflow-x:auto;touch-action:pan-x;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 20px 4px;scroll-padding:0 20px}
-.exm-cards::-webkit-scrollbar{display:none}
-.exm-card{flex:none;width:240px;scroll-snap-align:start;cursor:pointer}
-.exm-card-foto{position:relative;height:150px;border-radius:18px;overflow:hidden;background-size:cover}
-.exm-card-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.exm-card-foto::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
-.exm-card-foto b{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#F5F5F3;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exm-cred{position:absolute;right:10px;top:8px;z-index:1;font-size:9px;color:#F5F5F3;opacity:.85;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.exm-card-quem{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden}
-.exm-card-quem span:last-child{overflow:hidden;text-overflow:ellipsis}
 .exm-rot{padding:4px 20px 10px;font-size:13px;color:var(--ink3)}
-/* País: o nome da cidade separa os spots dos amigos (04/12). */
-.exm-rot-cid{padding:16px 20px 8px;font-size:16px;font-weight:600;color:var(--ink)}
 .exm-sub2{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:18px;background:var(--surface)}
 .exm-sub2 button{height:30px;border:0;border-radius:15px;background:none;padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .2s ease,color .2s ease}
 .exm-sub2 button.on{background:var(--green);color:var(--on-green)}
@@ -3553,6 +3529,7 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 .hv-dica{margin:6px 0 0;font-size:14px;color:var(--ink2)}
 </style>
 <link rel="stylesheet" href="/app/adicionar.css?v=a1a895de1e">
+<link rel="stylesheet" href="/app/explorar.css?v=cb95960cd2">
 <link rel="stylesheet" href="/app/spotai.css?v=e3baaaf95e">
 <link rel="stylesheet" href="/app/movimento.css?v=50b009a902">
 <link rel="stylesheet" href="/app/onboarding.css?v=1de6591474">
@@ -4244,7 +4221,7 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 <script src="/app/movimento.js?v=bbcd2a4751"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
 <script src="/app/login.js?v=ad6b61905d"></script>
-<script src="/app/explorar.js?v=4ed6ea090f"></script>
+<script src="/app/explorar.js?v=d5469d3d15"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
    Decisão do Lucas: ninguém usa o Spot pelo navegador. Aberto FORA do app

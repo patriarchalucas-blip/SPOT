@@ -128,8 +128,8 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
 - **Explorar, leva 2 (24/12; o Lucas: "muito poluído"; opção A da prancha
   claude.ai/artifact/C1U2XC1j78GqKfrpB9aTkc)**: mapa VERDE, da cor do app
   (`ESTILO_DO_EXPLORAR` = `--map-bg`). Abre no mapa, com a folha fechada
-  (`EXM_PEEK=0`); a lista abre pelo botão "Lista" e tocar num pino sobe a
-  prévia; recado só quando há o que dizer (`exmPintarRecado`). Topo: as três
+  (`EXM_PEEK=0`); tocar num pino sobe a prévia; recado só quando há o que
+  dizer (`exmPintarRecado`). Topo: as três
   categorias numa pílula + botão de filtros (Dos amigos, Quero ir, Aberto
   agora, Cozinha). Pino = só a foto, anel creme se alguém foi; lugar colado em
   outro vira ponto; nome escrito no mapa só onde cabe; do Google, só as
@@ -140,6 +140,20 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   de verdade com um Google de mentira (`mapa-de-mentira.js`) e fotografa a
   390 px; rodar sempre que mexer no Explorar. Ruas do Google e gesto do dedo,
   só no iPhone. Testes: `tests/explorar-mapa.test.js`.
+- **Lista do Explorar (28/12; o Lucas: "ele traz localização, deveria ter uma
+  dinâmica melhor"; opção C da prancha claude.ai/artifact/3Zz9JsyJYS7YXJgaX7GrtY)**:
+  o botão "Lista" vira a TELA em lista, crescendo dele, e o mesmo botão vira
+  "Mapa" (`exmMostrarLista`, `#exmTela`, `EXM.lista`). Não é mais parada da
+  folha: a folha ficou só pra prévia e pro aviso de cota, e sobe por cima da
+  lista. Entra o que o mapa mostrava (`EXM.vista`), com busca ou sem. Lugar
+  onde amigo foi e que tem foto sai em foto grande com o que ele disse (até 6;
+  `exmDestaques`); o resto em linha; o + salva em Quero ir na linha e ela fica
+  onde estava (`exmSalvarNaLinha`). A tela pegou mais de um bairro: separa por
+  bairro (`bairroDoEndereco`, que só lê endereço brasileiro; sem bairro, lista
+  corrida), o que tem mais spots de amigos primeiro, até 2 fotos grandes cada.
+  País: a mesma lista por cidade, aberta pela pílula Spots | Mapa. Sem título
+  com o nome do lugar, sem cidade e sem distância na linha. Não escolhidas: A
+  (ordenar por Amigos · Perto · Nota) e B (a linha acende o pino).
 - **Hotspots** (`functions/api/hotspots.js`): robô semanal lê YouTube/TikTok/guias, a IA
   separa lugar + quem indicou, ≥2 vozes viram Hotspot. Cidades: São Paulo, Rio
   e **Salvador** (desde 14/12, só por 5 perfis do TikTok; o TikTok é lido pela
@@ -394,9 +408,10 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
     de tradução e o CI (sintaxe de `app/*.js`) já leem os pedaços.
   - Sem rede: o `sw.js` guarda qualquer arquivo do site que já baixou (com o
     `?v=` no endereço), então o pedaço abre offline sem mexer nele.
-  Já separados: **Mapa do Explorar** (`app/explorar.js`, só o JS, 24/12:
-  `EXM`/`exm*` e o estilo do mapa; o `EXM_LIGADO`, a busca (`runExplore`,
-  `EXPLORE`) e o CSS seguem no `index.html`);
+  Já separados: **Mapa do Explorar** (`app/explorar.js`, 24/12: `EXM`/`exm*` e o
+  estilo do mapa; `app/explorar.css` só com a lista em tela cheia, 28/12; o
+  `EXM_LIGADO`, a busca (`runExplore`, `EXPLORE`) e o resto do CSS seguem no
+  `index.html`);
   **SpotAI** (`app/spotai.js`, `app/spotai.css`, 12/12);
   **Primeiro acesso** (`app/onboarding.js`, `app/onboarding.css`, 20/12; `desfazerCasa`,
   `buscarCidades` e `salvarSpotDireto`, que outras telas usam, ficaram no `index.html`);

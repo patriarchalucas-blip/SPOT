@@ -49,3 +49,37 @@ test('pino não leva rosto de amigo nem anel duplo', () => {
   assert.ok(pino.length > 200, 'não achei exmPinoHTML');
   assert.ok(!pino.includes('exmAvsDoItem'), 'rosto de amigo voltou pro pino');
 });
+
+// ── a lista em tela cheia (28/12, opção C) ──
+test('a lista é uma tela, não mais uma parada da folha', () => {
+  const js = lerArquivo('app/explorar.js');
+  assert.ok(!/exmIrPara\('(media|cheia)'/.test(js), 'sobrou parada de lista na folha');
+  assert.ok(js.includes('function exmMostrarLista('), 'falta exmMostrarLista');
+  assert.ok(js.includes('onclick="exmAlternarLista()"'), 'o botão Lista tem que alternar lista e mapa');
+  assert.ok(js.includes("icon(sim?'map':'lista')"), 'o mesmo botão vira Mapa');
+});
+
+test('linha da lista não repete a cidade nem a distância', () => {
+  const js = lerArquivo('app/explorar.js');
+  const quem = js.slice(js.indexOf('function exmQuemDoItem('), js.indexOf('function exmAvsDoItem('));
+  assert.ok(quem.length > 100, 'não achei exmQuemDoItem');
+  assert.ok(!quem.includes('cidade'), 'a cidade voltou pra linha da sugestão');
+  const lin = js.slice(js.indexOf('function exmLinhaDaLista('), js.indexOf('function exmDestaques('));
+  assert.ok(lin.length > 100, 'não achei exmLinhaDaLista');
+  assert.ok(!lin.includes('cidade') && !/dist/i.test(lin), 'cidade ou distância na linha');
+});
+
+test('o bairro da lista sai do endereço do Google; sem bairro, vazio', () => {
+  assert.strictEqual(A.avaliar("bairroDoEndereco('R. dos Pinheiros, 1037 - Pinheiros, São Paulo - SP, 05422-012, Brasil')"), 'Pinheiros');
+  assert.strictEqual(A.avaliar("bairroDoEndereco('R. Garrett 120, 1200-205 Lisboa, Portugal')"), '');
+});
+
+test('foto grande só de lugar onde amigo foi e que tem foto; quem escreveu vem antes', () => {
+  const r = A.avaliar(`(()=>{
+    const g=t=>({spots:[{status:'been',my_rating:4,my_review:t,user_id:'u'}],perfis:{u:{}}});
+    const l=[{tipo:'amigo',nome:'Sem frase',foram:1,foto:'a',g:g('')},{tipo:'amigo',nome:'Com frase',foram:1,foto:'b',g:g('bom')},
+      {tipo:'amigo',nome:'Só quer',foram:0,foto:'c',g:g('')},{tipo:'amigo',nome:'Sem foto',foram:2,foto:'',g:g('ótimo')},{tipo:'google',nome:'Do Google',foram:0,foto:'d'}];
+    return exmDestaques(l,2).map(x=>x.nome).join('|');
+  })()`);
+  assert.strictEqual(r, 'Com frase|Sem frase');
+});

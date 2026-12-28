@@ -40,11 +40,13 @@ const DB = {
     .concat(Object.entries(GENTE).map(([u, [id]]) => ({ id: 't-' + u, user_id: id, name: 'São Paulo', destinations: ['Brasil'], dates: '__casa__', status: 'planning', initial_city: 'São Paulo', created_at: '2026-08-01' }))),
   spots: [], spot_comments: [], cidades_visitadas: []
 };
+// O endereço é o que o Google escreve ("rua, número - bairro, cidade"): é dele que a lista tira o bairro.
+const BAIRRO = { 'Carlos Pizza': 'Vila Madalena', 'Jiquitaia': 'Bela Vista', 'A Casa do Porco': 'República', 'Z Deli': 'Jardim Paulista' };
 let nSpot = 0;
 function spot(quem, nome, dLat, dLng, fotoNome, status, nota, frase) {
   const dono = quem === 'eu' ? EU : GENTE[quem][0];
   DB.spots.push({ id: 'sp' + (++nSpot), user_id: dono, trip_id: 't-' + quem, name: nome, category: 'food', city: 'São Paulo', country: 'Brasil',
-    address: 'Rua 1 - Pinheiros, São Paulo - SP, Brasil', lat: C.lat + dLat, lng: C.lng + dLng, photo_url: foto(fotoNome), status,
+    address: 'R. dos Pinheiros, ' + (100 + nSpot) + ' - ' + (BAIRRO[nome] || 'Pinheiros') + ', São Paulo - SP, 05422-000, Brasil', lat: C.lat + dLat, lng: C.lng + dLng, photo_url: foto(fotoNome), status,
     my_rating: nota || null, my_review: frase || null, created_at: '2026-10-0' + (1 + nSpot % 8) });
 }
 spot('ana', 'Bar Léo', 0.003, -0.002, 'bar', 'been', 4.5, 'O chope mais bem tirado da cidade.'); spot('rafa', 'Bar Léo', 0.003, -0.002, 'bar', 'been', 4);
@@ -145,17 +147,102 @@ await fotografa('5-previa');
 confere('prévia aberta', await pg.evaluate(() => EXM.parada === 'previa' && !!document.querySelector('.exm-previa')));
 await pg.evaluate(() => exmFecharPrevia()); await fotografa('6-fechou-a-previa');
 
-// a lista
+// a lista (28/12): o botão vira a tela em lista e volta como Mapa
 passo = 'lista';
-await pg.evaluate(() => { const b = document.getElementById('exmListaBt'); if (b) b.click(); else { exmIrPara('media'); exmDesenhar() } });
+await ir(16, 0.0002, 0); await dorme(600);
+await pg.evaluate(() => document.getElementById('exmListaBt').click());
 await fotografa('7-lista');
-await pg.evaluate(() => { exmIrPara('cheia'); exmDesenhar() }); await fotografa('8-lista-cheia');
-await pg.evaluate(() => { exmIrPara('peek'); exmDesenhar() });
+const lista = await pg.evaluate(() => {
+  const t = document.getElementById('exmTela'), q = (s) => [...t.querySelectorAll(s)];
+  const primeiro = t.querySelector('.exm-cartao, .exm-linha, .exm-rotb');
+  return { aberta: !!EXM.lista && document.getElementById('explore').classList.contains('exm-lista'), botao: document.getElementById('exmListaBt').textContent.trim(),
+    cartoes: q('.exm-cartao').length, linhas: q('.exm-linha').length, comCidade: q('.exm-meta').filter((e) => /São Paulo/.test(e.textContent)).length,
+    titulo: q('h2').length, rola: t.scrollHeight > t.clientHeight + 40, visivel: getComputedStyle(t).visibility === 'visible',
+    folga: primeiro ? Math.round(primeiro.getBoundingClientRect().top - document.getElementById('exmTopo').getBoundingClientRect().bottom) : -99,
+    recado: document.getElementById('exmRecado').classList.contains('on') };
+});
+console.log(JSON.stringify(lista));
+confere('o botão Lista abre a lista na tela', lista.aberta && lista.visivel);
+confere('o mesmo botão vira Mapa', /^(Mapa|Map)$/.test(lista.botao), lista.botao);
+confere('tem foto grande e linhas', lista.cartoes >= 2 && lista.linhas >= 5, lista.cartoes + ' fotos grandes, ' + lista.linhas + ' linhas');
+confere('nenhuma linha repete a cidade', lista.comCidade === 0, lista.comCidade + ' linhas com a cidade');
+confere('sem título com o nome do lugar', lista.titulo === 0);
+confere('a lista rola', lista.rola);
+confere('a lista começa embaixo do campo, sem encostar', lista.folga >= 8 && lista.folga <= 40, lista.folga + ' px');
+confere('sem recado do mapa por cima da lista', !lista.recado);
+
+passo = 'salvar pelo +';
+const antes = await pg.evaluate(() => {
+  const t = document.getElementById('exmTela'), todas = [...t.querySelectorAll('.exm-linha')];
+  const i = todas.findIndex((e) => e.querySelector('.exm-maisbt') && !e.querySelector('.exm-avs18'));
+  if (i < 0) return null;
+  const nome = todas[i].querySelector('.exm-nome').textContent;
+  todas[i].scrollIntoView({ block: 'center' }); todas[i].querySelector('.exm-maisbt').click();
+  return { nome, pos: i };
+});
+await dorme(1800);
+const depois = antes && await pg.evaluate((nome) => {
+  const todas = [...document.querySelectorAll('#exmTela .exm-linha')], i = todas.findIndex((e) => e.querySelector('.exm-nome').textContent === nome);
+  return { pos: i, marcado: i >= 0 && !!todas[i].querySelector('.exm-ja.agora'), salvo: allSpotsFlat().some((x) => x.name === nome && x.status === 'want') };
+}, antes.nome);
+console.log(JSON.stringify({ antes, depois }));
+confere('o + salva em Quero ir', !!depois && depois.salvo);
+confere('a linha salva fica onde estava, com o ✓', !!depois && depois.marcado && depois.pos === antes.pos, depois ? 'era ' + antes.pos + ', ficou ' + depois.pos : '');
+await fotografa('8-lista-salvou');
+
+passo = 'prévia por cima da lista';
+await pg.evaluate(() => { const t = document.getElementById('exmTela'); t.scrollTop = 0; t.querySelector('.exm-cartao').click() });
+await fotografa('9-previa-na-lista');
+confere('tocar num lugar sobe a prévia por cima da lista', await pg.evaluate(() => EXM.parada === 'previa' && !!EXM.lista && !!document.querySelector('.exm-previa')));
+confere('com a prévia aberta a lista escurece atrás, sem deixar o mapa aparecer', await pg.evaluate(() => { const c = getComputedStyle(document.getElementById('exmTela')); return /brightness/.test(c.filter) && Number(c.opacity) === 1 }));
+// tocar na lista apagada fecha a prévia (e não abre outra)
+await pg.evaluate(() => document.querySelector('#exmTela .exm-linha, #exmTela .exm-cartao').click()); await dorme(500);
+confere('tocar na lista apagada fecha a prévia', await pg.evaluate(() => EXM.sel < 0 && EXM.parada === 'peek' && !!EXM.lista));
+await pg.evaluate(() => document.querySelector('#exmTela .exm-cartao').click()); await dorme(700);
+await pg.evaluate(() => exmFecharPrevia()); await dorme(500);
+confere('fechar a prévia deixa a lista', await pg.evaluate(() => !!EXM.lista && EXM.parada === 'peek' && document.querySelectorAll('#exmTela .exm-linha').length > 0));
+await pg.evaluate(() => { const t = document.getElementById('exmTela'); t.scrollTop = t.scrollHeight }); await fotografa('10-lista-fim');
+
+passo = 'voltar pro mapa';
+await pg.evaluate(() => document.getElementById('exmListaBt').click()); await dorme(900);
+confere('o botão Mapa volta pro mapa', await pg.evaluate(() => !EXM.lista && /^(Lista|List)$/.test(document.getElementById('exmListaBt').textContent.trim()) && getComputedStyle(document.getElementById('exmTela')).visibility === 'hidden'));
+
+// de longe, sem busca: a tela pega vários bairros
+passo = 'lista de longe';
+await ir(12, 0, 0.002); await dorme(700);
+await pg.evaluate(() => document.getElementById('exmListaBt').click());
+await fotografa('11-lista-de-longe');
+const longe = await pg.evaluate(() => {
+  const g = []; [...document.getElementById('exmTela').children].forEach((e) => { if (e.classList.contains('exm-rotb')) g.push({ nome: e.textContent, fotos: 0, linhas: 0 }); else if (g.length && e.classList.contains('exm-cartao')) g[g.length - 1].fotos++; else if (g.length && e.classList.contains('exm-linha')) g[g.length - 1].linhas++ });
+  return g;
+});
+console.log(JSON.stringify(longe));
+confere('de longe a lista se separa por bairro', longe.length >= 3, longe.map((g) => g.nome).join(', '));
+confere('o bairro com mais spots de amigos vem primeiro', longe.length > 0 && longe[0].nome === 'Pinheiros');
+confere('até duas fotos grandes por bairro', longe.every((g) => g.fotos <= 2));
+await pg.evaluate(() => { const t = document.getElementById('exmTela'); t.scrollTop = t.scrollHeight }); await fotografa('12-lista-de-longe-fim');
+await pg.evaluate(() => exmMostrarLista(false)); await ir(16, 0.0002, 0); await dorme(600);
+
+// país: a lista abre sozinha, por cidade, e a pílula Spots | Mapa manda nela
+passo = 'país';
+await pg.evaluate(() => { window.__antes = { modo: EXPLORE.modoPais, todas: EXM.paisTodas, lugar: EXPLORE.lugar }; EXPLORE.modoPais = true; EXM.paisTodas = true; EXPLORE.lugar = { nome: 'Brasil', ehPais: true, tipo: 'pais' }; exmDepoisDeBuscar(false); exmDesenhar() });
+await fotografa('13-pais');
+const pais = await pg.evaluate(() => ({ lista: !!EXM.lista, cidades: [...document.querySelectorAll('#exmTela .exm-rotb')].map((e) => e.textContent), sugestoes: [...document.querySelectorAll('#exmTela .exm-rot')].map((e) => e.textContent),
+  pilula: (document.querySelector('#exmChips .exm-sub2 button.on') || {}).textContent, botao: getComputedStyle(document.getElementById('exmBaixo')).display }));
+console.log(JSON.stringify(pais));
+confere('país abre na lista, por cidade', pais.lista && pais.cidades.length >= 1, pais.cidades.join(', '));
+confere('no país a pílula diz Spots e o botão Lista some', pais.pilula === 'Spots' && pais.botao === 'none', pais.pilula + ' / ' + pais.botao);
+confere('país não mistura sugestões do Google', !pais.sugestoes.some((x) => /Sugest/.test(x)));
+await pg.evaluate(() => exmPaisVista('mapa')); await dorme(700);
+confere('Mapa na pílula fecha a lista', await pg.evaluate(() => !EXM.lista && (document.querySelector('#exmChips .exm-sub2 button.on') || {}).textContent !== 'Spots'));
+await pg.evaluate(() => exmPaisVista('spots')); await dorme(400);
+await pg.evaluate(() => { const a = window.__antes; EXPLORE.modoPais = a.modo; EXM.paisTodas = a.todas; EXPLORE.lugar = a.lugar; exmDepoisDeBuscar(false); exmDesenhar() }); await dorme(700);
+confere('sair do país fecha a lista que ele abriu', await pg.evaluate(() => !EXM.lista && getComputedStyle(document.getElementById('exmBaixo')).display !== 'none'));
 
 // filtros e categoria
 passo = 'filtros';
-await pg.evaluate(() => exmAbrirFiltros(true)); await fotografa('9-filtros', 'ov-exfiltros');
-await pg.evaluate(() => { closeOv('ov-exfiltros'); EXM.filtros.amigos = true; exmDesenhar() }); await fotografa('10-so-amigos');
+await pg.evaluate(() => exmAbrirFiltros(true)); await fotografa('14-filtros', 'ov-exfiltros');
+await pg.evaluate(() => { closeOv('ov-exfiltros'); EXM.filtros.amigos = true; exmDesenhar() }); await fotografa('15-so-amigos');
 await pg.evaluate(() => { EXM.filtros.amigos = false; exmDesenhar() }); await dorme(600);
 
 // nada em cima do logo nem dos direitos do Google, com a folha fechada

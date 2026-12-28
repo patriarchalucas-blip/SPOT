@@ -1,0 +1,51 @@
+/* A LISTA DO EXPLORAR EM TELA CHEIA (.exm-tela), 28/12/2026: opção C da prancha
+   claude.ai/artifact/3Zz9JsyJYS7YXJgaX7GrtY. O botão Lista abre a lista por cima
+   do mapa, crescendo dele; o mesmo botão vira Mapa. Só o que é da lista mora
+   aqui: o resto do CSS do Explorar (mapa, pinos, topo, prévia) segue no
+   index.html, espalhado. O JS está em app/explorar.js (exmMostrarLista). */
+.exm-tela{position:absolute;inset:0;z-index:3;background:var(--base);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;
+  padding:150px 0 84px;visibility:hidden;pointer-events:none;clip-path:circle(0px at calc(100% - 64px) calc(100% - 45px));
+  transition:clip-path .5s cubic-bezier(.3,.7,.2,1),filter .2s,visibility 0s .5s}
+.exm-tela::-webkit-scrollbar{display:none}
+#explore.exm-lista .exm-tela{visibility:visible;pointer-events:auto;clip-path:circle(150% at calc(100% - 64px) calc(100% - 45px));
+  transition:clip-path .5s cubic-bezier(.3,.7,.2,1),filter .2s,visibility 0s}
+/* Busca aberta ou prévia por cima: a lista ESCURECE (não fica transparente, senão o mapa aparece por trás dela). */
+#explore.exm-buscando .exm-tela,#explore.exm-lista:not(.exm-fechada) .exm-tela{filter:brightness(.4)}
+/* A faixa embaixo do palco (onde mora a barra de abas) acompanha a lista, senão fica uma emenda da cor do mapa. */
+body.exm #explore.active.exm-lista{background:var(--base)}
+/* O campo e as categorias ficam por cima da lista: a tampa é o fundo deles. */
+.exm-tampa{position:absolute;left:0;right:0;top:0;height:140px;z-index:5;background:var(--base);opacity:0;pointer-events:none;transition:opacity .25s}
+.exm-tampa::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(rgba(7,32,25,1),rgba(7,32,25,0))}
+#explore.exm-lista .exm-tampa{opacity:1}
+/* Foto grande: onde amigo foi */
+.exm-cartao{margin:0 20px 22px;cursor:pointer}
+.exm-cartao:active{opacity:.8}
+.exm-cartao-foto{position:relative;height:176px;border-radius:18px;overflow:hidden;background-size:cover;background-position:center}
+.exm-cartao-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.exm-cartao-foto .exm-cred{left:12px;right:auto;top:auto;bottom:8px;text-shadow:0 0 4px rgba(0,0,0,.6)}
+.exm-cartao-foto .exm-maisbt,.exm-cartao-foto .exm-ja{position:absolute;right:10px;top:10px;z-index:1;background:rgba(7,32,25,.82);color:var(--ink)}
+.exm-cartao-foto .exm-ja.agora{background:var(--green);color:var(--on-green)}
+.exm-cartao-tit{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:12px}
+.exm-cartao-tit b{min-width:0;font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exm-cartao-tit span{flex:none;font-size:15px;font-weight:600;color:var(--ink)}
+.exm-cartao .exm-meta{margin-top:5px;font-size:14px}
+.exm-dito{margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Linha: rostos dos amigos antes de quem foi */
+.exm-meta2{display:flex;align-items:center;gap:6px;min-width:0}
+.exm-meta2>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.exm-avs18{display:flex;flex:none}
+.exm-avs18:empty{display:none}
+.exm-avs18 .exm-av18:first-child{margin-left:0}
+/* O + salva em Quero ir na linha; o ✓ diz que já é seu */
+.exm-maisbt{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.exm-maisbt:active{transform:scale(.9)}
+.exm-maisbt.indo{opacity:.5}
+.exm-maisbt svg,.exm-ja svg{width:16px;height:16px}
+.exm-ja{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.exm-ja.agora{background:var(--green);color:var(--on-green)}
+/* Bairro (ou cidade, no país) separando a lista */
+.exm-rotb{margin:0;padding:8px 20px 14px;font-stretch:68%;font-size:24px;font-weight:700;line-height:1.1;color:var(--ink)}
+.exm-cartao+.exm-rotb,.exm-linha+.exm-rotb{padding-top:18px}
+.exm-tela .exm-rot{padding-top:10px}
+.exm-nada2{padding:14px 20px 8px;font-size:14px;color:var(--ink3);text-align:center}
+@media (prefers-reduced-motion:reduce){.exm-tela,#explore.exm-lista .exm-tela{transition:none}}
