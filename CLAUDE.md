@@ -105,8 +105,11 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   **Tela cheia** ("o mapa está pequeno"; a Você parada NÃO muda de tamanho):
   botão no canto de baixo, à esquerda, abre o mesmo mapa num Modal do tamanho
   da tela, EM PÉ (deitada foi mostrada e não escolhida), com x pra fechar
-  (`MapaCheio`; o mundo no meio, `mioloDaCaixa`). No ar por EAS Update desde
-  28/12; o Lucas ainda não disse como ficou no iPhone. Não usar o balão padrão: na 1.27.2 ele
+  (`MapaCheio`, desenhado pela `TelaViagens` AO LADO da rolagem; o mundo no
+  meio, `mioloDaCaixa`). **Gesto nosso dentro de `Modal` tem que pedir o gesto
+  no TOQUE** (`onStartShouldSetPanResponder`): o Modal do React Native toma o
+  gesto quando o dedo encosta, e pedir só no movimento nunca chega (foi o
+  "não consigo dar zoom na tela cheia"). Não usar o balão padrão: na 1.27.2 ele
   nunca mostra o título. Só carrega com runtime ≥ 1.0.5. No ar por EAS Update
   desde 28/12 (1.0.6 e 1.0.5); o Lucas viu as ruas e a pílula no iPhone
   ("ficou bom").

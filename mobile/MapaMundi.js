@@ -138,7 +138,7 @@ const PERTO = 1.05, VOLTA = 34, BORDA_DA_VOLTA = 8, AREA_DA_VOLTA = 50;
 // vale pra eles e onde nome de cidade não entra.
 function cantosDosBotoes(c, o) {
   const volta = { x: c.w - AREA_DA_VOLTA, y: c.h - AREA_DA_VOLTA - o.folgaBaixo, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA + o.folgaBaixo };
-  if (!o.cheio) return { volta, abrir: { x: 0, y: c.h - AREA_DA_VOLTA, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA }, topo: null };
+  if (!o.cheio) return { volta, abrir: o.podeAbrir ? { x: 0, y: c.h - AREA_DA_VOLTA, w: AREA_DA_VOLTA, h: AREA_DA_VOLTA } : null, topo: null };
   // Na tela cheia: a faixa do relógio e o x do canto de cima.
   return { volta, abrir: null, topo: [{ x: 0, y: 0, w: c.w, h: o.folgaCima }, { x: c.w - 76, y: 0, w: 76, h: o.folgaCima + 58 }] };
 }
@@ -200,14 +200,15 @@ function useMovimentoReduzido() {
 // horrível"): entra SÓ tocando no nome da cidade, e abre em tela cheia a
 // partir do toque. A pinça além do máximo saiu: trocava de mapa embaixo dos
 // dedos e o gesto morria. Na versão sem a biblioteca (1.0.4) nada disso aparece.
-export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, aoSegurar, ativo = true, cheio = false, inicio = null, folgaBaixo = 0, folgaCima = 0 }) {
+export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, aoSegurar, ativo = true, cheio = false, inicio = null, folgaBaixo = 0, folgaCima = 0, aoAbrirCheio = null, cheiaAberta = false }) {
   const tam = React.useRef({ w: 0, h: 0 });
-  // cheio: esta é a cópia em tela cheia (MapaCheio). A da Você guarda aqui se a
-  // tela cheia está aberta, e com que vista ela abre (a que estava na Você).
-  const opc = React.useRef({ cheio, folgaBaixo, folgaCima });
-  React.useEffect(() => { opc.current = { cheio, folgaBaixo, folgaCima } });
-  const [vistaCheia, setVistaCheia] = React.useState(null);
+  // cheio: esta é a cópia em tela cheia (MapaCheio). A da Você recebe
+  // aoAbrirCheio (o botão do canto) e cheiaAberta; quem desenha a tela cheia é
+  // a TelaViagens, FORA da rolagem dela (ver MapaCheio).
+  const opc = React.useRef({ cheio, folgaBaixo, folgaCima, podeAbrir: !!aoAbrirCheio });
+  React.useEffect(() => { opc.current = { cheio, folgaBaixo, folgaCima, podeAbrir: !!aoAbrirCheio } });
   const cheiaRef = React.useRef(false);
+  React.useEffect(() => { cheiaRef.current = !!cheiaAberta });
   const comecou = React.useRef(false);
   const pos = React.useRef({ x: 0, y: 0, k: 1 });
   const ini = React.useRef(null);
@@ -227,7 +228,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const [halo] = React.useState(() => new Animated.Value(0.6));
   const temVisitado = Array.isArray(visitados) && visitados.length > 0;
   React.useEffect(() => {
-    if (!ativo || vistaCheia || quieto || !temVisitado) { halo.setValue(0.6); return undefined }
+    if (!ativo || cheiaAberta || quieto || !temVisitado) { halo.setValue(0.6); return undefined }
     const suave = Easing.inOut(Easing.sin);
     const respira = Animated.loop(Animated.sequence([
       Animated.timing(halo, { toValue: 1, duration: 2200, easing: suave, useNativeDriver: true }),
@@ -235,7 +236,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     ]));
     respira.start();
     return () => respira.stop();
-  }, [ativo, vistaCheia, quieto, temVisitado, halo]);
+  }, [ativo, cheiaAberta, quieto, temVisitado, halo]);
   const [aberta, setAberta] = React.useState(null);
   const abertaRef = React.useRef(null);
   const nomesRef = React.useRef([]);
@@ -262,8 +263,8 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   const recalcRef = React.useRef(recalcular);
   React.useEffect(() => { recalcRef.current = recalcular });
   // Callbacks mais recentes, sem recriar o PanResponder nem redesenhar o mapa.
-  const cb = React.useRef({ aoTocarPais, aoSegurar });
-  React.useEffect(() => { cb.current = { aoTocarPais, aoSegurar } });
+  const cb = React.useRef({ aoTocarPais, aoSegurar, aoAbrirCheio });
+  React.useEffect(() => { cb.current = { aoTocarPais, aoSegurar, aoAbrirCheio } });
   // O toque: onde o dedo desceu e se virou arrasto. Quem acha o país é a
   // conta de acharPais.js, não o onPress de cada contorno (ver lá o porquê).
   const caixa = React.useRef(null);
@@ -285,7 +286,7 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
     // Tocou no canto do botão (só existe com o mapa aproximado): volta ao mundo.
     if (pertoRef.current && dentro(cantos.volta, ex - t.ox, ey - t.oy)) { voltarAoMundo(); return }
     // Tocou no botão de abrir: o mesmo mapa, na tela inteira, com a vista de agora.
-    if (dentro(cantos.abrir, ex - t.ox, ey - t.oy)) { abrirCheio(); return }
+    if (dentro(cantos.abrir, ex - t.ox, ey - t.oy)) { if (cb.current.aoAbrirCheio) cb.current.aoAbrirCheio({ ...pos.current }); return }
     // Tocou no nome de uma cidade: abre as ruas dela, crescendo do dedo. O
     // nome tem 15 pontos de altura: a folga de 10 em volta é o que dá pra
     // acertar com o dedo; se dois nomes disputam o toque, vale o mais perto.
@@ -344,8 +345,6 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
       voltando.current = false; aplicar(0, 0, 1); recalcRef.current();
     });
   };
-  const abrirCheio = () => { cheiaRef.current = true; setVistaCheia({ ...pos.current }) };
-  const fecharCheio = () => { cheiaRef.current = false; setVistaCheia(null) };
   // O meio dos dedos, em pontos a partir do centro da caixa (zoomNoFoco).
   const focoDosDedos = (ts) => {
     const o = toque.current;
@@ -357,12 +356,20 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
   // checagem acha que é leitura durante o desenho (falso positivo, como no App.js).
   // eslint-disable-next-line react-hooks/refs
   const [pr] = React.useState(() => PanResponder.create({
-    // O toque simples passa pro país; só o movimento (ou dois dedos) é do mapa.
-    onStartShouldSetPanResponder: () => false,
+    // Na Você, o toque simples passa pro país e só o movimento (ou dois dedos)
+    // é do mapa. NA TELA CHEIA O MAPA PEDE O GESTO JÁ NO TOQUE: o Modal do
+    // React Native toma o gesto no instante em que o dedo encosta
+    // (Modal.js, _shouldSetResponder: "nenhum gesto sai do modal"), e depois
+    // disso quem está dentro dele não é mais perguntado quando o dedo anda.
+    // Pedindo só no movimento, a pinça nunca chegava (28/12, o Lucas: "não
+    // consigo dar zoom na tela cheia").
+    onStartShouldSetPanResponder: () => opc.current.cheio && !abertaRef.current,
     onMoveShouldSetPanResponder: (e, g) => !abertaRef.current && !cheiaRef.current && (g.numberActiveTouches > 1 || Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6),
     onPanResponderGrant: (e, g) => {
-      if (toque.current) toque.current.moveu = true;
-      opNomes.setValue(0);
+      // Na Você o gesto só chega aqui com o dedo já andando: já vale. Na tela
+      // cheia chega no toque, e só vale quando o dedo andar (ver o Move).
+      const valendo = !opc.current.cheio;
+      if (valendo) { if (toque.current) toque.current.moveu = true; opNomes.setValue(0) }
       // Pegou o mapa no meio da volta ao mundo: para a volta onde ela está.
       if (voltando.current) {
         voltando.current = false;
@@ -370,11 +377,21 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
         marcarPerto(pos.current.k);
       }
       const ts = e.nativeEvent.touches;
-      ini.current = { x: pos.current.x, y: pos.current.y, k: pos.current.k, d: distancia(ts), f: focoDosDedos(ts), ox: g.dx, oy: g.dy };
+      ini.current = { x: pos.current.x, y: pos.current.y, k: pos.current.k, d: distancia(ts), f: focoDosDedos(ts), ox: g.dx, oy: g.dy, valendo };
     },
     onPanResponderMove: (e, g) => {
       const i = ini.current; if (!i) return;
       const ts = e.nativeEvent.touches;
+      // Tela cheia: enquanto é um dedo só e ele quase não andou, é um toque
+      // (num país, numa cidade, num botão) e o mapa fica parado. Passou disso,
+      // o gesto começa a contar DAQUI, pra o mapa não dar um pulo.
+      if (!i.valendo) {
+        if (!(ts && ts.length > 1) && Math.abs(g.dx) <= 6 && Math.abs(g.dy) <= 6) return;
+        i.valendo = true;
+        i.x = pos.current.x; i.y = pos.current.y; i.k = pos.current.k; i.d = distancia(ts); i.f = focoDosDedos(ts); i.ox = g.dx; i.oy = g.dy;
+        if (toque.current) toque.current.moveu = true;
+        opNomes.setValue(0);
+      }
       let k = i.k;
       if (ts && ts.length >= 2) {
         const d = distancia(ts);
@@ -447,26 +464,14 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
           <Path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke={GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </Svg>
       </Animated.View>
-      {cheio ? null : (
-        <View pointerEvents="none" accessible accessibilityRole="button" accessibilityLabel={t("Abrir o mapa em tela cheia")} onAccessibilityTap={abrirCheio} style={est.abrir}>
+      {cheio || !aoAbrirCheio ? null : (
+        <View pointerEvents="none" accessible accessibilityRole="button" accessibilityLabel={t("Abrir o mapa em tela cheia")} onAccessibilityTap={() => aoAbrirCheio({ ...pos.current })} style={est.abrir}>
           {/* Quatro cantos apontando pra fora: "abre na tela inteira". */}
           <Svg width={18} height={18} viewBox="0 0 24 24">
             <Path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke={GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </Svg>
         </View>
       )}
-      {vistaCheia ? (
-        <MapaCheio
-          visitados={visitados}
-          cidades={cidades}
-          spots={spots}
-          aoTocarPais={aoTocarPais}
-          aoTocarSpot={aoTocarSpot}
-          inicio={vistaCheia}
-          quieto={quieto}
-          aoFechar={fecharCheio}
-        />
-      ) : null}
       {aberta ? (
         <MapaDeRuas
           cidade={aberta}
@@ -484,8 +489,13 @@ export function MapaNavegavel({ visitados, cidades, spots, aoTocarPais, aoTocarS
 // O MAPA-MÚNDI NA TELA INTEIRA (28/12): a mesma peça, numa caixa do tamanho da
 // tela. Tocar num país (ou num spot, pelas ruas) fecha a tela cheia antes de
 // abrir o que é do site, que fica embaixo dela.
-function MapaCheio({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, inicio, quieto, aoFechar }) {
+// QUEM DESENHA É A TelaViagens, AO LADO da rolagem dela, não dentro: o gesto
+// sobe pela árvore do React, e a rolagem toma todo toque dos filhos enquanto
+// acha que ainda está desacelerando (ScrollView.js, _isAnimating). Fora dela,
+// isso não alcança a tela cheia.
+export function MapaCheio({ visitados, cidades, spots, aoTocarPais, aoTocarSpot, inicio, aoFechar }) {
   const margem = useSafeAreaInsets();
+  const quieto = useMovimentoReduzido();
   const [entrada] = React.useState(() => new Animated.Value(0));
   React.useEffect(() => {
     Animated.timing(entrada, { toValue: 1, duration: quieto ? 140 : 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();

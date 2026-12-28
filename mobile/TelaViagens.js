@@ -35,7 +35,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { MapaNavegavel } from './MapaMundi';
+import { MapaNavegavel, MapaCheio } from './MapaMundi';
 import { BASE, SURFACE, INK, INK2, INK3, GREEN, ON_GREEN, PHOTO_EMPTY, DISPLAY, CORPO, NEGRITO } from './cores';
 import { folgaDeRolagem } from './BarraDeAbas';
 import { t } from './idioma';
@@ -503,6 +503,9 @@ export default function TelaViagens({ dados, ocupado, acao, aoRolar, visivel }) 
   const margem = useSafeAreaInsets();
   // Dedo no mapa: a página não rola (o arrasto é do mapa).
   const [travado, setTravado] = React.useState(false);
+  // O mapa em tela cheia (28/12): guarda a vista com que ele abre. Desenhado
+  // AO LADO da rolagem, não dentro dela (o porquê está em MapaCheio).
+  const [mapaCheio, setMapaCheio] = React.useState(null);
 
   if (!dados) {
     return (
@@ -516,6 +519,7 @@ export default function TelaViagens({ dados, ocupado, acao, aoRolar, visivel }) 
   const viagens = d.viagensDaRegiao || [];
 
   return (
+    <>
     <ScrollView
       style={e.fundo}
       scrollEnabled={!travado}
@@ -579,7 +583,7 @@ export default function TelaViagens({ dados, ocupado, acao, aoRolar, visivel }) 
         </View>
         {/* 18/11 (V3): o mapa se move aqui mesmo; tocar num país abre o resumo dele. */}
         <View style={e.mapa} accessibilityLabel={t("Seu mapa")}>
-          <MapaNavegavel visitados={d.mapa} cidades={d.cidadesNoMapa} spots={d.spotsNoMapa} aoTocarPais={(n) => acao('pais', n)} aoTocarSpot={(id) => acao('spot', id)} aoSegurar={setTravado} ativo={visivel !== false} />
+          <MapaNavegavel visitados={d.mapa} cidades={d.cidadesNoMapa} spots={d.spotsNoMapa} aoTocarPais={(n) => acao('pais', n)} aoTocarSpot={(id) => acao('spot', id)} aoSegurar={setTravado} ativo={visivel !== false} aoAbrirCheio={setMapaCheio} cheiaAberta={!!mapaCheio} />
         </View>
       </View>
 
@@ -737,6 +741,18 @@ export default function TelaViagens({ dados, ocupado, acao, aoRolar, visivel }) 
         </View>
       )}
     </ScrollView>
+    {mapaCheio ? (
+      <MapaCheio
+        visitados={d.mapa}
+        cidades={d.cidadesNoMapa}
+        spots={d.spotsNoMapa}
+        aoTocarPais={(n) => acao('pais', n)}
+        aoTocarSpot={(id) => acao('spot', id)}
+        inicio={mapaCheio}
+        aoFechar={() => setMapaCheio(null)}
+      />
+    ) : null}
+    </>
   );
 }
 

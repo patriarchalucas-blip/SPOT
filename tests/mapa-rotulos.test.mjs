@@ -145,8 +145,18 @@ test('tela cheia: o mundo fica no meio da tela, do tamanho da largura, e só arr
   const [ax, ay] = mapaParaTela(300, 265, mv, vista, p), [bx, by] = mapaParaTela(300, 265, mt, vista, p);
   assert.ok(Math.abs(ax - bx) < 1e-9 && Math.abs(ay - by) < 1e-9);
   const mm = fs.readFileSync('mobile/MapaMundi.js', 'utf8');
-  assert.ok(mm.includes('function MapaCheio') && mm.includes('<Modal ') && mm.includes('est.abrir'));
+  assert.ok(mm.includes('export function MapaCheio') && mm.includes('<Modal ') && mm.includes('est.abrir'));
   assert.ok(mm.includes('cheiaRef.current) return'), 'o toque da tela cheia não pode valer na caixa da Você');
+  // O Modal do React Native toma o gesto no toque; quem está dentro só recebe se pedir no toque também.
+  // (Só onde as bibliotecas da casca estão instaladas; no CI do site não estão.)
+  const modalJs = 'mobile/node_modules/react-native/Libraries/Modal/Modal.js';
+  if (fs.existsSync(modalJs)) assert.ok(/onStartShouldSetResponder=\{this\._shouldSetResponder\}/.test(fs.readFileSync(modalJs, 'utf8')), 'se o Modal mudar, rever o pedido do gesto na tela cheia');
+  assert.ok(mm.includes('onStartShouldSetPanResponder: () => opc.current.cheio && !abertaRef.current'), 'na tela cheia o mapa pede o gesto já no toque');
+  assert.ok(mm.includes('if (!i.valendo) {'), 'um toque parado na tela cheia não pode mexer o mapa');
+  // A tela cheia é desenhada ao lado da rolagem da Você, não dentro.
+  const tv = fs.readFileSync('mobile/TelaViagens.js', 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(tv.indexOf('<MapaCheio') > tv.lastIndexOf('</ScrollView>'), 'a tela cheia tem que ficar fora do ScrollView');
+  assert.ok(tv.includes('aoAbrirCheio={setMapaCheio}') && !mm.includes('<MapaCheio'));
   assert.ok(mm.includes('aoTocarPais={(n) => sair(() => aoTocarPais && aoTocarPais(n))}'), 'tocar num país fecha a tela cheia antes de abrir o resumo');
   assert.ok(fs.readFileSync('mobile/idioma.js', 'utf8').includes("'Abrir o mapa em tela cheia': 'Open the map full screen'"));
 });
