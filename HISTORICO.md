@@ -1410,3 +1410,9 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O defeito de verdade estava na parte NATIVA, que o pente-fino não vê: na aba Você, em 360 pontos, os cartões do placar mostravam "cid…" e "sp…"; com letra grande, "18 países" quebrava em duas linhas. Em 375 (iPhone pequeno) "cidades" também já saía cortado. Regra nova: o texto fica inteiro, medido numa cópia invisível com o valor final, e saem as fotos do leque e as bandeiras (as que saem somam no "+N"). Conta em `mobile/cabe.js`, sem largura de aparelho escrita à mão. Visto no navegador (a casca compilada com react-native-web) em 430, 390, 375, 360, 360 com letra 130% e 320: em 390 e 430 nada muda.
 - Os "três pontos da viagem" do relato não foram reproduzidos em nenhuma largura nem com letra grande; fica em aberto até alguém abrir o APK de novo.
 - Tudo foi pro APK de teste por EAS Update no canal `preview` (Android). Pro iPhone só chega quando alguém publicar em produção, e muda o iPhone de 375 (uma foto a menos no cartão de cidades, palavra inteira).
+
+## Android: a conta do Play já existia (29/12/2026)
+
+- O Lucas não conseguiu mais o Android do conhecido pra conferir as correções ("não consigo mais"): a conferência fica pro teste fechado.
+- "eu ja tenho conta la e ja paguei até": a conta de desenvolvedor existe, no Google pessoal dele. O Chrome desta máquina estava no Google do trabalho (que não tem conta); ele entrou com a pessoal e eu li o console, sem mudar nada.
+- O que o console pede antes de deixar criar app: provar que tem um aparelho Android real (pelo app Play Console, com a conta dele) e, depois disso, verificar o telefone de contato. Identidade não aparece como pendente. Está no topo de `mobile/play-store/ficha-da-loja.md`.

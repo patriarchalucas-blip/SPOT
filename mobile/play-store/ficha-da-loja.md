@@ -4,6 +4,21 @@ Escrito em 29/09/2026, revisto em 06/11/2026 (nome e descrição iguais aos
 da App Store 1.0.4; links de convite no Android) e **ensaiado em 28/12/2026**
 (abaixo). Campo por campo, pra colar.
 
+## Estado da conta no Google Play (lido no console em 29/12)
+
+A conta de desenvolvedor do Lucas JÁ EXISTE e está paga (conta pessoal, no
+Google pessoal dele, não no do trabalho). O console ainda não deixa criar app:
+"Conclua as verificações da conta para criar apps". Faltam duas, as duas dele:
+
+1. **Provar que tem um aparelho Android de verdade**: abrir o app "Google Play
+   Console" num Android, entrar com a conta Google pessoal, escolher a conta de
+   desenvolvedor e seguir a tela. Emulador não vale. Dá pra fazer num celular
+   emprestado em uns minutos (e tirar a conta do aparelho depois).
+2. **Verificar o telefone de contato**: só libera depois da primeira.
+
+Identidade não aparece como pendente. Com as duas feitas, o passo seguinte é
+criar o app no console (nome "Spot: Been There", pacote `app.meuspot.spot`).
+
 ## Ensaio de 28/12 (o Lucas: "vamos começar a ensaiar a publicação no Android")
 
 Rodado no código do `main` (1.0.6), sem build e sem publicar nada.
