@@ -1466,3 +1466,11 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Reproduzido antes do conserto na jornada 8 (9): 2 linhas no 2º toque e 2 linhas com dois pedidos juntos. Depois: 1 e 1.
 - Varredura do banco (só leitura, 641 spots de 26 pessoas): 3 lugares repetidos, 4 linhas sobrando, 2 pessoas. O de 30/12 e dois de 01/10 (Topografia do Terror ×2 e Checkpoint Charlie ×3, criados com 1–3 s de diferença no dia do "um spot por lugar", antes dele). "Boteco Belmonte" ×2 da mesma pessoa são duas lojas (Leblon e Ipanema), não é repetido. Nada foi apagado: espera o OK do Lucas.
 - Achado de passagem, não mexido: uma carga do `loadDashboard` que saiu ANTES de um spot gravar e chega DEPOIS troca `S.trips` por uma foto sem ele; o spot some da tela até a carga seguinte. Não duplica mais no banco (a porta segura), mas a tela pode piscar.
+
+## 30/12/2026 — Auditoria do app todo: newsletter e os oito graves
+
+- O Lucas: "rode auditoria de varredura no app todo pra encontrar bugs". Seis leituras em paralelo do que estava no ar (`a63ac44`), a maioria dos achados reproduzida rodando o código; ~60 bugs, com os testes de sempre todos verdes. A lista inteira está em `_local/auditoria-2026-12-30.md`. Ele escolheu: "Newsletter e os graves".
+- Newsletter e Hotspots: chamada atrasada pra sábado repetia o e-mail sem quiz; sem lista nova, reenviava a da semana anterior; "Buscar novidades" depois das 8h trocava a lista do ar; e-mail que falhava na sexta não voltava; IA fora virava "deu certo" e travava a semana; leituras juntas pagavam cada uma. A lista de e-mail ainda é só a dos sócios.
+- Os oito: conta em branco quando a sessão não renovava; Fui, nota e "Quem vê" sumindo da tela depois de salvar; Quero ir de viagem "Só eu vejo" indo pra casa, à vista dos amigos; "Responder" preso ao comentário de outro spot; "Nova conversa" do SpotAI regravando a anterior; importar notas perdendo o que faltou; excluir conta travada em "Excluindo..."; tela de entrar pra quem já estava logado com internet lenta. Junto, da mesma causa: foto de perfil que falhava calada e "nenhum amigo" guardado por 2 minutos.
+- No banco, nenhuma resposta presa ao spot errado e um spot só em viagem privada: nenhum dado precisou de conserto.
+- Ficaram pra depois os outros da lista (Explorar, app em inglês, widget "+", viagem de vários países) e três que pedem migração.

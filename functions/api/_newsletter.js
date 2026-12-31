@@ -38,6 +38,14 @@ export function dataBR(ms) {
   return new Date(ms - 3 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
+// A edição é a da SEXTA (30/12/2026). A janela de publicar vai até sábado 9h e
+// o GitHub já chegou de madrugada: com a data do relógio, a chamada de sábado
+// era "outra edição" e mandava tudo de novo, sem o quiz.
+export function dataDaEdicao(ms) {
+  const sabado = new Date(ms - 3 * 3600 * 1000).getUTCDay() === 6;
+  return dataBR(sabado ? ms - 86400 * 1000 : ms);
+}
+
 export function quizDoDia(data) {
   return PERGUNTAS.find((p) => p.id === data) || null;
 }
@@ -202,7 +210,7 @@ export async function enviarNewsletter(env, vitrine, agora, repetir, dataEdicao)
   if (!env.RESEND_API_KEY) return { ok: false, error: 'sem_chave_resend' };
   const para = destinatarios(env);
   if (!para.length) return { ok: false, error: 'sem_destinatarios' };
-  const data = dataEdicao || dataBR(agora);
+  const data = dataEdicao || (repetir ? dataBR(agora) : dataDaEdicao(agora));
   const teto = tetoDoDia(env);
   const contador = chaveDoContador(agora);
   let mandados = parseInt((await lerKV(env, contador)) || '0', 10) || 0;
@@ -262,8 +270,11 @@ export async function enviarNewsletter(env, vitrine, agora, repetir, dataEdicao)
   }
   // O teste do dono não deixa pendência (é só pra ele ver); a edição de
   // verdade sim, e some quando tudo saiu.
+  // O que FALHOU (Resend fora, 429) também fica pro dia seguinte: antes só o
+  // que parava no teto ficava, e quem falhou na sexta perdia a edição.
+  const falhas = feito.filter((f) => f[1] === 'falhou').length;
   if (!repetir) {
-    if (adiados) await gravarKV(env, PENDENTE, data, 60 * 60 * 24 * 6);
+    if (adiados || falhas) await gravarKV(env, PENDENTE, data, 60 * 60 * 24 * 6);
     else if (dataEdicao || await lerKV(env, PENDENTE) === data) await gravarKV(env, PENDENTE, '', 60);
   }
   // Um aviso por dia: o agendador chama "publicar" três vezes na sexta.
@@ -275,7 +286,7 @@ export async function enviarNewsletter(env, vitrine, agora, repetir, dataEdicao)
     } catch (err) {}
   }
   const historias = ((vitrine && vitrine.listas) || []).reduce((a, l) => a + (l.lugares || []).filter((x) => x.historia).length, 0);
-  return { ok: feito.every((f) => f[1] !== 'falhou'), data, quiz: quiz ? quiz.id : null, historias, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas: feito.filter((f) => f[1] === 'falhou').length, adiados, hoje: mandados, teto };
+  return { ok: !falhas, data, quiz: quiz ? quiz.id : null, historias, edicoes: edicoes.map((e) => [e.cidade, e.assunto]), envios: feito.length, falhas, adiados, hoje: mandados, teto };
 }
 
 // O que ficou do teto de ontem: manda com a MESMA data de edição (mesmo quiz,

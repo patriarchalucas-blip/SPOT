@@ -20,6 +20,7 @@ export const ALVO = 'https://meuspot.app/api/hotspots';
 // Horário (UTC) → operação. Os mesmos do workflow do GitHub.
 export const HORARIOS = {
   '0 2 * * 4': 'rodar',            // quarta 23h em Brasília
+  '0 12 * * 4': 'rodar',           // quinta 9h, se a de quarta falhou (não repete)
   '5 11 * * 5': 'publicar',        // sexta 8h05
   '35 11 * * 5': 'publicar',       // de novo, se a 1ª falhou (não repete)
   '10 12 * * *': 'newsletter_resto' // todo dia 9h10: o que parou no teto

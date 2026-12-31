@@ -26,6 +26,8 @@ name: Hotspots
 on:
   schedule:
     - cron: '0 2 * * 4'
+    # De novo na quinta de manhã, se a de quarta falhou (não repete).
+    - cron: '0 12 * * 4'
     - cron: '5 11 * * 5'
     - cron: '35 11 * * 5'
     - cron: '35 14 * * 5'
@@ -42,6 +44,7 @@ jobs:
           # GitHub atrasou a publicação (então das 17h) pra depois da meia-noite UTC, o
           # relógio dizia "madrugada" e saiu "rodar" no lugar de "publicar".
           if [ "${{ github.event.schedule }}" = "0 2 * * 4" ]; then OP=rodar;
+          elif [ "${{ github.event.schedule }}" = "0 12 * * 4" ]; then OP=rodar;
           elif [ "${{ github.event.schedule }}" = "10 12 * * *" ]; then OP=newsletter_resto;
           else OP=publicar; fi
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && OP=rodar

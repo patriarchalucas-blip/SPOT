@@ -192,7 +192,7 @@ test('aba Amigos: o lugar onde mais amigos foram vem primeiro, depois a nota', a
   try {
     A.avaliar("EXPLORE.cat='food'");
     const area = { rectangle: { low: { latitude: -23.57, longitude: -46.70 }, high: { latitude: -23.55, longitude: -46.68 } } };
-    const r = await A.lugaresDosAmigos(area, true, 'São Paulo');
+    const r = await A.lugaresDosAmigosNoBanco(area, true, 'São Paulo');
     assert.strictEqual(r.estado, 'ok');
     assert.strictEqual(r.lugares[0].capa.name, 'Mocotó', 'Mocotó (2 foram) devia vir antes do Tuju (1 foi, nota 5)');
     assert.strictEqual(r.lugares[0].foram.length, 2);
@@ -222,7 +222,7 @@ test('aba Amigos em cidade: acha pelo nome da cidade e avisa quando a categoria 
   ];
   try {
     const area = { rectangle: { low: { latitude: -23.8, longitude: -46.8 }, high: { latitude: -23.4, longitude: -46.4 } } };
-    const r = await A.lugaresDosAmigos(area, false, ['São Paulo', 'São Paulo']);
+    const r = await A.lugaresDosAmigosNoBanco(area, false, ['São Paulo', 'São Paulo']);
     assert.strictEqual(r.estado, 'ok');
     assert.strictEqual(r.lugares.length, 1);
     A.avaliar("EXPLORE.cat='food'");

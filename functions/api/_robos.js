@@ -74,6 +74,8 @@ const ERROS = {
   sem_chave: 'Falta uma chave no servidor',
   sem_chave_resend: 'Falta a chave do e-mail',
   sem_destinatarios: 'Ninguém na lista de e-mail',
+  ia_fora: 'A IA não leu a maior parte dos vídeos',
+  sem_lista_nova: 'Não havia lista nova: nada publicado, nenhum e-mail',
   sem_lista: 'Não havia lista da semana',
   sem_conta_fonte: 'A conta dos Hotspots não foi achada',
   excecao: 'Parou no meio',

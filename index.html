@@ -4216,8 +4216,8 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 </div>
 
 <script src="/app/cidade.js?v=dc6f0c1932"></script>
-<script src="/app/adicionar.js?v=7125975187"></script>
-<script src="/app/spotai.js?v=f986b774cb"></script>
+<script src="/app/adicionar.js?v=df4feff635"></script>
+<script src="/app/spotai.js?v=a2999ebf89"></script>
 <script src="/app/movimento.js?v=37a3b7b281"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
 <script src="/app/login.js?v=de153a9316"></script>
@@ -4762,6 +4762,10 @@ function avisaSessaoExpirada(){
 async function sbFetch(path,opts,extraHeaders){
   const monta=async(force)=>{
     const tk=await ensureToken(force);
+    // LOGADO E SEM TOKEN = a renovação falhou (30/12). Seguir com a anon key era
+    // consultar como visitante: o banco responde 200 e lista vazia, a conta
+    // aparecia em branco e a cópia do aparelho era apagada. É falha de rede.
+    if(!tk&&S.user)throw new Error('sem token: a sessão não renovou');
     // Sem sessão, manda a anon key como Bearer — é o papel 'anon' do Supabase,
     // que é o certo pra chamada anônima (ex.: quem abre um link de convite e
     // ainda não tem conta). Antes ia 'Bearer null', o banco recusava, e o app
@@ -4808,6 +4812,26 @@ function listaComFalha(){
   return a;
 }
 function falhou(x){return !!(x&&x._falhou)}
+// O QUE ACABOU DE SER GRAVADO (30/12). A recarga lê o banco e troca a memória;
+// o que a pessoa gravou ENQUANTO a consulta ia e vinha não está na resposta, e
+// o "Fui" com nota dado logo depois de salvar sumia da tela. Cada gravação fica
+// anotada aqui (fim=0 enquanto vai), e o loadDashboard repõe por cima.
+const GRAVADOS=[];
+function anotarGravacao(table,id,obj){
+  const g={table,id:String(id),obj,fim:0};
+  GRAVADOS.push(g);if(GRAVADOS.length>200)GRAVADOS.shift();
+  return g;
+}
+function esquecerGravacao(g){const i=GRAVADOS.indexOf(g);if(i>=0)GRAVADOS.splice(i,1)}
+// Aplica nas linhas lidas o que foi gravado desde `desde`; apagado sai.
+function reporGravados(table,linhas,desde){
+  const novos=GRAVADOS.filter(g=>g.table===table&&(!g.fim||g.fim>=desde));
+  if(!novos.length)return linhas;
+  const fora=new Set(novos.filter(g=>!g.obj).map(g=>g.id));
+  const ficam=linhas.filter(l=>!fora.has(String(l.id)));
+  ficam.forEach(l=>novos.forEach(g=>{if(g.obj&&g.id===String(l.id))Object.assign(l,g.obj)}));
+  return ficam;
+}
 async function dbGet(table,query){
   let r;
   // sbFetch não tem try/catch e o fetch REJEITA quando a rede cai no meio
@@ -4884,6 +4908,12 @@ async function dbInsertMany(table,linhas,conflito){
 // "não existe" ou "o banco recusou". As duas merecem virar erro, senão a
 // próxima política que faltar passa batida exatamente do mesmo jeito.
 async function dbUpdate(table,id,obj){
+  const g=anotarGravacao(table,id,obj);
+  const saida=await dbUpdateDeVerdade(table,id,obj);
+  if(saida.error)esquecerGravacao(g);else g.fim=Date.now();
+  return saida;
+}
+async function dbUpdateDeVerdade(table,id,obj){
   let r;
   try{
     r=await sbFetch('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{
@@ -4906,10 +4936,13 @@ async function dbUpdate(table,id,obj){
 async function uploadToStorage(file,prefix){
   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
   const path=S.user.id+'/'+prefix+'-'+Date.now()+'.'+ext;
-  const r=await sbFetch('/storage/v1/object/uploads/'+path,{
+  let r;
+  // Sem rede o fetch LANÇA: sem isto a foto sumia sem aviso nenhum.
+  try{r=await sbFetch('/storage/v1/object/uploads/'+path,{
     method:'POST',
     body:file
-  },{'Content-Type':file.type||'application/octet-stream','x-upsert':'true'});
+  },{'Content-Type':file.type||'application/octet-stream','x-upsert':'true'})}
+  catch(e){console.error('uploadToStorage rede',e);return null}
   if(!r.ok){console.error('uploadToStorage error',r.status,await r.text());return null}
   return SB_URL+'/storage/v1/object/public/uploads/'+path;
 }
@@ -5004,6 +5037,7 @@ async function dbDelete(table,id){
     console.error('dbDelete nenhuma linha',table,id,'— RLS recusou ou a linha nao existe');
     return{error:true};
   }
+  anotarGravacao(table,id,null).fim=Date.now();
   return{error:null};
 }
 // Apagar por um filtro que não é a PK. dbDelete só sabe id=eq, e o deleteTrip
@@ -5115,7 +5149,7 @@ function plnCarregarAmigos(){
     // 24/12: falha de rede virava "você não tem amigos" por 2 minutos, e
     // quem deixou de ser amigo continuava nas folhas (a lista só crescia).
     const ids0=await idsDosAmigos();
-    if(falhou(ids0)){PLN_AMIGOS.t=0;PLN_AMIGOS.p=null;return []}
+    if(falhou(ids0)){PLN_AMIGOS.t=0;PLN_AMIGOS.p=null;return listaComFalha()}
     const ids=ids0.filter(id=>id&&!estaBloqueado(id));
     if(ids.length){
       const ps=await dbGet('profiles','id=in.('+ids.join(',')+')&select=id,display_name,username,avatar_url');
@@ -5132,7 +5166,11 @@ function plnSpotsDeles(){
   if(PLN_DELES.p&&Date.now()-PLN_DELES.t<120000)return PLN_DELES.p;
   PLN_DELES.t=Date.now();
   PLN_DELES.p=(async()=>{
+    // Falha não fica guardada (30/12): um instante sem rede virava "nenhum
+    // amigo" por 2 minutos em Hotspots, Explorar, Planejar e SpotAI.
+    const semResposta=()=>{PLN_DELES.t=0;PLN_DELES.p=null;PLN_DELES.ids=null;return listaComFalha()};
     const ids=await plnCarregarAmigos();
+    if(falhou(ids))return semResposta();
     PLN_DELES.ids=ids;   // de quem são estes spots (o Planejar confere)
     if(!ids.length)return[];
     const lista=ids.join(',');
@@ -5142,6 +5180,7 @@ function plnSpotsDeles(){
       dbGetTodas('spots','user_id=in.('+lista+')&status=in.(been,want)'
         +'&select=id,user_id,trip_id,name,category,subcategory,place_type,city,address,photo_url,photo_author,photo_author_url,maps_url,website_url,phone,lat,lng,rating_google,price_level,status,my_rating,my_review,created_at,fui_em')]);
     // 06/10: created_at/fui_em — sem eles a Atividade "também foi" saía sem ordem.
+    if(falhou(viagens)||falhou(spots))return semResposta();
     const porId={};(viagens||[]).forEach(t=>{porId[t.id]=t});
     return (spots||[]).filter(s=>s&&!estaBloqueado(s.user_id)).map(s=>Object.assign(s,{_pais:plnPaisDoSpot(porId[s.trip_id],s)}))
       // "Spot" que é a própria cidade/país (dado antigo) não é recomendação.
@@ -5274,7 +5313,8 @@ function plnAbrir(o){
   const b=document.getElementById('plnBusca');if(b)b.value='';
   plnPintarEscolha();
   goTo('planejarEscolher');
-  plnCarregarAmigos().then(()=>plnPintarEscolha());
+  PLN.semRede=false;
+  plnCarregarAmigos().then(ids=>{PLN.semRede=falhou(ids);plnPintarEscolha()});
   plnSpotsDeles().then(()=>plnPintarEscolha());
 }
 function plnVoltar(){goTo(PLN.volta||'dashboard')}
@@ -5294,7 +5334,7 @@ async function plnPintarEscolha(){
   {const so=document.getElementById('plnSozinho');if(so)so.style.display=PLN.destinos.length&&!n?'':'none'}
   const box=document.getElementById('plnAmigos');
   const ids=PLN_AMIGOS.p?await PLN_AMIGOS.p:[];
-  if(!ids.length){box.innerHTML='<p class="pln-nada">'+(PLN_AMIGOS.p?'Você ainda não tem amigos no Spot. Convide alguém pela aba Amigos.':'Carregando...')+'</p>';return}
+  if(!ids.length){box.innerHTML='<p class="pln-nada">'+(PLN_AMIGOS.p?'Você ainda não tem amigos no Spot. Convide alguém pela aba Amigos.':PLN.semRede?'Não carregou. Confere a conexão.':'Carregando...')+'</p>';return}
   const deles=PLN.destinos.length&&PLN_DELES.p?plnNosDestinos(await PLN_DELES.p):[];
   const conta={};deles.forEach(s=>{conta[s.user_id]=(conta[s.user_id]||0)+1});
   const busca=normName(PLN.busca);
@@ -5928,7 +5968,7 @@ async function impSalvar(){
   // do mesmo país tem que encontrar a viagem que o primeiro criou.
   for(const it of lista){
     IMP.salvandoN++;impPintarRevisar();
-    if(statusNaMinhaLista({name:it.p.name,city:it.p.city}))continue;
+    if(statusNaMinhaLista({name:it.p.name,city:it.p.city})){it.dup=true;it.on=false;continue}
     const data=await salvarSpotDireto(it.p,it.p._cat||'food',it.status,'');
     if(data&&data!=='sem_pais')IMP.salvos.push({data,p:it.p});else{falhou++;if(data==='sem_pais')semPais++}
   }
@@ -5942,6 +5982,8 @@ async function impSalvar(){
   }
   impPintar();
 }
+// Quantos ainda pedem a pessoa: os que não salvaram e os que não achei.
+function impFaltaram(){return IMP.itens.filter(it=>it.on&&!it.dup).length+IMP.naoAchou.length}
 function impPintarPronto(){
   const corpo=document.getElementById('impCorpo'),rod=document.getElementById('impRodape');
   const por={},ordem=[];
@@ -5951,7 +5993,9 @@ function impPintarPronto(){
   corpo.innerHTML='<div class="imp-pronto"><h1>'+n+(n===1?' spot salvo':' spots salvos')+' em '+nc+(nc===1?' cidade':' cidades')+'</h1>'
     +IMP.cidadesProntas.map((c,i)=>'<button class="imp-cid" onclick="impAbrirCidade('+i+')"><span class="imp-foto g">'+(c.foto?'<img src="'+escUrl(c.foto)+'" alt="" onerror="this.remove()">':icon('pin'))+'</span><span class="imp-t"><b>'+esc(c.nome||'Sem cidade')+'</b><span>'+c.n+(c.n===1?' spot':' spots')+'</span></span><span class="imp-seta">›</span></button>').join('')+'</div>';
   hydrateIcons(corpo);
-  rod.innerHTML='<div class="imp-botoes"><button class="exm-btn" onclick="impVerViagens()">Ver minhas viagens</button><button class="exm-btn exm-btn2" onclick="IMP.texto=\'\';IMP.etapa=\'colar\';impPintar()">Importar mais</button></div>';
+  const f=impFaltaram();
+  rod.innerHTML='<div class="imp-botoes">'+(f?'<button class="exm-btn" onclick="IMP.etapa=\'revisar\';impPintar()">'+(f===1?'Revisar o que faltou':'Revisar os '+f+' que faltaram')+'</button>':'')
+    +'<button class="exm-btn'+(f?' exm-btn2':'')+'" onclick="impVerViagens()">Ver minhas viagens</button><button class="exm-btn exm-btn2" onclick="IMP.texto=\'\';IMP.etapa=\'colar\';impPintar()">Importar mais</button></div>';
 }
 function impAbrirCidade(i){
   const c=(IMP.cidadesProntas||[])[i];if(!c)return;
@@ -7372,7 +7416,10 @@ async function init(){
         abrirNovaSenha();
         return;
       }
-      if((ev==='SIGNED_IN'||ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')&&sess?.user&&!S.user&&!emRecuperacao){
+      if((ev==='SIGNED_IN'||ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED')&&sess?.user&&(!S.user||ENTROU_DO_APARELHO)&&!emRecuperacao){
+        // Já estava dentro com o que o aparelho guardava: a sessão chegou, segue
+        // o resto da entrada sem tirar a pessoa da tela em que ela está.
+        const jaDentro=ENTROU_DO_APARELHO;ENTROU_DO_APARELHO=false;
         S.user=sess.user;
         // O endereço de notificação chega da casca logo que a página carrega —
         // em geral ANTES do login. Sem gravar de novo aqui, quem acabou de
@@ -7387,7 +7434,7 @@ async function init(){
         // cima do app depois de entrar. Fecha na mão ao logar.
         try{closeOv('ov-login')}catch(e){}
         try{localStorage.setItem('spot_ja_entrou','1')}catch(e){}
-        goTo('dashboard');
+        if(!jaDentro)goTo('dashboard');
         try{await loadDashboard()}catch(e){console.error('Dashboard error:',e)}
         if(NOTIF_PENDENTE){const d=NOTIF_PENDENTE;NOTIF_PENDENTE=null;ABA_PENDENTE='';try{window.aoTocarNotificacao(d)}catch(e){}}
         else if(ABA_PENDENTE){const a=ABA_PENDENTE;ABA_PENDENTE='';try{window.irParaAba(a)}catch(e){}}
@@ -7423,6 +7470,8 @@ async function init(){
       // tratava esse caso e a pessoa esperava a trava de 3 s abaixo olhando a
       // tela de carregamento — quem vinha da landing achava que travou (29/09).
       if(ev==='INITIAL_SESSION'&&!sess?.user&&!S.user){
+        // Há sessão guardada, só não renovou (sem rede, login do Supabase fora).
+        if(entrarComOAparelho())return;
         if(document.getElementById('loading').classList.contains('active'))goTo('login');
         return;
       }
@@ -7443,7 +7492,9 @@ async function init(){
   // Safety: if still on loading after 3s, force login
   setTimeout(()=>{
     if(document.getElementById('loading').classList.contains('active')){
-      goTo(S.user?'dashboard':'login');
+      if(S.user)goTo('dashboard');
+      // Quem está logado não vê a tela de entrar porque a internet está lenta.
+      else if(!entrarComOAparelho())goTo('login');
     }
     // Se a página do convite já tinha assumido, o resgate a mantém — mas esta
     // rede de segurança roda cega aos 3 segundos e mandaria pro login.
@@ -7847,6 +7898,11 @@ function atualizarBotaoExcluir(){
 // vive em uploads/<user_id>/..., então a pasta é a identidade do dono (ver
 // uploadToStorage e a policy da migração 003).
 async function apagarMinhasFotos(){
+  // A rede caindo aqui deixava o botão preso em "Excluindo..." (30/12).
+  try{return await apagarMinhasFotosDeVerdade()}
+  catch(e){console.error('apagar fotos rede',e);return false}
+}
+async function apagarMinhasFotosDeVerdade(){
   const uid=S.user.id;
   for(let volta=0;volta<20;volta++){   // teto: não trava se a API repetir página
     const r=await sbFetch('/storage/v1/object/list/uploads',{
@@ -8570,8 +8626,51 @@ function ligarOffline(){
   });
 }
 
+// ENTRAR COM O QUE O APARELHO GUARDA (30/12). Depois de 1 h a sessão precisa
+// renovar pra abrir; com internet lenta isso passa dos 3 s e quem está logado
+// via a tela de entrar. A sessão guardada diz quem é: abre com a cópia do
+// aparelho, e o ouvinte do login termina a entrada quando a renovação chegar.
+// Sessão recusada de verdade vira SIGNED_OUT, que limpa tudo e volta pro login.
+let ENTROU_DO_APARELHO=false;
+function usuarioGuardado(){
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!/^sb-.+-auth-token$/.test(k||''))continue;
+      const s=JSON.parse(localStorage.getItem(k)||'null');
+      if(s&&s.refresh_token&&s.user&&s.user.id)return s.user;
+    }
+  }catch(e){}
+  return null;
+}
+function entrarComOAparelho(){
+  if(S.user||emRecuperacao)return false;
+  // Voltando de um link de e-mail ou do Google: quem decide é a sessão nova.
+  if(/access_token=|type=recovery|token_hash=|[?&#]code=/.test(location.hash+location.search))return false;
+  const u=usuarioGuardado();if(!u)return false;
+  S.user=u;ENTROU_DO_APARELHO=true;
+  try{closeOv('ov-login')}catch(e){}
+  goTo('dashboard');
+  Promise.resolve(loadDashboard()).catch(e=>console.error('Dashboard error:',e));
+  return true;
+}
+
+// A recarga ATUALIZA os objetos que já existem em vez de trocar por outros
+// (30/12). A ficha, a viagem e a cidade abertas seguram o objeto delas: com a
+// troca, "Fui", nota e "Quem vê" eram escritos num objeto que já não estava em
+// S.trips, e a tela mostrava o contrário do que o banco tinha.
+function juntarNaMemoria(trips,spots,desde){
+  const vT=new Map(),vS=new Map(),eu=S.user&&S.user.id;
+  (S.trips||[]).forEach(t=>{vT.set(t.id,t);(t._spots||[]).forEach(s=>vS.set(s.id,s))});
+  [S.addTrip,S.curTrip].forEach(t=>{if(t&&t.id&&t.user_id===eu)vT.set(t.id,t)});
+  if(S.curPlace&&S.curPlace.id&&S.curPlace.user_id===eu&&!S.curPlace._previa)vS.set(S.curPlace.id,S.curPlace);
+  const usar=(m,n)=>{const v=m.get(n.id);return v&&v!==n?Object.assign(v,n):n};
+  return{trips:reporGravados('trips',trips,desde).map(t=>usar(vT,t)),spots:reporGravados('spots',spots,desde).map(s=>usar(vS,s))};
+}
+
 async function loadDashboard(){
   if(!S.user)return;
+  const desde=Date.now();
   // Só a execução mais nova pode escrever no estado. A antiga desiste no
   // primeiro checkpoint depois de cada await.
   const meuReq=++dashboardReqId;
@@ -8598,7 +8697,7 @@ async function loadDashboard(){
   // carga de verdade.
   if(S.trips.length){try{rebuildCityCanon();contarPlacar();renderTrips();darDadosDeViagens()}catch(e){}}
   const geoPronta=carregarGeoMundo().catch(()=>false);
-  const [trips,allSpots,marcadas]=await Promise.all([
+  let [trips,allSpots,marcadas]=await Promise.all([
     dbGet('trips','user_id=eq.'+S.user.id+'&order=created_at.desc'),
     // 06/10: paginado — sem isso, quem passa de 1000 spots perdia o resto.
     dbGetTodas('spots','user_id=eq.'+S.user.id+'&order=created_at.asc,id.asc'),
@@ -8640,7 +8739,8 @@ async function loadDashboard(){
     darDadosDeViagens();
     return;
   }
-  S.trips=trips||[];
+  {const m=juntarNaMemoria(trips||[],allSpots||[],desde);trips=m.trips;allSpots=m.spots}
+  S.trips=trips;
   DADOS_DA_CONTA=true;
   CARGA_FALHOU_SEM_DADOS=false;
   cancelarRecargaAutomatica();
@@ -14854,6 +14954,7 @@ async function amigosEmCache(){
 }
 async function carregarComentarios(spotId){
   if(!spotId)return[];
+  Object.keys(RESPONDENDO).forEach(k=>{delete RESPONDENDO[k]});   // conversa aberta agora começa sem resposta pendente
   // 06/11: comentários, nomes de quem comentou e a lista de amigos saem JUNTOS
   // (uma ida só ao banco, que fica em Oregon). Antes eram até três em fila.
   // perfis_da_conversa (032) traz nome e @ de todo mundo da conversa; quem não
@@ -16381,9 +16482,12 @@ const RESPONDENDO={};
 function responderComentario(id,alvo){
   RESPONDENDO[alvo]=id;
   const c=Object.values(COMENTARIOS).flat().find(x=>x&&x.id===id);
+  const antes=(document.getElementById('campo-'+alvo)||{}).placeholder||'';
   const nome=c?String(friendName(COMENT_PERFIS[c.user_id])||'').split(' ')[0]:'';
   const campo=document.getElementById('campo-'+alvo);
-  if(campo){campo.placeholder=nome?'Responder '+nome+'...':'Responder...';campo.focus()}
+  if(campo){campo.placeholder=nome?'Responder '+nome+'...':'Responder...';campo.focus();
+    // Saiu do campo sem escrever nada: desistiu de responder.
+    campo.onblur=()=>{if(!campo.value.trim()&&RESPONDENDO[alvo]===id){delete RESPONDENDO[alvo];if(!/^Responder/.test(antes))campo.placeholder=antes}}}
 }
 async function enviarComentario(spotId,alvo,donoDoSpot){
   const campo=document.getElementById('campo-'+alvo);
@@ -16393,7 +16497,10 @@ async function enviarComentario(spotId,alvo,donoDoSpot){
   // Barra ANTES de gravar: o texto nem chega ao banco.
   if(textoBarrado(texto)){avisarConteudoBarrado();return}
   campo.value='';
-  const resp=RESPONDENDO[alvo]||null;delete RESPONDENDO[alvo];
+  // Só responde comentário DESTE spot (30/12): a marca é do campo, que é o mesmo
+  // em toda ficha, e o texto ia preso ao comentário de outro lugar.
+  const marcado=RESPONDENDO[alvo];delete RESPONDENDO[alvo];
+  const resp=(COMENTARIOS[spotId]||[]).some(c=>c&&c.id===marcado)?marcado:null;
   const{data,error}=await dbInsert('spot_comments',Object.assign({spot_id:spotId,user_id:S.user.id,body:texto},resp?{responde_a:resp}:{}));
   if(error){
     campo.value=texto;   // devolve o que a pessoa escreveu, nao some com ele

@@ -324,7 +324,7 @@ window.SPOT_EN = {
   'Editar o texto': 'Edit the text', 'Achei': 'Found', 'Não achei os lugares no mapa': "Couldn't find the places on the map",
   'Desmarque o que veio errado. Tocar no nome troca o lugar.': 'Uncheck what came out wrong. Tap the name to change the place.',
   'Busque cada um pelo nome, ou ignore.': 'Search each one by name, or ignore it.', 'Não encontrei': "Couldn't find", 'Buscar': 'Search',
-  'spot salvo': 'spot saved', 'spots salvos': 'spots saved', 'Ver minhas viagens': 'See my trips', 'Importar mais': 'Import more',
+  'spot salvo': 'spot saved', 'spots salvos': 'spots saved', 'Ver minhas viagens': 'See my trips', 'Revisar o que faltou': 'Review the one left', 'Importar mais': 'Import more',
 
   // ── Planejar com amigos ──
   'Planejar com amigos': 'Plan with friends', 'Para onde': 'Where to', 'Quem vai junto': "Who's coming", 'Ver a lista': 'See the list',
@@ -936,6 +936,7 @@ window.SPOT_EN_MODELOS.unshift(
   ['{x} foi {n}★', "{x}'s been · {n}★", true], ['{x} foi, {n}★', "{x}'s been, {n}★", true], ['{x} foi', "{x}'s been", true],
   ['Você foi {n}★', "You've been · {n}★"],
   ['{n} amigo foi', "{n} friend's been"], ['{n} amigos foram', '{n} friends have been'],
+  ['Revisar os {n} que faltaram', 'Review the {n} left'],
   ['{n} spot da sua lista Quero ir', '{n} spot on your Wishlist'], ['{n} spots da sua lista Quero ir', '{n} spots on your Wishlist'],
   ['{x} já foi. Veja o que achou ›', '{x} has been to them. See what they thought ›', true],
   ['{n} cidade com spots de amigos', '{n} city with spots from friends'], ['{n} cidades com spots de amigos', '{n} cities with spots from friends']

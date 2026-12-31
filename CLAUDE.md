@@ -174,7 +174,11 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   "Hotspots da semana" e pode **pôr um lugar** que conhece (campo no fim da aba da
   cidade, `lugar_por` → `hs_manuais`): entra depois dos de 2+ vozes, 3 semanas ou até tirar, sem
   "Indicado por". A lista sempre fecha em 5: tirar puxa o próximo da fila
-  (`completarListas`, só com o que já foi lido). Publica na sexta. **Newsletter** da sexta por cidade
+  (`completarListas`, só com o que já foi lido). Publica na sexta. **A sexta** (30/12): publica
+  sozinho uma vez por sexta (`sextaDaJanela`); a edição da newsletter é a data da
+  sexta mesmo se a chamada chegar no sábado (`dataDaEdicao`); sem lista nova não
+  sai e-mail (`sem_lista_nova`); IA fora na leitura = `ia_fora`, sem travar a
+  semana (tenta de novo na quinta 9h). Testes: `tests/newsletter-sexta.test.mjs`. **Newsletter** da sexta por cidade
   (`_newsletter.js`, história de cada lugar em `_historia.js`) com o **quiz**
   (`_quiz-perguntas.js`, página `/q/<data>`, `/api/quiz`).
 - **Listas depois do estresse (24–28/12)**: oito robôs rodaram a aba no Chrome
@@ -218,6 +222,11 @@ listas, mapa-múndi. Tagline "seus lugares · sua voz". A unidade chama **spot**
   Push por SSH; `~/.ssh/config` manda `github.com` pela porta 443. Remote HTTPS não
   tem credencial nesta máquina.
 - Site `meuspot.app` (Cloudflare Registrar). `spotted-38b.pages.dev` fica no ar.
+- **Memória do app (30/12)**: o `loadDashboard` ATUALIZA os objetos de `S.trips`
+  (`juntarNaMemoria`), não troca: a ficha aberta segura o dela. O que `dbUpdate` e
+  `dbDelete` gravam durante a carga é reposto (`GRAVADOS`). Logado sem token é
+  falha de rede, nunca consulta anônima. Sessão que demora a renovar abre com a
+  cópia do aparelho (`entrarComOAparelho`). Testes: `tests/auditoria-3012.test.js`.
 - **Nunca usar o SDK JS do Supabase pra escrever** (trava no schema cache): tudo é
   `fetch` com `apikey` + `Authorization: Bearer`.
 - `_local/` é fora do git: IDs de conta, `.env` da migração, rascunhos de design

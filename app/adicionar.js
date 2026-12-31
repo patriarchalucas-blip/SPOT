@@ -312,7 +312,10 @@ async function resolverCidadeDoSpot(p,trip){
   // o Rio não entra na linha escondida de São Paulo — vai pra viagem dele.
   // S.addTrip não muda: o próximo "adicionar outro" decide de novo.
   let t=S.addTrip,foiPraCasa=false;
-  if(t&&!ehCasa(t)&&ehDaCasa(p.city,p.country||(t.destinations&&t.destinations[0])||'')){
+  // Quero ir numa viagem "Só eu vejo" fica nela: a linha de casa é aberta aos
+  // amigos, e o spot aparecia pra eles (30/12; a juntarSpotsDeCasa já cuidava).
+  const soEuVejo=t&&t.privada&&addStatus==='want';
+  if(t&&!soEuVejo&&!ehCasa(t)&&ehDaCasa(p.city,p.country||(t.destinations&&t.destinations[0])||'')){
     const casa=await viagemDeCasa(p.country||'');
     if(casa){t=casa;foiPraCasa=true}
   }else if(t&&ehCasa(t)&&p.city&&!ehDaCasa(p.city,p.country||'')){
@@ -432,12 +435,11 @@ async function resolverCidadeDoSpot(p,trip){
       // 10c: 1º spot com Fui num país → "passou por outras cidades?"
       cvTalvezPerguntar(salvo);
     }
-    // Recarga por trás: o loadDashboard troca S.trips por objetos novos, então
-    // reconcilia a viagem aberta pra ela não ficar apontando pro objeto velho.
+    // Recarga por trás: redesenha a viagem aberta com o que veio do banco.
     Promise.resolve(loadDashboard()).then(()=>{
       if(S.curTrip){
         const novo=S.trips.find(x=>x.id===S.curTrip.id);
-        if(novo&&novo!==S.curTrip){S.curTrip=novo;
+        if(novo){S.curTrip=novo;
           try{renderTripBody()}catch(e){}
           if(document.getElementById('city').classList.contains('active')){try{updateCityHeader();renderCityBody()}catch(e){}}}
       }

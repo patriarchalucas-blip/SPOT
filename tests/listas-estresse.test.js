@@ -118,7 +118,7 @@ test('rosto dentro de botão de escolher gente não abre o perfil', () => {
 test('amigos: falha de rede não vira "sem amigos", e quem saiu não fica na folha', () => {
   mundo();
   const f = html.slice(html.indexOf('function plnCarregarAmigos(){'), html.indexOf('function plnSpotsDeles'));
-  assert.ok(f.includes('if(falhou(ids0)){PLN_AMIGOS.t=0;PLN_AMIGOS.p=null;return []}'));
+  assert.ok(f.includes('if(falhou(ids0)){PLN_AMIGOS.t=0;PLN_AMIGOS.p=null;return listaComFalha()}'));
   assert.ok(f.includes('PLN_AMIGOS.perfis=novo'), 'a lista de perfis é trocada, não só acrescida');
   assert.ok(html.includes('if(falhou(aceitos))return aceitos;'));
 });

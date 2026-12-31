@@ -178,11 +178,16 @@ export async function onRequestPost(context) {
       // barrou a de sexta (30/10) e a lista ficou parada.
       const ja = (await lerKV(env, 'hs_rodada_auto')) === semanaDe(Date.now());
       if (vazia ? Date.now() - ultima < 3600 * 1000 : ja) return json({ ok: true, pulou: 'cedo' });
+      // Uma de cada vez: a trava da semana só é gravada no FIM (minutos depois),
+      // e chamadas juntas pagavam a rodada inteira cada uma.
+      if (await lerKV(env, 'hs_rodando')) return json({ ok: true, pulou: 'rodando' });
+      await gravarKV(env, 'hs_rodando', '1', 15 * 60);
     }
     // Bate o ponto no painel dos robôs (_robos.js), dando certo ou não.
     const r = await comRegistro(env, 'hotspots-leitura', () => rodar(env), resumoDaLeitura);
     if (!dono && r.ok) await gravarKV(env, 'hs_rodada_auto', semanaDe(Date.now()), ANO);
-    if (dono || !r.ok) return json(r);
+    if (dono) return json(r);
+    if (!r.ok) return json({ ok: false, error: r.error });
     const n = (r.listas || []).reduce((a, l) => a + l.lugares.length, 0);
     await avisarDono(env, 'Hotspots da semana prontos', n + ' lugares pra olhar. Se não mexer, sai sexta às 8h.', 'hotspots');
     // Pra quem não é o dono, só números: a lista (e quem indicou) não sai daqui.
@@ -196,7 +201,12 @@ export async function onRequestPost(context) {
   if (op === 'publicar') {
     if (!dono && !ehHoraDePublicar(new Date())) return json({ ok: true, pulou: 'fora_da_hora' });
     // "Já estava publicada" só conta uma vez (o agendador chama três vezes).
-    const r = await comRegistro(env, 'hotspots-publicacao', () => publicar(env, !!dono), (p) => ({
+    const r = await comRegistro(env, 'hotspots-publicacao', async () => {
+      const p = await publicar(env, !!dono);
+      // A leitura falhou e o que está no ar é de outra semana: não é "já
+      // publicada", e a newsletter não sai de novo com a lista velha.
+      return p.velha ? { ok: false, error: 'sem_lista_nova' } : p;
+    }, (p) => ({
       ok: !!p.ok, resumo: !p.ok ? textoDoErro(p.error) : p.pulou ? 'A lista da semana já estava no ar' : resumoDaPublicacao(p),
       seNaoHouve: p.ok && p.pulou ? 3 * 86400000 : 0 }));
     // A newsletter sai com a publicação do agendador (não com o "Publicar
@@ -344,6 +354,11 @@ export function ehHoraDePublicar(agora) {
   return (d === 5 && h >= 11) || (d === 6 && h < 12);
 }
 
+// A sexta da janela em que estamos (sábado de manhã ainda é a da véspera).
+export function sextaDaJanela(ms) {
+  return new Date(ms - (new Date(ms).getUTCDay() === 6 ? 86400000 : 0)).toISOString().slice(0, 10);
+}
+
 // A semana do robô é a da sexta que a rodada prepara: devolve a data da
 // PRÓXIMA sexta (UTC), ou a de hoje se já é sexta. De sábado a sexta, tudo cai
 // na mesma. Atraso do agendador (a de 10/12 rodou 14h depois) cai na mesma.
@@ -375,7 +390,7 @@ async function rodar(envDeFora) {
   await gravarKV(env, 'hs_ultima_rodada', String(Date.now()), ANO);
   const fontes = await lerFontes(env);
   const log = [];
-  let novosVideos = 0;
+  let novosVideos = 0, naoLeu = 0;
   // O índice de cada fonte JÁ traz o que a IA leu de cada vídeo: o que está
   // nele não precisa ser relido do KV (ver citacoesDasFontes).
   const indices = await lerIndices(env, fontes);
@@ -401,7 +416,7 @@ async function rodar(envDeFora) {
   await emLotes(faltam, 6, async ({ f, it }) => {
     novosVideos++;
     const ext = await extrair(env, it, f);
-    if (!ext) { log.push(f.nome + ': a IA não leu "' + it.titulo.slice(0, 40) + '"'); return }
+    if (!ext) { naoLeu++; log.push(f.nome + ': a IA não leu "' + it.titulo.slice(0, 40) + '"'); return }
     const lido = { data: it.data, publi: ext.publi || ehPubliPeloTexto(it.texto), lugares: ext.lugares, titulo: it.titulo.slice(0, 120) };
     await gravarKV(env, 'hs_item_' + it.chave, JSON.stringify(lido), ANO * 2);
     if (!novosPorFonte.has(f.id)) novosPorFonte.set(f.id, []);
@@ -439,6 +454,10 @@ async function rodar(envDeFora) {
   // passar calada: de 04/12 a 18/12 a rodada "terminava", a lista nova nunca
   // era gravada e a de 04/12 saiu três sextas seguidas.
   if (!(await gravarKV(env, 'hs_semana', JSON.stringify(semana), ANO))) return { ok: false, error: 'nao_gravou', kv: env.kvConta.n, log };
+  // A IA fora do ar (sem crédito, 429, 529): a lista fica gravada com o que já
+  // havia, mas a rodada NÃO deu certo — sem isto o painel ficava verde e a
+  // trava da semana barrava a nova tentativa.
+  if (naoLeu >= 3 && naoLeu * 2 > faltam.length) return { ok: false, error: 'ia_fora', listas, log, novosVideos, naoLeu, kv: env.kvConta.n };
   return { ok: true, listas, log, novosVideos, buscas, porFonte, citacoes: citacoes.length, validas: validas.length, indicacoes, kv: env.kvConta.n };
 }
 
@@ -1113,7 +1132,13 @@ async function publicar(env, forcar) {
   const semana = await lerJSON(env, 'hs_semana');
   if (!semana) return { ok: false, error: 'sem_lista' };
   const pub = await lerJSON(env, 'hs_publicada');
-  if (!forcar && pub && pub.semana === semana.criada) return { ok: true, pulou: 'ja_publicada' };
+  // Sozinho, publica UMA vez por sexta: "Buscar novidades" do dono depois das
+  // 8h montava outra lista e a chamada seguinte trocava a do ar sem aprovação.
+  if (!forcar && pub) {
+    const sexta = sextaDaJanela(Date.now());
+    const saiuNesta = pub.em >= Date.parse(sexta + 'T11:00:00Z');
+    if (saiuNesta || pub.semana === semana.criada) return { ok: true, pulou: 'ja_publicada', velha: !saiuNesta && semanaDe(pub.semana) !== sexta };
+  }
   if (!env.SUPABASE_SERVICE_KEY_SP) return { ok: false, error: 'sem_chave' };
   const [conta] = await sbGet(env)('/rest/v1/profiles?select=id&username=eq.' + CONTA_FONTE);
   if (!conta) return { ok: false, error: 'sem_conta_fonte' };

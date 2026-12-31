@@ -10,7 +10,7 @@
 // com condição ("japonês no Itaim até 100", "trilha perto de São Paulo"): aí a
 // linha "Buscar com IA" aparece no topo, e o Enter também vai pra ela. Nome de
 // lugar ("Japão", "Barbacoa") nunca passa pela IA.
-const BIA={novo:false,novoVisto:false,ligado:null,deles:[],turnos:[],conv:null,hist:null,histOk:null,tela:'',vaiPro:''};
+const BIA={novo:false,novoVisto:false,ligado:null,deles:[],turnos:[],hist:null,histOk:null,tela:'',vaiPro:''};
 function biaConferir(){
   biaConferirNovo();
   if(BIA.ligado!==null)return;
@@ -85,7 +85,7 @@ function abrirSpotAI(){
 }
 // Começa do zero (a de antes já está guardada).
 function biaNova(){
-  BIA.turnos=[];BIA.conv=null;
+  BIA.turnos=[];
   closeOv('ov-biahist');
   {const c=document.getElementById('biaCampo');if(c)c.value=''}
   biaPintar();
@@ -101,7 +101,7 @@ async function buscarComIA(texto,continua){
   const q=String(texto||(campo&&campo.value)||'').trim();if(q.length<3)return;
   fecharSugestoes();if(campo)campo.blur();
   // Vindo do campo do Explorar é conversa nova, aberta daquela aba.
-  if(!continua){BIA.turnos=[];BIA.conv=null;BIA.tela=telaAtual()}
+  if(!continua){BIA.turnos=[];BIA.tela=telaAtual()}
   // Pergunta que falhou não fica na conversa: sai pra dar lugar à nova tentativa.
   {const u=biaAtual();if(u&&u.estado!=='pronto')BIA.turnos.pop()}
   if(BIA.turnos.length>=BIA_MAX_TURNOS)BIA.turnos.shift();
@@ -273,18 +273,20 @@ async function biaBanco(metodo,consulta,corpo){
   }catch(e){return{ok:false,dados:null}}
 }
 // Uma gravação por vez, em fila: duas respostas seguidas não criam duas conversas.
-function biaGuardar(){BIA.fila=(BIA.fila||Promise.resolve()).then(biaGuardarJa).catch(()=>{})}
-async function biaGuardarJa(){
+// O id fica na PRÓPRIA conversa (30/12): guardado solto, o de uma gravação que
+// voltava depois de "Nova conversa" passava pra nova, que regravava a anterior.
+function biaGuardar(){const conversa=BIA.turnos;BIA.fila=(BIA.fila||Promise.resolve()).then(()=>biaGuardarJa(conversa)).catch(()=>{})}
+async function biaGuardarJa(conversa){
   if(BIA.histOk===false||!S.user)return;
   // A resposta que conversa (15/12) guarda também o texto, o tipo e as opções.
-  const turnos=BIA.turnos.filter(t=>t.estado==='pronto'&&t.d).map(t=>({q:t.q,d:Object.assign({etiquetas:(t.d.etiquetas||[]).slice(0,4),categoria:t.d.categoria||'food',lugares:(t.d.lugares||[]).slice(0,15)},
+  const turnos=conversa.filter(t=>t.estado==='pronto'&&t.d).map(t=>({q:t.q,d:Object.assign({etiquetas:(t.d.etiquetas||[]).slice(0,4),categoria:t.d.categoria||'food',lugares:(t.d.lugares||[]).slice(0,15)},
     t.d.tipo?{tipo:t.d.tipo,texto:String(t.d.texto||'').slice(0,700),opcoes:(t.d.opcoes||[]).slice(0,4)}:{})}));
   if(!turnos.length)return;
-  if(BIA.conv){await biaBanco('PATCH','id=eq.'+encodeURIComponent(BIA.conv),{turnos})}
+  if(conversa.id){await biaBanco('PATCH','id=eq.'+encodeURIComponent(conversa.id),{turnos})}
   else{
     const r=await biaBanco('POST','',{titulo:turnos[0].q.slice(0,80),turnos});
     const linha=r.ok&&(Array.isArray(r.dados)?r.dados[0]:r.dados);
-    if(linha&&linha.id)BIA.conv=linha.id;
+    if(linha&&linha.id)conversa.id=linha.id;
   }
   BIA.hist=null;
 }
@@ -306,7 +308,7 @@ function biaPintarHistorico(){
   else if(!l&&BIA.histOk!==false)h+=esqueleto('frase');
   else if(!l||!l.length)h+='<p class="bia-h-vazio">Suas conversas com o SpotAI aparecem aqui.</p>';
   else{
-    h+=l.map((c,i)=>'<button class="bia-h-linha'+(c.id===BIA.conv?' atual':'')+'" onclick="biaAbrirConversa('+i+')"><b>'+esc(c.titulo||'Conversa')+'</b><span>'+esc(timeAgo(c.updated_at))+'</span></button>').join('');
+    h+=l.map((c,i)=>'<button class="bia-h-linha'+(c.id===BIA.turnos.id?' atual':'')+'" onclick="biaAbrirConversa('+i+')"><b>'+esc(c.titulo||'Conversa')+'</b><span>'+esc(timeAgo(c.updated_at))+'</span></button>').join('');
     h+='<button class="bia-h-apagar" onclick="biaApagarHistorico()">Apagar histórico</button>';
   }
   box.innerHTML=h;hydrateIcons(box);
@@ -314,12 +316,12 @@ function biaPintarHistorico(){
 async function biaAbrirConversa(i){
   const c=(BIA.hist||[])[i];if(!c)return;
   closeOv('ov-biahist');
-  if(c.id===BIA.conv&&BIA.turnos.length)return;
+  if(c.id===BIA.turnos.id&&BIA.turnos.length)return;
   const r=await biaBanco('GET','id=eq.'+encodeURIComponent(c.id)+'&select=id,turnos');
   const linha=r.ok&&Array.isArray(r.dados)&&r.dados[0];
   if(!linha||!Array.isArray(linha.turnos)){toast('Não carregou','Confere a conexão e tenta de novo.');return}
-  BIA.conv=linha.id;
   BIA.turnos=linha.turnos.filter(t=>t&&t.q&&t.d&&Array.isArray(t.d.lugares)).slice(-BIA_MAX_TURNOS).map(t=>({q:String(t.q),estado:'pronto',d:t.d}));
+  BIA.turnos.id=linha.id;
   BIA.vaiPro='fim';biaPintar();
   plnSpotsDeles().then(l=>{BIA.deles=l||[];biaPintar()}).catch(()=>{});
 }
@@ -327,7 +329,7 @@ async function biaApagarHistorico(){
   if(!await confirmar('Apagar histórico?','Todas as suas conversas com o SpotAI saem da sua conta. Não dá pra desfazer.','Apagar'))return;
   const r=await biaBanco('DELETE','user_id=eq.'+encodeURIComponent(S.user.id));
   if(!r.ok){toast('Não apagou','Confere a conexão e tenta de novo.');return}
-  BIA.hist=[];BIA.conv=null;BIA.turnos=[];
+  BIA.hist=[];BIA.turnos=[];
   biaPintarHistorico();biaPintar();
 }
 // A abertura: a marca, a pergunta e três sugestões. A do meio é a próxima
