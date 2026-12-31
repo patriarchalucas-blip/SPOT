@@ -4216,7 +4216,7 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 </div>
 
 <script src="/app/cidade.js?v=dc6f0c1932"></script>
-<script src="/app/adicionar.js?v=5ca52be7d0"></script>
+<script src="/app/adicionar.js?v=7125975187"></script>
 <script src="/app/spotai.js?v=f986b774cb"></script>
 <script src="/app/movimento.js?v=37a3b7b281"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
@@ -13850,6 +13850,95 @@ async function buscarCidades(t,vivo){
 function textoDaFalhaAoSalvar(data){
   return data==='sem_pais'?'Não achei em que país fica. Abra a ficha e salve por lá.':'Confere a conexão e tenta de novo.';
 }
+// ═══ UMA PORTA SÓ PRA CRIAR SPOT (30/12/2026) ═══
+// Um restaurante de Lisboa entrou DUAS vezes no banco, 11 s de diferença, com
+// a mesma resenha. O banco gravou o 1º pedido, a resposta se perdeu no
+// caminho de volta (rede de viagem, app indo pro fundo), o app disse "Não
+// salvou" e o 2º toque gravou de novo. O app não tinha como saber que o 1º
+// entrou, e o banco não tinha como saber que o 2º era o mesmo.
+//
+// A regra: quem escolhe o id do spot é o app, ANTES de mandar, e o mesmo
+// lugar usa o mesmo id até o app ser recarregado. Repetir o pedido deixa de
+// criar outra linha: o banco recusa o id repetido (23505) e o app fica com a
+// linha que já estava lá.
+//   · dois pedidos do mesmo lugar ao mesmo tempo viram um só (o 2º recebe a
+//     resposta do 1º), venham da folha, do + do Explorar ou de um amigo;
+//   · resposta perdida: o app confere na hora se a linha entrou e, se entrou,
+//     está salvo (antes dizia "Não salvou" de um spot que estava no banco);
+//   · nem conferir deu: o id fica guardado, e a próxima tentativa cai numa
+//     das duas de cima.
+// Toda criação de spot passa por aqui (saveSpot e salvarSpotDireto). Gravar
+// spot novo direto com dbInsert, fora desta porta, volta a duplicar no 2º
+// toque: tests/spot-uma-vez.test.js reprova.
+const SPOTS_NASCENDO=new Map(); // lugar → {id, indo}
+// Colunas que vieram de migração. Se o banco disser "coluna desconhecida", o
+// spot grava sem elas: perder o campo é melhor que perder o spot. Só nesse
+// erro (09/10): retentar em falha de rede duplicava o spot.
+const OPCIONAIS_DO_SPOT=['subcategory','phone','photo_author','photo_author_url','lat','lng','from_user_id','price_level','opening_hours','tipo'];
+function idNovo(){
+  try{return crypto.randomUUID()}catch(e){}
+  try{
+    const b=crypto.getRandomValues(new Uint8Array(16));
+    b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+    const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }catch(e){}
+  return ''; // sem como gerar: o banco escolhe o id, como sempre foi
+}
+// O mesmo lugar da mesma pessoa: nome + endereço (loja de rede em outro
+// endereço é outro lugar). A viagem fica de fora de propósito: ela é decidida
+// de novo a cada tentativa, e o lugar continua sendo o mesmo.
+function chaveDoSpotNovo(rec){
+  return [rec.user_id,chaveDeLugar(rec.name),chaveDeLugar(rec.address||rec.maps_url||rec.city)].join('|');
+}
+function criarSpot(rec){
+  const k=chaveDoSpotNovo(rec);
+  let e=SPOTS_NASCENDO.get(k);
+  if(!e){e={id:idNovo(),indo:null};SPOTS_NASCENDO.set(k,e)}
+  if(e.indo)return e.indo;
+  e.indo=gravarSpotNovo(e.id,rec).catch(x=>{console.error('criarSpot',x);return{data:null,error:ERRO_REDE}});
+  e.indo.then(()=>{e.indo=null});
+  return e.indo;
+}
+async function gravarSpotNovo(id,rec){
+  const linha=id?Object.assign({id},rec):Object.assign({},rec);
+  let{data,error}=await dbInsert('spots',linha);
+  const desconhecida=error&&error!==ERRO_REDE&&/42703|PGRST204/.test(String(error.code||'')+' '+String(error.message||''));
+  if(desconhecida&&OPCIONAIS_DO_SPOT.some(c=>linha[c]!=null)){
+    console.warn('insert sem colunas opcionais (migração ainda não rodou?)');
+    OPCIONAIS_DO_SPOT.forEach(c=>delete linha[c]);
+    ({data,error}=await dbInsert('spots',linha));
+  }
+  if(!error||!id)return{data,error};
+  // 23505 = esse id já está no banco: a tentativa anterior tinha entrado.
+  // Rede = não dá pra saber; pergunta ao banco antes de dizer que não salvou.
+  const repetido=error!==ERRO_REDE&&String(error.code||'')==='23505';
+  if(!repetido&&error!==ERRO_REDE)return{data,error};
+  const ja=await dbGet('spots','id=eq.'+encodeURIComponent(id)+'&select=*&limit=1');
+  if(falhou(ja)||!Array.isArray(ja)||!ja[0])return{data:null,error};
+  return{data:await acertarSpotQueJaEntrou(ja[0],rec),error:null};
+}
+// A tentativa anterior já tinha gravado. O que a pessoa mudou na folha entre
+// uma e outra (status, nota, frase) vale: é a última vontade dela. Mesmas
+// regras do "um spot por lugar": Quero ir não rebaixa um Fui, e campo vazio
+// não apaga o que já estava escrito.
+async function acertarSpotQueJaEntrou(ja,rec){
+  const muda={};
+  if(rec.status&&rec.status!==ja.status&&!(rec.status==='want'&&ja.status==='been'))muda.status=rec.status;
+  if(Number(rec.my_rating)>0&&Number(rec.my_rating)!==Number(ja.my_rating))muda.my_rating=rec.my_rating;
+  ['my_review','my_note'].forEach(c=>{if(rec[c]&&rec[c]!==ja[c])muda[c]=rec[c]});
+  if(!Object.keys(muda).length)return ja;
+  const r=await dbUpdate('spots',ja.id,muda);
+  if(!(r&&r.error))Object.assign(ja,muda);
+  return ja;
+}
+// O spot gravado entra na viagem da memória uma vez só (dois pedidos juntos
+// recebem a mesma linha).
+function porSpotNaViagem(t,data){
+  if(!t||!data)return;
+  if(!t._spots)t._spots=[];
+  if(!t._spots.some(x=>x.id===data.id))t._spots.push(data);
+}
 async function salvarSpotDireto(p,cat,status,avaliacao){
   let viagem=await viagemParaOLugar(p,false,status);
   // Sem país no lugar nem no endereço (06/10): pergunta ao Google antes de
@@ -13888,17 +13977,11 @@ async function salvarSpotDireto(p,cat,status,avaliacao){
     rec.photo_author=p.photo_author.nome;
     if(p.photo_author.url)rec.photo_author_url=p.photo_author.url;
   }
-  let{data,error}=await dbInsert('spots',rec);
-  // Mesma cascata do saveSpot: coluna de migração que ainda não rodou não
-  // pode custar o spot inteiro. Só em "coluna desconhecida" (09/10): em falha
-  // de rede, a 2ª tentativa duplicava o spot.
-  if(error&&error!==ERRO_REDE&&/42703|PGRST204/.test(String(error.code||'')+' '+String(error.message||''))&&(rec.subcategory||rec.phone||rec.photo_author||rec.lat!=null
-             ||rec.price_level!=null||rec.opening_hours||rec.from_user_id||rec.tipo)){
-    ['subcategory','phone','photo_author','photo_author_url','lat','lng','price_level','opening_hours','from_user_id','tipo'].forEach(k=>delete rec[k]);
-    ({data,error}=await dbInsert('spots',rec));
-  }
+  // criarSpot: a porta única (id escolhido aqui, repetição não duplica, e a
+  // cascata das colunas opcionais).
+  const{data,error}=await criarSpot(rec);
   if(error||!data){await desfazerViagemCriadaAgora(viagem);return null}
-  if(!viagem._spots)viagem._spots=[];viagem._spots.push(data);
+  porSpotNaViagem(viagem,data);
   spotPrioritario=data.id;
   return data;
 }

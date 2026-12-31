@@ -466,6 +466,14 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   rota (6 por hora por IP, 400 por dia), e passou dele ou deu falha vale o
   jeito antigo, que não afirma nada. Testes: `tests/como-entra.test.mjs`,
   `tests/erro-login.test.js`.
+- **Criar spot tem uma porta só (30/12)**: `criarSpot(rec)` no `index.html`,
+  usada pela folha (`saveSpot`) e pelo salvar sem folha (`salvarSpotDireto`).
+  O app escolhe o id do spot antes de mandar e usa o mesmo id pro mesmo lugar
+  (nome + endereço) até recarregar: resposta perdida seguida de outro toque, ou
+  dois pedidos juntos, não criam outra linha (o banco recusa o id repetido e o
+  app fica com a que já entrou). Nunca `dbInsert('spots')` direto. Testes:
+  `tests/spot-uma-vez.test.js` e a jornada 8 (9), que derruba a rede no caminho
+  de volta (`REDE` no `jornadas.mjs`).
 - **Folha Adicionar spot (14/12)**: fotos do lugar no topo, arrastar pro lado
   (até 5; só a 1ª baixa ao abrir, as outras quando a pessoa arrasta), o nome é
   o título, embaixo bairro e cidade (`bairroDosComponentes`), Quero ir | Fui,

@@ -194,6 +194,12 @@ const RECUSAS = [];       // escrita que o RLS falso recusou
 const ESCRITAS = [];      // PATCH em spots (pra depurar)
 let CONVITE_CONEXAO = '', CONSULTAS_CONEXAO = 0, LISTA_CONEXAO = null;
 let FALHA_STORAGE = false;   // true = a foto do armazenamento falha ao abrir
+// A rede que cai NO CAMINHO DE VOLTA (30/12/2026): o banco grava e a resposta
+// não chega ao aparelho. 'perde' = só a resposta do próximo POST em spots se
+// perde; 'fora' = ela se perde e, daí em diante, nenhum pedido ao banco passa
+// (até voltar a 'ok'). Foi assim que um spot entrou duas vezes no banco de
+// verdade: o app disse "Não salvou" e o 2º toque gravou de novo.
+let REDE = 'ok';
 
 function quemE(headers) {
   const h = headers.authorization || headers.Authorization || ''; const tk = h.replace(/^Bearer\s+/i, '');
@@ -233,6 +239,7 @@ function restResponde(metodo, tabela, qs, corpoTxt, headers) {
     const novas = [];
     for (const r of linhas) {
       if (!pol.por || !pol.por(u, r)) { RECUSAS.push({ u, tabela, r }); return j(403, { code: '42501', message: 'new row violates row-level security policy for table "' + tabela + '"' }) }
+      if (DB[tabela].concat(novas).some(x => x.id && x.id === r.id)) { if (ignora) continue; return j(409, { code: '23505', details: 'Key (id)=(' + r.id + ') already exists.', message: 'duplicate key value violates unique constraint "' + tabela + '_pkey"' }) }
       const un = UNICOS[tabela];
       if (un && DB[tabela].concat(novas).some(x => un.every(k => x[k] === r[k]))) { if (ignora) continue; return j(409, { code: '23505', message: 'duplicate key value violates unique constraint' }) }
       if (tabela === 'spots' && r.status === 'been') r.fui_em = agora();
@@ -386,7 +393,9 @@ async function trataPedido(pg, r) {
   let m = u.match(/supabase\.co\/rest\/v1\/([a-z_]+)(?:\/([^?]*))?\??(.*)$/);
   if (m) {
     const tabela = m[1], qs = m[1] === 'rpc' ? m[2] : m[3];
+    if (REDE === 'fora' && !(metodo === 'POST' && tabela === 'spots')) return r.abort('internetdisconnected');
     const res = restResponde(metodo, tabela, qs, r.postData(), h);
+    if (REDE !== 'ok' && metodo === 'POST' && tabela === 'spots') { if (REDE === 'perde') REDE = 'ok'; return r.abort('connectionreset') }
     if (res.status >= 400 && VERBOSO) console.log('   [' + pg.__nome + '] ' + metodo + ' ' + tabela + ' → ' + res.status + ' ' + res.body.slice(0, 120));
     return responde(res.status, res.body);
   }
@@ -1199,6 +1208,78 @@ for (const [termo, alvo, rot] of buscas6) {
 }
 confere(!/privaterelay|k3m9q2zz|p8w3n6tt/.test(await texto(pe, '#buscaPessoasRes') || ''), '(6) a busca não mostra o e-mail de retransmissão');
 ['E', 'F', 'H'].forEach(n => { const e = errosDe(PAGINAS[n]); confere(!e.length, 'sem erro de JS no aparelho ' + n, e) });
+
+// (9) O MESMO SPOT DUAS VEZES NO BANCO (30/12/2026). Uma pessoa salvou um
+// restaurante em Lisboa e ele entrou duas vezes, 11 s de diferença, com a
+// mesma resenha: o banco gravou, a resposta se perdeu no caminho, o app disse
+// "Não salvou" e o 2º toque gravou de novo. Aqui a rede faz exatamente isso.
+const linhasDe = nome => DB.spots.filter(s => s.user_id === E.id && s.name === nome);
+// Abre a folha de adicionar como a pessoa faz: + → busca → resultado.
+const abrirFolhaDe = async (busca, frase) => {
+  await ir(pe, `(()=>{${fechaTudo}goTo('dashboard');S.addTrip=null;abrirBuscaDeSpot();const i=document.getElementById('placeSearch');i.value=${JSON.stringify(busca)};searchPlaces(i.value)})()`, 300);
+  await ate(() => ev(pe, () => document.querySelectorAll('#searchResults .search-result').length), 4000);
+  await ir(pe, `document.querySelector('#searchResults .search-result').click()`, 300);
+  await ate(() => ev(pe, () => document.getElementById('ov-note').classList.contains('show')), 4000);
+  await ev(pe, frase => { setSpotStatus('been'); document.getElementById('noteField').value = frase }, frase);
+};
+// O toque de verdade no botão: botão travado não dispara nada.
+const tocarSalvar = (ms = 300) => ir(pe, `document.getElementById('saveSpotBtn').click()`, ms);
+const botaoSalvar = () => ev(pe, () => { const b = document.getElementById('saveSpotBtn'); return { travado: b.disabled, texto: b.textContent.trim() } });
+await adicionarSpot(pe, { busca: 'Pastéis de Belém', status: 'been', nota: 4, texto: 'vale a fila' });   // a viagem de Lisboa já existe
+confere(linhasDe('Pastéis de Belém').length === 1, '(9) preparo: um spot em Lisboa', linhasDe('Pastéis de Belém').length);
+errosDe(pe);
+
+// (9a) A rede cai inteira: a resposta se perde e nem dá pra conferir.
+await abrirFolhaDe('Cervejaria Ramiro', 'O bar é muito melhor que o restaurante.');
+REDE = 'fora';
+await tocarSalvar();
+await ate(async () => !(await botaoSalvar()).travado, 8000);
+confere(linhasDe('Cervejaria Ramiro').length === 1, '(9a) o banco gravou, mesmo com a resposta perdida', linhasDe('Cervejaria Ramiro').length);
+confere(/Não salvou/.test(await ultimoToast(pe)) && (await janelas(pe)).includes('ov-note'), '(9a) sem resposta e sem como conferir, o app avisa e a folha fica aberta', { toast: await ultimoToast(pe), janelas: await janelas(pe) });
+REDE = 'ok';
+await tocarSalvar();
+await ate(async () => !(await janelas(pe)).includes('ov-note'), 8000);
+confere(linhasDe('Cervejaria Ramiro').length === 1, '(9a) o 2º toque NÃO grava outra linha', linhasDe('Cervejaria Ramiro').map(s => s.id));
+confere(!(await janelas(pe)).includes('ov-note') && await tela(pe) === 'place', '(9a) o 2º toque fecha a folha e abre a ficha do spot', { janelas: await janelas(pe), tela: await tela(pe) });
+const naMemoria9a = await ev(pe, () => allSpotsFlat().filter(s => s.name === 'Cervejaria Ramiro').length);
+confere(naMemoria9a === 1, '(9a) e o app mostra um só', naMemoria9a);
+
+// (9b) Só a resposta se perde: o app confere sozinho e não manda tentar de novo.
+await abrirFolhaDe('Taberna da Rua das Flores', 'peça o prato do dia');
+await ev(pe, () => { document.getElementById('toastTitle').textContent = '' });   // o "Não salvou" do (9a) ainda está escrito lá
+REDE = 'perde';
+await tocarSalvar();
+await ate(async () => !(await janelas(pe)).includes('ov-note') || !(await botaoSalvar()).travado, 8000);
+confere(linhasDe('Taberna da Rua das Flores').length === 1 && !(await janelas(pe)).includes('ov-note') && !/Não salvou/.test(await ultimoToast(pe)),
+  '(9b) resposta perdida com a rede de pé: salvo de primeira, sem "Não salvou"', { linhas: linhasDe('Taberna da Rua das Flores').length, janelas: await janelas(pe), toast: await ultimoToast(pe) });
+REDE = 'ok';
+
+// (9c) Mudou a frase entre uma tentativa e outra: vale a última. A viagem
+// já existe (como no caso real): sem ela, é a criação da viagem que falha.
+DB.trips.push({ id: uuid(), user_id: E.id, name: 'Espanha', destinations: ['Espanha'], dates: '', status: 'done', initial_city: 'Madri', privada: false, proxima: false, created_at: agora() });
+await ir(pe, `(async()=>{goTo('dashboard');await loadDashboard()})()`, 600);
+await abrirFolhaDe('Casa Lucio', 'primeira frase');
+REDE = 'fora';
+await tocarSalvar();
+await ate(async () => !(await botaoSalvar()).travado, 8000);
+REDE = 'ok';
+await ev(pe, () => { document.getElementById('noteField').value = 'segunda frase' });
+await tocarSalvar();
+await ate(async () => !(await janelas(pe)).includes('ov-note'), 8000);
+confere(linhasDe('Casa Lucio').length === 1 && linhasDe('Casa Lucio')[0].my_review === 'segunda frase', '(9c) uma linha só, com a frase da última tentativa', linhasDe('Casa Lucio').map(s => s.my_review));
+
+// (9d) Dois toques juntos no mesmo lugar por um caminho sem folha (o + do
+// Explorar, o salvar do amigo): cada tela trava o seu botão, a regra não pode
+// depender disso. Espera a recarga do salvar anterior acabar: uma carga que
+// saiu antes troca S.trips e levaria embora o que este passo põe na memória.
+await sossego(pe);
+const juntos = await ev(pe, async () => {
+  const p = { name: 'Ponto Final', address: 'Rua do Ginjal 72, Lisboa, Portugal', city: 'Lisboa', country: 'Portugal', maps_url: 'https://maps.google.com/?cid=1', lat: 38.73, lng: -9.13 };
+  const [a, b] = await Promise.all([salvarSpotDireto(p, 'food', 'want', ''), salvarSpotDireto(Object.assign({}, p), 'food', 'want', '')]);
+  return { a: a && a.id, b: b && b.id, memoria: allSpotsFlat().filter(s => s.name === 'Ponto Final').length };
+});
+confere(linhasDe('Ponto Final').length === 1 && juntos.a && juntos.a === juntos.b && juntos.memoria === 1, '(9d) dois pedidos juntos do mesmo lugar viram um spot só', { banco: linhasDe('Ponto Final').length, juntos });
+{ const e = errosDe(pe).filter(x => !/dbInsert (rede|error)|dbGet rede|Failed to fetch/.test(x)); confere(!e.length, '(9) sem erro de JS no aparelho E', e) }
 
 // ═══ JORNADA 9 · convite aberto antes de instalar o app (08/10) ═══
 // A família do sócio do Lucas: o Elton mandou o link, cada um abriu no Safari,

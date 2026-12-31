@@ -72,9 +72,10 @@ test('a proxima pagina entra no fim, sem repetir lugar, e para quando o Google p
 test('a foto abre a pagina do lugar em previa; Fui so escolhe, o botao Salvar grava e abre o spot', async () => {
   A.avaliar("S.user={id:'eu',email:'l@x.z'};S.profile={};S.trips=[]");
   A.avaliar("EXPLORE.cat='food';EXPLORE.items=[{name:'Mocotó',address:'Av. X, 1 - Vila Medeiros, São Paulo - SP, Brasil',city:'São Paulo',country:'Brasil',rating:'4.6',phone:'(11) 2951-3056',website_url:'',maps_url:''}]");
-  const gravados = []; let abriu = null;
+  const gravados = [], devolvidos = []; let abriu = null;
   const voltas = [
-    trocar(A, 'dbInsert', async (t, obj) => { gravados.push([t, obj]); return { error: null, data: Object.assign({ id: 'sp' + gravados.length }, obj) } }),
+    // O id do spot novo quem escolhe é o app (criarSpot, 30/12): o banco devolve o que recebeu.
+    trocar(A, 'dbInsert', async (t, obj) => { gravados.push([t, obj]); const data = Object.assign({ id: 'sp' + gravados.length }, obj); devolvidos.push([t, data.id]); return { error: null, data } }),
     trocar(A, 'toast', () => {}), trocar(A, 'loadDashboard', () => {}), trocar(A, 'renderExploreResults', () => {}),
     trocar(A, 'resolverCidadeDoSpot', async (p) => p.city || ''),
     trocar(A, 'goTo', () => {}),
@@ -92,7 +93,7 @@ test('a foto abre a pagina do lugar em previa; Fui so escolhe, o botao Salvar gr
     const spot = gravados.find(([t]) => t === 'spots');
     assert.ok(spot, 'nao salvou');
     assert.strictEqual(spot[1].status, 'been');
-    assert.ok(abriu && abriu.startsWith('sp'), 'nao abriu o spot salvo');
+    assert.ok(abriu && abriu === devolvidos.find(([t]) => t === 'spots')[1], 'nao abriu o spot salvo');
   } finally { voltas.forEach((x) => x()) }
 });
 

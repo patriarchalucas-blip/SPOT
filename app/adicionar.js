@@ -375,30 +375,16 @@ async function resolverCidadeDoSpot(p,trip){
     const r=Object.keys(patch).length?await dbUpdate('spots',existente.id,patch):null;
     if(r&&r.error)error=r.error;
     else{Object.assign(existente,patch);data=existente;atualizou=true}
-  }else ({data,error}=await dbInsert('spots',rec));
-  // A coluna subcategory vem da migração 009. Se ela ainda não foi rodada, o
-  // Postgres recusa o insert INTEIRO por causa de uma coluna desconhecida — e
-  // o spot não seria salvo. Retenta sem ela: perder a subcategoria é bem
-  // melhor que perder o spot. Mesmo espírito da cascata do createTrip.
-  // Colunas que vêm de migração: se ela ainda não rodou, o Postgres recusa o
-  // insert INTEIRO por causa de uma coluna desconhecida e o spot não seria
-  // salvo. Retenta sem os opcionais — perder o campo é melhor que perder o spot.
-  // Só quando o banco disse "coluna desconhecida" (09/10): retentar em falha de
-  // rede duplicava o spot quando o 1º insert tinha entrado e só a resposta se
-  // perdeu — e a cópia vinha sem coordenada nem tipo.
-  const colunaDesconhecida=error&&error!==ERRO_REDE&&/42703|PGRST204/.test(String(error.code||'')+' '+String(error.message||''));
-  if(!atualizou&&!existente&&colunaDesconhecida&&(rec.subcategory||rec.phone||rec.photo_author||rec.lat!=null
-             ||rec.from_user_id||rec.price_level!=null||rec.opening_hours)){
-    console.warn('insert sem colunas opcionais (migração 009/010/023/024 ainda não rodou?)');
-    delete rec.subcategory;delete rec.phone;delete rec.photo_author;delete rec.photo_author_url;
-    delete rec.lat;delete rec.lng;
-    delete rec.from_user_id;delete rec.price_level;delete rec.opening_hours;delete rec.tipo;
-    ({data,error}=await dbInsert('spots',rec));
   }
+  // Spot novo passa pela porta única (criarSpot, no index.html): o id é
+  // escolhido aqui, então tocar de novo depois de uma resposta perdida não
+  // cria outra linha (30/12), e é ela que retenta sem as colunas opcionais
+  // quando a migração ainda não rodou.
+  else ({data,error}=await criarSpot(rec));
   if(!error&&data){
     // ✓ Salvo no próprio botão, um instante antes de a folha fechar.
     await progressoNoBotao(addAnother?btn2:btn,'feito');
-    if(!atualizou){if(!t._spots)t._spots=[];t._spots.push(data)}
+    if(!atualizou)porSpotNaViagem(t,data);
     // spot_fotos (a foto da nota entra no carrossel) vai POR TRÁS: não precisa
     // dela pra confirmar, e falhar não desfaz o spot. A foto já está em
     // rec.photo_url, então o spot aparece com ela mesmo sem esta linha.
