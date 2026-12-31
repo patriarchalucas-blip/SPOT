@@ -3534,7 +3534,7 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 <link rel="stylesheet" href="/app/spotai.css?v=e3baaaf95e">
 <link rel="stylesheet" href="/app/movimento.css?v=50b009a902">
 <link rel="stylesheet" href="/app/onboarding.css?v=1de6591474">
-<link rel="stylesheet" href="/app/login.css?v=419e74e02e">
+<link rel="stylesheet" href="/app/login.css?v=448ca52a4a">
 </head>
 <body>
 
@@ -3625,8 +3625,8 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
       <div class="auth-error" id="authError"></div>
       <div class="lg-ou"><span></span>ou continue com<span></span></div>
       <div class="lg-sociais" id="loginButtons">
-        <button class="lg-social" onclick="signInApple()" aria-label="Continuar com a Apple"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.49 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.21-2.98.8-.94 2.14-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.29-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.61 0 2.89.06 4.37 2.19-.13.09-2.38 1.37-2.38 4.19 0 3.26 2.85 4.42 2.96 4.45z"/></svg></button>
-        <button class="lg-social" onclick="signInGoogle()" aria-label="Continuar com Google"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.07 5.07 0 01-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 001 12c0 1.78.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></button>
+        <button class="lg-social" data-entra="apple" onclick="signInApple()" aria-label="Continuar com a Apple"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.49 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.21-2.98.8-.94 2.14-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.29-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.61 0 2.89.06 4.37 2.19-.13.09-2.38 1.37-2.38 4.19 0 3.26 2.85 4.42 2.96 4.45z"/></svg></button>
+        <button class="lg-social" data-entra="google" onclick="signInGoogle()" aria-label="Continuar com Google"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.07 5.07 0 01-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11 11 0 001 12c0 1.78.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg></button>
       </div>
       <div class="lg-trocar"><span id="lgPergunta">Novo aqui?</span><button type="button" id="authToggleText" onclick="toggleAuthMode()">Criar conta</button></div>
       <div class="login-moderacao">O Spot não tolera conteúdo ofensivo nem usuários abusivos.</div>
@@ -4220,7 +4220,7 @@ body:has(.overlay.show) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px)
 <script src="/app/spotai.js?v=f986b774cb"></script>
 <script src="/app/movimento.js?v=37a3b7b281"></script>
 <script src="/app/onboarding.js?v=efe9f05d42"></script>
-<script src="/app/login.js?v=ad6b61905d"></script>
+<script src="/app/login.js?v=de153a9316"></script>
 <script src="/app/explorar.js?v=1f0760fa7b"></script>
 <script>
 /* ═══ O SPOT É SÓ O APP (05/10) ═══
@@ -7476,9 +7476,13 @@ async function init(){
 function signInGoogle(){return signInOAuth('google')}
 async function signInOAuth(provedor){
   if(!sb)return;
+  // A folha acabou de dizer "essa conta entra com o Google" (30/12): o e-mail
+  // digitado vai junto, pro Google abrir JÁ nessa conta. Sem isso a pessoa
+  // escolhe o outro Gmail do aparelho e nasce mais uma conta vazia.
+  const comDica=dicaDaContaGoogle(provedor);
 
   if(!naCasca()){
-    const{error}=await sb.auth.signInWithOAuth({provider:provedor,options:{redirectTo:window.location.origin+'/'}});   // com a barra: casa com "https://.../**" da lista do Supabase (06/11, prévia)
+    const{error}=await sb.auth.signInWithOAuth({provider:provedor,options:Object.assign({redirectTo:window.location.origin+'/'},comDica)});   // com a barra: casa com "https://.../**" da lista do Supabase (06/11, prévia)
     if(error)showAuthErr(error.message);
     return;
   }
@@ -7488,10 +7492,10 @@ async function signInOAuth(provedor){
   // porque muda entre o app publicado e o app de teste pelo Expo Go.
   const{data,error}=await sb.auth.signInWithOAuth({
     provider:provedor,
-    options:{
+    options:Object.assign({
       redirectTo:window.enderecoDeVoltaDoLogin||'spot://auth',
       skipBrowserRedirect:true
-    }
+    },comDica)
   });
   if(error||!data||!data.url){showAuthErr((error&&error.message)||'Não deu pra abrir o login.');return}
   // Passa por meuspot.app/entrar antes do Supabase: o iOS pergunta "Spot
@@ -7618,28 +7622,9 @@ function problemaNaSenha(pw){
 //
 // O fluxo tem duas pontas. Aqui pede o e-mail. A pessoa clica no link que
 // chega, volta pro app já com sessão em modo de recuperação, e o evento
-// PASSWORD_RECOVERY abre a ficha de senha nova.
+// PASSWORD_RECOVERY abre a ficha de senha nova. O pedido em si
+// (pedirRecuperacao) mora em app/login.js desde 30/12.
 let emRecuperacao=false;
-
-async function pedirRecuperacao(){
-  const email=document.getElementById('authEmail').value.trim();
-  if(!email){showAuthErr('Escreve seu e-mail primeiro, aí eu mando o link.');return}
-  const link=document.getElementById('linkEsqueci');
-  const antes=link.innerHTML;
-  link.innerHTML='<span>Enviando...</span>';link.style.pointerEvents='none';
-  let erro=null;
-  try{
-    const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
-    erro=r&&r.error;
-  }catch(e){erro=e}
-  link.innerHTML=antes;link.style.pointerEvents='';
-  // Teto diário de e-mail (22/12): "alguns minutos" não resolve; diz o caminho.
-  if(erro){showAuthErr(/error sending|rate limit/i.test(String((erro&&erro.message)||''))?ERRO_ENVIO_EMAIL:'Não consegui enviar agora. Tenta de novo em alguns minutos.');return}
-  hideAuthErr();
-  // Resposta igual exista ou não a conta: dizer "esse e-mail não tem conta"
-  // entrega pra qualquer um quem está cadastrado.
-  toast('Link enviado','Se existir conta com esse e-mail, o link chega em instantes.','check');
-}
 
 function abrirNovaSenha(){
   emRecuperacao=true;
@@ -7724,6 +7709,12 @@ async function handleAuth(){
     showAuthErr('Não consegui falar com o servidor. Confere a conexão: algumas redes de empresa ou de hotel bloqueiam o Spot. Tenta no 4G.');
     destravar();return;
   }
+  // Senha recusada numa conta que entra com Google ou Apple (30/12): "e-mail
+  // ou senha errados" mandava a pessoa atrás de uma senha que nunca existiu.
+  if(r.error&&authMode==='signin'&&/invalid login credentials/i.test(r.error.message||'')){
+    const como=await comoEntra(email);
+    if(como==='google'||como==='apple'){avisarEntradaCerta(como);destravar();return}
+  }
   if(r.error){showAuthErr(r.error.message);btn.disabled=false;btn.textContent=authMode==='signup'?'Criar conta':'Entrar';return}
   if(authMode==='signup'&&!r.data.session){
     // Cadastro num email que JÁ TEM conta não devolve erro: o Supabase esconde
@@ -7769,6 +7760,7 @@ function traduzirErroAuth(msg){
 }
 function showAuthErr(m){
   const e=document.getElementById('authError');
+  apagarEntradaCerta();
   const t=traduzirErroAuth(m);
   e.textContent=t;
   // E-mail não confirmado: o caminho é reenviar o link, e sem o botão a
@@ -7798,7 +7790,7 @@ function mostrarErroAmigo(m){
   e.textContent=m||'';
   e.classList.toggle('show',!!m);
 }
-function hideAuthErr(){document.getElementById('authError').classList.remove('show')}
+function hideAuthErr(){document.getElementById('authError').classList.remove('show');apagarEntradaCerta()}
 async function signOut(){
   // Sair tem volta (é só entrar de novo): confirma num toque, sem segurar.
   if(!await confirmar('Sair do Spot?','','Sair',true))return;

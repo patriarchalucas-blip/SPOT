@@ -1437,3 +1437,15 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Escolhas minhas, avisadas a ele antes de rodar: prato de quem não é amigo só vira sugestão com 2 pessoas ou mais (o critério dos Hotspots; os dos amigos aparecem sempre, pela regra da linha), e quem bloqueou ou foi bloqueado não conta.
 - O ensaio (`_local/ensaio-049/`, 48 checagens) pegou três furos antes de rodar: prato vazio passava, quebra de linha dentro do prato passava, e no empate de grafia saía a toda maiúscula ("TIRAMISÙ!" em vez de "Tiramisù").
 - Falta no app: o campo na ficha (Gastronomia com Fui), os pratos no cartão do amigo, a linha "você e Ana indicam", tradução e testes. Pra depois: o SpotAI responder "o que pedir no X" e o campo na folha Adicionar.
+
+## 30/12/2026 — "Esqueci a senha" passa a dizer a verdade
+
+- O Lucas: a tia dele, viajando, "esqueceu a senha", tocou em esqueci minha senha "mas não chegou email pra ela (dor antiga já, nem no spam)".
+- O que o banco mostrou: a conta dela (30 spots, 13 viagens) foi criada com o Google em 26/08, num e-mail de trabalho, e nunca teve senha. O pedido de recuperação nunca chegou ao e-mail da conta (`recovery_sent_at` vazio): ela digitou outro. O app respondia "Link enviado" pra qualquer e-mail, de propósito (não revelar quem tem cadastro). Sem resposta, ela entrou pela Apple e depois pelo Google com o Gmail pessoal: duas contas vazias novas na mesma noite. Com ela, já eram 3 pessoas com conta duplicada por isso.
+- O envio de e-mail em si funciona: pedido de recuperação pra conta do próprio Lucas saiu na hora (200, `recovery_sent_at` gravado); SPF, DKIM e DMARC do domínio conferidos. Não deu pra ver entrega/spam: a chave do Resend que há em `_local` só envia.
+- Decisão do Lucas ("Pode fazer"): o app diz a verdade, aceitando que dá pra descobrir se um e-mail tem conta. A alternativa (só mudar o texto do aviso, sem revelar nada) ficou de fora.
+- Feito: rota `/api/como-entra` (uma palavra: senha, google, apple, sem_conta ou nao_sei; acha a conta pela API de administração do Supabase com o e-mail exato; teto de 6 por hora por IP e 400 por dia, IP nunca cru no KV). Na folha: "Não achei conta com esse e-mail...", "Essa conta entra com o Google." com o quadrado certo aceso, e o mesmo aviso quando a senha é recusada numa conta do Google/Apple. Qualquer falha ou teto cai no comportamento antigo.
+- No meio da conversa ela tocou no Google e escolheu o Gmail errado (a terceira conta). Por isso o quadrado aceso manda o e-mail digitado como dica (`login_hint`) e o Google abre direto na conta certa.
+- Ela acabou entrando na conta certa às 21:09 (lembrou a senha do Google do trabalho). As duas contas vazias de 30/12 ficaram no banco; juntar os logins nelas na conta certa (mudar o dono de duas linhas de `auth.identities` e apagar as vazias) foi ensaiado em transação desfeita e NÃO foi rodado: espera o Lucas.
+- Visto de passagem, sem mexer: o primeiro spot que ela salvou entrou duas vezes, com 11 s de diferença: salvar aceita toque duplo.
+- De passagem: `pedirRecuperacao` saiu do `index.html` pra `app/login.js`.

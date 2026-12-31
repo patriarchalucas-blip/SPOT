@@ -233,7 +233,8 @@ Autocomplete barato), `places` (busca de texto, cota mensal), `busca-ia` (SpotAI
 `importar` (colar notas → lugares). Outros: `mapa`, `mapa-chave`, `climate`,
 `find-instagram` (Brave, pago), `pais`, `posicao`, `lista` (link `/l/`),
 `convite-conexao`, `notificar`, `denuncia-aviso`, `apple`, `erro`, `versao` (a
-casca recarrega quando o site muda), `hotspots`, `quiz`, `robos`, `socios-pulso`. Páginas: `functions/l/`,
+casca recarrega quando o site muda), `hotspots`, `quiz`, `robos`, `socios-pulso`, `como-entra` (pública, antes do
+login: por onde a conta de um e-mail entra; só a service key lê as contas). Páginas: `functions/l/`,
 `functions/c/`, `functions/q/`, `entrar.js` (login Google no iPhone).
 **Toda rota que gasta cota pede login** (`_auth.js`) e grava no KV por `_kv.js`
 (nunca derruba a resposta).
@@ -441,14 +442,25 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   **Adicionar spot** (`app/adicionar.js` com escolher o lugar, folha e salvar;
   `app/adicionar.css` só da folha; 14/12). Classes da folha usam `nv-`: o
   `ad-` já é da folha de adicionar do + (`#ov-adicionar`).
-  **Folha de entrar** (`app/login.js`, `app/login.css`, 20/12; `handleAuth`,
-  `pedirRecuperacao` e `authMode` seguem no `index.html`).
+  **Folha de entrar** (`app/login.js`, `app/login.css`, 20/12; `handleAuth` e
+  `authMode` seguem no `index.html`; `pedirRecuperacao` foi pra lá em 30/12).
 - **Entrada do app (20/12, do vídeo do Duet)**: a abertura nativa sai como
   cortina em 3 camadas de verde com borda em onda (`Abertura.js`; com Reduzir
   movimento, só apaga). A folha de entrar é feita de 3 ondas que sobem; email e
   senha na frente, Apple e Google em dois quadrados só com ícone. "Bem-vindo de
   volta" só com a marca `spot_ja_entrou` (gravada ao logar, sobrevive ao Sair);
   quem nunca entrou vê "Seus lugares, sua voz.". Criar conta rola as ondas.
+- **"Esqueci a senha" diz a verdade (30/12, decisão do Lucas)**: antes de mandar
+  o link, a folha pergunta a `/api/como-entra` por onde a conta daquele e-mail
+  entra. Sem conta: "Não achei conta com esse e-mail". Conta do Google ou da
+  Apple (não há senha pra recuperar): "Essa conta entra com o Google." e o
+  quadrado certo acende (`avisarEntradaCerta`, `.lg-social.chama`); tocar no
+  Google aceso leva o e-mail como dica (`login_hint`), pra não cair no outro
+  Gmail do aparelho. Senha recusada numa conta do Google/Apple diz o mesmo.
+  O custo aceito: dá pra descobrir se um e-mail tem conta; o freio é o teto da
+  rota (6 por hora por IP, 400 por dia), e passou dele ou deu falha vale o
+  jeito antigo, que não afirma nada. Testes: `tests/como-entra.test.mjs`,
+  `tests/erro-login.test.js`.
 - **Folha Adicionar spot (14/12)**: fotos do lugar no topo, arrastar pro lado
   (até 5; só a 1ª baixa ao abrir, as outras quando a pessoa arrasta), o nome é
   o título, embaixo bairro e cidade (`bairroDosComponentes`), Quero ir | Fui,
