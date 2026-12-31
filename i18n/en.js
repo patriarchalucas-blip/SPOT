@@ -74,7 +74,7 @@ window.SPOT_EN = {
   'Não foi possível salvar o tipo. Falta rodar a migração 009?': "Couldn't save the type.",
 
   // ── continentes ──
-  'Europa': 'Europe', 'América do Sul': 'South America', 'América do Norte': 'North America', 'Ásia': 'Asia', 'África': 'Africa',
+  'Europa': 'Europe', 'América do Sul': 'South America', 'América do Norte': 'North America', 'América Central': 'Central America', 'Ásia': 'Asia', 'África': 'Africa',
   'Oceania': 'Oceania', 'Antártida': 'Antarctica',
 
   // ── meses ──

@@ -293,6 +293,11 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   (`paisPeloNome`, sem lista de apelidos). Em 24/12 o banco foi varrido e
   corrigido; a Central ignora país fora da lista. Testes:
   `tests/pais-do-google.test.js`.
+- **Continente é o `region` do `COUNTRIES`**, na divisão que se aprende no
+  Brasil (30/12): América do Norte (Canadá, EUA, México, Groenlândia, Bermuda,
+  São Pedro e Miquelon), **América Central** (o istmo e o Caribe) e América do
+  Sul. Pílulas do "+ País", listas, pastas de viagem e o placar "continentes"
+  saem desse campo: México + Costa Rica contam 2.
 - Oregon (`kzidnilsyrvauzgelsqd`), o banco antigo, foi **apagado em 10/12/2026** com o OK do Lucas. A cópia dele está em `_local/migracao/`.
 
 ## Design atual: a "noite verde" (desde 18/11/2026)

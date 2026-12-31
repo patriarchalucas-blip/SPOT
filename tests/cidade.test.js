@@ -100,6 +100,20 @@ test('todo pais de COUNTRIES tem nome geografico pro mapa e bandeira', () => {
   assert.strictEqual(quebrados.length, 0, 'paises sem bandeira, regiao ou nome geografico: ' + quebrados.join(', '));
 });
 
+test('America Central e continente proprio: o istmo e o Caribe saem da America do Norte', () => {
+  // 30/12: o Lucas estranhou Cuba embaixo de "América do Norte". Vale a divisão
+  // que se aprende no Brasil (Norte, Central e Sul), e ela conta no placar.
+  const regiao = (n) => A.avaliar('regionFor(' + JSON.stringify(n) + ')');
+  ['Costa Rica', 'Panamá', 'Guatemala', 'Belize', 'Cuba', 'Jamaica', 'República Dominicana', 'Aruba', 'Trinidade e Tobago']
+    .forEach(n => assert.strictEqual(regiao(n), 'América Central', n));
+  ['Canadá', 'Estados Unidos', 'México', 'Groenlândia', 'Bermuda']
+    .forEach(n => assert.strictEqual(regiao(n), 'América do Norte', n));
+  // O placar conta continentes pelo mesmo campo: México + Costa Rica = 2.
+  assert.strictEqual(new Set(['México', 'Costa Rica'].map(regiao)).size, 2);
+  // E a aba de viagens sabe onde pôr a pasta nova.
+  assert.ok(A.avaliar('REGION_ORDER').includes('América Central'));
+});
+
 // ── metropole fatiada em distritos ───────────────────────────────────────────
 
 
