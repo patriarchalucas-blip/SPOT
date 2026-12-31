@@ -265,6 +265,13 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
   juntos; conferência 5/5 true, ensaio em `_local/ensaio-047/`).
   **048 rodada em 29/12** (o "Não recomendo" saiu: `skip` virou `been` e o
   banco recusa status fora de want/been; ensaio em `_local/ensaio-048/`).
+  **049 rodada em 30/12** (`spots.pratos`: até 3 pratos indicados no spot, 40
+  letras cada; e `pratos_do_lugar(lugar, cidade)`, que devolve só o prato e
+  quantas pessoas indicaram, a partir de 2 pessoas e sem bloqueado, pra sugerir
+  enquanto a pessoa digita; conferência 6/6 true, ensaio em
+  `_local/ensaio-049/`). **O campo "Peça" ainda não está no app**: desenho
+  fechado na prancha claude.ai/artifact/5NudnaQw3Y9U2euBazk7UG (Opção 1, com
+  sugestão), só em Gastronomia com Fui e opcional.
   Trocar `status` por SQL dispara o gatilho `spots_fui_em`, que carimba
   `fui_em` = agora e joga o spot no topo da Atividade dos amigos: desligar o
   gatilho dentro da transação, como a 048 fez. Toda migração nova:
