@@ -200,6 +200,7 @@ let FALHA_STORAGE = false;   // true = a foto do armazenamento falha ao abrir
 // (até voltar a 'ok'). Foi assim que um spot entrou duas vezes no banco de
 // verdade: o app disse "Não salvou" e o 2º toque gravou de novo.
 let REDE = 'ok';
+let SEGURA = null;   // promessa: o PATCH de spots só segue quando ela resolver (rede lenta)
 
 function quemE(headers) {
   const h = headers.authorization || headers.Authorization || ''; const tk = h.replace(/^Bearer\s+/i, '');
@@ -394,6 +395,7 @@ async function trataPedido(pg, r) {
   if (m) {
     const tabela = m[1], qs = m[1] === 'rpc' ? m[2] : m[3];
     if (REDE === 'fora' && !(metodo === 'POST' && tabela === 'spots')) return r.abort('internetdisconnected');
+    if (SEGURA && metodo === 'PATCH' && tabela === 'spots') await SEGURA;
     const res = restResponde(metodo, tabela, qs, r.postData(), h);
     if (REDE !== 'ok' && metodo === 'POST' && tabela === 'spots') { if (REDE === 'perde') REDE = 'ok'; return r.abort('connectionreset') }
     if (res.status >= 400 && VERBOSO) console.log('   [' + pg.__nome + '] ' + metodo + ' ' + tabela + ' → ' + res.status + ' ' + res.body.slice(0, 120));
@@ -644,6 +646,50 @@ confere(tripPortugal && tripPortugal.name === 'Portugal' && !tripPortugal.privad
 r = await adicionarSpot(pa, { busca: 'Cervejaria Ramiro', status: 'want', texto: 'ir no almoço' });
 const spRamiro = r.spot;
 confere(spRamiro && spRamiro.status === 'want' && spRamiro.trip_id === (tripPortugal || {}).id, 'A salva Ramiro como Quero ir na viagem Portugal', r.erro || spRamiro);
+// O texto da ficha não se perde com a rede ruim (01/01/2027).
+{
+  const escreve = t => ev(pa, t => { const c = document.getElementById('fiCampo'); c.value = t; c.dispatchEvent(new Event('input', { bubbles: true })) }, t);
+  const ficha = () => ev(pa, () => ({ campo: document.getElementById('fiCampo').value, fui: document.getElementById('t-been').classList.contains('on'), dica: document.getElementById('fiDica').style.display !== 'none' }));
+  const abre = id => ir(pa, `(()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));openPlace('${id}','profile')})()`, 300);
+  const noBanco = () => DB.spots.find(s => s.id === spRamiro.id);
+  await abre(spRamiro.id);
+  REDE = 'fora';
+  await escreve('sem sinal no metrô');
+  await ir(pa, `setStatus('been')`, 400);
+  let f = await ficha();
+  confere(f.campo === 'sem sinal no metrô' && !f.fui && f.dica, 'Fui sem rede: volta pra Quero ir com o texto digitado e avisa', f);
+  await abre(spTaberna.id);
+  f = await ficha();
+  confere(f.campo === 'Petiscos no balcão' && !f.dica, 'o texto que não gravou não aparece em outro spot', f);
+  await abre(spRamiro.id);
+  f = await ficha();
+  confere(f.campo === 'sem sinal no metrô', 'abrir a ficha de novo ainda mostra o texto', f);
+  REDE = 'ok';
+  await ev(pa, () => window.dispatchEvent(new Event('online')));
+  await ate(() => noBanco().my_note === 'sem sinal no metrô', 5000);
+  f = await ficha();
+  confere(noBanco().my_note === 'sem sinal no metrô' && !f.dica, 'a rede voltou: grava sozinho e o aviso some', { n: noBanco().my_note, f });
+  // Rede lenta: escreve já em "Fui" antes de o banco confirmar o Fui.
+  let solta; SEGURA = new Promise(ok => { solta = ok });
+  await ev(pa, () => { setStatus('been') });
+  await ate(() => ev(pa, () => document.getElementById('t-been').classList.contains('on')), 3000);
+  await escreve('valeu a fila');
+  await espera(1000);
+  solta(); SEGURA = null;
+  await ate(() => noBanco().my_review === 'valeu a fila' && noBanco().status === 'been', 5000);
+  confere(noBanco().my_review === 'valeu a fila' && noBanco().my_note === 'sem sinal no metrô' && noBanco().status === 'been', 'rede lenta: o texto do Fui vai pra my_review, não por cima do Quero ir', { r: noBanco().my_review, n: noBanco().my_note, s: noBanco().status });
+  // Digitou e abriu outro spot na mesma hora.
+  await escreve('valeu muito a fila');
+  await abre(spTaberna.id);
+  await ate(() => noBanco().my_review === 'valeu muito a fila', 5000);
+  confere(noBanco().my_review === 'valeu muito a fila' && DB.spots.find(s => s.id === spTaberna.id).my_review === 'Petiscos no balcão', 'trocar de spot logo depois de digitar não perde nem mistura o texto', noBanco().my_review);
+  // Como estava, pras jornadas seguintes.
+  await abre(spRamiro.id);
+  await escreve(''); await ir(pa, `setStatus('want')`, 400);
+  await escreve('ir no almoço'); await ate(() => noBanco().my_note === 'ir no almoço' && noBanco().status === 'want', 5000);
+  await ir(pa, `backFromPlace()`, 300);
+  errosDe(pa);
+}
 // A foto SUA não pode ser trocada pela do Google porque falhou ao carregar uma vez.
 FALHA_STORAGE = true;
 await ir(pa, `(()=>{document.querySelectorAll('.overlay.show').forEach(o=>closeOv(o.id));openPlace('${(spTaberna || {}).id}','profile')})()`, 2500);

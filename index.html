@@ -10176,6 +10176,7 @@ function desenharFichaDoLugar(s){
   notaDaFicha=Number(s.my_rating)||0;
   pintarEstrelas('#placeStars',notaDaFicha);
   setStatus(s.status||'want',false);
+  salvarRascunhos(true); // o que ficou sem gravar tenta de novo ao abrir
   renderPlaceLinks(s);
   const pc=document.getElementById('placeCat');
   if(pc)pc.innerHTML=''; // 18/11: saiu da ficha (botão demais); trocar fica no menu "..."
@@ -10364,6 +10365,20 @@ const FICHA_PERGUNTA={
   want:'Por que esse lugar te chamou atenção? Seus amigos leem.',
   been:'O que você achou?'
 };
+// O QUE FOI DIGITADO E AINDA NÃO GRAVOU (01/01/2027). O texto só existia no
+// campo da tela, e o campo é repintado a cada troca de status: sem rede, tocar
+// em "Fui" apagava o que a pessoa escreveu; com rede lenta, o texto escrito já
+// em "Fui" ia pra coluna do Quero ir; e abrir outro spot logo depois de digitar
+// perdia a última frase. Agora cada texto fica guardado com o SEU spot e a SUA
+// pergunta até o banco confirmar; repintar a ficha mostra ele de volta.
+const RASCUNHOS=new Map(); // 'id|coluna' -> {s,coluna,texto,uid,falhou,barrado}
+const RASCUNHO_INDO=new Set();
+let CAMPO_DE=null;         // de quem é o campo que está na tela
+function rascunhoDe(s,coluna){
+  const r=s&&!s._previa?RASCUNHOS.get(s.id+'|'+coluna):null;
+  return r&&S.user&&r.uid===S.user.id?r:null;
+}
+function textoDaFicha(s,coluna){const r=rascunhoDe(s,coluna);return r?r.texto:String(s[coluna]||'')}
 function campoDaFicha(status){return status==='want'?'my_note':'my_review'}
 function pintarCampoDaFicha(status){
   const s=S.curPlace;if(!s)return;
@@ -10371,12 +10386,13 @@ function pintarCampoDaFicha(status){
   const estrelas=document.getElementById('placeStars');
   const antes=document.getElementById('fiAntes');
   campo.placeholder=FICHA_PERGUNTA[status]||FICHA_PERGUNTA.want;
-  campo.value=String(s[campoDaFicha(status)]||'');
+  CAMPO_DE={s,coluna:campoDaFicha(status)};
+  campo.value=textoDaFicha(s,CAMPO_DE.coluna);
   ajustarAlturaDoCampo();
   // Estrelas só em "Fui": quem ainda não foi não tem o que avaliar.
   estrelas.style.display=status==='been'?'flex':'none';
   // O texto de "quero ir" sobrevive à troca de status e vira contexto.
-  const nota=String(s.my_note||'').trim();
+  const nota=textoDaFicha(s,'my_note').trim();
   if(status!=='want'&&nota){
     antes.textContent='Antes de ir: "'+nota+'"';
     antes.style.display='';
@@ -10397,8 +10413,9 @@ function atualizarDicaDeSalvar(){
   // A legenda só existe pra ensinar que não há botão de salvar. Com texto
   // escrito ela já cumpriu o papel e vira ruído.
   // 18/11 (o Lucas): "Salva sozinho" poluía a ficha. A legenda só existe pra
-  // dizer que NÃO salvou (ver salvarCampoDaFicha).
-  d.style.display='none';d.textContent='';
+  // dizer que NÃO salvou (ver salvarRascunho).
+  const s=S.curPlace,falhou=!!s&&['my_note','my_review'].some(k=>{const r=rascunhoDe(s,k);return r&&r.falhou});
+  d.style.display=falhou?'':'none';d.textContent=falhou?'Não deu pra salvar. Confere a conexão.':'';
 }
 // Salva sozinho, 800ms depois da última tecla. Sem botão: o botão "Salvar
 // avaliação" era o único jeito de gravar, e quem saía da tela sem tocar nele
@@ -10406,31 +10423,41 @@ function atualizarDicaDeSalvar(){
 let fichaSalvarTO=null;
 function fiCampoMudou(){
   ajustarAlturaDoCampo();
+  const d=CAMPO_DE;
+  if(d&&d.s&&d.s===S.curPlace&&!d.s._previa&&S.user){
+    RASCUNHOS.set(d.s.id+'|'+d.coluna,{s:d.s,coluna:d.coluna,texto:document.getElementById('fiCampo').value,uid:S.user.id});
+  }
   atualizarDicaDeSalvar();
   clearTimeout(fichaSalvarTO);
-  fichaSalvarTO=setTimeout(salvarCampoDaFicha,800);
+  fichaSalvarTO=setTimeout(salvarRascunhos,800);
 }
-async function salvarCampoDaFicha(){
-  const s=S.curPlace;if(!s)return;
-  const status=s.status||'want';
-  const coluna=campoDaFicha(status);
-  const novo=String(document.getElementById('fiCampo').value||'').trim();
-  if(novo===String(s[coluna]||'').trim())return;
+// Grava tudo que está esperando, de qualquer spot. `denovo`: a rede voltou ou
+// a ficha abriu de novo, então tenta calado (o aviso de texto barrado já saiu).
+async function salvarRascunhos(denovo){
+  clearTimeout(fichaSalvarTO);
+  await Promise.all([...RASCUNHOS.entries()].map(([k,r])=>salvarRascunho(k,r,denovo)));
+}
+async function salvarRascunho(k,r,denovo){
+  if(!S.user||r.uid!==S.user.id){RASCUNHOS.delete(k);return}
+  // Um de cada vez por campo: dois juntos podiam chegar fora de ordem.
+  if(RASCUNHO_INDO.has(k)||(denovo&&r.barrado))return;
+  const s=r.s,novo=String(r.texto||'').trim();
+  if(novo===String(s[r.coluna]||'').trim()){RASCUNHOS.delete(k);atualizarDicaDeSalvar();return}
   // O texto é lido pelos amigos, então passa pelo mesmo filtro do comentário.
-  if(textoBarrado(novo)){avisarConteudoBarrado();return}
-  const d=document.getElementById('fiDica');
-  const rec={};rec[coluna]=novo;
-  const{error}=await dbUpdate('spots',s.id,rec);
-  if(error){
-    // Não desfaz o que a pessoa digitou: ela continua com o texto na tela e
-    // pode tentar de novo. Some o "salva sozinho" e diz a verdade.
-    d.style.display='';d.textContent='Não deu pra salvar. Confere a conexão.';
-    return;
-  }
-  s[coluna]=novo;
+  if(textoBarrado(novo)){if(!r.barrado)avisarConteudoBarrado();r.barrado=true;return}
+  RASCUNHO_INDO.add(k);
+  const{error}=await dbUpdate('spots',s.id,{[r.coluna]:novo});
+  RASCUNHO_INDO.delete(k);
+  // Digitou mais enquanto este ia: o rascunho agora é outro, e é ele que vale.
+  const atual=RASCUNHOS.get(k)===r;
+  const mais=atual?null:RASCUNHOS.get(k);
+  if(error){if(atual){r.falhou=true;atualizarDicaDeSalvar()}else if(mais)salvarRascunho(k,mais,denovo);return}
+  s[r.coluna]=novo;
+  if(atual)RASCUNHOS.delete(k);else if(mais)salvarRascunho(k,mais,denovo);
   atualizarDicaDeSalvar();
   if(document.getElementById('city').classList.contains('active'))renderCityBody();
 }
+window.addEventListener('online',()=>salvarRascunhos(true));
 async function setStatus(s,save=true){
   if(!STATUS_ROTULO[s])return;
   // Prévia: o lugar ainda não é seu. Tocar no status só ESCOLHE (13/10); quem
@@ -10438,10 +10465,9 @@ async function setStatus(s,save=true){
   if(save&&S.curPlace&&S.curPlace._previa){escolherNaPrevia(s);return}
   const spot=S.curPlace;
   const anterior=spot?spot.status:null;
-  // GRAVA O QUE ESTÁ NO CAMPO ANTES DE TROCAR. Sem isto, escrever e tocar em
-  // "Fui" dentro da janela de 800ms do salvamento automático perdia o texto —
-  // o campo é repintado com o valor da outra coluna e o que foi digitado some.
-  if(save&&spot){clearTimeout(fichaSalvarTO);await salvarCampoDaFicha()}
+  // O que está escrito não depende mais do campo (RASCUNHOS): grava junto, sem
+  // segurar a troca, e volta pra tela se não gravar.
+  if(save&&spot)salvarRascunhos();
   pintarStatus(s);
   if(!save||!spot)return;
   const{error}=await dbUpdate('spots',spot.id,{status:s});

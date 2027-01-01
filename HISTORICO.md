@@ -1481,3 +1481,9 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - O SpotAI buscava no Google sem contar no teto do Explorar: agora os dois passam por `_busca-google.js`. No teto, o SpotAI diz que chegou no limite do mês.
 - Recusado: botão "Buscar nesta área" no Explorar depois de 3 buscas sozinhas ("não quero o botão no explorar"). O Explorar ficou como estava.
 - E-mail: ele não quer pagar o Resend Pro. Caminho proposto, não feito: envio de e-mail do Cloudflare (3.000/mês no plano já pago, beta, SMTP), com o Resend grátis de reserva.
+
+## 01/01/2027 — O texto da ficha não se perde mais com a rede ruim
+
+- Da auditoria de 30/12: marcar Fui sem internet apagava o que a pessoa tinha escrito. Mesma causa, mais dois: com rede lenta, o texto escrito já em Fui ia por cima do "por que quero ir"; abrir outro spot logo depois de digitar perdia a frase.
+- Causa: o texto só existia no campo da tela, que é repintado a cada troca. Agora fica em `RASCUNHOS` (por spot e por pergunta) até o banco confirmar; grava sozinho quando a rede volta ou a ficha abre de novo. Fechar o app sem rede ainda perde o que não gravou.
+- Jornada 2 simula os três; na versão de antes falham 5 checagens.
