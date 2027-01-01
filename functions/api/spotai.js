@@ -18,6 +18,7 @@
 // sócios). Sem as chaves, o app continua no /api/busca-ia de sempre.
 import { quemEsta, podeGastar } from './_auth.js';
 import { lerKV, gravarKV } from './_kv.js';
+import { buscasAcabaram } from './_busca-google.js';
 import { avisarDono } from './_aviso-dono.js';
 import { buscarNoGoogle, simboloDaMoeda } from './busca-ia.js';
 import { ENSAIO, ENSAIO_CIDADE, ENSAIO_PARTE } from './_spotai-ensaio.js';
@@ -166,7 +167,7 @@ export async function responderPergunta(env, { q, conversa, cidade, pos }) {
   if (!sobre || plano.consulta) {
     const onde = plano.lugar || (plano.perto ? '' : cidade);
     const achados = await buscar(env, plano, onde, pos);
-    if (!achados && !sobre) return { plano, r: { error: 'google' } };
+    if (!achados && !sobre) return { plano, r: await buscasAcabaram(env) ? { capped: 'mes' } : { error: 'google' } };
     let novos = (achados || []).filter((x) => !ja.has(x.id));
     if (!sobre && novos.length < 3 && plano.lugar_amplo && normalizar(plano.lugar_amplo) !== normalizar(onde)) {
       const mais = await buscar(env, plano, plano.lugar_amplo, null);

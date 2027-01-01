@@ -362,6 +362,10 @@ Hotspots grava toda rodada; só o servidor lê; é a base do SpotAI novo).
 
 ## Custo e cotas ("isso não pode falhar")
 
+- **Tetos do Google por mês (31/12, antes da divulgação; pior mês ~US$ 130)**:
+  8.000 fotos novas (`place-photo.js`), 2.500 buscas de texto (`_busca-google.js`,
+  um teto só pro Explorar, a foto de cidade e o SpotAI: busca nova passa por
+  `podeBuscar`) e 20.000 sugestões (`lugar.js`). Estourou = para até virar o mês.
 - Google Places: cota diária no Cloud (projeto `spot-499219`); foto é o maior
   gasto. Busca do "Adicionar spot" vai pelo Autocomplete. Pedir `rating`/telefone/
   horário joga a busca na faixa Enterprise (cara).

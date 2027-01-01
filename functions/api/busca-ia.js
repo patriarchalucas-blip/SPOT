@@ -16,6 +16,7 @@
 // 24 h por pedido+região, tetos por pessoa e por mês, aviso no celular do dono.
 import { quemEsta, podeGastar } from './_auth.js';
 import { lerKV, gravarKV } from './_kv.js';
+import { podeBuscar, buscasAcabaram } from './_busca-google.js';
 import { avisarDono } from './_aviso-dono.js';
 import { idDaFoto } from './place-photo.js';
 
@@ -125,7 +126,7 @@ export async function onRequestPost(context) {
     const teto = await podePagar();
     if (teto) return json({ capped: teto });
     lugares = await buscarNoGoogle(env, ent, onde, pos);
-    if (!lugares) return json({ error: 'google' }, 502);
+    if (!lugares) return await buscasAcabaram(env) ? json({ capped: 'mes' }) : json({ error: 'google' }, 502);
     if (lugares.length) await gravarKV(env, chaveGoogle, JSON.stringify(lugares), 60 * 60 * 24 * 7);
   }
   const r = {
@@ -214,7 +215,9 @@ export function niveisDoPreco(max) {
 
 const NIVEL = { PRICE_LEVEL_INEXPENSIVE: 1, PRICE_LEVEL_MODERATE: 2, PRICE_LEVEL_EXPENSIVE: 3, PRICE_LEVEL_VERY_EXPENSIVE: 4 };
 
+// null = o Google falhou ou o teto do mês acabou (buscasAcabaram diz qual).
 export async function buscarNoGoogle(env, ent, onde, pos) {
+  if (!await podeBuscar(env)) return null;
   const corpo = {
     textQuery: ent.consulta + (onde ? ' em ' + onde : ''),
     languageCode: 'pt-BR',

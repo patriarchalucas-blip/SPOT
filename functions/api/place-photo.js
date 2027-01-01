@@ -32,9 +32,10 @@ import { avisarDono } from './_aviso-dono.js';
 // Antes era uma entrada por foto E por largura, e trocar de tamanho custava
 // uma ida ao Google inteira — medido entre 1,3 e 2,9 SEGUNDOS, enquanto uma
 // foto já conhecida sai em 0,08. Era isso que fazia a lista parecer travada.
-// 30/11 (divulgação): 30.000 → 60.000 fotos NOVAS no mês (foto repetida sai
-// da memória, de graça). Pior mês ~US$ 400; aviso no celular em 50/80/100%.
-const CAP_MENSAL = 60000;
+// 31/12 (o Lucas, antes da divulgação): 60.000 → 8.000 fotos NOVAS no mês
+// (foto repetida sai da memória, de graça). US$ 7 por mil, 1.000 grátis: pior
+// mês ~US$ 50; aviso no celular em 50/80/100%.
+const CAP_MENSAL = 8000;
 // E o freio que faltava sem login: fotos novas por CONEXÃO por dia. Alto de
 // propósito — operadora de celular põe centenas de pessoas atrás do mesmo IP —
 // e só conta foto que vai ao Google; quem usa normal nunca chega perto.
@@ -181,7 +182,7 @@ export async function onRequestGet(context) {
       if (usado >= CAP_MENSAL) return vazio(429);
       // Ler custa barato, gravar é o que é escasso: conta de dez em dez,
       // sorteando. O teto continua valendo, com erro de dez pra mais ou menos
-      // num teto de trinta mil.
+      // num teto de oito mil.
       if (Math.random() < 0.1) {
         await kv.put(contador, String(usado + 10), { expirationTtl: 60 * 60 * 24 * 40 });
         // Aviso no celular do Lucas ao cruzar 50/80/100% do teto do mês —

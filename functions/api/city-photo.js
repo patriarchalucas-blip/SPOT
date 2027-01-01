@@ -1,5 +1,6 @@
 import{quemEsta,podeGastar}from './_auth.js';
 import{lerKV,gravarKV,contarUso}from './_kv.js';
+import{CAP_BUSCAS}from './_busca-google.js';
 import{idDaFoto}from './place-photo.js';
 
 // Cloudflare Pages Function — foto de uma cidade, via Unsplash.
@@ -131,7 +132,7 @@ export async function onRequestPost(context) {
   const mesG = new Date().toISOString().slice(0, 7);
   const contadorG = 'places_count_' + mesG;
   const usadoG = parseInt((await lerKV(env, contadorG)) || '0', 10);
-  if (!daEntradaCedo && !ehPais && usadoG < 5000) {
+  if (!daEntradaCedo && !ehPais && usadoG < CAP_BUSCAS) {
     await contarUso(env, contadorG, usadoG, 1, 60 * 60 * 24 * 40);
     const g = await fotoDoGoogle(env, query);
     if (g) { await gravarKV(env, cacheKey, JSON.stringify(ehPais ? Object.assign({ reescolhido: true }, g) : g), TTL_GOOGLE); return responder(context, g); }

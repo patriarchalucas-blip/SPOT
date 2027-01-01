@@ -16,9 +16,9 @@ import { avisarDono } from './_aviso-dono.js';
 // digitada por duas pessoas é paga uma vez só). Nada de usuário vai pro KV: a
 // chave é o texto digitado ou o id público do lugar.
 
-// 30/11 (divulgação): 30.000 → 60.000. Autocomplete é US$ 2,83 por mil
-// (10.000 grátis): o pior mês fica em ~US$ 140. Por pessoa 1.500 → 600.
-const TETO_MES = 60000;
+// 31/12 (o Lucas, antes da divulgação): 60.000 → 20.000. Autocomplete é
+// US$ 2,83 por mil (10.000 grátis): o pior mês fica em ~US$ 30. Por pessoa, 600.
+const TETO_MES = 20000;
 const TETO_PESSOA = 600;
 const MEMORIA_SUGESTAO = 60 * 60 * 24 * 7;
 const MEMORIA_DETALHE = 60 * 60 * 24 * 30;   // o Google permite guardar coordenada por 30 dias

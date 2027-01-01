@@ -1,6 +1,5 @@
 import { quemEsta, podeGastar } from './_auth.js';
-import { contarUso, lerKV, gravarKV } from './_kv.js';
-import { avisarDono } from './_aviso-dono.js';
+import { podeBuscar } from './_busca-google.js';
 
 // Cloudflare Pages Function — busca de lugares, via Google Places (New).
 //
@@ -27,21 +26,8 @@ import { avisarDono } from './_aviso-dono.js';
 // searchNearby NÃO é cacheado de propósito: a chave de cache teria que conter
 // a coordenada de quem chamou, e localização de usuário não vai pro KV.
 
-// OS TETOS, RECALIBRADOS EM 23/09/2026 CONTRA O PREÇO DE VERDADE.
-//
-// Text Search é a chamada mais cara do catálogo: US$ 32 por MIL, com 5.000
-// grátis por mês no projeto inteiro. O teto global era 20.000 — ou seja, se
-// tudo o mais falhasse, ele deixava passar 15.000 chamadas pagas, US$ 480.
-// Um freio que só age depois de meio salário não é freio.
-//
-// Agora o teto global é a própria borda do gratuito: passou de 5.000, para.
-// Quem quiser ir além muda este número de propósito, sabendo o preço.
-//
-// 30/11 (preparando a divulgação): com 5.000 o app inteiro parava em horas
-// com 10 mil pessoas. 15.000 = no pior mês US$ 320 além do grátis, e o aviso
-// no celular em 50/80/100% continua. Desde 11/11 o Adicionar spot usa o
-// Autocomplete (lugar.js), então isto aqui é quase só o Explorar.
-const CAP_MENSAL = 15000;
+// O teto do mês mora em _busca-google.js: um só pro Explorar, a foto de
+// cidade e o SpotAI (31/12/2026).
 // Por pessoa: 1.500 cabia quando eram 3 pessoas; com muitas, uma só não pode
 // levar um décimo do mês. 600 é o que o Lucas usou em duas semanas TESTANDO.
 // Conta com menos de 48 h tem um terço disso (podeGastar, _auth.js).
@@ -169,29 +155,7 @@ export async function onRequestPost(context) {
     return json({ places: [], capped: true, scope: 'user', fundo });
   }
 
-  if (kv) {
-    const mes = new Date().toISOString().slice(0, 7);
-    const contador = 'places_count_' + mes;
-    try {
-      const usado = parseInt((await kv.get(contador)) || '0', 10);
-      if (usado >= CAP_MENSAL) return json({ places: [], capped: true, scope: 'global' });
-      // Por amostragem (06/10, como lugar.js): gravava a cada busca, e
-      // gravação no KV grátis tem teto de mil por dia.
-      await contarUso(env, contador, usado, 1, 60 * 60 * 24 * 40);
-      // Aviso no celular do Lucas em 50/80/100% (11/10, auditoria): era a cota
-      // mais cara e a única sem aviso — estourada, o Explorar e a busca de
-      // spot param pra todo mundo.
-      for (const pct of [50, 80, 100]) {
-        const marca = Math.ceil(CAP_MENSAL * pct / 100);
-        if (usado + 1 < marca) break;
-        const k = 'places_aviso_' + mes + '_' + pct;
-        if (await lerKV(env, k)) continue;
-        await gravarKV(env, k, '1', 60 * 60 * 24 * 40);
-        if (typeof context !== 'undefined' && context.waitUntil) context.waitUntil(avisarDono(env, 'Busca do Google: ' + pct + '% da cota do mês',
-          (usado + 1) + ' de ' + CAP_MENSAL + ' em ' + mes + '. ' + (pct >= 100 ? 'Busca de spot e Explorar pararam — suba CAP_MENSAL em places.js.' : 'Se precisar, suba o teto antes de acabar.'), 'cota'));
-      }
-    } catch (e) { /* contador indisponível não bloqueia o usuário */ }
-  }
+  if (!await podeBuscar(env, context.waitUntil && ((t) => context.waitUntil(t)))) return json({ places: [], capped: true, scope: 'global' });
 
   let r;
   try {

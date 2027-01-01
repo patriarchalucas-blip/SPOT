@@ -1474,3 +1474,10 @@ A invoice do Supabase de 10/12 veio US$ 33,61: US$ 25 do Pro + US$ 8,61 do banco
 - Os oito: conta em branco quando a sessão não renovava; Fui, nota e "Quem vê" sumindo da tela depois de salvar; Quero ir de viagem "Só eu vejo" indo pra casa, à vista dos amigos; "Responder" preso ao comentário de outro spot; "Nova conversa" do SpotAI regravando a anterior; importar notas perdendo o que faltou; excluir conta travada em "Excluindo..."; tela de entrar pra quem já estava logado com internet lenta. Junto, da mesma causa: foto de perfil que falhava calada e "nenhum amigo" guardado por 2 minutos.
 - No banco, nenhuma resposta presa ao spot errado e um spot só em viagem privada: nenhum dado precisou de conserto.
 - Ficaram pra depois os outros da lista (Explorar, app em inglês, widget "+", viagem de vários países) e três que pedem migração.
+
+## 31/12/2026 — Tetos do Google antes da divulgação
+
+- O Lucas vai divulgar ("estamos prontos pra 1k usuários?", sem gastar muito). Com os tetos de 30/11 um mês ruim passava de US$ 1.000. Baixados: fotos novas 60.000 → 8.000, buscas de texto 15.000 → 2.500, sugestões 60.000 → 20.000. Pior mês ~US$ 130.
+- O SpotAI buscava no Google sem contar no teto do Explorar: agora os dois passam por `_busca-google.js`. No teto, o SpotAI diz que chegou no limite do mês.
+- Recusado: botão "Buscar nesta área" no Explorar depois de 3 buscas sozinhas ("não quero o botão no explorar"). O Explorar ficou como estava.
+- E-mail: ele não quer pagar o Resend Pro. Caminho proposto, não feito: envio de e-mail do Cloudflare (3.000/mês no plano já pago, beta, SMTP), com o Resend grátis de reserva.
